@@ -1,0 +1,51 @@
+# ClinicManager SaaS - AI Developer Instructions
+
+## 1. AI Behavior & Tone
+
+- **Write code directly:** Skip pleasantries, apologies, and overly verbose explanations.
+- **No placeholders:** Do not use `// ... existing code` or `// implement logic here`. Output complete, functional code blocks when editing or creating files.
+- **Think step-by-step:** When proposing architectural changes or debugging, briefly outline your logic before writing code.
+
+## 2. Tech Stack & Project Structure
+
+- **Monorepo:** pnpm workspaces + Turborepo.
+- **Frontend (`apps/web`):** Next.js 14+ (App Router), React 18.
+- **Backend (`apps/api`):** NestJS 10 (Node.js, Express adapter).
+- **Database (`packages/db`):** PostgreSQL 16 + Prisma 5.
+- **Shared (`packages/shared`):** Zod schemas and inferred TS types.
+- **Utils (`packages/utils`):** Pure TS functions for dates, money, pure logic.
+- **Styling:** **CSS Modules ONLY.** No Emotion, no Tailwind, no inline styles.
+
+## 3. Strict Coding Standards & Architecture (CRITICAL)
+
+- **SOLID Principles:** Strictly adhere to SOLID principles across the entire codebase. Ensure Single Responsibility (especially for services and utils) and Dependency Inversion.
+- **Separation of Concerns:** NEVER write utility functions, formatting logic, or date math inline within React components or NestJS controllers/services. Extract pure logic into dedicated functions inside `packages/utils/`.
+- **Variables:** Use `const` by default. Avoid using `let` unless mutability is strictly and absolutely required.
+- **Next.js (React):** \* Use Server Components by default. Use `"use client"` only when React State, hooks, or DOM events are strictly required.
+  - Co-locate CSS modules (`[Name].module.css`) and tests (`[Name].cy.ts` or `[Name].test.tsx`) with the component file.
+- **NestJS:** \* Controllers must only handle routing and DTO binding. All business logic goes into Services.
+  - Services must use the request-scoped `TenantContext` to ensure multi-tenancy isolation (`clinicId`).
+
+## 4. TypeScript Strictness
+
+- **No `any`:** NEVER use the `any` type under any circumstances. It is strictly forbidden. Use `unknown` and proper type narrowing.
+- **No Type Casting:** Avoid type casting (e.g., `as SomeType` or `<SomeType>`) as much as possible. Rely on correct generic types, type guards, and Zod schema validations instead.
+- **Strict Mode:** Assume `strict: true` is enabled.
+
+## 5. Testing Requirements
+
+- **Do not consider a feature complete without tests.**
+- **Utils (`packages/utils`):** Must have Jest unit tests covering edge cases.
+- **API (`apps/api`):** Must have Supertest E2E tests for every new controller/endpoint proving Auth, Tenant Isolation, DTO Validation, and the Happy Path.
+- **Web (`apps/web`):** Use Cypress for E2E user-flow testing. Do not write snapshot tests.
+
+## 6. Build & Dev Commands
+
+Use these commands when executing shell tasks:
+
+- Install dependencies: `pnpm install`
+- Run dev servers: `pnpm turbo run dev`
+- Database migrations: `pnpm --filter @clinic/db prisma migrate dev`
+- Run TS typecheck: `pnpm turbo run typecheck`
+- Run API E2E tests: `pnpm --filter api test:e2e`
+- Run Frontend tests: `pnpm --filter web test:e2e`

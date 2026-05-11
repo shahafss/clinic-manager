@@ -1,0 +1,10 @@
+{
+  "extends": "@clinic/config/tsconfig/next",
+  "compilerOptions": {
+    "noEmit": true,
+    "jsx": "preserve",
+    "moduleResolution": "Bundler"
+  },
+  "include": ["src/**/*"],
+  "exclude": ["node_modules"]
+}

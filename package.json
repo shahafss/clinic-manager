@@ -1,0 +1,42 @@
+{
+  "name": "clinic-manager",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Clinic Management SaaS — monorepo root",
+  "packageManager": "pnpm@9.15.0",
+  "engines": {
+    "node": ">=20.0.0 <21.0.0"
+  },
+  "scripts": {
+    "dev": "turbo run dev --parallel",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "test:e2e:api": "turbo run test:e2e --filter=@clinic/api",
+    "test:e2e:web": "turbo run test:e2e --filter=@clinic/web",
+    "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md,css}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,md,css}\"",
+    "db:generate": "pnpm --filter @clinic/db prisma:generate",
+    "db:migrate:dev": "pnpm --filter @clinic/db prisma:migrate:dev",
+    "db:migrate:deploy": "pnpm --filter @clinic/db prisma:migrate:deploy",
+    "db:seed": "pnpm --filter @clinic/db seed",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "husky": "^9.1.7",
+    "lint-staged": "^15.2.11",
+    "prettier": "^3.4.2",
+    "turbo": "^2.3.3",
+    "typescript": "^5.7.2"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,jsx}": [
+      "prettier --write",
+      "eslint --fix"
+    ],
+    "*.{json,md,css}": [
+      "prettier --write"
+    ]
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "name": "@clinic/web",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Next.js (App Router) frontend — marketing + dashboard.",
+  "scripts": {
+    "build": "next build",
+    "dev": "next dev -p 3000",
+    "start": "next start -p 3000",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "next lint",
+    "test": "echo 'unit tests live in packages; web is e2e via Cypress' && exit 0",
+    "test:e2e": "cypress run",
+    "cy:open": "cypress open"
+  },
+  "dependencies": {
+    "@clinic/shared": "workspace:*",
+    "@clinic/ui": "workspace:*",
+    "@clinic/utils": "workspace:*",
+    "@tanstack/react-query": "^5.62.7",
+    "clsx": "^2.1.1",
+    "next": "^14.2.20",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@clinic/config": "workspace:*",
+    "@types/node": "^20.17.10",
+    "@types/react": "^18.3.17",
+    "@types/react-dom": "^18.3.5",
+    "@typescript-eslint/eslint-plugin": "^7.18.0",
+    "@typescript-eslint/parser": "^7.18.0",
+    "cypress": "^13.17.0",
+    "eslint": "^8.57.1",
+    "eslint-config-next": "^14.2.20",
+    "eslint-config-prettier": "^9.1.0",
+    "eslint-plugin-boundaries": "^4.2.2",
+    "eslint-plugin-import": "^2.31.0",
+    "eslint-import-resolver-typescript": "^3.7.0",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react": "^7.37.2",
+    "eslint-plugin-react-hooks": "^5.1.0",
+    "stylelint": "^16.12.0",
+    "stylelint-config-standard": "^36.0.1",
+    "typescript": "^5.7.2"
+  }
+}
