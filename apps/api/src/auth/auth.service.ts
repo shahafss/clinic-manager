@@ -1,0 +1,183 @@
+import { createHash, randomBytes } from 'node:crypto';
+
+import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { JwtService } from '@nestjs/jwt';
+
+import { PrismaService } from '../database/prisma.service';
+
+import type { auth } from '@clinic/shared';
+import type { User } from '@prisma/client';
+
+const BCRYPT_COST = 12;
+const MAX_FAILED_ATTEMPTS = 5;
+
+async function hashPassword(password: string): Promise<string> {
+  const bcrypt = await import('bcrypt');
+  return bcrypt.hash(password, BCRYPT_COST);
+}
+
+async function verifyPassword(password: string, hash: string): Promise<boolean> {
+  const bcrypt = await import('bcrypt');
+  return bcrypt.compare(password, hash);
+}
+
+function hashToken(token: string): string {
+  return createHash('sha256').update(token).digest('hex');
+}
+
+@Injectable()
+export class AuthService {
+  constructor(
+    private prisma: PrismaService,
+    private jwt: JwtService,
+    private config: ConfigService,
+  ) {}
+
+  async signup(
+    dto: auth.SignupRequest,
+  ): Promise<{ authSuccess: auth.AuthSuccess; refreshToken: string }> {
+    const existing = await this.prisma.user.findUnique({ where: { email: dto.email } });
+    if (existing) throw new ConflictException('Email already registered');
+
+    const passwordHash = await hashPassword(dto.password);
+
+    const { user } = await this.prisma.$transaction(async (tx) => {
+      const clinic = await tx.clinic.create({
+        data: { name: dto.clinicName, timezone: dto.timezone, locale: dto.locale },
+      });
+      const user = await tx.user.create({
+        data: {
+          email: dto.email,
+          passwordHash,
+          fullName: dto.fullName,
+          clinicId: clinic.id,
+        },
+      });
+      return { user };
+    });
+
+    const refreshToken = await this.issueRefreshToken(user.id);
+    const authSuccess = this.buildAuthSuccess(user, user.clinicId);
+    return { authSuccess, refreshToken };
+  }
+
+  async login(
+    dto: auth.LoginRequest,
+  ): Promise<{ authSuccess: auth.AuthSuccess; refreshToken: string }> {
+    const user = await this.prisma.user.findUnique({ where: { email: dto.email } });
+    if (!user) throw new UnauthorizedException('Invalid credentials');
+
+    if (user.lockedAt) throw new UnauthorizedException('Account locked');
+
+    const valid = await verifyPassword(dto.password, user.passwordHash);
+    if (!valid) {
+      const failedAttempts = user.failedLoginAttempts + 1;
+      await this.prisma.user.update({
+        where: { id: user.id },
+        data: {
+          failedLoginAttempts: failedAttempts,
+          lockedAt: failedAttempts >= MAX_FAILED_ATTEMPTS ? new Date() : null,
+        },
+      });
+      throw new UnauthorizedException('Invalid credentials');
+    }
+
+    await this.prisma.user.update({
+      where: { id: user.id },
+      data: { failedLoginAttempts: 0, lockedAt: null },
+    });
+
+    const refreshToken = await this.issueRefreshToken(user.id);
+    const authSuccess = await this.buildAuthSuccess(user, user.clinicId);
+    return { authSuccess, refreshToken };
+  }
+
+  async refresh(
+    rawToken: string,
+  ): Promise<{ authSuccess: auth.AuthSuccess; refreshToken: string }> {
+    const tokenHash = hashToken(rawToken);
+    const stored = await this.prisma.refreshToken.findUnique({ where: { tokenHash } });
+
+    if (!stored) throw new UnauthorizedException('Invalid refresh token');
+
+    if (stored.revokedAt || stored.expiresAt < new Date()) {
+      // Reuse detected — revoke all tokens for this user
+      await this.prisma.refreshToken.updateMany({
+        where: { userId: stored.userId },
+        data: { revokedAt: new Date() },
+      });
+      throw new UnauthorizedException('Refresh token reuse detected');
+    }
+
+    await this.prisma.refreshToken.update({
+      where: { id: stored.id },
+      data: { revokedAt: new Date() },
+    });
+
+    const user = await this.prisma.user.findUniqueOrThrow({ where: { id: stored.userId } });
+    const refreshToken = await this.issueRefreshToken(user.id, stored.familyId);
+    const authSuccess = await this.buildAuthSuccess(user, user.clinicId);
+    return { authSuccess, refreshToken };
+  }
+
+  async logout(rawToken: string): Promise<void> {
+    if (!rawToken) return;
+    const tokenHash = hashToken(rawToken);
+    await this.prisma.refreshToken.updateMany({
+      where: { tokenHash, revokedAt: null },
+      data: { revokedAt: new Date() },
+    });
+  }
+
+  async getMe(userId: string): Promise<auth.AuthSuccess['user']> {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user) throw new UnauthorizedException();
+    return {
+      id: user.id,
+      email: user.email,
+      fullName: user.fullName,
+      role: user.role,
+      clinicId: user.clinicId,
+    };
+  }
+
+  private async issueRefreshToken(userId: string, familyId?: string): Promise<string> {
+    const token = randomBytes(40).toString('hex');
+    const tokenHash = hashToken(token);
+    const ttlSeconds = Number(this.config.get('JWT_REFRESH_TTL_SECONDS') ?? 2592000);
+
+    await this.prisma.refreshToken.create({
+      data: {
+        userId,
+        tokenHash,
+        familyId: familyId ?? randomBytes(16).toString('hex'),
+        expiresAt: new Date(Date.now() + ttlSeconds * 1000),
+      },
+    });
+    return token;
+  }
+
+  buildAuthSuccess(user: User, clinicId: string): auth.AuthSuccess {
+    const ttlSeconds = Number(this.config.get('JWT_ACCESS_TTL_SECONDS') ?? 900);
+    const payload = {
+      sub: user.id,
+      email: user.email,
+      role: user.role,
+      clinicId,
+      jti: randomBytes(8).toString('hex'),
+    };
+    const accessToken = this.jwt.sign(payload, { expiresIn: ttlSeconds });
+    return {
+      accessToken,
+      expiresInSeconds: ttlSeconds,
+      user: {
+        id: user.id,
+        email: user.email,
+        fullName: user.fullName,
+        role: user.role,
+        clinicId,
+      },
+    };
+  }
+}

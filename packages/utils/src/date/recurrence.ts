@@ -1,4 +1,4 @@
-import { RRule, rrulestr } from 'rrule';
+import { rrulestr, type RRule } from 'rrule';
 
 /**
  * Expand an RFC-5545 RRULE between two boundaries.

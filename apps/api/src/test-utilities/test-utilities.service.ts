@@ -1,12 +1,17 @@
 import { Injectable } from '@nestjs/common';
 
-/**
- * M0 stub: nothing to truncate yet. As real models land (M1 onward), this
- * service truncates them between specs and seeds a baseline fixture clinic.
- */
+import { PrismaService } from '../database/prisma.service';
+
 @Injectable()
 export class TestUtilitiesService {
+  constructor(private prisma: PrismaService) {}
+
   async resetAndSeed(): Promise<void> {
-    // Intentionally empty in M0.
+    // Truncate in dependency order (children before parents)
+    await this.prisma.$transaction([
+      this.prisma.refreshToken.deleteMany(),
+      this.prisma.user.deleteMany(),
+      this.prisma.clinic.deleteMany(),
+    ]);
   }
 }

@@ -1,8 +1,12 @@
-import { ValidationPipe, type INestApplication } from '@nestjs/common';
+import { type INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import { ZodValidationPipe } from 'nestjs-zod';
 import request from 'supertest';
 
 import { AppModule } from '../../src/app.module';
+import { setTestEnv } from '../support/test-env';
+
+setTestEnv();
 
 describe('Health (e2e)', () => {
   let app: INestApplication;
@@ -10,7 +14,7 @@ describe('Health (e2e)', () => {
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
     app = moduleRef.createNestApplication({ logger: false });
-    app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
+    app.useGlobalPipes(new ZodValidationPipe());
     await app.init();
   });
 

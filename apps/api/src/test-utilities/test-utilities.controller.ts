@@ -1,6 +1,8 @@
 import { Controller, HttpCode, Post } from '@nestjs/common';
 import { ApiExcludeController } from '@nestjs/swagger';
 
+import { Public } from '../auth/decorators/public.decorator';
+
 import { TestUtilitiesService } from './test-utilities.service';
 
 /**
@@ -14,6 +16,7 @@ export class TestUtilitiesController {
   constructor(private readonly testUtilities: TestUtilitiesService) {}
 
   @Post('reset-and-seed')
+  @Public()
   @HttpCode(200)
   async resetAndSeed(): Promise<{ ok: true }> {
     await this.testUtilities.resetAndSeed();

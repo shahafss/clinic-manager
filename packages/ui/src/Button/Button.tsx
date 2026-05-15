@@ -1,4 +1,4 @@
-import clsx from 'clsx';
+import { clsx } from 'clsx';
 import { forwardRef, type ButtonHTMLAttributes } from 'react';
 
 import styles from './Button.module.css';

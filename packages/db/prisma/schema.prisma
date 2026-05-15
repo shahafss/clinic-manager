@@ -23,12 +23,48 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// M0: the tenant root. Every domain model added in later milestones
-// hangs off this via clinicId (plan §4).
+// ───────── Tenancy ─────────
+
 model Clinic {
   id        String   @id @default(cuid())
   name      String
   timezone  String   @default("Asia/Jerusalem")
   locale    String   @default("he-IL")
   createdAt DateTime @default(now())
+  users     User[]
+}
+
+model User {
+  id                  String         @id @default(cuid())
+  email               String         @unique
+  passwordHash        String
+  fullName            String
+  role                UserRole       @default(PRACTITIONER)
+  clinicId            String
+  clinic              Clinic         @relation(fields: [clinicId], references: [id])
+  refreshTokens       RefreshToken[]
+  failedLoginAttempts Int            @default(0)
+  lockedAt            DateTime?
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+
+  @@index([clinicId])
+}
+
+enum UserRole {
+  PRACTITIONER
+  SYSTEM_ADMIN
+}
+
+model RefreshToken {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id])
+  tokenHash String    @unique
+  familyId  String
+  expiresAt DateTime
+  revokedAt DateTime?
+
+  @@index([familyId])
+  @@index([userId])
 }

@@ -3,6 +3,9 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 
 import { AppModule } from '../../src/app.module';
+import { setTestEnv } from '../support/test-env';
+
+setTestEnv();
 
 describe('TestUtilities (e2e)', () => {
   let app: INestApplication;

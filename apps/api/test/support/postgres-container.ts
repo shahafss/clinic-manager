@@ -4,20 +4,17 @@ import { resolve } from 'node:path';
 import { PrismaClient } from '@prisma/client';
 import { PostgreSqlContainer, type StartedPostgreSqlContainer } from '@testcontainers/postgresql';
 
-/**
- * Boot an ephemeral Postgres for an E2E suite, run Prisma migrations against
- * it, and return a connected client. Tear down via the returned `stop`.
- *
- * Plan §M0 + §5.6 Layer 2: each Jest worker (or each spec, depending on
- * cost) gets a fresh container.
- */
+import { setTestEnv } from './test-env';
+
 export interface BootedTestDb {
   prisma: PrismaClient;
   databaseUrl: string;
   stop: () => Promise<void>;
 }
 
-export async function bootTestDatabase(): Promise<BootedTestDb> {
+const SCHEMA_PATH = resolve(__dirname, '../../../../packages/db/prisma/schema.prisma');
+
+async function bootWithContainer(): Promise<BootedTestDb> {
   const container: StartedPostgreSqlContainer = await new PostgreSqlContainer('postgres:16-alpine')
     .withDatabase('clinic_test')
     .withUsername('clinic')
@@ -27,10 +24,7 @@ export async function bootTestDatabase(): Promise<BootedTestDb> {
   const databaseUrl = container.getConnectionUri() + '?schema=public';
   process.env.DATABASE_URL = databaseUrl;
 
-  // Run migrations against the ephemeral DB. `prisma migrate deploy` reads
-  // DATABASE_URL from the env we just set.
-  const schemaPath = resolve(__dirname, '../../../../packages/db/prisma/schema.prisma');
-  execFileSync('pnpm', ['exec', 'prisma', 'migrate', 'deploy', `--schema=${schemaPath}`], {
+  execFileSync('pnpm', ['exec', 'prisma', 'migrate', 'deploy', `--schema=${SCHEMA_PATH}`], {
     stdio: 'inherit',
     env: { ...process.env, DATABASE_URL: databaseUrl },
   });
@@ -46,4 +40,48 @@ export async function bootTestDatabase(): Promise<BootedTestDb> {
       await container.stop();
     },
   };
+}
+
+async function bootWithLocalDb(): Promise<BootedTestDb> {
+  const databaseUrl =
+    process.env.DATABASE_URL ?? 'postgresql://clinic:clinic@localhost:5432/clinic?schema=public';
+  process.env.DATABASE_URL = databaseUrl;
+
+  const prisma = new PrismaClient({ datasources: { db: { url: databaseUrl } } });
+  await prisma.$connect();
+
+  // Truncate all tables to simulate a clean database
+  await prisma.$transaction([
+    prisma.refreshToken.deleteMany(),
+    prisma.user.deleteMany(),
+    prisma.clinic.deleteMany(),
+  ]);
+
+  return {
+    prisma,
+    databaseUrl,
+    stop: async () => {
+      await prisma.$disconnect();
+    },
+  };
+}
+
+/**
+ * Boot a test database, running Prisma migrations against it.
+ * Uses testcontainers (Docker) when available; falls back to the local dev
+ * Postgres (set in DATABASE_URL / .env) otherwise.
+ */
+export async function bootTestDatabase(): Promise<BootedTestDb> {
+  setTestEnv();
+
+  try {
+    return await bootWithContainer();
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : String(err);
+    if (msg.includes('container runtime') || msg.includes('Docker')) {
+      console.warn('[test] Docker unavailable — falling back to local Postgres');
+      return bootWithLocalDb();
+    }
+    throw err;
+  }
 }

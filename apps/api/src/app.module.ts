@@ -1,13 +1,27 @@
+import { join } from 'node:path';
+
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { LoggerModule } from 'nestjs-pino';
 
+import { AuthModule } from './auth/auth.module';
+import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
+import { RolesGuard } from './auth/guards/roles.guard';
+import { TenantInterceptor } from './common/tenant/tenant.interceptor';
+import { TenantModule } from './common/tenant/tenant.module';
+import { DatabaseModule } from './database/database.module';
 import { HealthModule } from './health/health.module';
 import { TestUtilitiesModule } from './test-utilities/test-utilities.module';
 
 @Module({
   imports: [
-    ConfigModule.forRoot({ isGlobal: true }),
+    ConfigModule.forRoot({
+      isGlobal: true,
+      // CWD is apps/api/ when started by nest CLI or turbo dev.
+      // Try local .env first, then fall back to the monorepo root .env.
+      envFilePath: [join(process.cwd(), '.env'), join(process.cwd(), '../../.env')],
+    }),
     LoggerModule.forRoot({
       pinoHttp: {
         level: process.env.LOG_LEVEL ?? 'info',
@@ -16,9 +30,16 @@ import { TestUtilitiesModule } from './test-utilities/test-utilities.module';
           : {}),
       },
     }),
+    DatabaseModule,
+    TenantModule,
+    AuthModule,
     HealthModule,
-    // Mounted only in NODE_ENV=test for Cypress + Supertest seeding (plan §M0 + §5.6).
     ...(process.env.NODE_ENV === 'test' ? [TestUtilitiesModule] : []),
+  ],
+  providers: [
+    { provide: APP_GUARD, useClass: JwtAuthGuard },
+    { provide: APP_GUARD, useClass: RolesGuard },
+    { provide: APP_INTERCEPTOR, useClass: TenantInterceptor },
   ],
 })
 export class AppModule {}
