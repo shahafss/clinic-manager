@@ -11,6 +11,7 @@ export class TestUtilitiesService {
     await this.prisma.$transaction([
       this.prisma.attachment.deleteMany(),
       this.prisma.patient.deleteMany(),
+      this.prisma.treatmentType.deleteMany(),
       this.prisma.refreshToken.deleteMany(),
       this.prisma.user.deleteMany(),
       this.prisma.clinic.deleteMany(),

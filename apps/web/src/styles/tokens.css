@@ -69,6 +69,26 @@
   /* ─── Motion ─── */
   --motion-fast: 120ms;
   --motion-default: 200ms;
+
+  /* ─── Layout ─── */
+  --form-max-width: 28rem;
+  --sidebar-width: 20rem;
+  --color-swatch-size: 1rem;
+  --color-input-height: 2.5rem;
+  --color-input-width: 3rem;
+
+  /* ─── Calendar (M4) ─── */
+  --calendar-slot-height: 3rem;
+  --calendar-header-height: 2.5rem;
+  --calendar-border-color: var(--color-border);
+  --calendar-bg: var(--color-bg);
+  --calendar-header-bg: var(--color-surface);
+  --calendar-header-fg: var(--color-text-muted);
+  --calendar-now-indicator: var(--color-primary-500);
+  --calendar-event-radius: var(--radius-sm);
+  --calendar-event-padding: var(--space-1) var(--space-2);
+  --calendar-event-font-size: var(--font-size-sm);
+  --calendar-grid-line-color: var(--color-border);
 }
 
 [data-theme='dark'] {

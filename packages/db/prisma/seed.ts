@@ -24,6 +24,28 @@ async function main(): Promise<void> {
           fullName: 'Demo Practitioner',
         },
       },
+      treatmentTypes: {
+        create: [
+          {
+            name: 'General consultation',
+            defaultDurationMin: 60,
+            colorHex: '#3B82F6',
+            defaultPriceCents: 30000,
+          },
+          {
+            name: 'Cosmetic',
+            defaultDurationMin: 45,
+            colorHex: '#A855F7',
+            defaultPriceCents: 50000,
+          },
+          {
+            name: 'Pain relief',
+            defaultDurationMin: 30,
+            colorHex: '#22C55E',
+            defaultPriceCents: 25000,
+          },
+        ],
+      },
     },
   });
 

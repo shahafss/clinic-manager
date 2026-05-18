@@ -1,0 +1,26 @@
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--calendar-event-padding);
+  border-radius: var(--calendar-event-radius);
+  height: 100%;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.title {
+  font-size: var(--calendar-event-font-size);
+  font-weight: 600;
+  color: var(--color-button-fg);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.status {
+  font-size: var(--font-size-sm);
+  color: var(--color-button-fg);
+  opacity: 0.85;
+  text-transform: capitalize;
+}

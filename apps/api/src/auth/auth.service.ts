@@ -44,7 +44,33 @@ export class AuthService {
 
     const { user } = await this.prisma.$transaction(async (tx) => {
       const clinic = await tx.clinic.create({
-        data: { name: dto.clinicName, timezone: dto.timezone, locale: dto.locale },
+        data: {
+          name: dto.clinicName,
+          timezone: dto.timezone,
+          locale: dto.locale,
+          treatmentTypes: {
+            create: [
+              {
+                name: 'General consultation',
+                defaultDurationMin: 60,
+                colorHex: '#3B82F6',
+                defaultPriceCents: 30000,
+              },
+              {
+                name: 'Cosmetic',
+                defaultDurationMin: 45,
+                colorHex: '#A855F7',
+                defaultPriceCents: 50000,
+              },
+              {
+                name: 'Pain relief',
+                defaultDurationMin: 30,
+                colorHex: '#22C55E',
+                defaultPriceCents: 25000,
+              },
+            ],
+          },
+        },
       });
       const user = await tx.user.create({
         data: {

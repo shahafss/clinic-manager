@@ -26,14 +26,15 @@ datasource db {
 // ───────── Tenancy ─────────
 
 model Clinic {
-  id          String       @id @default(cuid())
-  name        String
-  timezone    String       @default("Asia/Jerusalem")
-  locale      String       @default("he-IL")
-  createdAt   DateTime     @default(now())
-  users       User[]
-  patients    Patient[]
-  attachments Attachment[]
+  id             String          @id @default(cuid())
+  name           String
+  timezone       String          @default("Asia/Jerusalem")
+  locale         String          @default("he-IL")
+  createdAt      DateTime        @default(now())
+  users          User[]
+  patients       Patient[]
+  attachments    Attachment[]
+  treatmentTypes TreatmentType[]
 }
 
 model User {
@@ -105,4 +106,22 @@ model Attachment {
 
   @@index([clinicId, patientId])
   @@index([patientId])
+}
+
+// ───────── Treatment Types (M4) ─────────
+
+model TreatmentType {
+  id                 String   @id @default(cuid())
+  clinicId           String
+  clinic             Clinic   @relation(fields: [clinicId], references: [id])
+  name               String
+  defaultDurationMin Int
+  colorHex           String
+  defaultPriceCents  Int?
+  isActive           Boolean  @default(true)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@unique([clinicId, name])
+  @@index([clinicId, isActive])
 }
