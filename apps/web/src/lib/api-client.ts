@@ -27,8 +27,10 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
     throw new ApiError(res.status, body, `API ${res.status}: ${path}`);
   }
 
-  if (res.status === 204) return undefined as T;
-  return res.json() as Promise<T>;
+  // A successful response may legitimately carry no body (204, or a 200 from
+  // an endpoint that returns void) — parse JSON only when a body is present.
+  const text = await res.text();
+  return (text.length > 0 ? JSON.parse(text) : undefined) as T;
 }
 
 export function apiFetchAuthed<T>(

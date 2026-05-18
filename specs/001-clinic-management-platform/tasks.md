@@ -95,59 +95,59 @@ re-fetch returns 404.
 
 ### Story setup
 
-- [ ] T009 [US2] Add a MinIO (S3-compatible) service to `docker-compose.yml` for local attachment storage, and document the object-storage env vars (`STORAGE_ENDPOINT`, `STORAGE_BUCKET`, `STORAGE_ACCESS_KEY`, `STORAGE_SECRET_KEY`) in `.env.example`
-- [ ] T010 [P] [US2] Add and validate the object-storage env vars in the `@nestjs/config` schema in `apps/api/src/config/`
+- [x] T009 [US2] Add a MinIO (S3-compatible) service to `docker-compose.yml` for local attachment storage, and document the object-storage env vars (`STORAGE_ENDPOINT`, `STORAGE_BUCKET`, `STORAGE_ACCESS_KEY`, `STORAGE_SECRET_KEY`) in `.env.example`
+- [x] T010 [P] [US2] Add and validate the object-storage env vars in the `@nestjs/config` schema in `apps/api/src/config/`
 
 ### Tests for User Story 2 (REQUIRED — Constitution Principle V) ⚠️
 
 > **NOTE: Write these tests FIRST and ensure they FAIL before implementing T014–T034.**
 
-- [ ] T011 [P] [US2] Unit tests for `normalizeE164` in `packages/utils/src/phone/normalizeE164.test.ts` — exhaustive cases: Israeli local format, Israeli international format, malformed input, empty string; covers ≥ 80% lines/branches
-- [ ] T012 [P] [US2] API E2E spec `apps/api/test/e2e/patients/patients.e2e-spec.ts` proving all five required assertions — (1) auth guard: no/invalid token → 401; (2) tenant isolation: clinic A gets 404 for clinic B's patient on every route; (3) DTO validation: invalid phone/email/missing name → 400; (4) happy path: full CRUD round-trip; (5) edge cases: soft-delete then re-fetch → 404, search pagination + case-insensitive name match + phone match, attachment presign MIME-allowlist + size-cap rejection
-- [ ] T013 [P] [US2] Cypress spec `apps/web/cypress/e2e/patients-crud.cy.ts` — create patient → search → open profile → edit → upload attachment → soft-delete; asserts visible outcomes only, no snapshot assertions
+- [x] T011 [P] [US2] Unit tests for `normalizeE164` in `packages/utils/src/phone/normalizeE164.test.ts` — exhaustive cases: Israeli local format, Israeli international format, malformed input, empty string; covers ≥ 80% lines/branches
+- [x] T012 [P] [US2] API E2E spec `apps/api/test/e2e/patients/patients.e2e-spec.ts` proving all five required assertions — (1) auth guard: no/invalid token → 401; (2) tenant isolation: clinic A gets 404 for clinic B's patient on every route; (3) DTO validation: invalid phone/email/missing name → 400; (4) happy path: full CRUD round-trip; (5) edge cases: soft-delete then re-fetch → 404, search pagination + case-insensitive name match + phone match, attachment presign MIME-allowlist + size-cap rejection
+- [x] T013 [P] [US2] Cypress spec `apps/web/cypress/e2e/patients-crud.cy.ts` — create patient → search → open profile → edit → upload attachment → soft-delete; asserts visible outcomes only, no snapshot assertions
 
 ### Pure logic — `packages/utils` (Principle II)
 
-- [ ] T014 [P] [US2] Implement the pure `normalizeE164(input: string): string` function in `packages/utils/src/phone/normalizeE164.ts` and export it from `packages/utils/src/phone/index.ts` — no I/O, no `Date.now()`, deterministic; makes T011 pass
+- [x] T014 [P] [US2] Implement the pure `normalizeE164(input: string): string` function in `packages/utils/src/phone/normalizeE164.ts` and export it from `packages/utils/src/phone/index.ts` — no I/O, no `Date.now()`, deterministic; makes T011 pass
 
 ### Shared contracts — `packages/shared` (Principle IV)
 
-- [ ] T015 [P] [US2] Patient Zod schemas (`createPatientSchema`, `updatePatientSchema`, `patientQuerySchema`, `patientResponseSchema`) in `packages/shared/src/schemas/patient.ts`; export inferred types via `z.infer` — no hand-written interfaces, no `any`
-- [ ] T016 [P] [US2] Attachment Zod schemas (`presignRequestSchema` with a MIME allowlist + max `sizeBytes`, `presignResponseSchema`, `attachmentResponseSchema`) in `packages/shared/src/schemas/attachment.ts`
+- [x] T015 [P] [US2] Patient Zod schemas (`createPatientSchema`, `updatePatientSchema`, `patientQuerySchema`, `patientResponseSchema`) in `packages/shared/src/schemas/patient.ts`; export inferred types via `z.infer` — no hand-written interfaces, no `any`
+- [x] T016 [P] [US2] Attachment Zod schemas (`presignRequestSchema` with a MIME allowlist + max `sizeBytes`, `presignResponseSchema`, `attachmentResponseSchema`) in `packages/shared/src/schemas/attachment.ts`
 
 ### Data layer — `packages/db` (Principle VI)
 
-- [ ] T017 [US2] Add the `Patient` and `Attachment` models to `packages/db/prisma/schema.prisma` — `Patient` carries `clinicId`, `deletedAt` (soft delete), and indexes `[clinicId, fullName]` and `[clinicId, phoneE164]`; `Attachment` relates to `Patient` with `storageKey`, `mimeType`, `sizeBytes`
-- [ ] T018 [US2] Create and apply the Prisma migration via `pnpm --filter @clinic/db prisma migrate dev`, and add `Patient`/`Attachment` to `packages/db/prisma/seed.ts` demo data
-- [ ] T019 [US2] Extend the tenant Prisma extension in `apps/api/src/common/tenant/` so `Patient` and `Attachment` reads/writes are auto-scoped to `clinicId` and soft-deleted patients are excluded by default
+- [x] T017 [US2] Add the `Patient` and `Attachment` models to `packages/db/prisma/schema.prisma` — `Patient` carries `clinicId`, `deletedAt` (soft delete), and indexes `[clinicId, fullName]` and `[clinicId, phoneE164]`; `Attachment` relates to `Patient` with `storageKey`, `mimeType`, `sizeBytes`
+- [x] T018 [US2] Create and apply the Prisma migration via `pnpm --filter @clinic/db prisma migrate dev`, and add `Patient`/`Attachment` to `packages/db/prisma/seed.ts` demo data
+- [x] T019 [US2] Extend the tenant Prisma extension in `apps/api/src/common/tenant/` so `Patient` and `Attachment` reads/writes are auto-scoped to `clinicId` and soft-deleted patients are excluded by default
 
 ### API — `apps/api/src/patients` (Principles II, III, VI)
 
-- [ ] T020 [US2] `StorageService` in `apps/api/src/common/storage/storage.service.ts` — presigned-PUT URL generation against the S3-compatible store; MIME-allowlist and size-cap guard helpers
-- [ ] T021 [US2] `PatientService` in `apps/api/src/patients/patient.service.ts` — list (paginated, case-insensitive name + phone search), get-by-id, create, update, soft-delete; reads `clinicId` from `TenantContext`; calls `normalizeE164` from `packages/utils` (no inline phone logic)
-- [ ] T022 [P] [US2] Patient + attachment DTOs via `createZodDto` from the `packages/shared` schemas in `apps/api/src/patients/dto/`
-- [ ] T023 [US2] `PatientController` in `apps/api/src/patients/patient.controller.ts` — implements the routes in `contracts/patients.md` (`GET/POST/PATCH/DELETE /patients`, `GET /patients/:id`); routing, DTO binding, and Swagger decorators ONLY — all logic delegated to `PatientService`
-- [ ] T024 [US2] Attachment endpoints in the controller/service — `POST /patients/:id/attachments/presign` and `GET /patients/:id/attachments`, validated against the T016 schemas
-- [ ] T025 [US2] `PatientModule` in `apps/api/src/patients/patient.module.ts`; register it in `apps/api/src/app.module.ts`
+- [x] T020 [US2] `StorageService` in `apps/api/src/common/storage/storage.service.ts` — presigned-PUT URL generation against the S3-compatible store; MIME-allowlist and size-cap guard helpers
+- [x] T021 [US2] `PatientService` in `apps/api/src/patients/patient.service.ts` — list (paginated, case-insensitive name + phone search), get-by-id, create, update, soft-delete; reads `clinicId` from `TenantContext`; calls `normalizeE164` from `packages/utils` (no inline phone logic)
+- [x] T022 [P] [US2] Patient + attachment DTOs via `createZodDto` from the `packages/shared` schemas in `apps/api/src/patients/dto/`
+- [x] T023 [US2] `PatientController` in `apps/api/src/patients/patient.controller.ts` — implements the routes in `contracts/patients.md` (`GET/POST/PATCH/DELETE /patients`, `GET /patients/:id`); routing, DTO binding, and Swagger decorators ONLY — all logic delegated to `PatientService`
+- [x] T024 [US2] Attachment endpoints in the controller/service — `POST /patients/:id/attachments/presign` and `GET /patients/:id/attachments`, validated against the T016 schemas
+- [x] T025 [US2] `PatientModule` in `apps/api/src/patients/patient.module.ts`; register it in `apps/api/src/app.module.ts`
 
 ### Frontend — `apps/web` (Principle VII)
 
-- [ ] T026 [US2] React Query patient hooks (list/search, get-by-id, create, update, soft-delete, attachment presign) in `apps/web/src/features/patients/api/usePatients.ts` — server state via React Query, NO `useEffect` data fetching
-- [ ] T027 [P] [US2] `PatientTable` component + co-located `PatientTable.module.css` in `apps/web/src/features/patients/components/PatientTable/` — one component per file
-- [ ] T028 [P] [US2] `PatientSearch` client component (`"use client"` — input state) + `PatientSearch.module.css` in `apps/web/src/features/patients/components/PatientSearch/`
-- [ ] T029 [P] [US2] `PatientForm` client component (React Hook Form + Zod resolver importing the `packages/shared` schema) + `PatientForm.module.css` in `apps/web/src/features/patients/components/PatientForm/`
-- [ ] T030 [P] [US2] `PatientProfile` component (personal details + appointment-history placeholder slot) + `PatientProfile.module.css` in `apps/web/src/features/patients/components/PatientProfile/`
-- [ ] T031 [P] [US2] `AttachmentUploader` client component (presigned-PUT upload) + `AttachmentUploader.module.css` in `apps/web/src/features/patients/components/AttachmentUploader/`
-- [ ] T032 [US2] `/dashboard/patients` route — Server Component shell composing `PatientTable` + `PatientSearch` in `apps/web/src/app/(dashboard)/patients/page.tsx`
-- [ ] T033 [US2] `/dashboard/patients/[id]` route — Server Component composing `PatientProfile`, `PatientForm`, and `AttachmentUploader` in `apps/web/src/app/(dashboard)/patients/[id]/page.tsx`
-- [ ] T034 [P] [US2] Audit all M3 components: confirm every color/spacing/radius value references a `var(--…)` token from `apps/web/src/styles/tokens.css` — no hard-coded hex or px, no inline `style` literals, no CSS-in-JS imports
+- [x] T026 [US2] React Query patient hooks (list/search, get-by-id, create, update, soft-delete, attachment presign) in `apps/web/src/features/patients/api/usePatients.ts` — server state via React Query, NO `useEffect` data fetching
+- [x] T027 [P] [US2] `PatientTable` component + co-located `PatientTable.module.css` in `apps/web/src/features/patients/components/PatientTable/` — one component per file
+- [x] T028 [P] [US2] `PatientSearch` client component (`"use client"` — input state) + `PatientSearch.module.css` in `apps/web/src/features/patients/components/PatientSearch/`
+- [x] T029 [P] [US2] `PatientForm` client component (React Hook Form + Zod resolver importing the `packages/shared` schema) + `PatientForm.module.css` in `apps/web/src/features/patients/components/PatientForm/`
+- [x] T030 [P] [US2] `PatientProfile` component (personal details + appointment-history placeholder slot) + `PatientProfile.module.css` in `apps/web/src/features/patients/components/PatientProfile/`
+- [x] T031 [P] [US2] `AttachmentUploader` client component (presigned-PUT upload) + `AttachmentUploader.module.css` in `apps/web/src/features/patients/components/AttachmentUploader/`
+- [x] T032 [US2] `/dashboard/patients` route — Server Component shell composing `PatientTable` + `PatientSearch` in `apps/web/src/app/(dashboard)/patients/page.tsx`
+- [x] T033 [US2] `/dashboard/patients/[id]` route — Server Component composing `PatientProfile`, `PatientForm`, and `AttachmentUploader` in `apps/web/src/app/(dashboard)/patients/[id]/page.tsx`
+- [x] T034 [P] [US2] Audit all M3 components: confirm every color/spacing/radius value references a `var(--…)` token from `apps/web/src/styles/tokens.css` — no hard-coded hex or px, no inline `style` literals, no CSS-in-JS imports
 
 ### Verification (Principle V — milestone Definition of Done)
 
-- [ ] T035 [US2] Run `pnpm turbo run typecheck` — zero errors; confirm no `any` and no type casts were introduced
-- [ ] T036 [US2] Run `pnpm --filter api test:e2e` — `patients.e2e-spec.ts` green; `apps/api` controllers/services coverage ≥ 75%
-- [ ] T037 [US2] Run `pnpm turbo run test` — `normalizeE164` unit tests green; `packages/utils` coverage ≥ 80%
-- [ ] T038 [US2] Run `pnpm --filter web test:e2e` — `patients-crud.cy.ts` green
+- [x] T035 [US2] Run `pnpm turbo run typecheck` — zero errors; confirm no `any` and no type casts were introduced
+- [x] T036 [US2] Run `pnpm --filter api test:e2e` — `patients.e2e-spec.ts` green; `apps/api` controllers/services coverage ≥ 75%
+- [x] T037 [US2] Run `pnpm turbo run test` — `normalizeE164` unit tests green; `packages/utils` coverage ≥ 80%
+- [x] T038 [US2] Run `pnpm --filter web test:e2e` — `patients-crud.cy.ts` green
 
 **Checkpoint**: User Story 2 (Patient Mini-CRM) is independently functional and fully
 tested. The patient directory, profiles, and attachments work end to end.

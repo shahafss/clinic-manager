@@ -9,6 +9,8 @@ export class TestUtilitiesService {
   async resetAndSeed(): Promise<void> {
     // Truncate in dependency order (children before parents)
     await this.prisma.$transaction([
+      this.prisma.attachment.deleteMany(),
+      this.prisma.patient.deleteMany(),
       this.prisma.refreshToken.deleteMany(),
       this.prisma.user.deleteMany(),
       this.prisma.clinic.deleteMany(),

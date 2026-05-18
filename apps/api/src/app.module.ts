@@ -10,8 +10,10 @@ import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
 import { RolesGuard } from './auth/guards/roles.guard';
 import { TenantInterceptor } from './common/tenant/tenant.interceptor';
 import { TenantModule } from './common/tenant/tenant.module';
+import { validateEnv } from './config/env.validation';
 import { DatabaseModule } from './database/database.module';
 import { HealthModule } from './health/health.module';
+import { PatientModule } from './patients/patient.module';
 import { TestUtilitiesModule } from './test-utilities/test-utilities.module';
 
 @Module({
@@ -21,6 +23,7 @@ import { TestUtilitiesModule } from './test-utilities/test-utilities.module';
       // CWD is apps/api/ when started by nest CLI or turbo dev.
       // Try local .env first, then fall back to the monorepo root .env.
       envFilePath: [join(process.cwd(), '.env'), join(process.cwd(), '../../.env')],
+      validate: validateEnv,
     }),
     LoggerModule.forRoot({
       pinoHttp: {
@@ -34,6 +37,7 @@ import { TestUtilitiesModule } from './test-utilities/test-utilities.module';
     TenantModule,
     AuthModule,
     HealthModule,
+    PatientModule,
     ...(process.env.NODE_ENV === 'test' ? [TestUtilitiesModule] : []),
   ],
   providers: [
