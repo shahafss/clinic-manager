@@ -2,8 +2,10 @@
   "extends": "@clinic/config/tsconfig/lib",
   "compilerOptions": {
     "outDir": "dist",
-    "rootDir": "src"
+    "rootDir": "src",
+    "noEmit": true,
+    "types": ["jest", "node"]
   },
   "include": ["src/**/*"],
-  "exclude": ["**/*.test.ts", "dist"]
+  "exclude": ["dist"]
 }

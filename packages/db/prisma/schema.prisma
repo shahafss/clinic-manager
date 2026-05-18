@@ -26,12 +26,14 @@ datasource db {
 // ───────── Tenancy ─────────
 
 model Clinic {
-  id        String   @id @default(cuid())
-  name      String
-  timezone  String   @default("Asia/Jerusalem")
-  locale    String   @default("he-IL")
-  createdAt DateTime @default(now())
-  users     User[]
+  id          String       @id @default(cuid())
+  name        String
+  timezone    String       @default("Asia/Jerusalem")
+  locale      String       @default("he-IL")
+  createdAt   DateTime     @default(now())
+  users       User[]
+  patients    Patient[]
+  attachments Attachment[]
 }
 
 model User {
@@ -67,4 +69,40 @@ model RefreshToken {
 
   @@index([familyId])
   @@index([userId])
+}
+
+// ───────── Patient mini-CRM (M3) ─────────
+
+model Patient {
+  id            String       @id @default(cuid())
+  clinicId      String
+  clinic        Clinic       @relation(fields: [clinicId], references: [id])
+  fullName      String
+  phoneE164     String
+  email         String?
+  mainComplaint String?
+  notes         String?
+  deletedAt     DateTime?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  attachments   Attachment[]
+
+  @@index([clinicId, fullName])
+  @@index([clinicId, phoneE164])
+}
+
+model Attachment {
+  id         String   @id @default(cuid())
+  clinicId   String
+  clinic     Clinic   @relation(fields: [clinicId], references: [id])
+  patientId  String
+  patient    Patient  @relation(fields: [patientId], references: [id])
+  fileName   String
+  storageKey String
+  mimeType   String
+  sizeBytes  Int
+  uploadedAt DateTime @default(now())
+
+  @@index([clinicId, patientId])
+  @@index([patientId])
 }
