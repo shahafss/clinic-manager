@@ -1,3 +1,5 @@
+<!-- SPECKIT START -->
+
 # ClinicManager SaaS - AI Developer Instructions
 
 ## 1. AI Behavior & Tone
@@ -19,9 +21,11 @@
 ## 3. Strict Coding Standards & Architecture (CRITICAL)
 
 - **SOLID Principles:** Strictly adhere to SOLID principles across the entire codebase. Ensure Single Responsibility (especially for services and utils) and Dependency Inversion.
+- **Keep it Simple:** Avoid premature or unnecessary abstractions and wrapper functions. Do not over-engineer solutions; keep the code straightforward and readable.
 - **Separation of Concerns:** NEVER write utility functions, formatting logic, or date math inline within React components or NestJS controllers/services. Extract pure logic into dedicated functions inside `packages/utils/`.
 - **Variables:** Use `const` by default. Avoid using `let` unless mutability is strictly and absolutely required.
 - **Next.js (React):** \* Use Server Components by default. Use `"use client"` only when React State, hooks, or DOM events are strictly required.
+  - **One Component Per File:** Strictly define only ONE React component per `.tsx` file. Do not declare multiple components in the same file.
   - Co-locate CSS modules (`[Name].module.css`) and tests (`[Name].cy.ts` or `[Name].test.tsx`) with the component file.
 - **NestJS:** \* Controllers must only handle routing and DTO binding. All business logic goes into Services.
   - Services must use the request-scoped `TenantContext` to ensure multi-tenancy isolation (`clinicId`).
@@ -49,3 +53,8 @@ Use these commands when executing shell tasks:
 - Run TS typecheck: `pnpm turbo run typecheck`
 - Run API E2E tests: `pnpm --filter api test:e2e`
 - Run Frontend tests: `pnpm --filter web test:e2e`
+
+For additional context about technologies to be used, project structure,
+shell commands, and other important information, read the current plan
+
+<!-- SPECKIT END -->

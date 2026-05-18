@@ -154,7 +154,7 @@ green CI + 1 review; squash-merge.
 
 Each milestone is a shippable vertical slice. Estimates assume one full-time engineer.
 
-### M0 — Bootstrap (≈1 week)
+### [x] M0 — Bootstrap (COMPLETED)
 
 Scaffolding above, plus **install and wire the full testing stack** so every
 later milestone can land its tests with zero setup friction:
@@ -175,7 +175,7 @@ later milestone can land its tests with zero setup friction:
 hello-world endpoint round-trip + a homepage-loads Cypress spec; CI runs
 all three jobs.
 
-### M1 — Auth, Tenancy, User & Clinic (≈1.5 weeks)
+### [x] M1 — Auth, Tenancy, User & Clinic (COMPLETED)
 
 - Prisma models: `Clinic`, `User`, `RefreshToken`.
 - NestJS `AuthModule`: email + password (bcrypt, cost 12), JWT access (15 min) +
