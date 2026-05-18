@@ -55,6 +55,7 @@ Use these commands when executing shell tasks:
 - Run Frontend tests: `pnpm --filter web test:e2e`
 
 For additional context about technologies to be used, project structure,
-shell commands, and other important information, read the current plan
+shell commands, and other important information, read the implementation plan at
+specs/001-clinic-management-platform/plan.md
 
 <!-- SPECKIT END -->
