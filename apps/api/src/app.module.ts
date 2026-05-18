@@ -15,6 +15,7 @@ import { DatabaseModule } from './database/database.module';
 import { HealthModule } from './health/health.module';
 import { PatientModule } from './patients/patient.module';
 import { TestUtilitiesModule } from './test-utilities/test-utilities.module';
+import { TreatmentTypeModule } from './treatment-types/treatment-type.module';
 
 @Module({
   imports: [
@@ -38,6 +39,7 @@ import { TestUtilitiesModule } from './test-utilities/test-utilities.module';
     AuthModule,
     HealthModule,
     PatientModule,
+    TreatmentTypeModule,
     ...(process.env.NODE_ENV === 'test' ? [TestUtilitiesModule] : []),
   ],
   providers: [

@@ -8,7 +8,7 @@ import { TenantContext } from './tenant.context';
 export const TENANT_PRISMA = 'TENANT_PRISMA';
 
 /** Models that carry a `clinicId` and must be auto-scoped to the caller's clinic. */
-const TENANT_MODELS = new Set(['Patient', 'Attachment']);
+const TENANT_MODELS = new Set(['Patient', 'Attachment', 'TreatmentType']);
 
 /** Tenant models that additionally use `deletedAt` for soft deletion. */
 const SOFT_DELETE_MODELS = new Set(['Patient']);

@@ -54,6 +54,7 @@ async function bootWithLocalDb(): Promise<BootedTestDb> {
   await prisma.$transaction([
     prisma.attachment.deleteMany(),
     prisma.patient.deleteMany(),
+    prisma.treatmentType.deleteMany(),
     prisma.refreshToken.deleteMany(),
     prisma.user.deleteMany(),
     prisma.clinic.deleteMany(),
@@ -80,7 +81,12 @@ export async function bootTestDatabase(): Promise<BootedTestDb> {
     return await bootWithContainer();
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : String(err);
-    if (msg.includes('container runtime') || msg.includes('Docker')) {
+    if (
+      msg.includes('container runtime') ||
+      msg.includes('Docker') ||
+      msg.includes('Reaper') ||
+      msg.includes('port 8080')
+    ) {
       console.warn('[test] Docker unavailable — falling back to local Postgres');
       return bootWithLocalDb();
     }
