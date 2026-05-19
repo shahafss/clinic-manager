@@ -28,10 +28,20 @@ const EMPTY_FORM: PatientFormValues = {
 interface PatientFormProps {
   mode: 'create' | 'edit';
   patientId?: string;
+  onCreated?: (patient: schemas.PatientResponse) => void;
+  onCancel?: () => void;
+  /** Removes the standalone card styling (border/shadow/padding) when embedded inside a modal. */
+  compact?: boolean;
 }
 
 /** Create / edit form for a patient — validated by the shared Zod contract. */
-export function PatientForm({ mode, patientId }: PatientFormProps): JSX.Element {
+export function PatientForm({
+  mode,
+  patientId,
+  onCreated,
+  onCancel,
+  compact = false,
+}: PatientFormProps): JSX.Element {
   const router = useRouter();
   const [globalError, setGlobalError] = useState<string | null>(null);
 
@@ -67,8 +77,12 @@ export function PatientForm({ mode, patientId }: PatientFormProps): JSX.Element 
     setGlobalError(null);
     try {
       if (mode === 'create') {
-        await createPatient.mutateAsync(values);
-        router.push('/dashboard/patients');
+        const patient = await createPatient.mutateAsync(values);
+        if (onCreated) {
+          onCreated(patient);
+        } else {
+          router.push('/dashboard/patients');
+        }
       } else {
         await updatePatient.mutateAsync(values);
         router.push(`/dashboard/patients/${patientId ?? ''}`);
@@ -79,7 +93,11 @@ export function PatientForm({ mode, patientId }: PatientFormProps): JSX.Element 
   }
 
   return (
-    <form className={styles.form} onSubmit={handleSubmit(onSubmit)} noValidate>
+    <form
+      className={clsx(styles.form, compact && styles.formCompact)}
+      onSubmit={handleSubmit(onSubmit)}
+      noValidate
+    >
       <h2 className={styles.heading}>{mode === 'create' ? 'New patient' : 'Edit patient'}</h2>
       {globalError && <p className={styles.globalError}>{globalError}</p>}
 
@@ -148,14 +166,21 @@ export function PatientForm({ mode, patientId }: PatientFormProps): JSX.Element 
         {errors.notes && <span className={styles.error}>{errors.notes.message}</span>}
       </div>
 
-      <button
-        type="submit"
-        className={styles.submit}
-        disabled={isSubmitting}
-        data-cy="patient-form-submit"
-      >
-        {isSubmitting ? 'Saving…' : 'Save patient'}
-      </button>
+      <div className={styles.actions}>
+        {onCancel && (
+          <button type="button" className={styles.cancel} onClick={onCancel}>
+            Cancel
+          </button>
+        )}
+        <button
+          type="submit"
+          className={styles.submit}
+          disabled={isSubmitting}
+          data-cy="patient-form-submit"
+        >
+          {isSubmitting ? 'Saving…' : 'Save patient'}
+        </button>
+      </div>
     </form>
   );
 }

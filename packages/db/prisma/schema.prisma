@@ -31,10 +31,12 @@ model Clinic {
   timezone       String          @default("Asia/Jerusalem")
   locale         String          @default("he-IL")
   createdAt      DateTime        @default(now())
-  users          User[]
-  patients       Patient[]
-  attachments    Attachment[]
-  treatmentTypes TreatmentType[]
+  users           User[]
+  patients        Patient[]
+  attachments     Attachment[]
+  treatmentTypes  TreatmentType[]
+  appointments    Appointment[]
+  recurrenceRules RecurrenceRule[]
 }
 
 model User {
@@ -46,6 +48,7 @@ model User {
   clinicId            String
   clinic              Clinic         @relation(fields: [clinicId], references: [id])
   refreshTokens       RefreshToken[]
+  appointments        Appointment[]
   failedLoginAttempts Int            @default(0)
   lockedAt            DateTime?
   createdAt           DateTime       @default(now())
@@ -87,6 +90,7 @@ model Patient {
   createdAt     DateTime     @default(now())
   updatedAt     DateTime     @updatedAt
   attachments   Attachment[]
+  appointments  Appointment[]
 
   @@index([clinicId, fullName])
   @@index([clinicId, phoneE164])
@@ -111,17 +115,63 @@ model Attachment {
 // ───────── Treatment Types (M4) ─────────
 
 model TreatmentType {
-  id                 String   @id @default(cuid())
+  id                 String        @id @default(cuid())
   clinicId           String
-  clinic             Clinic   @relation(fields: [clinicId], references: [id])
+  clinic             Clinic        @relation(fields: [clinicId], references: [id])
   name               String
   defaultDurationMin Int
   colorHex           String
   defaultPriceCents  Int?
-  isActive           Boolean  @default(true)
-  createdAt          DateTime @default(now())
-  updatedAt          DateTime @updatedAt
+  isActive           Boolean       @default(true)
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+  appointments       Appointment[]
 
   @@unique([clinicId, name])
   @@index([clinicId, isActive])
+}
+
+// ───────── Appointments (M5) ─────────
+
+enum AppointmentStatus {
+  SCHEDULED
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+model RecurrenceRule {
+  id           String        @id @default(cuid())
+  clinicId     String
+  clinic       Clinic        @relation(fields: [clinicId], references: [id])
+  rrule        String
+  startsAt     DateTime
+  endsAt       DateTime?
+  appointments Appointment[]
+}
+
+model Appointment {
+  id               String            @id @default(cuid())
+  clinicId         String
+  clinic           Clinic            @relation(fields: [clinicId], references: [id])
+  practitionerId   String
+  practitioner     User              @relation(fields: [practitionerId], references: [id])
+  patientId        String
+  patient          Patient           @relation(fields: [patientId], references: [id])
+  treatmentTypeId  String
+  treatmentType    TreatmentType     @relation(fields: [treatmentTypeId], references: [id])
+  startsAt         DateTime
+  endsAt           DateTime
+  status           AppointmentStatus @default(SCHEDULED)
+  notes            String?
+  recurrenceRuleId String?
+  recurrenceRule   RecurrenceRule?   @relation(fields: [recurrenceRuleId], references: [id])
+  deletedAt        DateTime?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  @@index([clinicId, startsAt])
+  @@index([practitionerId, startsAt])
+  @@index([patientId, startsAt])
 }

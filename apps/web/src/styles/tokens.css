@@ -77,6 +77,13 @@
   --color-input-height: 2.5rem;
   --color-input-width: 3rem;
 
+  /* ─── Appointment Modal (M5) ─── */
+  --modal-backdrop: rgb(0 0 0 / 0.45);
+  --modal-surface-radius: var(--radius-lg);
+  --modal-surface-shadow: 0 8px 32px rgb(0 0 0 / 0.18);
+  --modal-max-width: 36rem;
+  --modal-padding: var(--space-6);
+
   /* ─── Calendar (M4) ─── */
   --calendar-slot-height: 3rem;
   --calendar-header-height: 2.5rem;

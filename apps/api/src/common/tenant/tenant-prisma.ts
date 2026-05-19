@@ -8,10 +8,16 @@ import { TenantContext } from './tenant.context';
 export const TENANT_PRISMA = 'TENANT_PRISMA';
 
 /** Models that carry a `clinicId` and must be auto-scoped to the caller's clinic. */
-const TENANT_MODELS = new Set(['Patient', 'Attachment', 'TreatmentType']);
+const TENANT_MODELS = new Set([
+  'Patient',
+  'Attachment',
+  'TreatmentType',
+  'Appointment',
+  'RecurrenceRule',
+]);
 
 /** Tenant models that additionally use `deletedAt` for soft deletion. */
-const SOFT_DELETE_MODELS = new Set(['Patient']);
+const SOFT_DELETE_MODELS = new Set(['Patient', 'Appointment']);
 
 /** Read operations whose `where` clause should exclude soft-deleted rows. */
 const READ_OPERATIONS = new Set([

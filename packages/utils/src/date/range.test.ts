@@ -1,4 +1,10 @@
-import { addMinutes, durationMinutes, overlaps, rangeFromStartAndDuration } from './range';
+import {
+  addMinutes,
+  durationMinutes,
+  minutesBetween,
+  overlaps,
+  rangeFromStartAndDuration,
+} from './range';
 
 describe('addMinutes', () => {
   it('adds positive minutes', () => {
@@ -71,5 +77,15 @@ describe('rangeFromStartAndDuration', () => {
   it('builds an endsAt from start + duration', () => {
     const result = rangeFromStartAndDuration(new Date('2026-01-01T10:00:00Z'), 60);
     expect(result.endsAt).toEqual(new Date('2026-01-01T11:00:00Z'));
+  });
+});
+
+describe('minutesBetween', () => {
+  it('returns whole minutes between two ISO instants', () => {
+    expect(minutesBetween('2026-01-01T10:00:00Z', '2026-01-01T11:30:00Z')).toBe(90);
+  });
+
+  it('is negative when the end precedes the start', () => {
+    expect(minutesBetween('2026-01-01T10:00:00Z', '2026-01-01T09:45:00Z')).toBe(-15);
   });
 });
