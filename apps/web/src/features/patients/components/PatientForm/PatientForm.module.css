@@ -90,6 +90,37 @@
   cursor: not-allowed;
 }
 
+/* Override card chrome when PatientForm is embedded inside another surface (e.g., AppointmentModal) */
+.formCompact {
+  max-width: none;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-3);
+  justify-content: flex-end;
+}
+
+.cancel {
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--font-size-base);
+  color: var(--color-text);
+  background: none;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: background-color var(--motion-fast) ease;
+}
+
+.cancel:hover {
+  background: var(--color-surface-hover);
+}
+
 .state {
   padding: var(--space-6);
   color: var(--color-text-muted);

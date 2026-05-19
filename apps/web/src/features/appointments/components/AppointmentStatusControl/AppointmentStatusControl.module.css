@@ -1,0 +1,47 @@
+.wrapper {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--space-4);
+}
+
+.label {
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.statusBtn {
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--font-size-sm);
+  color: var(--color-primary-600);
+  background: none;
+  border: 1px solid var(--color-primary-500);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: background-color var(--motion-fast) ease;
+}
+
+.statusBtn:hover:not(:disabled) {
+  background: var(--color-surface-hover);
+}
+
+/* The current status — filled and non-interactive, marking the selected state. */
+.statusBtnActive {
+  color: var(--color-button-fg);
+  background: var(--color-primary-500);
+  border-color: var(--color-primary-500);
+  font-weight: 600;
+  cursor: default;
+}

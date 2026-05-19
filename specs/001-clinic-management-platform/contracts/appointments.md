@@ -1,6 +1,6 @@
 # Contract: AppointmentModule (M5 — planned)
 
-Appointment CRUD, recurrence, drag-and-drop rescheduling, and the status state machine.
+Appointment CRUD, recurrence, drag-and-drop rescheduling, and free-form status changes.
 All endpoints authenticated and clinic-scoped. Covers FR-008–FR-013, FR-016.
 
 ## Endpoints
@@ -34,35 +34,35 @@ Create a one-off or recurring appointment.
 Update an appointment — used by drag-and-drop reschedule and resize.
 
 - Request: any of `{ startsAt, durationMin, treatmentTypeId, notes, status }`.
-- Query: `scope` = `occurrence` (default) or `series` for recurring appointments.
-- Response `200`: updated `Appointment`(s).
-- Errors: `409` double-booking on the new slot, or an illegal status transition.
+- Response `200`: the updated `Appointment`. A materialized recurring occurrence is an
+  independent row — editing it does not affect its rule or sibling occurrences.
+- Errors: `409` double-booking on the new slot.
 
 ### POST /appointments/:id/status
 
-Apply a status transition explicitly.
+Set the appointment status.
 
 - Request: `{ status }` — one of the `AppointmentStatus` values.
 - Response `200`: updated `Appointment`.
-- Errors: `409` if the transition is illegal per the status reducer.
 
 ### DELETE /appointments/:id
 
-Cancel an appointment (status → `CANCELLED`).
+Soft-delete an appointment (stamps `deletedAt`); it is then excluded from all
+tenant reads.
 
-- Query: `scope` = `occurrence` (default) or `series`.
-- Response `200`.
+- Response `200`: the soft-deleted `Appointment`.
+- Errors: `404` cross-tenant/absent/already-deleted.
 
-## Status transitions
+## Status
 
-`SCHEDULED → CONFIRMED → COMPLETED`, with `CANCELLED` and `NO_SHOW` as terminal
-alternatives. Enforced by the pure reducer in
-`packages/utils/appointment/statusTransitions.ts`; illegal transitions return `409`.
+`AppointmentStatus` is one of `SCHEDULED`, `CONFIRMED`, `COMPLETED`, `CANCELLED`,
+`NO_SHOW`. There is no state machine — any status may be set at any time, giving
+practitioners full flexibility.
 
 ## Edge cases covered by E2E
 
 - Tenant isolation: clinic A cannot read or modify clinic B's appointments.
 - Double-booking rejection on create and on reschedule.
 - Recurrence creation returns the rule plus the first N materialized occurrences.
-- Rescheduling a single occurrence vs the whole series (`scope`).
-- Illegal status transitions return `409`.
+- Any status transition is permitted (no state machine).
+- A soft-deleted appointment is excluded from subsequent reads.

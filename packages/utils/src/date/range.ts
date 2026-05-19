@@ -18,3 +18,8 @@ export function addMinutes(date: Date, minutes: number): Date {
 export function rangeFromStartAndDuration(startsAt: Date, durationMin: number): TimeRange {
   return { startsAt, endsAt: addMinutes(startsAt, durationMin) };
 }
+
+/** Whole minutes between two ISO-8601 instants (`endIso − startIso`). */
+export function minutesBetween(startIso: string, endIso: string): number {
+  return durationMinutes({ startsAt: new Date(startIso), endsAt: new Date(endIso) });
+}

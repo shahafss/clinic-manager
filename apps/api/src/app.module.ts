@@ -5,6 +5,7 @@ import { ConfigModule } from '@nestjs/config';
 import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { LoggerModule } from 'nestjs-pino';
 
+import { AppointmentModule } from './appointments/appointment.module';
 import { AuthModule } from './auth/auth.module';
 import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
 import { RolesGuard } from './auth/guards/roles.guard';
@@ -40,6 +41,7 @@ import { TreatmentTypeModule } from './treatment-types/treatment-type.module';
     HealthModule,
     PatientModule,
     TreatmentTypeModule,
+    AppointmentModule,
     ...(process.env.NODE_ENV === 'test' ? [TestUtilitiesModule] : []),
   ],
   providers: [

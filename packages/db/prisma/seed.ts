@@ -89,8 +89,59 @@ async function main(): Promise<void> {
     },
   });
 
+  const user = await prisma.user.findFirstOrThrow({ where: { clinicId: clinic.id } });
+  const generalTt = await prisma.treatmentType.findFirstOrThrow({
+    where: { clinicId: clinic.id, name: 'General consultation' },
+  });
+  const cosmeticTt = await prisma.treatmentType.findFirstOrThrow({
+    where: { clinicId: clinic.id, name: 'Cosmetic' },
+  });
+
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  tomorrow.setUTCHours(9, 0, 0, 0);
+
+  await prisma.appointment.create({
+    data: {
+      clinicId: clinic.id,
+      practitionerId: user.id,
+      patientId: alice.id,
+      treatmentTypeId: generalTt.id,
+      startsAt: tomorrow,
+      endsAt: new Date(tomorrow.getTime() + 60 * 60_000),
+      status: 'SCHEDULED',
+      notes: 'Initial consultation',
+    },
+  });
+
+  const nextWeek = new Date(tomorrow);
+  nextWeek.setDate(nextWeek.getDate() + 7);
+
+  const recurrenceRule = await prisma.recurrenceRule.create({
+    data: {
+      clinicId: clinic.id,
+      rrule: 'RRULE:FREQ=WEEKLY;COUNT=4',
+      startsAt: nextWeek,
+    },
+  });
+
+  await prisma.appointment.create({
+    data: {
+      clinicId: clinic.id,
+      practitionerId: user.id,
+      patientId: alice.id,
+      treatmentTypeId: cosmeticTt.id,
+      startsAt: nextWeek,
+      endsAt: new Date(nextWeek.getTime() + 45 * 60_000),
+      status: 'CONFIRMED',
+      recurrenceRuleId: recurrenceRule.id,
+    },
+  });
+
   // eslint-disable-next-line no-console
-  console.warn(`[seed] created clinic "${clinic.name}" with 3 patients (demo@clinic.test).`);
+  console.warn(
+    `[seed] created clinic "${clinic.name}" with 3 patients and 2 appointments (demo@clinic.test).`,
+  );
 }
 
 main()
