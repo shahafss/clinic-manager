@@ -34,13 +34,11 @@ export default function LoginPage(): JSX.Element {
         method: 'POST',
         body: JSON.stringify(values),
       });
-      // Invalidate the user query so useCurrentUser refetches the new session
-      // immediately, flipping SiteHeader from "Sign in" to Avatar without a
-      // hard refresh. router.refresh() busts the App Router layout cache for
-      // the same reason we call it on sign-out.
+      // Invalidate the cached user query so useCurrentUser refetches the new
+      // session immediately — SiteHeader (a Client Component driven by React
+      // Query) flips from "Sign in" to the avatar with no server round-trip.
       await queryClient.invalidateQueries({ queryKey: ['auth', 'me'] });
       router.push('/dashboard');
-      router.refresh();
     } catch (err) {
       if (err instanceof ApiError) {
         const msg =

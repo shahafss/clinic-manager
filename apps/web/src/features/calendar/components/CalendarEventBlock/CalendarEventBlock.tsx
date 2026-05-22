@@ -1,3 +1,5 @@
+'use client';
+
 import type { EventContentArg } from '@fullcalendar/core';
 
 import styles from './CalendarEventBlock.module.css';

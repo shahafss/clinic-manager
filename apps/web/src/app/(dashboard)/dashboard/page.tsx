@@ -1,3 +1,5 @@
+'use client';
+
 export default function DashboardPage(): JSX.Element {
   return (
     <main>

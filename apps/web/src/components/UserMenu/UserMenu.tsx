@@ -38,9 +38,6 @@ export function UserMenu({ email }: UserMenuProps): JSX.Element {
     queryClient.setQueryData(['auth', 'me'], null);
     queryClient.clear();
     router.push('/');
-    // Bust the App Router client-side layout cache so the layout re-fetches
-    // and the SiteHeader in the root layout re-renders on the new route.
-    router.refresh();
   }, [close, queryClient, router]);
 
   useEffect(() => {
