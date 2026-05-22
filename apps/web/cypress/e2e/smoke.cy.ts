@@ -1,11 +1,10 @@
 /// <reference types="cypress" />
 
-describe('M0 smoke — marketing homepage renders', () => {
-  it('shows the hero, title, and CTAs', () => {
+describe('M0/M2 smoke — marketing homepage renders', () => {
+  it('shows the marketing home landmark, site header, and hero', () => {
     cy.visit('/');
     cy.get('[data-testid="marketing-home"]').should('be.visible');
-    cy.contains('h1', /Run your clinic/i).should('be.visible');
-    cy.contains('button', /Start free trial/i).should('be.visible');
-    cy.contains('button', /See pricing/i).should('be.visible');
+    cy.get('[data-testid="site-header"]').should('be.visible');
+    cy.get('[data-testid="hero"]').find('h1').should('be.visible');
   });
 });

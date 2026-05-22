@@ -53,6 +53,19 @@ Use these commands when executing shell tasks:
 - Run TS typecheck: `pnpm turbo run typecheck`
 - Run API E2E tests: `pnpm --filter api test:e2e`
 - Run Frontend tests: `pnpm --filter web test:e2e`
+- **Production build (REQUIRED final gate):** `pnpm turbo run build`
+
+## 7. Definition of Done
+
+A milestone or major task is **not complete** until all three gates pass in order:
+
+1. `pnpm turbo run typecheck` — zero TypeScript errors.
+2. All applicable tests from §5 are green and coverage gates are met.
+3. **`pnpm turbo run build` succeeds with no errors.**
+
+Typecheck and unit tests do not catch Next.js server/client boundary violations
+or Webpack bundling errors (e.g. a client-side barrel import pulling in
+`node:crypto`). The production build is the only gate that catches these.
 
 For additional context about technologies to be used, project structure,
 shell commands, and other important information, read the implementation plan at

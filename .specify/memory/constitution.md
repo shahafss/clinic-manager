@@ -1,6 +1,31 @@
 <!--
 SYNC IMPACT REPORT
 ==================
+Version change: 1.0.0 → 1.1.0
+Bump rationale: MINOR — added a new mandatory final verification gate to the
+  Development Workflow. The production build (`pnpm turbo run build`) is now
+  required before any milestone or major task is declared complete. This was
+  adopted after a build-time failure (UnhandledSchemeError: node:crypto) that
+  passed typecheck and unit tests but was caught only by the Next.js build.
+  Lesson: typechecks and unit tests do not catch Next.js server/client boundary
+  violations or Webpack bundling errors.
+
+Changed sections:
+  - Development Workflow & Build Commands: added `pnpm turbo run build` command
+    and updated the Definition of Done sentence to require the production build.
+
+Templates reviewed for consistency:
+  ✅ .specify/templates/tasks-template.md — no change required; the build gate
+     is captured in the "Definition of Done" wording already present.
+
+Runtime guidance file: CLAUDE.md (project root) — UPDATED in lockstep.
+
+Previous version: 1.0.0 (2026-05-18 — initial ratification).
+-->
+
+<!--
+SYNC IMPACT REPORT
+==================
 Version change: (uninitialized template) → 1.0.0
 Bump rationale: Initial ratification. The constitution is adopted for the first
   time, derived verbatim from the project's CLAUDE.md AI Developer Instructions
@@ -165,9 +190,17 @@ Shell tasks MUST use these commands:
 - Run TypeScript typecheck: `pnpm turbo run typecheck`
 - Run API E2E tests: `pnpm --filter api test:e2e`
 - Run Frontend tests: `pnpm --filter web test:e2e`
+- **Production build (REQUIRED final gate)**: `pnpm turbo run build`
 
-A change is not done until typecheck passes and the test obligations of
-Principle V are satisfied for every utility, endpoint, and user flow it touches.
+A change is not done until:
+
+1. `pnpm turbo run typecheck` reports zero errors.
+2. The test obligations of Principle V are satisfied for every utility, endpoint,
+   and user flow the change touches.
+3. **`pnpm turbo run build` succeeds with no errors.** Typecheck and unit tests
+   do not catch Next.js server/client boundary violations or Webpack bundling
+   errors (e.g. a client-side bundle importing `node:crypto` via a barrel export).
+   The production build is the only gate that catches these.
 
 ## Governance
 
@@ -192,4 +225,4 @@ document, habit, or convenience conflicts with it, this constitution wins.
   unjustified violations block merge. The NON-NEGOTIABLE principles (II, IV, V)
   admit no exceptions.
 
-**Version**: 1.0.0 | **Ratified**: 2026-05-18 | **Last Amended**: 2026-05-18
+**Version**: 1.1.0 | **Ratified**: 2026-05-18 | **Last Amended**: 2026-05-22

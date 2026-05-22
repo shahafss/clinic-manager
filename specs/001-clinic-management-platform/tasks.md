@@ -14,10 +14,10 @@ ships a Supertest E2E spec proving the five required assertions, and every user 
 Cypress spec. Test tasks below are not optional.
 
 **Organization**: Tasks follow the milestone plan in the repository root `plan.md`. M0, M1,
-M3, and M4 are complete. **M2 (Public Marketing Site) is intentionally deferred** at the
-user's request. Work proceeds to **M5 (Appointment Lifecycle & Booking Engine)**, which is
-the fully detailed, immediately executable phase below and which **completes User Story 1**.
-M6–M10 follow as a dependency-ordered roadmap.
+M3, M4, and M5 are complete. **M2 (Homepage & Landing Experience) — previously deferred — is
+now redefined and active**: it is the fully detailed, immediately executable phase below
+(Phase 6, T094–T118), redesigning the public homepage as a sleek pastel landing experience
+and adding a global, auth-aware site header. M6–M10 follow as a dependency-ordered roadmap.
 
 ## Format: `[ID] [P?] [Story] Description`
 
@@ -27,19 +27,19 @@ M6–M10 follow as a dependency-ordered roadmap.
 
 ## Milestone ↔ User Story map
 
-| Milestone                                     | Spec user story                    | Status      |
-| --------------------------------------------- | ---------------------------------- | ----------- |
-| M0 Bootstrap                                  | (infrastructure)                   | ✅ complete |
-| M1 Auth, Tenancy, User & Clinic               | US5 (account access), foundational | ✅ complete |
-| M2 Public Marketing Site                      | US5 (marketing)                    | ⏸ DEFERRED  |
-| M3 Patient Mini-CRM                           | US2                                | ✅ complete |
-| M4 Treatment Types & Calendar Foundation      | US1 (foundation)                   | ✅ complete |
-| **M5 Appointment Lifecycle & Booking Engine** | **US1 (completes)**                | **current** |
-| M6 SOAP Notes & Attachments                   | US2 (clinical notes)               | roadmap     |
-| M7 Notifications: Reminders                   | US3                                | roadmap     |
-| M8 Invoicing Integration                      | US4                                | roadmap     |
-| M9 System Admin Surface                       | US6                                | roadmap     |
-| M10 Hardening & Launch Prep                   | cross-cutting                      | roadmap     |
+| Milestone                                 | Spec user story                    | Status      |
+| ----------------------------------------- | ---------------------------------- | ----------- |
+| M0 Bootstrap                              | (infrastructure)                   | ✅ complete |
+| M1 Auth, Tenancy, User & Clinic           | US5 (account access), foundational | ✅ complete |
+| **M2 Homepage & Landing Experience**      | **US5 (marketing)**                | **current** |
+| M3 Patient Mini-CRM                       | US2                                | ✅ complete |
+| M4 Treatment Types & Calendar Foundation  | US1 (foundation)                   | ✅ complete |
+| M5 Appointment Lifecycle & Booking Engine | US1 (completes)                    | ✅ complete |
+| M6 SOAP Notes & Attachments               | US2 (clinical notes)               | roadmap     |
+| M7 Notifications: Reminders               | US3                                | roadmap     |
+| M8 Invoicing Integration                  | US4                                | roadmap     |
+| M9 System Admin Surface                   | US6                                | roadmap     |
+| M10 Hardening & Launch Prep               | cross-cutting                      | roadmap     |
 
 ---
 
@@ -161,7 +161,7 @@ color-coded blocks at correct local times. M5 builds live appointments on this b
 
 ---
 
-## Phase 5: Milestone 5 — Appointment Lifecycle & Booking Engine (User Story 1, Priority P1) 🎯 COMPLETES US1
+## Phase 5: Milestone 5 — Appointment Lifecycle & Booking Engine (User Story 1, Priority P1) ✅ COMPLETE
 
 **Goal**: Complete User Story 1 by delivering live appointment scheduling on top of the M4
 calendar foundation — the `Appointment` and `RecurrenceRule` data models, full appointment
@@ -271,14 +271,186 @@ the calendar.
 
 ---
 
+## Phase 6: Milestone 2 — Homepage & Landing Experience (User Story 5, Priority P5) 🎯 PUBLIC LANDING & GLOBAL HEADER
+
+**Goal**: Replace the generic SaaS placeholder homepage with a sleek, modern, welcoming
+landing experience tuned to a wellness/health-clinic audience, AND introduce a **global,
+auth-aware `SiteHeader`** rendered across the entire app. Deliver a pastel design-token
+palette; the global sticky header (logo placeholder + navigation + an auth-aware action
+slot); an engaging `Hero`; a feature-highlights section composed of reusable `FeatureCard`s;
+and a `SiteFooter`. The header lives in the **root layout** so it appears on every route
+(marketing, auth, and dashboard). Its action slot is state-aware: an unauthenticated visitor
+sees a **"Sign in"** button linking to `/login`; an authenticated practitioner instead sees
+a circular **`Avatar`** (pastel background + the first letter of their email) that opens a
+**`UserMenu`** popover with placeholder menu items. The generic "Start free trial" and
+"See pricing" buttons are removed. This delivers the marketing-site half of User Story 5 and
+satisfies FR-006 (a public homepage with marketing copy and feature highlights) and FR-007
+(public pages require no authentication; the header degrades gracefully for visitors).
+
+**Scope note**: M2 adds **no new API endpoints and no NestJS code** — the header's auth
+awareness reuses the existing M1 `GET /auth/me` endpoint and the existing `fetchWithAuth`
+client (`apps/web/src/lib/dashboard-api.ts`), so M2 has **no Supertest API E2E layer**. M2
+_does_ introduce one pure-logic module — the avatar derivation in `packages/utils` — which
+ships **Jest unit tests** (Constitution Principle V; `packages/utils` coverage ≥ 80%). The
+UI is covered by **Cypress** specs for the homepage and for the global header in both auth
+states. Pricing / features / contact / legal sub-pages remain out of scope for this
+homepage-focused redefinition and can be added later as additional `(marketing)` routes.
+
+**Auth model (drives the header architecture)**: the access token lives only in client
+memory and the refresh token is an httpOnly cookie — the server cannot reliably know auth
+validity, so **auth state is resolved client-side**. The header therefore renders a client
+component that calls `GET /auth/me` through `fetchWithAuth` via a React Query hook: a
+resolved user ⇒ authenticated (show `Avatar` / `UserMenu`); a `401` ⇒ unauthenticated (show
+"Sign in"). This requires `QueryProvider` to wrap the whole app, not just the dashboard.
+
+**Independent Test**: (1) As an unauthenticated visitor, load `/` and confirm the global
+sticky header shows the logo placeholder, navigation, and a "Sign in" button linking to
+`/login`; the hero, feature grid, and footer render; the old "Start free trial" /
+"See pricing" buttons are absent. (2) Load a non-marketing route (e.g. `/login`) and confirm
+the same global header is present. (3) Log in, reload, and confirm the "Sign in" button is
+replaced by a circular avatar showing the uppercased first letter of the user's email on a
+pastel background; click the avatar and confirm a popover menu with placeholder items opens,
+and closes on Escape and on an outside click.
+
+**Depends on**: M0 (Next.js App Router scaffold, `@clinic/ui`, `QueryProvider`, design
+tokens) and **M1** (the `GET /auth/me` endpoint and the `fetchWithAuth` refresh-aware
+client). **No dependency on M3–M10** — M2 can still ship independently and in any order
+relative to the calendar, CRM, and notification milestones.
+
+### Constitution enforcement (applies to every task in this phase)
+
+- **Principle II — Separation of Concerns**: components hold presentational JSX only.
+  Marketing copy lives in `apps/web/src/features/marketing/content.ts`. The avatar logic —
+  deriving the displayed initial from an email and choosing a deterministic pastel colour —
+  is **pure logic and MUST live in `packages/utils`**, never inline in the `Avatar`
+  component. Server-state fetching goes through a React Query hook, never a `useEffect`.
+- **Principle III — SOLID & Simplicity**: small single-purpose components — `Avatar` is a
+  pure presentational circle, `UserMenu` owns only the popover, `SiteHeader` only composes;
+  no popover/menu library, no speculative theming layer; `const` only, no `let`.
+- **Principle IV — Type Safety**: no `any`, no type casting; every component declares an
+  explicit typed props interface; the avatar colour variant is a string-union type exported
+  from `packages/utils`; the `/auth/me` response is typed via the `@clinic/shared` `auth`
+  user shape; components return `JSX.Element` as in the existing pages.
+- **Principle V — Test-Backed Delivery**: the avatar `packages/utils` Jest spec and the two
+  Cypress specs are written FIRST and confirmed FAILING before implementation; the legacy
+  `smoke.cy.ts` is updated in lockstep so the suite stays green after the redesign.
+- **Principle VII — Component & Styling Discipline (NON-NEGOTIABLE for this UI milestone)**:
+  Server Components by default — `"use client"` ONLY where state/DOM events are strictly
+  required: `SiteHeader` (auth-state query) and `UserMenu` (popover toggle) qualify; `Avatar`,
+  `Logo`, `Hero`, `FeatureCard`, `FeatureGrid`, and `SiteFooter` stay Server Components.
+  Exactly ONE component per `.tsx` file with a co-located `[Name].module.css`; **CSS Modules
+  exclusively** — no Tailwind, no CSS-in-JS, no inline `style` attributes (the avatar's
+  per-user pastel colour is applied via a CSS-Module modifier class chosen from the util's
+  variant, NEVER an inline style); every colour/spacing/radius references a `var(--…)` token
+  in `tokens.css` — raw hex/px in any `*.module.css` is forbidden and stylelint-enforced.
+
+### Story setup
+
+- [x] T094 [US5] Confirm M2 needs no new npm dependencies — the homepage and global header build only on the existing Next.js 14 App Router, React 18, React Query, `@clinic/ui`, and the existing `fetchWithAuth` client; the popover uses no third-party library. Create the `apps/web/src/features/marketing/` folder (marketing components + content); confirm global app-chrome components will live under `apps/web/src/components/`
+
+### Tests for User Story 5 — M2 scope (REQUIRED — Constitution Principle V) ⚠️
+
+> **NOTE: Write these specs FIRST and confirm they FAIL before implementing T099–T113.**
+
+- [x] T095 [P] [US5] Jest unit tests for the avatar derivation util in `packages/utils/src/avatar/avatar.test.ts` — cover `getEmailInitial`: a normal email returns the uppercased first letter, an already-uppercase email is stable, a leading-whitespace or empty email returns the `'?'` fallback, a non-ASCII first character is preserved; cover `pickAvatarColorVariant`: the same email always yields the same variant (determinism), the result is always a member of the exported variant set, and a spread of sample emails distributes across more than one variant; assert ≥ 80% line/branch coverage of the module
+- [x] T096 [P] [US5] Cypress spec `apps/web/cypress/e2e/marketing-homepage.cy.ts` — visit `/` unauthenticated and assert: the global `SiteHeader` (`data-testid="site-header"`) is visible with the logo placeholder, navigation, and a "Sign in" action; the header stays visible after scrolling to the page bottom (sticky); the `Hero` headline + subcopy render; the feature-highlights grid renders one card per content entry; the `SiteFooter` renders; the buttons "Start free trial" and "See pricing" are ABSENT; and at a mobile viewport the header and hero remain usable. Visible outcomes only — no snapshot assertions
+- [x] T097 [P] [US5] Cypress spec `apps/web/cypress/e2e/global-header.cy.ts` — prove the header is global and auth-aware: (unauthenticated) the `SiteHeader` renders on `/` AND on a non-marketing route such as `/login`, and the "Sign in" action navigates to `/login`; (authenticated) after `cy.resetDb()` + `cy.loginAs()` with the seeded demo practitioner, reload and assert the "Sign in" button is gone and a circular avatar (`data-testid="user-avatar"`) shows the uppercased first letter of the seeded email; clicking the avatar opens the `UserMenu` popover (`data-testid="user-menu"`) with its placeholder items, and the popover closes on Escape and on an outside click
+- [x] T098 [P] [US5] Update the legacy Cypress spec `apps/web/cypress/e2e/smoke.cy.ts` — remove the assertions for the deleted "Start free trial" / "See pricing" buttons and the old "Run your clinic" headline, and re-point its homepage check at the new `data-testid="marketing-home"` landmark and the new hero copy, keeping the suite green after M2 lands
+
+### Pure logic — `packages/utils` (Principle II)
+
+- [x] T099 [P] [US5] Implement the avatar derivation util in `packages/utils/src/avatar/avatar.ts` and export it from `packages/utils/src/avatar/index.ts` plus the package barrel — `getEmailInitial(email: string): string` returns the uppercased first character of a trimmed email, or `'?'` when the email is empty/blank; `pickAvatarColorVariant(email: string): AvatarColorVariant` deterministically hashes the email and maps it onto the exported, ordered `readonly` `AVATAR_COLOR_VARIANTS` list, returning one member of the `AvatarColorVariant` string-union type (e.g. `'mint' | 'lavender' | 'peach' | 'blush' | 'sky' | 'sage'`); pure functions, no side effects — makes T095 pass
+
+### Design tokens & content (foundational — block the M2 components)
+
+- [x] T100 [P] [US5] Add the pastel wellness design-token set to `apps/web/src/styles/tokens.css` — a soft health-clinic palette: marketing surfaces (`--color-marketing-bg`, `--color-marketing-surface`, `--color-marketing-text`, `--color-marketing-text-muted`), a pastel accent ramp with ONE token per avatar variant (`--color-accent-mint`, `--color-accent-lavender`, `--color-accent-peach`, `--color-accent-blush`, `--color-accent-sky`, `--color-accent-sage`) so `Avatar.module.css` has a token for every `AvatarColorVariant`, plus header/layout tokens (`--header-height`, a `--z-header` layer above page content, `--section-max-width`, section vertical-rhythm spacing). These tokens are the ONLY place raw hex/px values may appear for M2 — every M2 `*.module.css` references them via `var(--…)`
+- [x] T101 [P] [US5] Create the typed marketing content module `apps/web/src/features/marketing/content.ts` — a `readonly` (`as const`) array of feature highlights (each with an icon identifier, a title, and a description aimed at independent clinic practitioners) plus the hero headline / subcopy / CTA-label constants; the single source of marketing copy consumed by `Hero` and `FeatureGrid`; explicit exported types, no `any`
+
+### Auth state awareness — `apps/web/src/features/auth` (Principle II)
+
+- [x] T102 [P] [US5] Create the `useCurrentUser` React Query hook in `apps/web/src/features/auth/api/useCurrentUser.ts` — a `useQuery` keyed `['auth', 'me']` whose query function calls `fetchWithAuth` (`apps/web/src/lib/dashboard-api.ts`) against `GET /auth/me`, with `retry: false` so a `401` on a public page resolves quickly to "unauthenticated"; returns the typed current user (or `undefined`) plus `isLoading`; type the response with the existing `@clinic/shared` `auth` user shape (the type of `AuthSuccess['user']`). Server state via React Query only — no `useEffect` data fetching
+
+### Global app-chrome components — `apps/web/src/components` (Principle VII)
+
+> Global chrome (used across every route) lives in `apps/web/src/components/`, NOT in
+> `features/marketing/`. One component per `.tsx`, each with a co-located `[Name].module.css`.
+
+- [x] T103 [P] [US5] `Logo` component — `apps/web/src/components/Logo/Logo.tsx` + `Logo.module.css`. A self-contained logo placeholder (inline SVG mark + wordmark) with a typed `size` prop and an accessible name, wrapped in a `Link` to `/`; reused by `SiteHeader` and `SiteFooter`; Server Component (renders fine inside the client `SiteHeader`)
+- [x] T104 [P] [US5] `Avatar` component — `apps/web/src/components/Avatar/Avatar.tsx` + `Avatar.module.css`. A purely presentational circular avatar: takes a typed `email` prop, calls `getEmailInitial` and `pickAvatarColorVariant` from `packages/utils` (T099), renders the initial, and applies the pastel background by selecting a CSS-Module **modifier class** keyed to the variant — one `.color-<variant>` class per `AvatarColorVariant`, each setting `background` to the matching `--color-accent-*` token, NO inline styles; `data-testid="user-avatar"`; depends on T099 (util) and T100 (tokens); Server Component
+- [x] T105 [US5] `UserMenu` component (`"use client"`) — `apps/web/src/components/UserMenu/UserMenu.tsx` + `UserMenu.module.css`. Renders the `Avatar` (T104) as a `<button>` that toggles a popover (`data-testid="user-menu"`); the popover is a CSS-Modules-styled element positioned beneath the avatar with placeholder menu items (e.g. "Profile", "Settings", "Sign out" — non-functional placeholders); manages only open/close state; closes on Escape and on an outside click; correct `aria-haspopup` / `aria-expanded` and focus handling; no popover library; depends on T104 (Avatar)
+- [x] T106 [US5] `SiteHeader` component (`"use client"`) — `apps/web/src/components/SiteHeader/SiteHeader.tsx` + `SiteHeader.module.css`. The global sticky header (`data-testid="site-header"`): renders `<Logo />`, a `<nav>` whose links use root-relative `/#…` hrefs (e.g. `/#features`) so they work from any route, and an auth-aware action slot driven by `useCurrentUser` (T102) — while loading or when unauthenticated it shows a "Sign in" `Button` (`@clinic/ui`) linking to `/login`; when a user is resolved it shows `<UserMenu />` (T105); pinned via `position: sticky; top: 0` using the `--header-height` / `--z-header` tokens; depends on T102 (useCurrentUser), T103 (Logo), and T105 (UserMenu)
+
+### Marketing components — `apps/web/src/features/marketing/components` (Principle VII)
+
+- [x] T107 [P] [US5] `Hero` component — `apps/web/src/features/marketing/components/Hero/Hero.tsx` + `Hero.module.css`. The engaging hero section: a welcoming headline and supportive subcopy (from the T101 content module), a primary CTA linking to `/login`, and a decorative pastel visual implemented in pure CSS (gradient/blob — no external image asset); mobile-first responsive; Server Component
+- [x] T108 [P] [US5] `FeatureCard` component — `apps/web/src/features/marketing/components/FeatureCard/FeatureCard.tsx` + `FeatureCard.module.css`. A single reusable feature-highlight card with a typed `FeatureCardProps` (icon, title, description); pastel surface styled via the T100 tokens; Server Component
+- [x] T109 [US5] `FeatureGrid` component — `apps/web/src/features/marketing/components/FeatureGrid/FeatureGrid.tsx` + `FeatureGrid.module.css`. A `<section id="features">` (the header-nav anchor target) with a section heading that maps the T101 feature content to `<FeatureCard />`s in a responsive grid; depends on T108 (FeatureCard) and T101 (content); Server Component
+- [x] T110 [P] [US5] `SiteFooter` component — `apps/web/src/features/marketing/components/SiteFooter/SiteFooter.tsx` + `SiteFooter.module.css`. A semantic `<footer>` landmark with a small `<Logo />`, a copyright line, and lightweight nav/legal links; depends on T103 (Logo) and T100 (tokens); Server Component
+
+### Page assembly & layout architecture — `apps/web/src/app` (Principle VII)
+
+- [x] T111 [US5] Make the header global — update the root layout `apps/web/src/app/layout.tsx` to wrap the app in `QueryProvider` and render `<SiteHeader />` above `{children}`, so the header appears on every route; and remove the now-redundant nested `QueryProvider` from `apps/web/src/app/(dashboard)/layout.tsx` so the whole app shares a single query client (the dashboard layout keeps only its dashboard-specific shell, if any); depends on T106 (SiteHeader)
+- [x] T112 [P] [US5] Update the `(marketing)` route-group layout `apps/web/src/app/(marketing)/layout.tsx` — since the header is now global in the root layout, this layout renders only `{children}` followed by `<SiteFooter />` (the footer stays marketing-scoped); depends on T110 (SiteFooter)
+- [x] T113 [US5] Move the homepage into the route group — create `apps/web/src/app/(marketing)/page.tsx` as a Server Component composing `<Hero />` and `<FeatureGrid />` inside a `data-testid="marketing-home"` landmark, export homepage SEO `metadata` (title, description, openGraph), AND delete the old `apps/web/src/app/page.tsx` and `apps/web/src/app/page.module.css` in the same change so Next.js does not resolve two routes to `/`; depends on T107 (Hero) and T109 (FeatureGrid) — the complete homepage shell also requires T111 (global header) and T112 (marketing footer)
+
+### Verification (Principle V — milestone Definition of Done)
+
+- [x] T114 [P] [US5] CSS-Modules / design-token audit of all M2 files — confirm exactly one component per `.tsx` with a co-located `*.module.css`, every colour/spacing/radius references a `tokens.css` `var(--…)` (no raw hex/px), no inline `style` attributes (incl. the avatar colour, which MUST use a modifier class), no CSS-in-JS imports, `"use client"` present only on `SiteHeader` and `UserMenu`, and strict typing with no `any` and no casts
+- [x] T115 [US5] Run `pnpm turbo run typecheck` — zero errors; confirm no `any` and no type casts were introduced
+- [x] T116 [US5] Run `pnpm turbo run test` — the `packages/utils/src/avatar/avatar.test.ts` suite is green and `packages/utils` coverage is ≥ 80%
+- [ ] T117 [US5] Run `pnpm --filter web test:e2e` — `marketing-homepage.cy.ts`, `global-header.cy.ts`, and the updated `smoke.cy.ts` all green
+- [ ] T118 [US5] Run a Lighthouse audit on `/` and confirm performance, accessibility, and SEO each score ≥ 90 (plan §Performance Goals) — verify semantic landmarks (`header` / `nav` / `main` / `footer`), accessible names on the logo, the "Sign in" action, and the avatar button, and sufficient pastel-palette colour contrast (plan §Performance Goals) — verify semantic landmarks (`header` / `nav` / `main` / `footer`), accessible names on the logo, the "Sign in" action, and the avatar button, and sufficient pastel-palette colour contrast
+
+**Checkpoint**: User Story 5's marketing surface is complete and independently testable — a
+sleek pastel homepage renders for visitors, and a single global, auth-aware `SiteHeader`
+appears on every route, showing "Sign in" to visitors and an `Avatar` + `UserMenu` popover
+to authenticated practitioners.
+
+### Dependencies within Milestone 2
+
+- T094 (setup) → first.
+- T095–T098 (unit + Cypress specs) are written next and must FAIL before T099–T113.
+- T099 (avatar util) blocks T104 (Avatar) and is verified by T095 / T116.
+- T100 (tokens) blocks every component; T101 (content) blocks T107 / T109; T102 (useCurrentUser) blocks T106.
+- T103 (Logo) blocks T106 (SiteHeader) and T110 (SiteFooter); T104 (Avatar) blocks T105 (UserMenu); T105 blocks T106.
+- T108 (FeatureCard) blocks T109 (FeatureGrid).
+- T106 (SiteHeader) blocks T111 (root layout); T110 (SiteFooter) blocks T112 (marketing layout).
+- T107 + T109 block T113 (homepage); the full homepage shell also needs T111 + T112.
+- T114–T118 (verification) run after T113.
+
+### Parallel execution — Milestone 2
+
+```text
+# Specs first — all four must fail before implementation:
+T095  Jest avatar util spec      — packages/utils/src/avatar/avatar.test.ts
+T096  Cypress marketing-homepage — apps/web/cypress/e2e/marketing-homepage.cy.ts
+T097  Cypress global-header      — apps/web/cypress/e2e/global-header.cy.ts
+T098  Update legacy smoke spec   — apps/web/cypress/e2e/smoke.cy.ts
+
+# Foundational — all independent files, run together:
+T099  Avatar util       — packages/utils/src/avatar/avatar.ts
+T100  Pastel tokens     — apps/web/src/styles/tokens.css
+T101  Marketing content — apps/web/src/features/marketing/content.ts
+T102  useCurrentUser    — apps/web/src/features/auth/api/useCurrentUser.ts
+
+# Leaf components — after tokens/content/util land:
+T103  Logo         — apps/web/src/components/Logo/
+T104  Avatar       — apps/web/src/components/Avatar/
+T107  Hero         — apps/web/src/features/marketing/components/Hero/
+T108  FeatureCard  — apps/web/src/features/marketing/components/FeatureCard/
+T110  SiteFooter   — apps/web/src/features/marketing/components/SiteFooter/
+```
+
+---
+
 ## Roadmap: Milestones M6–M10 (dependency-ordered)
 
-These phases follow M5. Each is summarized with its goal and independent test; run
+These phases follow M5 and M2. Each is summarized with its goal and independent test; run
 `/speckit-tasks` again (or expand this file) when a milestone becomes active to generate its
-detailed, executable checklist. M6's detailed tasks will begin at **T094**. Every milestone
-inherits the same Constitution enforcement block as M5.
+detailed, executable checklist. M6's detailed tasks will begin at **T119**. Every milestone
+inherits the same Constitution enforcement block as M2 and M5.
 
-### Phase 6: Milestone 6 — SOAP Notes & Attachments (US2 — clinical notes)
+### Phase 7: Milestone 6 — SOAP Notes & Attachments (US2 — clinical notes)
 
 - **Goal**: `SoapNote` model (one optional per appointment, many per patient); patient
   profile gains appointment history + an Add SOAP Note form. Covers FR-019, FR-020.
@@ -288,7 +460,7 @@ inherits the same Constitution enforcement block as M5.
 - **Key tests**: unit (`validateSoap`); `soap-notes.e2e-spec.ts` (one-per-appointment
   enforced, cross-clinic rejection); `soap-note-form.cy.ts`.
 
-### Phase 7: Milestone 7 — Notifications: Reminders (US3)
+### Phase 8: Milestone 7 — Notifications: Reminders (US3)
 
 - **Goal**: Transport-agnostic `NotificationService` + `TwilioWhatsAppProvider`; daily
   reminder cron; inbound webhook with signature verification and idempotency; confirmation
@@ -300,7 +472,7 @@ inherits the same Constitution enforcement block as M5.
   `notifications.e2e-spec.ts`, `webhooks-twilio.e2e-spec.ts` (idempotency, signature
   failure → 403); `whatsapp-confirm.cy.ts`.
 
-### Phase 8: Milestone 8 — Invoicing Integration (US4)
+### Phase 9: Milestone 8 — Invoicing Integration (US4)
 
 - **Goal**: `Invoice` + `InvoiceConfig` models; `IInvoiceProvider` adapter with
   `MorningInvoiceProvider`; Generate Receipt from appointment or patient profile; API keys
@@ -311,7 +483,7 @@ inherits the same Constitution enforcement block as M5.
 - **Key tests**: unit (AES-256-GCM round-trip, `formatILS`); `invoices.e2e-spec.ts`
   (provider timeout → 502, 4xx → 422, tenant probe); `daily-routine.cy.ts`.
 
-### Phase 9: Milestone 9 — System Admin Surface (US6)
+### Phase 10: Milestone 9 — System Admin Surface (US6)
 
 - **Goal**: Internal `/admin` area for `SYSTEM_ADMIN` — read-only clinics list, MAU, recent
   webhook errors, failed reminder jobs; role guard + IP allowlist. Covers FR-035, FR-036.
@@ -320,19 +492,13 @@ inherits the same Constitution enforcement block as M5.
 - **Depends on**: M1 (roles). **Best after**: M7 (webhook error data exists).
 - **Key tests**: `admin.e2e-spec.ts` (role guard, IP allowlist); `admin-surface.cy.ts`.
 
-### Phase 10: Milestone 10 — Hardening & Launch Prep (cross-cutting)
+### Phase 11: Milestone 10 — Hardening & Launch Prep (cross-cutting)
 
 - **Goal**: Observability (pino, Sentry, `/healthz` + `/readyz`); rate limiting on auth +
   webhook routes; final CI coverage gates; backup + outage runbooks; production deploy.
 - **Independent Test**: The full pre-launch gate in `quickstart.md` passes; all four PRD
   Cypress specs green in CI on `main`.
 - **Depends on**: M3–M9.
-
-### Deferred: Milestone 2 — Public Marketing Site (US5)
-
-- **Status**: ⏸ DEFERRED at the user's request. Scope: App Router static pages (`/`,
-  `/pricing`, `/features`, `/contact`, legal), SEO metadata, `marketing.cy.ts`. No new API
-  endpoints. To be scheduled later by re-running `/speckit-tasks`.
 
 ---
 
@@ -344,7 +510,11 @@ inherits the same Constitution enforcement block as M5.
 - **Phase 2 Foundational (M1)** — ✅ complete; unblocked all user stories.
 - **Phase 3 (M3)** — ✅ complete; depended only on M1.
 - **Phase 4 (M4)** — ✅ complete; depended only on M1.
-- **Phase 5 (M5)** — current; depends on M3 (patients) + M4 (treatment types, calendar).
+- **Phase 5 (M5)** — ✅ complete; depended on M3 (patients) + M4 (treatment types, calendar).
+- **Phase 6 (M2)** — current; the redesigned marketing homepage plus a global, auth-aware
+  site header. Depends on the M0 Next.js scaffold and the M1 auth surface (`GET /auth/me`,
+  the `fetchWithAuth` client, the `/login` route). No dependency on M3–M10 — M2 can ship in
+  any order relative to the calendar, CRM, and notification milestones.
 - **M6** depends on M3 + M5; **M7** depends on M5; **M8** depends on M4 + M5;
   **M9** depends on M1 (best after M7); **M10** depends on M3–M9.
 
@@ -386,21 +556,24 @@ T087  AppointmentStatusControl component + module.css
 
 ## Implementation Strategy
 
-### Current focus — Milestone 5 (next increment)
+### Current focus — Milestone 2 (next increment)
 
-1. M0, M1, M3, and M4 are done — auth, tenancy, the tenant-scoped Prisma client, the patient
-   mini-CRM, treatment types, and the calendar foundation all exist.
-2. Complete Phase 5 (T067–T093) to ship live appointment CRUD, drag-and-drop rescheduling,
-   recurrence, double-booking prevention, and the status state machine — completing US1.
-3. **Stop and validate**: run the M5 Independent Test and the four verification tasks
-   (T090–T093); confirm the coverage gates.
-4. Demo: a practitioner can book, reschedule, resize, confirm, and cancel appointments on a
-   live color-coded calendar — User Story 1 is fully delivered.
+1. M0, M1, M3, M4, and M5 are done — auth, tenancy, the tenant-scoped Prisma client, the
+   patient mini-CRM, treatment types, the calendar, and the full appointment lifecycle all
+   exist; User Stories 1 and 2 are delivered.
+2. Complete Phase 6 (T094–T118) to replace the placeholder homepage with the redesigned
+   pastel landing experience and a global, auth-aware site header (Sign in ⇄ avatar +
+   user-menu popover), delivering the marketing half of User Story 5.
+3. **Stop and validate**: run the M2 Independent Test and the verification tasks
+   (T114–T118); confirm the avatar unit tests and both Cypress specs are green and
+   Lighthouse scores ≥ 90.
+4. Demo: an unauthenticated visitor lands on a sleek, welcoming homepage and reaches the
+   practitioner login from the header CTA.
 
-### Incremental delivery after M5
+### Incremental delivery after M2
 
-M5 → M6 → M7 → M8 → M9 → M10, each a shippable vertical slice. M2 (marketing site) is
-slotted back in whenever the user chooses — it has no code dependency on M3+.
+M2 → M6 → M7 → M8 → M9 → M10, each a shippable vertical slice. M6–M10 continue the
+authenticated product surface; M2 has no code dependency on them and can ship in any order.
 
 ## Notes
 
@@ -412,6 +585,10 @@ slotted back in whenever the user chooses — it has no code dependency on M3+.
   consistent with `data-model.md`, `contracts/appointments.md`, and the already-shipped
   `packages/utils/src/appointment/statusTransitions.ts` reducer. `PENDING` is the initial
   value of the separate `ReminderState` enum, introduced in M7.
-- A milestone is not "done" until typecheck, all three test layers, and the coverage gates
-  (`packages/utils` ≥ 80%, `apps/api` controllers/services ≥ 75%) pass.
+- A milestone is not "done" until typecheck, every test layer it touches, and the coverage
+  gates (`packages/utils` ≥ 80%, `apps/api` controllers/services ≥ 75%) pass.
+- M2 (Homepage & Landing Experience) adds no API endpoints, so it has no Supertest API E2E
+  layer; it DOES add the `packages/utils` avatar module with Jest unit tests. Its Definition
+  of Done is typecheck + `packages/utils` unit tests (coverage ≥ 80%) + the homepage and
+  global-header Cypress specs + Lighthouse ≥ 90 (performance, accessibility, SEO).
 - Commit after each task or logical group (Conventional Commits).

@@ -1,0 +1,30 @@
+.root {
+  background: var(--color-marketing-bg);
+  padding: var(--section-padding-y) var(--space-5);
+}
+
+.inner {
+  max-width: var(--section-max-width);
+  margin: 0 auto;
+}
+
+.heading {
+  text-align: center;
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+  font-weight: 800;
+  color: var(--color-marketing-text);
+  margin: 0 0 var(--space-8);
+  letter-spacing: -0.01em;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: var(--space-5);
+}
+
+@media (width <= 640px) {
+  .root {
+    padding: var(--space-8) var(--space-4);
+  }
+}
