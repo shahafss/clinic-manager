@@ -24,6 +24,11 @@ function refreshAccessToken(): Promise<string> {
   return refreshPromise;
 }
 
+/** Drops the cached access token — call on sign-out before redirecting. */
+export function clearAccessToken(): void {
+  tokenStore.value = null;
+}
+
 /**
  * Calls the NestJS API with a bearer token, transparently obtaining one (and
  * retrying once) via the refresh-token cookie when the token is missing or

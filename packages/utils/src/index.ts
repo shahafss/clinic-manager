@@ -4,3 +4,4 @@ export * as money from './money';
 export * as appointment from './appointment';
 export * as soap from './soap';
 export * as storage from './storage';
+export * as avatar from './avatar';

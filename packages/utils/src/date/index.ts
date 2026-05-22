@@ -1,3 +1,4 @@
+export * from './currentYear';
 export * from './datetimeLocal';
 export * from './offset';
 export * from './range';

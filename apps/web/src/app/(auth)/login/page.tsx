@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useQueryClient } from '@tanstack/react-query';
 import clsx from 'clsx';
 
 import { auth } from '@clinic/shared';
@@ -15,6 +16,7 @@ type FormValues = auth.LoginRequest;
 
 export default function LoginPage(): JSX.Element {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [globalError, setGlobalError] = useState<string | null>(null);
 
   const {
@@ -32,7 +34,13 @@ export default function LoginPage(): JSX.Element {
         method: 'POST',
         body: JSON.stringify(values),
       });
+      // Invalidate the user query so useCurrentUser refetches the new session
+      // immediately, flipping SiteHeader from "Sign in" to Avatar without a
+      // hard refresh. router.refresh() busts the App Router layout cache for
+      // the same reason we call it on sign-out.
+      await queryClient.invalidateQueries({ queryKey: ['auth', 'me'] });
       router.push('/dashboard');
+      router.refresh();
     } catch (err) {
       if (err instanceof ApiError) {
         const msg =

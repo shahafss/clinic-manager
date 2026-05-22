@@ -1,6 +1,9 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 
+import { QueryProvider } from '@/components/QueryProvider/QueryProvider';
+import { SiteHeader } from '@/components/SiteHeader/SiteHeader';
+
 import '../styles/globals.css';
 
 export const metadata: Metadata = {
@@ -15,7 +18,12 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }): JSX.Element {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <QueryProvider>
+          <SiteHeader />
+          {children}
+        </QueryProvider>
+      </body>
     </html>
   );
 }

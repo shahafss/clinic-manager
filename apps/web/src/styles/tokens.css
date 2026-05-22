@@ -65,6 +65,46 @@
   --z-dropdown: 1000;
   --z-modal: 1100;
   --z-toast: 1200;
+  --z-header: 900;
+
+  /* ─── Marketing / Landing (M2) ─── */
+  --color-marketing-bg: #faf9f7;
+  --color-marketing-surface: #ffffff;
+  --color-marketing-text: #1c1f26;
+  --color-marketing-text-muted: #6b7280;
+
+  /* Pastel accent ramp — one token per AvatarColorVariant */
+  --color-accent-mint: #a7f3d0;
+  --color-accent-lavender: #c4b5fd;
+  --color-accent-peach: #fcd9b6;
+  --color-accent-blush: #fbc2cd;
+  --color-accent-sky: #bae6fd;
+  --color-accent-sage: #bbf7d0;
+
+  /* Header / layout tokens */
+  --header-height: 4rem;
+  --section-max-width: 72rem;
+  --section-padding-y: 5rem;
+
+  /* Avatar tokens */
+  --avatar-size: 2.25rem;
+
+  /* Logo mark size tokens */
+  --logo-mark-sm: 1.25rem;
+  --logo-mark-lg: 2rem;
+
+  /* Popover tokens */
+  --popover-min-width: 12rem;
+
+  /* Hero decorative blob tokens */
+  --hero-blob-size: 40rem;
+  --hero-blob-top: -8rem;
+
+  /* Hero content tokens */
+  --hero-subcopy-max-width: 42rem;
+
+  /* Responsive breakpoint — mobile */
+  --bp-mobile-max: 640px;
 
   /* ─── Motion ─── */
   --motion-fast: 120ms;
