@@ -1,3 +1,5 @@
+'use client';
+
 import { type schemas } from '@clinic/shared';
 
 import styles from './TreatmentTypeList.module.css';

@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
 import clsx from 'clsx';
 
@@ -17,6 +18,7 @@ type FormValues = z.input<typeof auth.SignupRequest>;
 
 export default function SignupPage(): JSX.Element {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [globalError, setGlobalError] = useState<string | null>(null);
 
   const {
@@ -35,6 +37,10 @@ export default function SignupPage(): JSX.Element {
         method: 'POST',
         body: JSON.stringify(values),
       });
+      // Invalidate the cached user query so useCurrentUser refetches the new
+      // session immediately — SiteHeader (a Client Component driven by React
+      // Query) flips from "Sign in" to the avatar with no server round-trip.
+      await queryClient.invalidateQueries({ queryKey: ['auth', 'me'] });
       router.push('/dashboard');
     } catch (err) {
       if (err instanceof ApiError) {

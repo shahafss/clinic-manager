@@ -1,6 +1,37 @@
 <!--
 SYNC IMPACT REPORT
 ==================
+Version change: 1.1.0 → 1.2.0
+Bump rationale: MINOR — Principle VII (Component & Styling Discipline) is
+  materially expanded to adopt the "SPA inside Next.js" rendering model. The
+  blanket "Server Components by default" rule is refined into an area-based
+  split: public marketing pages stay Server Components for SEO; the
+  authenticated dashboard defaults to Client Components with React-Query-only
+  data fetching. Treated as MINOR — expanded guidance within an existing,
+  retained principle — consistent with the 1.0.0 → 1.1.0 precedent; this is not
+  a principle removal or governance redefinition (which would be MAJOR).
+
+Changed sections:
+  - Principle VII — Component & Styling Discipline: the first rule is replaced
+    with the "SPA inside Next.js" rendering model; rationale updated.
+
+Templates reviewed for consistency:
+  ✅ .specify/templates/plan-template.md   — generic "Constitution Check" gate;
+     resolves against this file, no change required.
+  ✅ .specify/templates/tasks-template.md  — generic; no change required.
+  ✅ .specify/templates/spec-template.md   — no constitution-coupled sections.
+  ✅ .specify/templates/checklist-template.md — generic; no change required.
+
+Runtime guidance file: CLAUDE.md (project root) — UPDATED in lockstep (§3).
+Dependent artifact: specs/001-clinic-management-platform/plan.md Constitution
+  Check (Principle VII row) — UPDATED to match.
+
+Previous version: 1.1.0 (2026-05-22 — build gate amendment).
+-->
+
+<!--
+SYNC IMPACT REPORT
+==================
 Version change: 1.0.0 → 1.1.0
 Bump rationale: MINOR — added a new mandatory final verification gate to the
   Development Workflow. The production build (`pnpm turbo run build`) is now
@@ -151,8 +182,21 @@ cross-tenant leakage from ever depending on per-endpoint diligence.
 
 Frontend code MUST follow these rules:
 
-- Server Components are the default. `"use client"` is used ONLY when React
-  state, hooks, or DOM events are strictly required.
+- **Rendering model — "SPA inside Next.js"**: the rendering default depends on
+  the area of the application.
+  - **Public marketing pages** (the `(marketing)` route group, e.g. `/`) MUST
+    be Server Components. They stay server-rendered for SEO and fast initial
+    load and MUST NOT depend on client-only state.
+  - **The authenticated dashboard** — every route, layout, and component in the
+    `(dashboard)` route group / under `/dashboard`, plus all components in
+    authenticated `features/*` — defaults to Client Components (`"use client"`).
+    Each dashboard `page.tsx` MUST be a thin Server Component shell that owns
+    only route `metadata` and segment config (e.g. `dynamic`) and renders a
+    single `*PageClient` Client Component holding all route UI.
+  - **Dashboard data fetching MUST go through React Query** (client-side)
+    against the NestJS API. Server Components, Server Actions, and `fetch` in
+    RSC MUST NOT be used to load dashboard data — this keeps server state in one
+    place and avoids Next.js App Router caching complexity.
 - Exactly ONE React component is defined per `.tsx` file. Declaring multiple
   components in the same file is forbidden.
 - CSS Modules (`[Name].module.css`) and tests (`[Name].cy.ts` or
@@ -160,9 +204,11 @@ Frontend code MUST follow these rules:
 - Styling uses **CSS Modules ONLY**. Emotion, styled-components, Tailwind, and
   inline styles are forbidden.
 
-**Rationale**: One component per file and co-located styles/tests keep the unit
-of change small and reviewable; a single styling system prevents inconsistent,
-hard-to-audit UI code.
+**Rationale**: The "SPA inside Next.js" split keeps the public surface fast and
+indexable while making the authenticated app a predictable client-side SPA —
+one data layer (React Query), no App Router cache reasoning. One component per
+file and co-located styles/tests keep the unit of change small and reviewable;
+a single styling system prevents inconsistent, hard-to-audit UI code.
 
 ## Technology Stack & Project Structure
 
@@ -225,4 +271,4 @@ document, habit, or convenience conflicts with it, this constitution wins.
   unjustified violations block merge. The NON-NEGOTIABLE principles (II, IV, V)
   admit no exceptions.
 
-**Version**: 1.1.0 | **Ratified**: 2026-05-18 | **Last Amended**: 2026-05-22
+**Version**: 1.2.0 | **Ratified**: 2026-05-18 | **Last Amended**: 2026-05-22

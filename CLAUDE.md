@@ -24,7 +24,10 @@
 - **Keep it Simple:** Avoid premature or unnecessary abstractions and wrapper functions. Do not over-engineer solutions; keep the code straightforward and readable.
 - **Separation of Concerns:** NEVER write utility functions, formatting logic, or date math inline within React components or NestJS controllers/services. Extract pure logic into dedicated functions inside `packages/utils/`.
 - **Variables:** Use `const` by default. Avoid using `let` unless mutability is strictly and absolutely required.
-- **Next.js (React):** \* Use Server Components by default. Use `"use client"` only when React State, hooks, or DOM events are strictly required.
+- **Next.js (React) — "SPA inside Next.js":**
+  - **Public marketing pages** (the `(marketing)` route group, e.g. `/`) are Server Components — keep them server-rendered for SEO and fast initial load.
+  - **The authenticated dashboard** — every route, layout, and component under `/dashboard` and in authenticated `features/*` — defaults to Client Components (`"use client"`). Each dashboard `page.tsx` is a thin Server Component shell that owns only `metadata`/route segment config and renders one `*PageClient` Client Component holding the route UI.
+  - **Dashboard data fetching is React Query ONLY** — client-side calls to the NestJS API. Do NOT fetch dashboard data in Server Components and do NOT use Server Actions; this sidesteps Next.js App Router caching complexity.
   - **One Component Per File:** Strictly define only ONE React component per `.tsx` file. Do not declare multiple components in the same file.
   - Co-locate CSS modules (`[Name].module.css`) and tests (`[Name].cy.ts` or `[Name].test.tsx`) with the component file.
 - **NestJS:** \* Controllers must only handle routing and DTO binding. All business logic goes into Services.

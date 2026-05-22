@@ -43,6 +43,29 @@ and adding a global, auth-aware site header. M6–M10 follow as a dependency-ord
 
 ---
 
+## Architecture Convention — SPA inside Next.js
+
+Adopted 2026-05-22; governs **all upcoming authenticated features (M6–M10)**.
+See `CLAUDE.md` §3 and constitution Principle VII (v1.2.0).
+
+- **Public marketing pages** (the `(marketing)` route group) stay Server
+  Components for SEO and initial-load speed.
+- **All authenticated dashboard work** — routes, layouts, and components under
+  `/dashboard` and in authenticated `features/*` — defaults to Client
+  Components (`"use client"`). Each dashboard `page.tsx` is a thin Server
+  Component shell that owns only `metadata`/route segment config and renders a
+  single `*PageClient` Client Component.
+- **Dashboard data fetching is React Query ONLY**, client-side against the
+  NestJS API. No Server Component data fetching and no Server Actions in the
+  dashboard.
+
+Every new M6–M10 frontend task MUST follow this pattern; task descriptions in
+those phases assume it without restating it. (Completed milestones M1–M5 are
+left as-is as a historical record; M3/M5 dashboard pages were migrated to this
+pattern when the convention was adopted.)
+
+---
+
 ## Phase 1: Setup (Milestone 0 — Bootstrap) ✅ COMPLETE
 
 - [x] T001 Monorepo scaffolding — pnpm workspaces + Turborepo, `apps/web`, `apps/api`, `packages/{db,shared,utils,ui,config}`
