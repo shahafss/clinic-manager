@@ -1,7 +1,6 @@
 /// <reference types="cypress" />
 
-const API_URL = (Cypress.env('API_URL') as string) ?? 'http://localhost:4000';
-const VALID_PASSWORD = 'Str0ng!Pass99';
+import { API_URL, VALID_PASSWORD } from '../support/constants';
 
 describe('M3 Patient Mini-CRM — create → search → profile → edit → attach → delete', () => {
   beforeEach(() => {

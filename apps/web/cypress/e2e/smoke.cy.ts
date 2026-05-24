@@ -1,5 +1,7 @@
 /// <reference types="cypress" />
 
+export {};
+
 describe('M0/M2 smoke — marketing homepage renders', () => {
   it('shows the marketing home landmark, site header, and hero', () => {
     cy.visit('/');
