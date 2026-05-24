@@ -23,8 +23,14 @@ integrations (WhatsApp transport, invoicing) sit behind adapter interfaces so co
 providers are swappable per clinic. Pure logic lives in `packages/utils`; DTO contracts are
 Zod schemas in `packages/shared` shared by both API validation and frontend forms.
 
-**Delivery status**: M0 (Bootstrap) and M1 (Auth, Tenancy, User & Clinic) are COMPLETED.
-Remaining work spans M2–M10 as described in the root `plan.md`.
+**Delivery status** (as of 2026-05-24): M0, M1, M3, M4, M5, and M2 are COMPLETED.
+**Current milestone**: M6 — SOAP Notes, Patient Profile & UX / Routing Refactor.
+Detailed M6 design lives in [m6-design.md](./m6-design.md). The M6 scope expands
+the original SOAP-only definition (see root `plan.md` §M6) to also cover three
+structural UX / routing improvements agreed 2026-05-24: flattening the
+`/dashboard/*` URL prefix into top-level routes under an `(app)` route group,
+a global patient search in the authenticated `SiteHeader`, and a calendar-modal
+patient-name link to the patient profile. Remaining roadmap after M6: M7–M10.
 
 ## Technical Context
 

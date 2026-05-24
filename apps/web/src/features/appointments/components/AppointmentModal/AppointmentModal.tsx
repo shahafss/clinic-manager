@@ -3,12 +3,14 @@
 import { schemas } from '@clinic/shared';
 import { datetimeLocalToIso, minutesBetween, toDatetimeLocalValue } from '@clinic/utils/date';
 import { zodResolver } from '@hookform/resolvers/zod';
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
 import { useTreatmentTypeList } from '@/features/calendar/api/useTreatmentTypes';
 import { useApplyAppointmentStatus } from '@/features/appointments/api/useAppointments';
+import { usePatient } from '@/features/patients/api/usePatients';
 import { PatientForm } from '@/features/patients/components/PatientForm/PatientForm';
 
 import { PatientPicker } from '../PatientPicker/PatientPicker';
@@ -52,6 +54,7 @@ export function AppointmentModal({
 }: AppointmentModalProps) {
   const { data: treatmentTypes = [] } = useTreatmentTypeList();
   const applyStatus = useApplyAppointmentStatus();
+  const { data: currentPatient } = usePatient(appointment?.patientId ?? '');
 
   const [view, setView] = useState<'appointment' | 'new-patient'>('appointment');
   const [displayStatus, setDisplayStatus] = useState<schemas.AppointmentStatus>(
@@ -158,6 +161,16 @@ export function AppointmentModal({
                 onRequestNewPatient={() => setView('new-patient')}
               />
               {errors.patientId && <p className={styles.error}>{errors.patientId.message}</p>}
+              {mode === 'edit' && appointment?.patientId && currentPatient && (
+                <Link
+                  href={`/patients/${appointment.patientId}`}
+                  className={styles.patientLink}
+                  data-testid="appointment-patient-link"
+                  onClick={onClose}
+                >
+                  View {currentPatient.fullName}&apos;s profile →
+                </Link>
+              )}
             </div>
 
             <div className={styles.field}>

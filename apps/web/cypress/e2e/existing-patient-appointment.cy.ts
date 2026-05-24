@@ -45,7 +45,7 @@ describe('M5 PRD Flow #3 — Book appointment for existing patient with auto-fil
   });
 
   it('selects an existing patient and auto-fills duration from the treatment type', () => {
-    cy.visit('/dashboard/calendar');
+    cy.visit('/calendar');
 
     cy.get('[data-cy="calendar-container"]').should('exist');
 

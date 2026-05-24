@@ -21,6 +21,7 @@ export const createAppointmentSchema = z
 
 export const updateAppointmentSchema = z
   .object({
+    patientId: z.string().min(1).optional(),
     startsAt: z.string().datetime().optional(),
     durationMin: z.number().int().positive().optional(),
     treatmentTypeId: z.string().optional(),

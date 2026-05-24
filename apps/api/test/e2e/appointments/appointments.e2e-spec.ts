@@ -64,6 +64,7 @@ describe('Appointments (e2e)', () => {
   let tokenA: string;
   let tokenB: string;
   let patientAId: string;
+  let patientA2Id: string;
   let treatmentTypeAId: string;
   let patientBId: string;
   let treatmentTypeBId: string;
@@ -75,9 +76,14 @@ describe('Appointments (e2e)', () => {
     tokenA = await signupClinic(app, 'clinic-a-appts@example.com');
     tokenB = await signupClinic(app, 'clinic-b-appts@example.com');
 
-    // Create a patient for clinic A
+    // Create patients for clinic A
     const patientA = await authed(app, 'post', '/patients', tokenA).send(validPatient).expect(201);
     patientAId = patientA.body.id as string;
+
+    const patientA2 = await authed(app, 'post', '/patients', tokenA)
+      .send({ fullName: 'Yael Levi', phone: '054-777-6655', email: 'yael@example.com' })
+      .expect(201);
+    patientA2Id = patientA2.body.id as string;
 
     // Get a seeded treatment type for clinic A
     const ttA = await authed(app, 'get', '/treatment-types', tokenA).expect(200);
@@ -374,6 +380,44 @@ describe('Appointments (e2e)', () => {
         .send({ status: 'COMPLETED' })
         .expect(200);
       expect(res.body.status).toBe('COMPLETED');
+    });
+
+    it('allows updating patientId via PATCH → 200, response reflects new patient', async () => {
+      const appt = await authed(app, 'post', '/appointments', tokenA)
+        .send({
+          patientId: patientAId,
+          treatmentTypeId: treatmentTypeAId,
+          startsAt: '2026-09-02T09:00:00.000Z',
+          durationMin: 30,
+        })
+        .expect(201);
+      const id = appt.body.id as string;
+
+      const updated = await authed(app, 'patch', `/appointments/${id}`, tokenA)
+        .send({ patientId: patientA2Id })
+        .expect(200);
+
+      expect(updated.body.patientId).toBe(patientA2Id);
+
+      // Subsequent GET confirms the change persisted
+      const fetched = await authed(app, 'get', `/appointments/${id}`, tokenA).expect(200);
+      expect(fetched.body.patientId).toBe(patientA2Id);
+    });
+
+    it('rejects a patientId belonging to a different clinic → 404', async () => {
+      const appt = await authed(app, 'post', '/appointments', tokenA)
+        .send({
+          patientId: patientAId,
+          treatmentTypeId: treatmentTypeAId,
+          startsAt: '2026-09-03T09:00:00.000Z',
+          durationMin: 30,
+        })
+        .expect(201);
+
+      // patientBId belongs to clinic B — the tenant extension hides it from clinic A
+      await authed(app, 'patch', `/appointments/${appt.body.id as string}`, tokenA)
+        .send({ patientId: patientBId })
+        .expect(404);
     });
 
     it('creates a recurring appointment and returns rule + occurrences', async () => {

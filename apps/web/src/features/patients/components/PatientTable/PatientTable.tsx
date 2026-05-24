@@ -41,11 +41,7 @@ export function PatientTable(): JSX.Element {
       <ul className={styles.list}>
         {data.items.map((patient) => (
           <li key={patient.id}>
-            <Link
-              href={`/dashboard/patients/${patient.id}`}
-              className={styles.row}
-              data-cy="patient-row"
-            >
+            <Link href={`/patients/${patient.id}`} className={styles.row} data-cy="patient-row">
               <span className={styles.name}>{patient.fullName}</span>
               <span className={styles.muted}>{patient.phoneE164}</span>
               <span className={styles.muted}>{patient.email ?? '—'}</span>

@@ -9,7 +9,7 @@ import styles from './NewPatientPageClient.module.css';
 export function NewPatientPageClient(): JSX.Element {
   return (
     <main className={styles.page}>
-      <Link href="/dashboard/patients" className={styles.back}>
+      <Link href="/patients" className={styles.back}>
         ← Back to patients
       </Link>
       <PatientForm mode="create" />

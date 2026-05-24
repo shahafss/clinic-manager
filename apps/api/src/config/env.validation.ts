@@ -8,6 +8,15 @@ import { z } from 'zod';
 const storageEnvSchema = z
   .object({
     STORAGE_ENDPOINT: z.string().url().default('http://localhost:9000'),
+    /**
+     * Browser-reachable endpoint used to construct presigned URLs. When the
+     * API runs in Docker against a sibling MinIO service, STORAGE_ENDPOINT
+     * is the internal hostname (e.g. `http://minio:9000`) but the browser
+     * can't resolve that — set STORAGE_PUBLIC_ENDPOINT to the host-mapped
+     * URL (e.g. `http://localhost:9000`). Defaults to STORAGE_ENDPOINT when
+     * the two are the same.
+     */
+    STORAGE_PUBLIC_ENDPOINT: z.string().url().optional(),
     STORAGE_REGION: z.string().min(1).default('us-east-1'),
     STORAGE_BUCKET: z.string().min(1).default('clinic-attachments'),
     STORAGE_ACCESS_KEY: z.string().min(1).default('minioadmin'),

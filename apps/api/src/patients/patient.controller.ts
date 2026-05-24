@@ -13,6 +13,7 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 
+import { ConfirmAttachmentDto } from './dto/confirm-attachment.dto';
 import { CreatePatientDto } from './dto/create-patient.dto';
 import { PatientQueryDto } from './dto/patient-query.dto';
 import { PresignAttachmentDto } from './dto/presign-attachment.dto';
@@ -65,8 +66,25 @@ export class PatientController {
     return this.patientService.presignAttachment(id, dto);
   }
 
+  @Post(':id/attachments/confirm')
+  @HttpCode(HttpStatus.CREATED)
+  confirmAttachment(
+    @Param('id') id: string,
+    @Body() dto: ConfirmAttachmentDto,
+  ): Promise<schemas.AttachmentResponse> {
+    return this.patientService.confirmAttachment(id, dto);
+  }
+
   @Get(':id/attachments')
   listAttachments(@Param('id') id: string): Promise<schemas.AttachmentResponse[]> {
     return this.patientService.listAttachments(id);
+  }
+
+  @Get(':id/attachments/:attachmentId/download-url')
+  getAttachmentDownloadUrl(
+    @Param('id') id: string,
+    @Param('attachmentId') attachmentId: string,
+  ): Promise<schemas.AttachmentDownloadResponse> {
+    return this.patientService.createAttachmentDownloadUrl(id, attachmentId);
   }
 }

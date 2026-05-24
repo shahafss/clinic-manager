@@ -7,26 +7,36 @@ export interface SoapInput {
 
 export interface SoapValidationError {
   field: keyof SoapInput;
-  reason: 'EMPTY' | 'TOO_LONG';
+  code: 'empty' | 'too_long';
 }
 
-const MAX_SECTION_LENGTH = 10_000;
+export interface SoapValidationResult {
+  ok: boolean;
+  trimmed: SoapInput;
+  errors: SoapValidationError[];
+}
 
-export function validateSoap(
-  raw: SoapInput,
-): { ok: true; value: SoapInput } | { ok: false; errors: SoapValidationError[] } {
+const DEFAULT_MAX_LEN = 10_000;
+
+export function validateSoap(raw: SoapInput, maxLen?: number): SoapValidationResult {
+  const limit = maxLen ?? DEFAULT_MAX_LEN;
   const errors: SoapValidationError[] = [];
-  const value: SoapInput = {
+
+  const trimmed: SoapInput = {
     subjective: raw.subjective?.trim() ?? '',
     objective: raw.objective?.trim() ?? '',
     assessment: raw.assessment?.trim() ?? '',
     plan: raw.plan?.trim() ?? '',
   };
+
   for (const field of ['subjective', 'objective', 'assessment', 'plan'] as const) {
-    const section = value[field];
-    if (!section) errors.push({ field, reason: 'EMPTY' });
-    else if (section.length > MAX_SECTION_LENGTH) errors.push({ field, reason: 'TOO_LONG' });
+    const value = trimmed[field];
+    if (!value) {
+      errors.push({ field, code: 'empty' });
+    } else if (value.length > limit) {
+      errors.push({ field, code: 'too_long' });
+    }
   }
-  if (errors.length) return { ok: false, errors };
-  return { ok: true, value };
+
+  return { ok: errors.length === 0, trimmed, errors };
 }

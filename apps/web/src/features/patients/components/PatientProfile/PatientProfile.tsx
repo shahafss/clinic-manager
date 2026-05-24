@@ -22,7 +22,7 @@ export function PatientProfile({ patientId }: { patientId: string }): JSX.Elemen
     );
     if (!confirmed) return;
     await deletePatient.mutateAsync(patientId);
-    router.push('/dashboard/patients');
+    router.push('/patients');
   }
 
   return (
@@ -31,7 +31,7 @@ export function PatientProfile({ patientId }: { patientId: string }): JSX.Elemen
         <h1 className={styles.name}>{patient.fullName}</h1>
         <div className={styles.actions}>
           <Link
-            href={`/dashboard/patients/${patient.id}?edit=1`}
+            href={`/patients/${patient.id}?edit=1`}
             className={styles.editButton}
             data-cy="edit-patient"
           >
@@ -67,13 +67,6 @@ export function PatientProfile({ patientId }: { patientId: string }): JSX.Elemen
           <dd className={styles.value}>{patient.notes ?? '—'}</dd>
         </div>
       </dl>
-
-      <section className={styles.history}>
-        <h2 className={styles.sectionTitle}>Appointment history</h2>
-        <p className={styles.placeholder}>
-          Appointment history will appear here once scheduling is available.
-        </p>
-      </section>
     </article>
   );
 }

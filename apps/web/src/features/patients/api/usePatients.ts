@@ -29,12 +29,14 @@ function patientListQuery(params: PatientListParams): string {
 
 export function usePatientList(
   params: PatientListParams,
+  options: { enabled?: boolean } = {},
 ): UseQueryResult<schemas.PatientListResponse> {
   return useQuery({
     queryKey: [PATIENTS_KEY, 'list', params],
     queryFn: () =>
       fetchWithAuth<schemas.PatientListResponse>(`/patients${patientListQuery(params)}`),
     placeholderData: keepPreviousData,
+    enabled: options.enabled ?? true,
   });
 }
 
@@ -102,9 +104,12 @@ export function useUploadAttachment(patientId: string): UseMutationResult<void, 
 }
 
 /**
- * Records the attachment server-side (which also issues a presigned PUT URL),
- * then streams the file bytes straight to object storage. A failed byte
- * transfer is non-fatal: the metadata row already exists and can be retried.
+ * Three-step upload: (1) ask the API to mint a presigned PUT URL — this does
+ * NOT create a DB row; (2) stream the file bytes straight to object storage;
+ * (3) ONLY on a 2xx PUT response, call `/confirm` so the API creates the
+ * tracking row. A non-2xx PUT throws and short-circuits, so no DB row is
+ * ever created for a file that isn't really in storage — phantoms are
+ * impossible by construction.
  */
 async function uploadAttachment(patientId: string, file: File): Promise<void> {
   const presign = await fetchWithAuth<schemas.PresignResponse>(
@@ -119,9 +124,35 @@ async function uploadAttachment(patientId: string, file: File): Promise<void> {
     },
   );
 
-  await fetch(presign.uploadUrl, {
-    method: 'PUT',
-    body: file,
-    headers: { 'Content-Type': file.type },
-  }).catch(() => undefined);
+  // Strict status check — NO `.catch(() => undefined)`, NO `try/finally`
+  // that proceeds on failure. A network error rejects the fetch promise; a
+  // non-2xx response throws explicitly. Either way, control exits before
+  // the `confirm` call below — so the DB stays in sync with object storage.
+  let putResponse: Response;
+  try {
+    putResponse = await fetch(presign.uploadUrl, {
+      method: 'PUT',
+      body: file,
+      headers: { 'Content-Type': file.type },
+    });
+  } catch (networkError) {
+    const message = networkError instanceof Error ? networkError.message : String(networkError);
+    throw new Error(`Upload failed: could not reach storage (${message})`);
+  }
+
+  if (!putResponse.ok) {
+    throw new Error(
+      `Upload failed: storage rejected the file (HTTP ${putResponse.status} ${putResponse.statusText}).`,
+    );
+  }
+
+  await fetchWithAuth<schemas.AttachmentResponse>(`/patients/${patientId}/attachments/confirm`, {
+    method: 'POST',
+    body: JSON.stringify({
+      storageKey: presign.storageKey,
+      fileName: file.name,
+      mimeType: file.type,
+      sizeBytes: file.size,
+    }),
+  });
 }

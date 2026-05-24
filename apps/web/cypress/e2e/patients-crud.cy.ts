@@ -21,7 +21,7 @@ describe('M3 Patient Mini-CRM — create → search → profile → edit → att
   });
 
   it('runs the full patient lifecycle', () => {
-    cy.visit('/dashboard/patients');
+    cy.visit('/patients');
 
     // ── Create ──
     cy.get('[data-cy="new-patient"]').click();
@@ -40,7 +40,7 @@ describe('M3 Patient Mini-CRM — create → search → profile → edit → att
 
     // ── Open profile ──
     cy.get('[data-cy="patient-row"]').first().click();
-    cy.url().should('match', /\/dashboard\/patients\/[a-z0-9]+$/);
+    cy.url().should('match', /\/patients\/[a-z0-9]+$/);
     cy.get('[data-cy="patient-profile"]').should('contain.text', 'Dana Mizrahi');
 
     // ── Edit ──
@@ -62,7 +62,7 @@ describe('M3 Patient Mini-CRM — create → search → profile → edit → att
 
     // ── Soft delete ──
     cy.get('[data-cy="delete-patient"]').click();
-    cy.url({ timeout: 10_000 }).should('match', /\/dashboard\/patients$/);
+    cy.url({ timeout: 10_000 }).should('match', /\/patients$/);
     cy.get('[data-cy="patient-search"]').type('mizrahi');
     cy.contains('No patients found').should('be.visible');
   });

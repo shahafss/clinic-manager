@@ -12,7 +12,7 @@ export function PatientsPageClient(): JSX.Element {
     <main className={styles.page}>
       <header className={styles.header}>
         <h1 className={styles.title}>Patients</h1>
-        <Link href="/dashboard/patients/new" className={styles.newButton} data-cy="new-patient">
+        <Link href="/patients/new" className={styles.newButton} data-cy="new-patient">
           New patient
         </Link>
       </header>

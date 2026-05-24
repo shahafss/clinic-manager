@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Button } from '@clinic/ui';
 
 import { useCurrentUser } from '@/features/auth/api/useCurrentUser';
+import { GlobalPatientSearch } from '@/components/GlobalPatientSearch/GlobalPatientSearch';
 import { Logo } from '@/components/Logo/Logo';
 import { UserMenu } from '@/components/UserMenu/UserMenu';
 
@@ -30,6 +31,8 @@ export function SiteHeader(): JSX.Element {
             </Link>
           ))}
         </nav>
+
+        {!isLoading && user && <GlobalPatientSearch />}
 
         <div className={styles.actions}>
           {!isLoading && !user && (

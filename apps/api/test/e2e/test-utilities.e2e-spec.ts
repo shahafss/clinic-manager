@@ -3,15 +3,15 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 
 import { AppModule } from '../../src/app.module';
-import { setTestEnv } from '../support/test-env';
-
-setTestEnv();
+import { bootTestDatabase, type BootedTestDb } from '../support/postgres-container';
 
 describe('TestUtilities (e2e)', () => {
   let app: INestApplication;
+  let db: BootedTestDb;
   const originalEnv = process.env.NODE_ENV;
 
   beforeAll(async () => {
+    db = await bootTestDatabase();
     process.env.NODE_ENV = 'test';
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
     app = moduleRef.createNestApplication({ logger: false });
@@ -20,6 +20,7 @@ describe('TestUtilities (e2e)', () => {
 
   afterAll(async () => {
     await app.close();
+    await db.stop();
     process.env.NODE_ENV = originalEnv;
   });
 

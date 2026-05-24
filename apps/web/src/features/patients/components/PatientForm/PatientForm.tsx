@@ -81,11 +81,11 @@ export function PatientForm({
         if (onCreated) {
           onCreated(patient);
         } else {
-          router.push('/dashboard/patients');
+          router.push('/patients');
         }
       } else {
         await updatePatient.mutateAsync(values);
-        router.push(`/dashboard/patients/${patientId ?? ''}`);
+        router.push(`/patients/${patientId ?? ''}`);
       }
     } catch {
       setGlobalError('Could not save the patient. Please try again.');

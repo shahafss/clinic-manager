@@ -170,6 +170,17 @@ describe('Patients (e2e)', () => {
         .expect(404);
     });
 
+    it("returns 404 when clinic B confirms an attachment on clinic A's patient", async () => {
+      await authed(app, 'post', `/patients/${clinicAPatientId}/attachments/confirm`, tokenB)
+        .send({
+          storageKey: `patients/${clinicAPatientId}/abc-x.pdf`,
+          fileName: 'x.pdf',
+          mimeType: 'application/pdf',
+          sizeBytes: 1024,
+        })
+        .expect(404);
+    });
+
     it("returns 404 when clinic B lists clinic A's patient attachments", async () => {
       await authed(app, 'get', `/patients/${clinicAPatientId}/attachments`, tokenB).expect(404);
     });
@@ -242,18 +253,26 @@ describe('Patients (e2e)', () => {
       patientId = res.body.id as string;
     });
 
-    it('issues a presigned upload URL for an allowed file', async () => {
+    it('issues a presigned upload URL WITHOUT creating a DB row (no phantoms)', async () => {
+      const before = await authed(app, 'get', `/patients/${patientId}/attachments`, tokenA).expect(
+        200,
+      );
+      const beforeCount = (before.body as unknown[]).length;
+
       const res = await authed(app, 'post', `/patients/${patientId}/attachments/presign`, tokenA)
         .send({ fileName: 'scan.pdf', mimeType: 'application/pdf', sizeBytes: 2048 })
         .expect(201);
       expect(typeof res.body.uploadUrl).toBe('string');
       expect(res.body.uploadUrl).toContain('X-Amz-Signature');
       expect(typeof res.body.storageKey).toBe('string');
+      expect(res.body.storageKey).toContain(`patients/${patientId}/`);
 
-      const listed = await authed(app, 'get', `/patients/${patientId}/attachments`, tokenA).expect(
+      // Critical: the attachment list MUST NOT have grown — presign only
+      // mints a URL; the DB row appears only after `/confirm` is called.
+      const after = await authed(app, 'get', `/patients/${patientId}/attachments`, tokenA).expect(
         200,
       );
-      expect(listed.body.some((a: { fileName: string }) => a.fileName === 'scan.pdf')).toBe(true);
+      expect((after.body as unknown[]).length).toBe(beforeCount);
     });
 
     it('rejects a MIME type outside the allowlist with 400', async () => {
@@ -266,6 +285,169 @@ describe('Patients (e2e)', () => {
       await authed(app, 'post', `/patients/${patientId}/attachments/presign`, tokenA)
         .send({ fileName: 'huge.pdf', mimeType: 'application/pdf', sizeBytes: 999_999_999 })
         .expect(400);
+    });
+  });
+
+  describe('attachment confirm (creates DB row only after a real upload)', () => {
+    let patientId: string;
+
+    beforeAll(async () => {
+      const res = await authed(app, 'post', '/patients', tokenA)
+        .send({ fullName: 'Confirm Owner', phone: '058-900-1234' })
+        .expect(201);
+      patientId = res.body.id as string;
+    });
+
+    async function presign(fileName: string): Promise<string> {
+      const res = await authed(app, 'post', `/patients/${patientId}/attachments/presign`, tokenA)
+        .send({ fileName, mimeType: 'application/pdf', sizeBytes: 2048 })
+        .expect(201);
+      return res.body.storageKey as string;
+    }
+
+    it('creates the DB row and lists the attachment on confirm', async () => {
+      const storageKey = await presign('lab.pdf');
+
+      const created = await authed(
+        app,
+        'post',
+        `/patients/${patientId}/attachments/confirm`,
+        tokenA,
+      )
+        .send({ storageKey, fileName: 'lab.pdf', mimeType: 'application/pdf', sizeBytes: 2048 })
+        .expect(201);
+
+      expect(created.body.id).toBeDefined();
+      expect(created.body.fileName).toBe('lab.pdf');
+      expect(created.body.storageKey).toBe(storageKey);
+
+      const listed = await authed(app, 'get', `/patients/${patientId}/attachments`, tokenA).expect(
+        200,
+      );
+      expect(
+        (listed.body as Array<{ fileName: string }>).some((a) => a.fileName === 'lab.pdf'),
+      ).toBe(true);
+    });
+
+    it('rejects confirm with a storageKey that does not belong to the path patient → 400', async () => {
+      // Mint a storageKey under a DIFFERENT patient, then try to confirm it
+      // under our patient — should be rejected.
+      const otherPatient = await authed(app, 'post', '/patients', tokenA)
+        .send({ fullName: 'Other Patient', phone: '058-911-1234' })
+        .expect(201);
+      const foreignKey = `patients/${otherPatient.body.id as string}/abc-evil.pdf`;
+
+      await authed(app, 'post', `/patients/${patientId}/attachments/confirm`, tokenA)
+        .send({
+          storageKey: foreignKey,
+          fileName: 'evil.pdf',
+          mimeType: 'application/pdf',
+          sizeBytes: 2048,
+        })
+        .expect(400);
+    });
+
+    it('rejects confirm without a token → 401', async () => {
+      await request(app.getHttpServer())
+        .post(`/patients/${patientId}/attachments/confirm`)
+        .send({
+          storageKey: `patients/${patientId}/x-y.pdf`,
+          fileName: 'y.pdf',
+          mimeType: 'application/pdf',
+          sizeBytes: 100,
+        })
+        .expect(401);
+    });
+
+    it('rejects confirm payload that violates the MIME allowlist → 400', async () => {
+      await authed(app, 'post', `/patients/${patientId}/attachments/confirm`, tokenA)
+        .send({
+          storageKey: `patients/${patientId}/x-evil.exe`,
+          fileName: 'evil.exe',
+          mimeType: 'application/x-msdownload',
+          sizeBytes: 2048,
+        })
+        .expect(400);
+    });
+  });
+
+  describe('attachment download URL', () => {
+    let patientId: string;
+    let attachmentId: string;
+
+    beforeAll(async () => {
+      const patient = await authed(app, 'post', '/patients', tokenA)
+        .send({ fullName: 'Download Owner', phone: '058-800-1000' })
+        .expect(201);
+      patientId = patient.body.id as string;
+
+      // Two-step upload: presign (URL only) → simulate successful PUT → confirm
+      // (which creates the DB row). Tests don't actually PUT bytes to MinIO,
+      // but the API surface mirrors the real frontend flow.
+      const presign = await authed(
+        app,
+        'post',
+        `/patients/${patientId}/attachments/presign`,
+        tokenA,
+      )
+        .send({ fileName: 'lab-results.pdf', mimeType: 'application/pdf', sizeBytes: 4096 })
+        .expect(201);
+
+      const confirmed = await authed(
+        app,
+        'post',
+        `/patients/${patientId}/attachments/confirm`,
+        tokenA,
+      )
+        .send({
+          storageKey: presign.body.storageKey,
+          fileName: 'lab-results.pdf',
+          mimeType: 'application/pdf',
+          sizeBytes: 4096,
+        })
+        .expect(201);
+
+      attachmentId = confirmed.body.id as string;
+    });
+
+    it('returns a presigned GET URL with response-content-disposition', async () => {
+      const res = await authed(
+        app,
+        'get',
+        `/patients/${patientId}/attachments/${attachmentId}/download-url`,
+        tokenA,
+      ).expect(200);
+
+      expect(typeof res.body.url).toBe('string');
+      expect(res.body.url).toContain('X-Amz-Signature');
+      expect(res.body.url).toContain('response-content-disposition');
+      // The original filename must appear in the disposition so the browser
+      // saves the download with the right name.
+      expect(decodeURIComponent(res.body.url)).toContain('lab-results.pdf');
+    });
+
+    it('rejects an unauthenticated download-url request with 401', async () => {
+      await request(app.getHttpServer())
+        .get(`/patients/${patientId}/attachments/${attachmentId}/download-url`)
+        .expect(401);
+    });
+
+    it("returns 404 for clinic B asking for clinic A's attachment", async () => {
+      await authed(
+        app,
+        'get',
+        `/patients/${patientId}/attachments/${attachmentId}/download-url`,
+        tokenB,
+      ).expect(404);
+    });
+
+    it('returns 404 for a non-existent attachment id under a real patient', async () => {
+      await authed(
+        app,
+        'get',
+        `/patients/${patientId}/attachments/clpkfakefakefakefakefakefake/download-url`,
+        tokenA,
+      ).expect(404);
     });
   });
 });
