@@ -125,6 +125,23 @@ async function main(): Promise<void> {
     },
   });
 
+  const pastVisit = new Date();
+  pastVisit.setDate(pastVisit.getDate() - 7);
+  pastVisit.setUTCHours(10, 0, 0, 0);
+
+  const pastAppointment = await prisma.appointment.create({
+    data: {
+      clinicId: clinic.id,
+      practitionerId: user.id,
+      patientId: alice.id,
+      treatmentTypeId: generalTt.id,
+      startsAt: pastVisit,
+      endsAt: new Date(pastVisit.getTime() + 60 * 60_000),
+      status: 'COMPLETED',
+      notes: 'Follow-up for back pain',
+    },
+  });
+
   await prisma.appointment.create({
     data: {
       clinicId: clinic.id,
@@ -138,9 +155,21 @@ async function main(): Promise<void> {
     },
   });
 
+  await prisma.soapNote.create({
+    data: {
+      patientId: alice.id,
+      appointmentId: pastAppointment.id,
+      authorId: user.id,
+      subjective: 'Patient reports significant improvement in lower back pain. Now 3/10 pain.',
+      objective: 'Forward flexion improved to 80°. Straight-leg raise negative bilaterally.',
+      assessment: 'Resolving lumbar strain with good response to treatment.',
+      plan: 'Continue home exercises. Follow up in 2 weeks if pain increases.',
+    },
+  });
+
   // eslint-disable-next-line no-console
   console.warn(
-    `[seed] created clinic "${clinic.name}" with 3 patients and 2 appointments (demo@clinic.test).`,
+    `[seed] created clinic "${clinic.name}" with 3 patients, 3 appointments, and 1 SOAP note (demo@clinic.test).`,
   );
 }
 

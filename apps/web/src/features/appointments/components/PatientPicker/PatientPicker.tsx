@@ -20,17 +20,22 @@ export function PatientPicker({ value, onChange, onRequestNewPatient }: PatientP
   const [showDropdown, setShowDropdown] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const { data: patientList } = usePatientList({ q: query });
+  // Fetch the list whenever the dropdown is open — empty query returns the full
+  // page-1 list of patients, a typed query narrows it. Gating on `showDropdown`
+  // avoids a fetch when the modal mounts with the dropdown closed; the queryKey
+  // includes the trimmed query string so React Query reuses the cache per term.
+  const { data: patientList } = usePatientList({ q: query }, { enabled: showDropdown });
   const patients = patientList?.items ?? [];
 
-  // Resolve the display name for a patient id set externally (edit mode or inline-created),
-  // i.e. one the user did not pick from this dropdown.
-  const { data: selectedPatient } = usePatient(value);
+  // Resolve the display name only when the patientId was set externally (edit-mode pre-fill
+  // or inline patient creation) AND we don't already have a local name from a selection.
+  const { data: selectedPatient } = usePatient(!internalSelectedName ? value : '');
 
   function handleSelect(patient: schemas.PatientResponse) {
     onChange(patient.id);
     setInternalSelectedName(patient.fullName);
-    setQuery(patient.fullName);
+    // Do NOT write the name into `query` — that would re-trigger usePatientList.
+    // displayValue derives from internalSelectedName when value is set.
     setShowDropdown(false);
   }
 

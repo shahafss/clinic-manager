@@ -4,14 +4,14 @@ import { ZodValidationPipe } from 'nestjs-zod';
 import request from 'supertest';
 
 import { AppModule } from '../../src/app.module';
-import { setTestEnv } from '../support/test-env';
-
-setTestEnv();
+import { bootTestDatabase, type BootedTestDb } from '../support/postgres-container';
 
 describe('Health (e2e)', () => {
   let app: INestApplication;
+  let db: BootedTestDb;
 
   beforeAll(async () => {
+    db = await bootTestDatabase();
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
     app = moduleRef.createNestApplication({ logger: false });
     app.useGlobalPipes(new ZodValidationPipe());
@@ -20,6 +20,7 @@ describe('Health (e2e)', () => {
 
   afterAll(async () => {
     await app.close();
+    await db.stop();
   });
 
   it('GET /healthz returns ok + ISO timestamp', async () => {

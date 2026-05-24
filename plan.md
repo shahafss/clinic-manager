@@ -286,21 +286,69 @@ all three jobs.
     selects existing patient, treatment type auto-fills duration which is
     editable, save renders block.
 
-### M6 — SOAP Notes & Attachments (≈1 week)
+### M6 — SOAP Notes, Patient Profile & UX / Routing Refactor (≈1.5 weeks)
 
-- Model: `SoapNote` (one optional per `Appointment`, many per `Patient`).
-- Patient profile gains: appointment history list, "Add SOAP Note" form
-  (Subjective / Objective / Assessment / Plan), versioned via `updatedAt`
-  (no edit history in MVP — flagged for M10).
-- Attachments UI on patient profile.
+**Scope expanded 2026-05-24** beyond the original SOAP-only definition to absorb
+three structural UX / routing improvements that share the same surface (the
+authenticated shell + the patient profile). Full architectural detail lives in
+`specs/001-clinic-management-platform/m6-design.md`.
+
+**Four work areas:**
+
+1. **Routing flattening (Route Groups).** Rename `apps/web/src/app/(dashboard)` →
+   `apps/web/src/app/(app)` and delete the inner literal `dashboard/` segment so
+   URLs become shallow: `/calendar`, `/patients`, `/patients/[id]`,
+   `/patients/new`, `/treatment-types`. The `/dashboard` URL is preserved as the
+   landing/home so post-login redirects keep working. A new
+   `apps/web/src/lib/routes.ts` holds the canonical list of protected segments,
+   consumed by `middleware.ts` (matcher + protection logic) and by any nav
+   link-builder. Every internal `<Link>` / `router.push` referencing
+   `/dashboard/…` is rewritten in the same change, and every Cypress spec that
+   visits those URLs is updated in lockstep so the suite stays green.
+2. **Global patient search.** A WAI-ARIA combobox inside `SiteHeader`, visible
+   only when `useCurrentUser` resolves a user; debounces typing (250 ms) and
+   calls the existing M3 `GET /patients?q=…&pageSize=8`; arrow-key / Enter /
+   Escape navigation; clicking a result lands on `/patients/[id]`. New
+   components: `GlobalPatientSearch` and `GlobalPatientSearchResults` in
+   `apps/web/src/components/`. A small `useDebouncedValue` hook lives in
+   `apps/web/src/lib/`. **No backend changes** — reuses M3 endpoint as-is.
+3. **Calendar modal patient link.** In `AppointmentModal` (edit mode), render
+   the patient name as a Next.js `<Link href={\`/patients/\${patientId}\`}>` so
+   the practitioner can jump from a calendar block to the patient profile in
+   one click. Frontend-only.
+4. **Core clinical workflow on the patient profile:**
+   - **`SoapNote` model** — one optional per `Appointment`, many per `Patient`;
+     versioned via `updatedAt` (no edit history in MVP — flagged for M10).
+     `SoapNoteModule` in NestJS: `GET/POST /patients/:patientId/soap-notes`,
+     `GET/PATCH /soap-notes/:id` (per `contracts/soap-notes.md`).
+   - **Patient profile enrichment** — `PatientAppointmentHistory` read-only
+     list reusing the M5 `GET /appointments?patientId=:id` endpoint;
+     `SoapNoteForm`/`SoapNoteList`/`SoapNoteItem` components attached to
+     individual appointment rows.
+   - **Attachments UI** — finish wiring the M3 `AttachmentUploader` onto the
+     profile and add an `AttachmentList` component. The M3 presign + list
+     endpoints are reused without change.
+
 - **Tests added in this milestone:**
-  - _Unit:_ `validateSoap` (rejects empty SOAP sections, trims, max length).
+  - _Unit:_ `validateSoap` in `packages/utils/src/soap/` (rejects empty SOAP
+    sections, trims, max length, aggregates field errors).
   - _API E2E:_ `soap-notes.e2e-spec.ts` — five required assertions plus:
-    a SOAP note attached to an appointment from another clinic is rejected;
-    one SOAP per appointment enforced; updating preserves `createdAt`.
-  - _Cypress:_ note attachment is part of PRD Flow #2 (see M8 below) and
-    will be covered there end-to-end. Standalone `soap-note-form.cy.ts`
-    verifies the form's validation UX on the patient profile page.
+    a SOAP note attached to an appointment from another clinic is rejected
+    (`409`/`404`); one SOAP per appointment enforced (`409` on a second);
+    updating preserves `createdAt`; empty/over-length sections rejected (`400`).
+  - _Cypress:_ `soap-note-form.cy.ts` (open form from appointment-history row,
+    fill, save, reload, assert visible); `global-patient-search.cy.ts` (type,
+    arrow-down, Enter → `/patients/[id]`; Escape closes); `routing-flattening.cy.ts`
+    (every new top-level route loads when authed; unauthenticated visits
+    redirect to `/login?next=…`); extension to `appointment-lifecycle.cy.ts`
+    asserting the modal patient-name link navigates correctly. **Every existing
+    spec that visited `/dashboard/…` is rewritten to the flat URLs in the same
+    change.** PRD Flow #2 (Daily Routine: treat + SOAP + receipt) remains an
+    M8 spec, not an M6 one.
+
+**Definition of Done**: typecheck + unit + api-e2e + web-e2e + `pnpm turbo run
+build` all green; `packages/utils` coverage ≥ 80%; `apps/api` controllers /
+services coverage ≥ 75%.
 
 ### M7 — Notifications: Reminders (Outbound + Inbound Webhook) (≈1.5 weeks)
 

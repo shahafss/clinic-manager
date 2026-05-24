@@ -122,25 +122,52 @@ export class PatientService {
     await this.db.patient.update({ where: { id }, data: { deletedAt: new Date() } });
   }
 
+  /**
+   * Step 1 of upload: validate the patient is in the caller's tenant, mint a
+   * collision-resistant storage key, and return a short-lived presigned PUT
+   * URL. NO DB row is created here — that happens only after the browser
+   * confirms the PUT succeeded (see `confirmAttachment`). This split makes
+   * "phantom" attachment rows (DB row with no underlying file) impossible.
+   */
   async presignAttachment(
     patientId: string,
     input: schemas.PresignRequest,
   ): Promise<schemas.PresignResponse> {
     await this.findOrThrow(patientId);
-
     const storageKey = this.storage.buildStorageKey(patientId, input.fileName);
-    await this.db.attachment.create({
+    return { uploadUrl: this.storage.createUploadUrl(storageKey), storageKey };
+  }
+
+  /**
+   * Step 2 of upload: called by the browser AFTER a successful 2xx PUT to
+   * the presigned URL. Creates the DB row that tracks the file. The
+   * `storageKey` must be one the API previously minted and must include the
+   * patient prefix so a caller can't smuggle a row referencing another
+   * patient's storage path.
+   */
+  async confirmAttachment(
+    patientId: string,
+    input: schemas.ConfirmAttachmentRequest,
+  ): Promise<schemas.AttachmentResponse> {
+    await this.findOrThrow(patientId);
+
+    // Defensive: the storage key contract is `patients/<patientId>/<rand>-<name>`.
+    // Reject anything that doesn't match — prevents cross-patient confusion.
+    if (!input.storageKey.startsWith(`patients/${patientId}/`)) {
+      throw new BadRequestException('storageKey does not belong to this patient');
+    }
+
+    const row = await this.db.attachment.create({
       data: {
         clinicId: this.tenant.clinicId,
         patientId,
         fileName: input.fileName,
-        storageKey,
+        storageKey: input.storageKey,
         mimeType: input.mimeType,
         sizeBytes: input.sizeBytes,
       },
     });
-
-    return { uploadUrl: this.storage.createUploadUrl(storageKey), storageKey };
+    return toAttachmentResponse(row);
   }
 
   async listAttachments(patientId: string): Promise<schemas.AttachmentResponse[]> {
@@ -150,6 +177,25 @@ export class PatientService {
       orderBy: { uploadedAt: 'desc' },
     });
     return rows.map(toAttachmentResponse);
+  }
+
+  /**
+   * Returns a short-lived presigned GET URL for a single attachment. The
+   * lookup is tenant-scoped via the patient relation — clinic A asking for a
+   * clinic-B attachment id resolves to nothing and 404s.
+   */
+  async createAttachmentDownloadUrl(
+    patientId: string,
+    attachmentId: string,
+  ): Promise<schemas.AttachmentDownloadResponse> {
+    await this.findOrThrow(patientId);
+    const attachment = await this.db.attachment.findFirst({
+      where: { id: attachmentId, patientId },
+    });
+    if (!attachment) throw new NotFoundException('Attachment not found');
+    return {
+      url: this.storage.createDownloadUrl(attachment.storageKey, attachment.fileName),
+    };
   }
 
   /** Loads a patient in the caller's clinic, or throws 404. */

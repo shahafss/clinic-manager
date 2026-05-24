@@ -120,7 +120,7 @@ export function CalendarPageClient() {
         onSuccess: () => setModal({ open: false }),
       });
     } else if (modal.open && modal.mode === 'edit') {
-      const { patientId: _patientId, recurrence: _recurrence, ...updateFields } = values;
+      const { recurrence: _recurrence, ...updateFields } = values;
       updateAppointment.mutate(
         { id: modal.appointment.id, ...updateFields },
         { onSuccess: () => setModal({ open: false }) },

@@ -13,10 +13,13 @@ feature is complete without tests. Every utility ships Jest unit tests, every AP
 ships a Supertest E2E spec proving the five required assertions, and every user flow ships a
 Cypress spec. Test tasks below are not optional.
 
-**Organization**: Tasks follow the milestone plan in the repository root `plan.md`. M0–M5
-are all complete — including **M2 (Homepage & Landing Experience)**, the public pastel
-homepage and global auth-aware `SiteHeader` detailed in Phase 6 (T094–T118). M6–M10 follow
-as a dependency-ordered roadmap.
+**Organization**: Tasks follow the milestone plan in the repository root
+`plan.md`. M0, M1, M3, M4, M5, and M2 are all complete — including **M2
+(Homepage & Landing Experience)**, the public pastel homepage and global
+auth-aware `SiteHeader` detailed in Phase 6 (T094–T118). **M6 (SOAP Notes,
+Patient Profile & UX / Routing Refactor) is the current milestone** — detailed
+in Phase 7 (T119–T156) and architecturally specified in
+[`m6-design.md`](./m6-design.md). M7–M10 follow as a dependency-ordered roadmap.
 
 ## Format: `[ID] [P?] [Story] Description`
 
@@ -26,19 +29,19 @@ as a dependency-ordered roadmap.
 
 ## Milestone ↔ User Story map
 
-| Milestone                                 | Spec user story                    | Status      |
-| ----------------------------------------- | ---------------------------------- | ----------- |
-| M0 Bootstrap                              | (infrastructure)                   | ✅ complete |
-| M1 Auth, Tenancy, User & Clinic           | US5 (account access), foundational | ✅ complete |
-| M2 Homepage & Landing Experience          | US5 (marketing)                    | ✅ complete |
-| M3 Patient Mini-CRM                       | US2                                | ✅ complete |
-| M4 Treatment Types & Calendar Foundation  | US1 (foundation)                   | ✅ complete |
-| M5 Appointment Lifecycle & Booking Engine | US1 (completes)                    | ✅ complete |
-| M6 SOAP Notes & Attachments               | US2 (clinical notes)               | roadmap     |
-| M7 Notifications: Reminders               | US3                                | roadmap     |
-| M8 Invoicing Integration                  | US4                                | roadmap     |
-| M9 System Admin Surface                   | US6                                | roadmap     |
-| M10 Hardening & Launch Prep               | cross-cutting                      | roadmap     |
+| Milestone                                              | Spec user story                    | Status      |
+| ------------------------------------------------------ | ---------------------------------- | ----------- |
+| M0 Bootstrap                                           | (infrastructure)                   | ✅ complete |
+| M1 Auth, Tenancy, User & Clinic                        | US5 (account access), foundational | ✅ complete |
+| M2 Homepage & Landing Experience                       | US5 (marketing)                    | ✅ complete |
+| M3 Patient Mini-CRM                                    | US2                                | ✅ complete |
+| M4 Treatment Types & Calendar Foundation               | US1 (foundation)                   | ✅ complete |
+| M5 Appointment Lifecycle & Booking Engine              | US1 (completes)                    | ✅ complete |
+| M6 SOAP Notes, Patient Profile & UX / Routing Refactor | US2 (clinical notes) + UX          | ✅ complete |
+| M7 Notifications: Reminders                            | US3                                | roadmap     |
+| M8 Invoicing Integration                               | US4                                | roadmap     |
+| M9 System Admin Surface                                | US6                                | roadmap     |
+| M10 Hardening & Launch Prep                            | cross-cutting                      | roadmap     |
 
 ---
 
@@ -465,22 +468,372 @@ T110  SiteFooter   — apps/web/src/features/marketing/components/SiteFooter/
 
 ---
 
-## Roadmap: Milestones M6–M10 (dependency-ordered)
+## Phase 7: Milestone 6 — SOAP Notes, Patient Profile & UX / Routing Refactor (US2 — clinical notes + structural UX)
 
-These phases follow M5 and M2. Each is summarized with its goal and independent test; run
-`/speckit-tasks` again (or expand this file) when a milestone becomes active to generate its
-detailed, executable checklist. M6's detailed tasks will begin at **T119**. Every milestone
-inherits the same Constitution enforcement block as M2 and M5.
+**Goal**: Close User Story 2 by delivering the clinical workflow on the patient
+profile (Appointment History list, SOAP note form, Attachments UI), AND fold in
+three structural UX / routing improvements agreed 2026-05-24:
 
-### Phase 7: Milestone 6 — SOAP Notes & Attachments (US2 — clinical notes)
+1. Flatten `/dashboard/*` URLs by renaming `app/(dashboard)` → `app/(app)` and
+   lifting children up (so the URLs become `/calendar`, `/patients`,
+   `/patients/[id]`, `/treatment-types`; `/dashboard` is preserved as the
+   landing/home).
+2. Add a global patient search to the authenticated `SiteHeader`.
+3. Make the patient name a link inside the calendar's appointment modal.
 
-- **Goal**: `SoapNote` model (one optional per appointment, many per patient); patient
-  profile gains appointment history + an Add SOAP Note form. Covers FR-019, FR-020.
-- **Independent Test**: From a patient profile, add a SOAP note and confirm it persists and
-  renders; appointment history lists the patient's past appointments.
-- **Depends on**: M3 (patients), M5 (appointments).
-- **Key tests**: unit (`validateSoap`); `soap-notes.e2e-spec.ts` (one-per-appointment
-  enforced, cross-clinic rejection); `soap-note-form.cy.ts`.
+**Detailed design**: [`m6-design.md`](./m6-design.md). Covers FR-019, FR-020,
+FR-022.
+
+**Independent Test**: An authenticated practitioner can (a) reach every authed
+page through its new flat URL and an unauthenticated visitor is redirected to
+`/login?next=…`; (b) type a patient's name into the header search and land on
+their profile via arrow-down + Enter; (c) click the patient name in the
+calendar's edit-mode appointment modal and land on `/patients/[id]`; (d) on the
+profile, see the patient's appointment history, add a SOAP note from an
+appointment row, edit it, upload a file attachment, and reload — every change
+persists and a SOAP note attached to a foreign-clinic appointment is rejected.
+
+**Depends on**: M3 (patients, attachments endpoints), M5 (appointments,
+`AppointmentModal`). **Blocks**: M8 (the M8 PRD Flow #2 "Daily Routine" Cypress
+spec sequences SOAP-note creation before invoice generation).
+
+### Constitution enforcement (applies to every task in this phase)
+
+Same enforcement block as M5 / M2 (see Constitution v1.2.0). Highlights for M6:
+
+- **Principle II — Separation of Concerns**: SOAP validation in
+  `packages/utils/src/soap/validateSoap.ts`; route segment constants in
+  `apps/web/src/lib/routes.ts`; no inline branching in components or controllers.
+- **Principle IV — Type Safety**: DTOs inferred via `z.infer` from the
+  `packages/shared` `soapNoteSectionsSchema`, which is reused by the API
+  validation pipe AND the form resolver — no duplicated rules.
+- **Principle V — Test-Backed Delivery**: tests below are written FIRST and
+  must FAIL before implementation; coverage gates enforced.
+- **Principle VI — Multi-Tenant Isolation**: `SoapNoteService` uses
+  `TenantContext`; a SOAP note may not be attached to an appointment from
+  another clinic; cross-tenant probe test mandatory.
+- **Principle VII — Component & Styling Discipline**: every page that moves
+  during the routing flattening stays a thin Server Component shell over a
+  `*PageClient`; new components are one-per-file with co-located
+  `*.module.css` referencing pastel/dashboard tokens; no inline styles.
+
+### Story setup
+
+- [x] T119 [US2] Confirm M6 needs no new npm dependencies — the SOAP module
+      builds on existing NestJS + Prisma; the global search uses a hand-rolled
+      WAI-ARIA combobox (no popover library); the routing refactor is pure
+      Next.js App Router rearrangement
+- [x] T120 [US2] Create `apps/web/src/lib/routes.ts` exporting
+      `APP_ROUTE_SEGMENTS = ['dashboard', 'calendar', 'patients', 'treatment-types'] as const`,
+      `HOME_PATH = '/dashboard'`, `LOGIN_PATH = '/login'`, and
+      `GUEST_PATHS = ['/login', '/signup', '/forgot-password'] as const` — the
+      single source of truth consumed by `middleware.ts`, the `useCurrentUser`
+      post-login redirect, and any nav link-builder
+
+### Tests for User Story 2 — M6 scope (REQUIRED — Constitution Principle V) ⚠️
+
+> **NOTE: Write these tests FIRST and ensure they FAIL before implementing T127–T146.**
+
+- [x] T121 [P] [US2] Jest unit tests for SOAP validation in
+      `packages/utils/src/soap/validateSoap.test.ts` — cover all-fields-empty,
+      one-empty-field, whitespace-only, trims preserving inner whitespace,
+      max-length per field, mixed errors aggregated; assert ≥ 80% line/branch
+      coverage of the module
+- [x] T122 [P] [US2] API E2E spec
+      `apps/api/test/e2e/soap-notes/soap-notes.e2e-spec.ts` proving the five
+      required assertions — (1) auth: no/invalid token → 401 on every
+      `/patients/:id/soap-notes` and `/soap-notes/:id` route; (2) tenant
+      isolation: clinic A receives 404 for clinic B's patient on `GET list`
+      and 404 for clinic B's SOAP note on `GET/PATCH /soap-notes/:id`;
+      (3) DTO validation: empty/whitespace section → 400 with Zod error shape,
+      missing `subjective`/`objective`/`assessment`/`plan` → 400;
+      (4) happy path: `POST → GET list → GET /:id → PATCH` round-trip with
+      `authorId` set to the caller; (5) edge cases: cross-clinic appointment
+      link → 409 or 404; a second SOAP for the same `appointmentId` → 409;
+      `PATCH` preserves `createdAt` and advances `updatedAt`; `appointmentId`
+      omitted on create stores `null`
+- [x] T123 [P] [US2] Cypress spec `apps/web/cypress/e2e/soap-note-form.cy.ts` —
+      from a seeded patient with at least one past appointment, navigate
+      `/patients/[id]`, click "Add SOAP Note" on an appointment-history row,
+      fill the four sections, save, reload, assert the note renders inside the
+      `SoapNoteList`; then edit the note, save, reload, assert the new content;
+      attempt to save with an empty `subjective` and assert the inline
+      validation error
+- [x] T124 [P] [US2] Cypress spec
+      `apps/web/cypress/e2e/global-patient-search.cy.ts` — log in, focus the
+      header search, type a partial name (≥ 2 chars), assert the listbox
+      renders results, arrow-down + Enter navigates to `/patients/[id]`;
+      Escape closes the listbox; ≤ 1 character shows no listbox; click outside
+      closes
+- [x] T125 [P] [US2] Cypress spec
+      `apps/web/cypress/e2e/routing-flattening.cy.ts` — authenticated:
+      `/dashboard`, `/calendar`, `/patients`, `/patients/new`,
+      `/treatment-types` all load and render their landmarks; unauthenticated:
+      visiting each redirects to `/login?next=<path>`; the legacy
+      `/dashboard/calendar` URL is **not** expected to work (no redirect, no
+      backward compatibility — internal change before public launch)
+- [x] T126 [P] [US2] Update every existing Cypress spec that references
+      `/dashboard/<segment>` URLs to the new flat URLs in the same change so
+      the suite stays green — files: `patients-crud.cy.ts`,
+      `calendar-renders.cy.ts`, `appointment-lifecycle.cy.ts`,
+      `new-patient-and-appointment.cy.ts`,
+      `existing-patient-appointment.cy.ts`, `signup-login.cy.ts`,
+      `global-header.cy.ts`; ALSO extend `appointment-lifecycle.cy.ts` with a
+      new assertion: open the calendar's edit-mode `AppointmentModal`, click
+      the patient name, assert `location.pathname === '/patients/<id>'`
+
+### Pure logic — `packages/utils` (Principle II)
+
+- [x] T127 [US2] Implement `validateSoap` in
+      `packages/utils/src/soap/validateSoap.ts` and export from
+      `packages/utils/src/soap/index.ts` plus the package barrel — pure
+      function: `validateSoap(input, maxLen?) → { ok, trimmed, errors[] }`
+      with `errors[]` aggregating `{ field, code: 'empty' | 'too_long' }`;
+      no side effects; makes T121 pass
+
+### Shared contracts — `packages/shared` (Principle IV)
+
+- [x] T128 [P] [US2] SOAP-note Zod schemas in
+      `packages/shared/src/schemas/soap-note.ts` — `soapNoteSectionsSchema`
+      (four required trimmed non-empty strings), `createSoapNoteSchema`
+      (extends sections with optional `appointmentId: z.string().cuid()`),
+      `updateSoapNoteSchema` (`soapNoteSectionsSchema.partial()`),
+      `soapNoteResponseSchema`; export inferred types via `z.infer`;
+      re-export from `packages/shared/src/schemas/index.ts` — no
+      hand-written interfaces
+
+### Data layer — `packages/db` (Principle VI)
+
+- [x] T129 [US2] Add the `SoapNote` model to
+      `packages/db/prisma/schema.prisma` — fields: `id` (cuid PK), `patientId`
+      (FK → `Patient`), `appointmentId` (`String?` FK → `Appointment` with
+      `@unique` to enforce one-per-appointment), `authorId` (FK → `User`),
+      `subjective`, `objective`, `assessment`, `plan` (all `String`),
+      `createdAt`, `updatedAt`; `@@index([patientId, createdAt])`; add
+      `soapNotes SoapNote[]` back-relation to `Patient`, `soapNote SoapNote?`
+      to `Appointment`, and `authoredSoapNotes SoapNote[]` to `User`
+- [x] T130 [US2] Create and apply the migration via
+      `pnpm --filter @clinic/db prisma migrate dev`, and attach one example
+      SOAP note to a seeded appointment in `packages/db/prisma/seed.ts` so the
+      patient profile in dev is non-empty
+- [x] T131 [US2] Extend the tenant Prisma extension in
+      `apps/api/src/common/tenant/` so `SoapNote` reads/writes auto-scope to
+      the caller's clinic via the `patientId → patient.clinicId` join
+      (matches the M3 `Attachment` pattern, which scopes via `Patient`)
+
+### API — `apps/api/src/soap-notes` (Principles II, III, VI)
+
+- [x] T132 [US2] `SoapNoteService` in
+      `apps/api/src/soap-notes/soap-note.service.ts` — `list(patientId)`
+      (tenant-scoped, most-recent-first); `getById(id)`; `create(patientId,
+  dto)` (validates the optional `appointmentId` resolves under the same
+      clinic — relies on the tenant extension; throws `ConflictException` 409
+      if a SOAP note already exists for that `appointmentId`; resolves
+      `authorId` from `TenantContext`); `update(id, dto)` (preserves
+      `createdAt`, advances `updatedAt`); no inline branching — delegates
+      section validation to `validateSoap` from `packages/utils`
+- [x] T133 [P] [US2] SOAP-note DTOs via `createZodDto` from the
+      `packages/shared` schemas (T128) in `apps/api/src/soap-notes/dto/` —
+      `create-soap-note.dto.ts`, `update-soap-note.dto.ts`; no hand-written
+      interfaces
+- [x] T134 [US2] `SoapNoteController` in
+      `apps/api/src/soap-notes/soap-note.controller.ts` — implements the
+      routes in `contracts/soap-notes.md`
+      (`GET /patients/:patientId/soap-notes`, `GET /soap-notes/:id`,
+      `POST /patients/:patientId/soap-notes`, `PATCH /soap-notes/:id`);
+      routing + DTO binding + Swagger decorators ONLY — all logic delegated
+      to `SoapNoteService`
+- [x] T135 [US2] `SoapNoteModule` in
+      `apps/api/src/soap-notes/soap-note.module.ts`; register it in
+      `apps/api/src/app.module.ts`
+
+### Frontend — routing flattening (foundational; blocks other M6 frontend work) (Principle VII)
+
+- [x] T136 [US2] Rename `apps/web/src/app/(dashboard)/` →
+      `apps/web/src/app/(app)/`, then move every child of the nested literal
+      `dashboard/` directory UP into the route-group root so the resulting
+      layout is: `(app)/layout.tsx`, `(app)/dashboard/page.tsx` (preserved
+      home), `(app)/calendar/page.tsx`, `(app)/treatment-types/page.tsx`,
+      `(app)/patients/page.tsx`, `(app)/patients/new/page.tsx`,
+      `(app)/patients/[id]/page.tsx`; the co-located `*PageClient.tsx` and
+      `*PageClient.module.css` siblings move with each `page.tsx`. The
+      route-group `layout.tsx` is unchanged in behavior. Each moved
+      `page.tsx` stays a thin Server Component shell over its existing
+      `*PageClient` Client Component (Constitution VII)
+- [x] T137 [US2] Rewrite `apps/web/src/middleware.ts` to source its protected
+      list from `apps/web/src/lib/routes.ts` (T120) — iterate
+      `APP_ROUTE_SEGMENTS` to decide whether a request hits a protected
+      route, redirect missing-cookie requests to
+      `/login?next=<path>`, redirect authenticated visits to `GUEST_PATHS` to
+      `HOME_PATH`, and emit `config.matcher` from `[...APP_ROUTE_SEGMENTS.map(s => \`/\${s}/:path\*\`), ...GUEST_PATHS]`
+- [x] T138 [US2] Update every internal `/dashboard/<segment>` reference in
+      `apps/web/src/` to the flat URL, sourcing constants from
+      `apps/web/src/lib/routes.ts` (T120) where the path is dynamic — files
+      identified by grep: `PatientsPageClient.tsx`,
+      `NewPatientPageClient.tsx`, `PatientDetailPageClient.tsx`,
+      `features/patients/components/PatientTable/PatientTable.tsx`,
+      `features/patients/components/PatientProfile/PatientProfile.tsx`,
+      `features/patients/components/PatientForm/PatientForm.tsx`; verify with
+      a follow-up grep that NO `/dashboard/<segment>` literals remain
+      anywhere under `apps/web/src/`
+
+### Frontend — SOAP notes feature (Principle VII)
+
+- [x] T139 [US2] React Query SOAP-note hooks in
+      `apps/web/src/features/soap-notes/api/useSoapNotes.ts` — list query
+      keyed by `patientId`; `create` and `update` mutations invalidating the
+      list on success; types inferred from the `packages/shared` schemas;
+      server state via React Query only — no `useEffect` data fetching
+- [x] T140 [P] [US2] `SoapNoteForm` client component (`"use client"`) — React
+      Hook Form + Zod resolver importing the T128 `soapNoteSectionsSchema`;
+      four labelled `<textarea>` fields; submits via the T139 hook; opened
+      from the patient profile in either "Add for appointment" mode
+      (prefilled + locked `appointmentId`) or "Add unlinked" mode; co-located
+      `SoapNoteForm.module.css` in
+      `apps/web/src/features/soap-notes/components/SoapNoteForm/`
+- [x] T141 [P] [US2] `SoapNoteItem` client component — renders one saved
+      SOAP note with expand/collapse, an "Edit" button (re-opens the form),
+      and shows `createdAt` / `updatedAt`; co-located
+      `SoapNoteItem.module.css` in
+      `apps/web/src/features/soap-notes/components/SoapNoteItem/`
+- [x] T142 [US2] `SoapNoteList` client component — wraps the T139 list query
+      with loading / empty / error states; maps results to `<SoapNoteItem />`;
+      co-located `SoapNoteList.module.css` in
+      `apps/web/src/features/soap-notes/components/SoapNoteList/`
+
+### Frontend — patient profile enrichment (Principle VII)
+
+- [x] T143 [US2] `PatientAppointmentHistory` client component — a read-only,
+      reverse-chronological table of the patient's appointments; reuses the
+      M5 `useAppointments` hook with a wide window and `patientId` filter (or
+      a thin wrapper hook); each row shows the date, treatment-type color
+      tag, status tag, and either an "Add SOAP Note" button (if no note
+      exists for that appointment) or an inline `<SoapNoteItem />` (if a note
+      exists); co-located `PatientAppointmentHistory.module.css` in
+      `apps/web/src/features/patients/components/PatientAppointmentHistory/`
+- [x] T144 [US2] `AttachmentList` client component — calls the existing M3
+      `GET /patients/:id/attachments` via a new
+      `usePatientAttachments(patientId)` React Query hook in
+      `apps/web/src/features/patients/api/`; renders rows with filename,
+      MIME icon, size, and a download link; co-located
+      `AttachmentList.module.css` in
+      `apps/web/src/features/patients/components/AttachmentList/`
+- [x] T145 [US2] Mount the new sections on `PatientProfile` (or its
+      consuming `PatientDetailPageClient`) — `<PatientAppointmentHistory />`,
+      `<SoapNoteList />` (for unlinked notes), the existing
+      `<AttachmentUploader />` from M3, and the new `<AttachmentList />`;
+      ensure each section has a clear heading and a stable `data-testid` for
+      Cypress
+
+### Frontend — global patient search (Principle VII)
+
+- [x] T146 [US2] `useDebouncedValue<T>(value: T, ms: number)` hook in
+      `apps/web/src/lib/useDebouncedValue.ts` — a small `useEffect` +
+      `setTimeout` glue hook used by `GlobalPatientSearch`; explicitly typed
+      generic, no `any`
+- [x] T147 [P] [US2] `GlobalPatientSearchResults` client component
+      (`"use client"`) — `role="listbox"` with one `role="option"` per
+      result; typed props `{ results, activeIndex, onSelect }`; navigates via
+      `next/navigation`'s `useRouter().push('/patients/<id>')`; co-located
+      `GlobalPatientSearchResults.module.css` in
+      `apps/web/src/components/GlobalPatientSearchResults/`
+- [x] T148 [US2] `GlobalPatientSearch` client component (`"use client"`) —
+      `role="combobox"` input, owns open + activeIndex state; uses the T146
+      hook to debounce typing (250 ms); React Query
+      `useQuery(['patients', 'search', debouncedQ], …, { enabled: debouncedQ.length >= 2, staleTime: 30_000 })`
+      against `GET /patients?q=…&pageSize=8` via `fetchWithAuth`;
+      keyboard handlers for ArrowUp/ArrowDown/Enter/Escape; closes on
+      outside-click; `data-testid="global-patient-search"`; co-located
+      `GlobalPatientSearch.module.css` in
+      `apps/web/src/components/GlobalPatientSearch/`
+- [x] T149 [US2] Mount `<GlobalPatientSearch />` inside `SiteHeader` between
+      the nav and the auth-aware action slot, gated behind the same
+      `useCurrentUser` resolution that drives the avatar — visitors see no
+      search input
+
+### Frontend — calendar modal patient link (Principle VII)
+
+- [x] T150 [US2] In
+      `apps/web/src/features/appointments/components/AppointmentModal/AppointmentModal.tsx`,
+      render the patient name in edit mode as a `next/link` `<Link href={\`/patients/\${patientId}\`}>`that closes the modal on click and navigates;
+  add a CSS-Module class for the link styling (token-driven, no inline
+  style); covered by the T126 extension to`appointment-lifecycle.cy.ts`
+
+### Verification (Constitution V — milestone Definition of Done)
+
+- [x] T151 [US2] Run `pnpm turbo run typecheck` — zero errors; confirm no
+      `any` and no type casts were introduced
+- [x] T152 [US2] Run `pnpm turbo run test` — the
+      `packages/utils/src/soap/validateSoap.test.ts` suite is green and
+      `packages/utils` coverage is ≥ 80%
+- [x] T153 [US2] Run `pnpm --filter api test:e2e` —
+      `soap-notes.e2e-spec.ts` green with all five required assertions and
+      the cross-clinic / one-per-appointment / `createdAt`-preserved edge
+      cases; `apps/api` controllers / services coverage ≥ 75%
+- [x] T154 [US2] Run `pnpm --filter web test:e2e` —
+      `soap-note-form.cy.ts`, `global-patient-search.cy.ts`, and
+      `routing-flattening.cy.ts` are green AND every existing spec rewritten
+      in T126 is green
+- [x] T155 [US2] Run `pnpm turbo run build` — production build succeeds with
+      no Webpack / server-client-boundary errors (the constitution v1.1.0
+      final gate)
+- [x] T156 [US2] Follow-up grep — `git grep -nE "/dashboard/(calendar|patients|treatment-types)"`
+      under `apps/web/src/` returns ZERO matches (the only allowed
+      `/dashboard` literal is the bare home path)
+
+**Checkpoint**: User Story 2 (Patient Mini-CRM with clinical notes) is complete
+and independently testable end to end; URLs are shallow under an `(app)` route
+group; the header carries a global patient search; the calendar modal links
+into the profile.
+
+### Dependencies within Milestone 6
+
+- T119 (setup) and T120 (routes constant) → first.
+- T121–T126 (tests) are written next and must FAIL before T127–T150.
+- T127 (validateSoap) blocks T132 (service) and T140 (form); verified by T121 / T152.
+- T128 (Zod schemas) blocks T133 (DTOs) and T140 (form resolver).
+- T129 (Prisma model) blocks T130 (migration) and T131 (tenant extension).
+- T131 (tenant extension) blocks T132 (service); T132 blocks T134 (controller);
+  T134 blocks T135 (module).
+- T120 + T136 (route-group rename + lift) blocks T137 (middleware) and T138
+  (link rewrite); together those block T143–T149 (any new component that
+  uses the flat URLs).
+- T139 (hook) blocks T140–T142 (SOAP components); T142 + T143 block T145
+  (mount on profile).
+- T146 (debounce hook) blocks T148 (search component); T147 + T148 block T149
+  (mount in header).
+- T151–T156 (verification) run after T150.
+
+### Parallel execution — Milestone 6
+
+```text
+# Specs first — all six must fail before implementation:
+T121  Jest validateSoap            — packages/utils/src/soap/validateSoap.test.ts
+T122  API E2E soap-notes           — apps/api/test/e2e/soap-notes/soap-notes.e2e-spec.ts
+T123  Cypress soap-note-form       — apps/web/cypress/e2e/soap-note-form.cy.ts
+T124  Cypress global-patient-search — apps/web/cypress/e2e/global-patient-search.cy.ts
+T125  Cypress routing-flattening   — apps/web/cypress/e2e/routing-flattening.cy.ts
+T126  Update existing Cypress URLs (+ modal-link extension)
+
+# Foundational — all independent files, run together after specs are red:
+T127  validateSoap util            — packages/utils/src/soap/validateSoap.ts
+T128  SOAP Zod schemas             — packages/shared/src/schemas/soap-note.ts
+T129  Prisma SoapNote model        — packages/db/prisma/schema.prisma
+
+# Leaf SOAP components — after T139 hook and T128 schema land:
+T140  SoapNoteForm
+T141  SoapNoteItem
+```
+
+---
+
+## Roadmap: Milestones M7–M10 (dependency-ordered)
+
+Each is summarized with its goal and independent test; run `/speckit-tasks`
+again (or expand this file) when a milestone becomes active to generate its
+detailed, executable checklist. M7's detailed tasks will begin at **T157**.
+Every milestone inherits the same Constitution enforcement block as M2, M5,
+and M6.
 
 ### Phase 8: Milestone 7 — Notifications: Reminders (US3)
 
@@ -533,12 +886,15 @@ inherits the same Constitution enforcement block as M2 and M5.
 - **Phase 3 (M3)** — ✅ complete; depended only on M1.
 - **Phase 4 (M4)** — ✅ complete; depended only on M1.
 - **Phase 5 (M5)** — ✅ complete; depended on M3 (patients) + M4 (treatment types, calendar).
-- **Phase 6 (M2)** — current; the redesigned marketing homepage plus a global, auth-aware
-  site header. Depends on the M0 Next.js scaffold and the M1 auth surface (`GET /auth/me`,
-  the `fetchWithAuth` client, the `/login` route). No dependency on M3–M10 — M2 can ship in
-  any order relative to the calendar, CRM, and notification milestones.
-- **M6** depends on M3 + M5; **M7** depends on M5; **M8** depends on M4 + M5;
-  **M9** depends on M1 (best after M7); **M10** depends on M3–M9.
+- **Phase 6 (M2)** — ✅ complete; shipped the redesigned pastel marketing
+  homepage plus the global, auth-aware `SiteHeader`.
+- **Phase 7 (M6)** — current; closes US2 with the clinical workflow on the
+  patient profile AND absorbs the routing flattening, the global patient
+  search, and the calendar-modal patient link. Depends on M3 (patients,
+  attachments) and M5 (appointments, `AppointmentModal`). Blocks M8 (PRD Flow
+  #2 sequences SOAP-note creation before invoice generation).
+- **M7** depends on M5; **M8** depends on M4 + M5; **M9** depends on M1 (best
+  after M7); **M10** depends on M3–M9.
 
 ### Within Milestone 5
 
@@ -578,24 +934,35 @@ T087  AppointmentStatusControl component + module.css
 
 ## Implementation Strategy
 
-### Current focus — Milestone 2 (next increment)
+### Current focus — Milestone 6 (next increment)
 
-1. M0, M1, M3, M4, and M5 are done — auth, tenancy, the tenant-scoped Prisma client, the
-   patient mini-CRM, treatment types, the calendar, and the full appointment lifecycle all
-   exist; User Stories 1 and 2 are delivered.
-2. Complete Phase 6 (T094–T118) to replace the placeholder homepage with the redesigned
-   pastel landing experience and a global, auth-aware site header (Sign in ⇄ avatar +
-   user-menu popover), delivering the marketing half of User Story 5.
-3. **Stop and validate**: run the M2 Independent Test and the verification tasks
-   (T114–T118); confirm the avatar unit tests and both Cypress specs are green and
-   Lighthouse scores ≥ 90.
-4. Demo: an unauthenticated visitor lands on a sleek, welcoming homepage and reaches the
-   practitioner login from the header CTA.
+1. M0, M1, M3, M4, M5, and M2 are done — auth, tenancy, the tenant-scoped
+   Prisma client, the patient mini-CRM, treatment types, the calendar, the
+   full appointment lifecycle, and the redesigned pastel homepage with the
+   global auth-aware `SiteHeader` all exist. User Stories 1 and 5 are
+   delivered; US2 is delivered except for clinical notes.
+2. Execute Phase 7 (T119–T156) following the dependency order in
+   [`m6-design.md`](./m6-design.md) §8: setup → tests-first → pure logic &
+   shared schema → Prisma model + migration → routing flattening (rename
+   `(dashboard)` → `(app)`, lift children, rewrite middleware + every
+   internal `/dashboard/…` reference) → SOAP API module → SOAP frontend +
+   patient-profile enrichment → global header search → calendar-modal
+   patient link → verification.
+3. **Stop and validate**: run the M6 Independent Test plus the verification
+   tasks (T151–T156); confirm `validateSoap` unit tests, the SOAP Supertest
+   spec, and the three new Cypress specs are green, every existing Cypress
+   spec rewritten to the flat URLs stays green, and `pnpm turbo run build`
+   succeeds.
+4. Demo: a practitioner signs in, searches a patient from the header,
+   clicks into `/patients/[id]`, sees the appointment history, adds a SOAP
+   note from an appointment row, uploads an attachment, and reaches the same
+   profile by clicking the patient name inside the calendar's appointment
+   modal — all using shallow URLs.
 
-### Incremental delivery after M2
+### Incremental delivery after M6
 
-M2 → M6 → M7 → M8 → M9 → M10, each a shippable vertical slice. M6–M10 continue the
-authenticated product surface; M2 has no code dependency on them and can ship in any order.
+M6 → M7 → M8 → M9 → M10, each a shippable vertical slice continuing the
+authenticated product surface.
 
 ## Notes
 

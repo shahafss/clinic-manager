@@ -35,6 +35,31 @@ export const presignResponseSchema = z.object({
 });
 export type PresignResponse = z.infer<typeof presignResponseSchema>;
 
+/**
+ * Confirms a successful upload to object storage. Sent by the browser AFTER
+ * the presigned PUT returned 2xx — only at this point does the API create
+ * the DB row that tracks the file. If the PUT failed, no confirm is sent,
+ * no row is created, and no phantom attachment is ever surfaced to the user.
+ */
+export const confirmAttachmentRequestSchema = z.object({
+  storageKey: z.string().min(1, 'storageKey is required'),
+  fileName: z.string().trim().min(1, 'File name is required').max(255),
+  mimeType: z.enum(ALLOWED_ATTACHMENT_MIME_TYPES, {
+    errorMap: () => ({ message: 'Unsupported file type' }),
+  }),
+  sizeBytes: z
+    .number()
+    .int()
+    .positive('File is empty')
+    .max(MAX_ATTACHMENT_SIZE_BYTES, 'File exceeds the 10 MiB limit'),
+});
+export type ConfirmAttachmentRequest = z.infer<typeof confirmAttachmentRequestSchema>;
+
+export const attachmentDownloadResponseSchema = z.object({
+  url: z.string().url(),
+});
+export type AttachmentDownloadResponse = z.infer<typeof attachmentDownloadResponseSchema>;
+
 export const attachmentResponseSchema = z.object({
   id: z.string(),
   patientId: z.string(),

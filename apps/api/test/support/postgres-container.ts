@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import { PrismaClient } from '@prisma/client';
 import { PostgreSqlContainer, type StartedPostgreSqlContainer } from '@testcontainers/postgresql';
 
-import { setTestEnv } from './test-env';
+import { assertTestDatabaseUrl, setTestEnv } from './test-env';
 
 export interface BootedTestDb {
   prisma: PrismaClient;
@@ -43,16 +43,27 @@ async function bootWithContainer(): Promise<BootedTestDb> {
 }
 
 async function bootWithLocalDb(): Promise<BootedTestDb> {
-  const databaseUrl =
-    process.env.DATABASE_URL ?? 'postgresql://clinic:clinic@localhost:5432/clinic?schema=public';
-  process.env.DATABASE_URL = databaseUrl;
+  // setTestEnv() already pinned DATABASE_URL to TEST_DATABASE_URL — but defend
+  // anyway in case bootWithLocalDb is ever called in isolation.
+  const databaseUrl = process.env.DATABASE_URL ?? '';
+  assertTestDatabaseUrl(databaseUrl);
+
+  // Run pending migrations against the test DB so its schema matches the
+  // current source tree. `migrate deploy` is a no-op when already up to date.
+  execFileSync('pnpm', ['exec', 'prisma', 'migrate', 'deploy', `--schema=${SCHEMA_PATH}`], {
+    stdio: 'inherit',
+    env: { ...process.env, DATABASE_URL: databaseUrl },
+  });
 
   const prisma = new PrismaClient({ datasources: { db: { url: databaseUrl } } });
   await prisma.$connect();
 
-  // Truncate all tables to simulate a clean database
+  // Truncate all tables (children before parents) to simulate a clean database.
   await prisma.$transaction([
+    prisma.soapNote.deleteMany(),
     prisma.attachment.deleteMany(),
+    prisma.appointment.deleteMany(),
+    prisma.recurrenceRule.deleteMany(),
     prisma.patient.deleteMany(),
     prisma.treatmentType.deleteMany(),
     prisma.refreshToken.deleteMany(),

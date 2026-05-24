@@ -15,6 +15,7 @@ import { validateEnv } from './config/env.validation';
 import { DatabaseModule } from './database/database.module';
 import { HealthModule } from './health/health.module';
 import { PatientModule } from './patients/patient.module';
+import { SoapNoteModule } from './soap-notes/soap-note.module';
 import { TestUtilitiesModule } from './test-utilities/test-utilities.module';
 import { TreatmentTypeModule } from './treatment-types/treatment-type.module';
 
@@ -42,6 +43,7 @@ import { TreatmentTypeModule } from './treatment-types/treatment-type.module';
     PatientModule,
     TreatmentTypeModule,
     AppointmentModule,
+    SoapNoteModule,
     ...(process.env.NODE_ENV === 'test' ? [TestUtilitiesModule] : []),
   ],
   providers: [

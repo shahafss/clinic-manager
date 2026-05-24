@@ -36,7 +36,7 @@ describe('M5 PRD Flow #1 — Create new patient via modal-swap during appointmen
   });
 
   it('swaps modal to patient form, creates patient without page reload, auto-selects, and books appointment', () => {
-    cy.visit('/dashboard/calendar');
+    cy.visit('/calendar');
     cy.get('[data-cy="calendar-container"]').should('exist');
 
     // Plant a marker on window — it will be gone if a page reload occurs
@@ -99,7 +99,7 @@ describe('M5 PRD Flow #1 — Create new patient via modal-swap during appointmen
     cy.get('[data-cy="calendar-event-block"]').should('have.length.gte', 1);
 
     // The new patient also appears in the patient directory
-    cy.visit('/dashboard/patients');
+    cy.visit('/patients');
     cy.get('[data-cy="patient-row"]').should('contain.text', 'Modal Swap Patient');
   });
 });

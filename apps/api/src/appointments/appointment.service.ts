@@ -125,9 +125,15 @@ export class AppointmentService {
       });
     }
 
+    if (input.patientId) {
+      const patient = await this.db.patient.findFirst({ where: { id: input.patientId } });
+      if (!patient) throw new NotFoundException('Patient not found');
+    }
+
     const row = await this.db.appointment.update({
       where: { id },
       data: {
+        ...(input.patientId ? { patientId: input.patientId } : {}),
         ...(input.startsAt ? { startsAt } : {}),
         ...((input.startsAt ?? input.durationMin) ? { endsAt } : {}),
         ...(input.treatmentTypeId ? { treatmentTypeId: input.treatmentTypeId } : {}),

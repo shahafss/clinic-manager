@@ -52,7 +52,7 @@ describe('M5 Appointment Lifecycle — create, drag, resize, confirm, persist on
   });
 
   it('creates an appointment via modal, drag-reschedules, confirms, and persists on reload', () => {
-    cy.visit('/dashboard/calendar');
+    cy.visit('/calendar');
 
     // ── Open Create modal by clicking a time slot ──
     cy.get('[data-cy="calendar-container"]').should('exist');
@@ -110,5 +110,25 @@ describe('M5 Appointment Lifecycle — create, drag, resize, confirm, persist on
     cy.reload();
     cy.get('[data-cy="calendar-container"]').should('exist');
     cy.get('[data-cy="calendar-event-block"]').should('have.length', 0);
+  });
+
+  it('clicking the patient name in edit-mode appointment modal navigates to /patients/[id]', () => {
+    cy.visit('/calendar');
+    cy.get('[data-cy="calendar-container"]', { timeout: 10_000 }).should('exist');
+
+    // Open a date cell to create an appointment
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    cy.get('.fc-timegrid-slot-lane').first().click();
+
+    // Or click an existing event — re-seed so an event is present
+    cy.get('[data-cy="calendar-event-block"]').first().click();
+    cy.get('[data-cy="appointment-modal"]', { timeout: 5_000 }).should('be.visible');
+
+    // In edit mode the patient name should be a link
+    cy.get('[data-testid="appointment-patient-link"]').should('exist');
+    cy.get('[data-testid="appointment-patient-link"]').click();
+
+    cy.url({ timeout: 8_000 }).should('match', /\/patients\/[a-z0-9]+$/);
   });
 });

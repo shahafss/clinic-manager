@@ -49,6 +49,7 @@ model User {
   clinic              Clinic         @relation(fields: [clinicId], references: [id])
   refreshTokens       RefreshToken[]
   appointments        Appointment[]
+  authoredSoapNotes   SoapNote[]
   failedLoginAttempts Int            @default(0)
   lockedAt            DateTime?
   createdAt           DateTime       @default(now())
@@ -91,6 +92,7 @@ model Patient {
   updatedAt     DateTime     @updatedAt
   attachments   Attachment[]
   appointments  Appointment[]
+  soapNotes     SoapNote[]
 
   @@index([clinicId, fullName])
   @@index([clinicId, phoneE164])
@@ -170,8 +172,29 @@ model Appointment {
   deletedAt        DateTime?
   createdAt        DateTime          @default(now())
   updatedAt        DateTime          @updatedAt
+  soapNote         SoapNote?
 
   @@index([clinicId, startsAt])
   @@index([practitionerId, startsAt])
   @@index([patientId, startsAt])
+}
+
+// ───────── SOAP Notes (M6) ─────────
+
+model SoapNote {
+  id            String      @id @default(cuid())
+  patientId     String
+  patient       Patient     @relation(fields: [patientId], references: [id])
+  appointmentId String?     @unique
+  appointment   Appointment? @relation(fields: [appointmentId], references: [id])
+  authorId      String
+  author        User        @relation(fields: [authorId], references: [id])
+  subjective    String
+  objective     String
+  assessment    String
+  plan          String
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@index([patientId, createdAt])
 }

@@ -35,7 +35,7 @@ describe('M4 Calendar Foundation — color-coded blocks render at correct local 
   });
 
   it('renders the weekly calendar view with mocked color-coded event blocks', () => {
-    cy.visit('/dashboard/calendar');
+    cy.visit('/calendar');
 
     // The FullCalendar container must be present
     cy.get('[data-cy="calendar-container"]').should('exist');
@@ -48,7 +48,7 @@ describe('M4 Calendar Foundation — color-coded blocks render at correct local 
   });
 
   it('renders event blocks with the treatment type colorHex as their background', () => {
-    cy.visit('/dashboard/calendar');
+    cy.visit('/calendar');
 
     cy.get('[data-cy="calendar-event-block"]')
       .first()
@@ -57,7 +57,7 @@ describe('M4 Calendar Foundation — color-coded blocks render at correct local 
   });
 
   it('switches from weekly to daily view and keeps blocks visible', () => {
-    cy.visit('/dashboard/calendar');
+    cy.visit('/calendar');
 
     cy.get('[data-cy="calendar-view-day"]').click();
 
@@ -66,14 +66,14 @@ describe('M4 Calendar Foundation — color-coded blocks render at correct local 
   });
 
   it('event blocks display the treatment type name', () => {
-    cy.visit('/dashboard/calendar');
+    cy.visit('/calendar');
 
     // Each mock block should contain some descriptive text
     cy.get('[data-cy="calendar-event-block"]').first().should('not.be.empty');
   });
 
   it('navigates to the next week without breaking the calendar layout', () => {
-    cy.visit('/dashboard/calendar');
+    cy.visit('/calendar');
 
     cy.get('[data-cy="calendar-nav-next"]').click();
     // Only assert the grid is still intact — no events exist in the next week
@@ -82,7 +82,7 @@ describe('M4 Calendar Foundation — color-coded blocks render at correct local 
   });
 
   it('has no horizontal overflow on the calendar grid (timeframes render within bounds)', () => {
-    cy.visit('/dashboard/calendar');
+    cy.visit('/calendar');
 
     cy.get('[data-cy="calendar-container"]').then(($el) => {
       const el = $el[0];
