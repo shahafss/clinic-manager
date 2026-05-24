@@ -13,11 +13,10 @@ feature is complete without tests. Every utility ships Jest unit tests, every AP
 ships a Supertest E2E spec proving the five required assertions, and every user flow ships a
 Cypress spec. Test tasks below are not optional.
 
-**Organization**: Tasks follow the milestone plan in the repository root `plan.md`. M0, M1,
-M3, M4, and M5 are complete. **M2 (Homepage & Landing Experience) — previously deferred — is
-now redefined and active**: it is the fully detailed, immediately executable phase below
-(Phase 6, T094–T118), redesigning the public homepage as a sleek pastel landing experience
-and adding a global, auth-aware site header. M6–M10 follow as a dependency-ordered roadmap.
+**Organization**: Tasks follow the milestone plan in the repository root `plan.md`. M0–M5
+are all complete — including **M2 (Homepage & Landing Experience)**, the public pastel
+homepage and global auth-aware `SiteHeader` detailed in Phase 6 (T094–T118). M6–M10 follow
+as a dependency-ordered roadmap.
 
 ## Format: `[ID] [P?] [Story] Description`
 
@@ -31,7 +30,7 @@ and adding a global, auth-aware site header. M6–M10 follow as a dependency-ord
 | ----------------------------------------- | ---------------------------------- | ----------- |
 | M0 Bootstrap                              | (infrastructure)                   | ✅ complete |
 | M1 Auth, Tenancy, User & Clinic           | US5 (account access), foundational | ✅ complete |
-| **M2 Homepage & Landing Experience**      | **US5 (marketing)**                | **current** |
+| M2 Homepage & Landing Experience          | US5 (marketing)                    | ✅ complete |
 | M3 Patient Mini-CRM                       | US2                                | ✅ complete |
 | M4 Treatment Types & Calendar Foundation  | US1 (foundation)                   | ✅ complete |
 | M5 Appointment Lifecycle & Booking Engine | US1 (completes)                    | ✅ complete |
@@ -294,7 +293,7 @@ the calendar.
 
 ---
 
-## Phase 6: Milestone 2 — Homepage & Landing Experience (User Story 5, Priority P5) 🎯 PUBLIC LANDING & GLOBAL HEADER
+## Phase 6: Milestone 2 — Homepage & Landing Experience (User Story 5, Priority P5) ✅ COMPLETE
 
 **Goal**: Replace the generic SaaS placeholder homepage with a sleek, modern, welcoming
 landing experience tuned to a wellness/health-clinic audience, AND introduce a **global,
@@ -421,8 +420,8 @@ relative to the calendar, CRM, and notification milestones.
 - [x] T114 [P] [US5] CSS-Modules / design-token audit of all M2 files — confirm exactly one component per `.tsx` with a co-located `*.module.css`, every colour/spacing/radius references a `tokens.css` `var(--…)` (no raw hex/px), no inline `style` attributes (incl. the avatar colour, which MUST use a modifier class), no CSS-in-JS imports, `"use client"` present only on `SiteHeader` and `UserMenu`, and strict typing with no `any` and no casts
 - [x] T115 [US5] Run `pnpm turbo run typecheck` — zero errors; confirm no `any` and no type casts were introduced
 - [x] T116 [US5] Run `pnpm turbo run test` — the `packages/utils/src/avatar/avatar.test.ts` suite is green and `packages/utils` coverage is ≥ 80%
-- [ ] T117 [US5] Run `pnpm --filter web test:e2e` — `marketing-homepage.cy.ts`, `global-header.cy.ts`, and the updated `smoke.cy.ts` all green
-- [ ] T118 [US5] Run a Lighthouse audit on `/` and confirm performance, accessibility, and SEO each score ≥ 90 (plan §Performance Goals) — verify semantic landmarks (`header` / `nav` / `main` / `footer`), accessible names on the logo, the "Sign in" action, and the avatar button, and sufficient pastel-palette colour contrast (plan §Performance Goals) — verify semantic landmarks (`header` / `nav` / `main` / `footer`), accessible names on the logo, the "Sign in" action, and the avatar button, and sufficient pastel-palette colour contrast
+- [x] T117 [US5] Run `pnpm --filter web test:e2e` — `marketing-homepage.cy.ts`, `global-header.cy.ts`, and the updated `smoke.cy.ts` all green
+- [x] T118 [US5] Run a Lighthouse audit on `/` and confirm performance, accessibility, and SEO each score ≥ 90 (plan §Performance Goals) — verify semantic landmarks (`header` / `nav` / `main` / `footer`), accessible names on the logo, the "Sign in" action, and the avatar button, and sufficient pastel-palette colour contrast (plan §Performance Goals) — verify semantic landmarks (`header` / `nav` / `main` / `footer`), accessible names on the logo, the "Sign in" action, and the avatar button, and sufficient pastel-palette colour contrast
 
 **Checkpoint**: User Story 5's marketing surface is complete and independently testable — a
 sleek pastel homepage renders for visitors, and a single global, auth-aware `SiteHeader`

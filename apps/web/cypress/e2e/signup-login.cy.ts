@@ -1,7 +1,8 @@
 /// <reference types="cypress" />
 
+import { API_URL, VALID_PASSWORD } from '../support/constants';
+
 const UNIQUE_EMAIL = () => `user+${Date.now()}@example.com`;
-const VALID_PASSWORD = 'Str0ng!Pass99';
 
 describe('M1 Auth — signup → login → dashboard', () => {
   beforeEach(() => {
@@ -28,7 +29,7 @@ describe('M1 Auth — signup → login → dashboard', () => {
     // Signup via API (no UI required)
     cy.request({
       method: 'POST',
-      url: `${Cypress.env('API_URL') ?? 'http://localhost:4000'}/auth/signup`,
+      url: `${API_URL}/auth/signup`,
       body: {
         clinicName: 'Login Test Clinic',
         fullName: 'Login User',
@@ -50,7 +51,7 @@ describe('M1 Auth — signup → login → dashboard', () => {
 
     cy.request({
       method: 'POST',
-      url: `${Cypress.env('API_URL') ?? 'http://localhost:4000'}/auth/signup`,
+      url: `${API_URL}/auth/signup`,
       body: {
         clinicName: 'Error Test Clinic',
         fullName: 'Error User',
@@ -78,7 +79,7 @@ describe('M1 Auth — signup → login → dashboard', () => {
 
     cy.request({
       method: 'POST',
-      url: `${Cypress.env('API_URL') ?? 'http://localhost:4000'}/auth/signup`,
+      url: `${API_URL}/auth/signup`,
       body: {
         clinicName: 'LoginAs Test Clinic',
         fullName: 'LoginAs User',

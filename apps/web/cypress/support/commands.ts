@@ -1,6 +1,6 @@
 /// <reference types="cypress" />
 
-const API_URL = (Cypress.env('API_URL') as string) ?? 'http://localhost:4000';
+import { API_URL } from './constants';
 
 /**
  * Programmatically log in as a specific user and store the access token in

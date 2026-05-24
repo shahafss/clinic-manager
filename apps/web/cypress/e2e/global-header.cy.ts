@@ -1,7 +1,6 @@
 /// <reference types="cypress" />
 
-const DEMO_EMAIL = 'demo@clinic.test';
-const DEMO_PASSWORD = 'DemoPass123!';
+import { API_URL, VALID_PASSWORD } from '../support/constants';
 
 describe('M2 Global Header — unauthenticated', () => {
   it('renders SiteHeader on the marketing homepage (/)', () => {
@@ -22,9 +21,26 @@ describe('M2 Global Header — unauthenticated', () => {
 });
 
 describe('M2 Global Header — authenticated', () => {
+  // Each test signs up its own clinic + practitioner — `cy.resetDb()` truncates
+  // the database, so the spec cannot rely on a pre-seeded demo user.
+  let email: string;
+
   beforeEach(() => {
     cy.resetDb();
-    cy.loginAs(DEMO_EMAIL, DEMO_PASSWORD);
+
+    email = `header-practitioner+${Date.now()}@example.com`;
+    cy.request({
+      method: 'POST',
+      url: `${API_URL}/auth/signup`,
+      body: {
+        clinicName: 'Global Header Test Clinic',
+        fullName: 'Header Practitioner',
+        email,
+        password: VALID_PASSWORD,
+      },
+    });
+
+    cy.loginAs(email, VALID_PASSWORD);
   });
 
   it('replaces Sign in with a circular avatar showing the first letter of the email', () => {
@@ -32,7 +48,7 @@ describe('M2 Global Header — authenticated', () => {
     cy.get('[data-testid="site-header"]').contains('Sign in').should('not.exist');
     cy.get('[data-testid="user-avatar"]')
       .should('be.visible')
-      .and('contain.text', DEMO_EMAIL[0]!.toUpperCase());
+      .and('contain.text', email[0]!.toUpperCase());
   });
 
   it('opens UserMenu popover on avatar click', () => {

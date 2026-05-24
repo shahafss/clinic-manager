@@ -1,7 +1,6 @@
 /// <reference types="cypress" />
 
-const API_URL = (Cypress.env('API_URL') as string) ?? 'http://localhost:4000';
-const VALID_PASSWORD = 'Str0ng!Pass99';
+import { API_URL, VALID_PASSWORD } from '../support/constants';
 
 const mockTreatmentTypes = [
   { name: 'General consultation', defaultDurationMin: 60, colorHex: '#3B82F6' },
@@ -86,7 +85,9 @@ describe('M4 Calendar Foundation — color-coded blocks render at correct local 
     cy.visit('/dashboard/calendar');
 
     cy.get('[data-cy="calendar-container"]').then(($el) => {
-      expect($el[0].scrollWidth).to.be.lte($el[0].clientWidth + 2); // 2px tolerance
+      const el = $el[0];
+      if (!el) throw new Error('calendar container element not found');
+      expect(el.scrollWidth).to.be.lte(el.clientWidth + 2); // 2px tolerance
     });
   });
 });

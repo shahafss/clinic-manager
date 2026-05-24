@@ -1,5 +1,7 @@
 /// <reference types="cypress" />
 
+export {};
+
 describe('M2 Marketing Homepage', () => {
   beforeEach(() => {
     cy.visit('/');

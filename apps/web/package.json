@@ -7,7 +7,7 @@
     "build": "next build",
     "dev": "next dev -p 3000",
     "start": "next start -p 3000",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p cypress/tsconfig.json --noEmit",
     "lint": "next lint",
     "test": "echo 'unit tests live in packages; web is e2e via Cypress' && exit 0",
     "test:e2e": "cypress run",

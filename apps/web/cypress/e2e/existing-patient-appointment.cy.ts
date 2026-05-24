@@ -1,7 +1,6 @@
 /// <reference types="cypress" />
 
-const API_URL = (Cypress.env('API_URL') as string) ?? 'http://localhost:4000';
-const VALID_PASSWORD = 'Str0ng!Pass99';
+import { API_URL, VALID_PASSWORD } from '../support/constants';
 
 /**
  * PRD Flow #3 — booking for an existing patient with treatment-type auto-fill.
@@ -73,7 +72,7 @@ describe('M5 PRD Flow #3 — Book appointment for existing patient with auto-fil
     cy.get('[data-cy="appointment-duration"]')
       .invoke('val')
       .then((val) => {
-        expect(Number(val)).toBeGreaterThan(0);
+        expect(Number(val)).to.be.greaterThan(0);
       });
 
     // Set the start time and submit
