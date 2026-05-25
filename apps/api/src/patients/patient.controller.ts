@@ -10,8 +10,11 @@ import {
   Patch,
   Post,
   Query,
+  Req,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+
+import { CurrentUser, type JwtPayload } from '../auth/decorators/current-user.decorator';
 
 import { ConfirmAttachmentDto } from './dto/confirm-attachment.dto';
 import { CreatePatientDto } from './dto/create-patient.dto';
@@ -19,6 +22,8 @@ import { PatientQueryDto } from './dto/patient-query.dto';
 import { PresignAttachmentDto } from './dto/presign-attachment.dto';
 import { UpdatePatientDto } from './dto/update-patient.dto';
 import { PatientService } from './patient.service';
+
+import type { Request } from 'express';
 
 /**
  * Patient mini-CRM HTTP surface. Routing and DTO binding only — all business
@@ -86,5 +91,28 @@ export class PatientController {
     @Param('attachmentId') attachmentId: string,
   ): Promise<schemas.AttachmentDownloadResponse> {
     return this.patientService.createAttachmentDownloadUrl(id, attachmentId);
+  }
+
+  /**
+   * M6.1 secure PHI inline-view URL. Audited on every successful call —
+   * see `PatientService.createAttachmentViewUrl` for the audit-before-mint
+   * contract.
+   */
+  @Get(':id/attachments/:attachmentId/view-url')
+  getAttachmentViewUrl(
+    @Param('id') id: string,
+    @Param('attachmentId') attachmentId: string,
+    @CurrentUser() user: JwtPayload,
+    @Req() req: Request,
+  ): Promise<schemas.AttachmentViewUrlResponse> {
+    const userAgentHeader = req.headers['user-agent'];
+    const userAgent = Array.isArray(userAgentHeader) ? userAgentHeader[0] : userAgentHeader;
+    // exactOptionalPropertyTypes: omit undefined keys entirely rather than
+    // passing them as `undefined`.
+    return this.patientService.createAttachmentViewUrl(id, attachmentId, {
+      userId: user.sub,
+      ...(req.ip !== undefined && { ipAddress: req.ip }),
+      ...(userAgent !== undefined && { userAgent }),
+    });
   }
 }

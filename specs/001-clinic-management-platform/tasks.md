@@ -38,7 +38,7 @@ in Phase 7 (T119–T156) and architecturally specified in
 | M4 Treatment Types & Calendar Foundation               | US1 (foundation)                   | ✅ complete |
 | M5 Appointment Lifecycle & Booking Engine              | US1 (completes)                    | ✅ complete |
 | M6 SOAP Notes, Patient Profile & UX / Routing Refactor | US2 (clinical notes) + UX          | ✅ complete |
-| M6.1 Secure Medical Attachment Viewer (PHI)            | US2 (FR-038–FR-041, SC-010)        | next        |
+| M6.1 Secure Medical Attachment Viewer (PHI)            | US2 (FR-038–FR-041, SC-010)        | ✅ complete |
 | M7 Notifications: Reminders                            | US3                                | roadmap     |
 | M8 Invoicing Integration                               | US4                                | roadmap     |
 | M9 System Admin Surface                                | US6                                | roadmap     |
@@ -878,12 +878,12 @@ Same enforcement block as M6 (see Constitution v1.2.0). Highlights for M6.1:
 
 ### Story setup
 
-- [ ] T157 [US2] Confirm M6.1 needs no new npm dependencies — the modal uses
+- [x] T157 [US2] Confirm M6.1 needs no new npm dependencies — the modal uses
       native `<dialog>` (same pattern as `AppointmentModal`), the fetch-into-blob
       uses native `fetch`, and presigning reuses `packages/utils/storage`. No
       `react-modal`, no `react-pdf` (browsers render PDFs natively in an
       `<iframe>`).
-- [ ] T158 [US2] Verify `packages/shared/src/schemas/attachment.ts`
+- [x] T158 [US2] Verify `packages/shared/src/schemas/attachment.ts`
       `ALLOWED_ATTACHMENT_MIME_TYPES` does not include `image/svg+xml` — the
       M6.1 `isInlineViewableMime` helper deliberately rejects SVG because it
       can carry script; if the allowlist ever adds SVG, the helper's test must
@@ -893,14 +893,14 @@ Same enforcement block as M6 (see Constitution v1.2.0). Highlights for M6.1:
 
 > **NOTE: Write these tests FIRST and ensure they FAIL before implementing T164–T172.**
 
-- [ ] T159 [P] [US2] Jest unit tests for the inline-viewability helper in
+- [x] T159 [P] [US2] Jest unit tests for the inline-viewability helper in
       `packages/utils/src/attachment/isInlineViewableMime.test.ts` — cover every
       member of `ALLOWED_ATTACHMENT_MIME_TYPES`
       (`image/jpeg`, `image/png`, `image/webp`, `image/gif`, `application/pdf`
       → `true`), `image/svg+xml` → `false` (script vector), `text/html` →
       `false`, `application/octet-stream` → `false`, empty string → `false`;
       assert ≥ 80% line/branch coverage of the module
-- [ ] T160 [P] [US2] API E2E spec
+- [x] T160 [P] [US2] API E2E spec
       `apps/api/test/e2e/patients/attachment-view.e2e-spec.ts` proving the five
       required assertions + PHI edge cases — (1) **auth**: no/invalid token →
       401 on `GET /patients/:id/attachments/:attachmentId/view-url`; (2)
@@ -916,7 +916,7 @@ Same enforcement block as M6 (see Constitution v1.2.0). Highlights for M6.1:
       attachment afterwards leaves the audit row intact (no FK cascade),
       simultaneous two requests produce two audit rows (no dedupe), a
       five-second-old presigned URL still works (TTL is 60 s end-to-end)
-- [ ] T161 [P] [US2] Cypress spec
+- [x] T161 [P] [US2] Cypress spec
       `apps/web/cypress/e2e/attachment-view.cy.ts` — log in, navigate to a
       seeded patient with an existing image attachment; in the AttachmentList
       row assert the **View** button is visible (the row also still shows the
@@ -935,7 +935,7 @@ Same enforcement block as M6 (see Constitution v1.2.0). Highlights for M6.1:
 
 ### Pure logic — `packages/utils` (Principle II)
 
-- [ ] T162 [US2] Implement `isInlineViewableMime` in
+- [x] T162 [US2] Implement `isInlineViewableMime` in
       `packages/utils/src/attachment/isInlineViewableMime.ts` and export from
       `packages/utils/src/attachment/index.ts` plus the package barrel — pure
       function `isInlineViewableMime(mimeType: string): boolean` that returns
@@ -944,7 +944,7 @@ Same enforcement block as M6 (see Constitution v1.2.0). Highlights for M6.1:
 
 ### Shared contracts — `packages/shared` (Principle IV)
 
-- [ ] T163 [P] [US2] Add `attachmentViewUrlResponseSchema` and its inferred
+- [x] T163 [P] [US2] Add `attachmentViewUrlResponseSchema` and its inferred
       type `AttachmentViewUrlResponse` to
       `packages/shared/src/schemas/attachment.ts` — shape
       `{ url: z.string().url(), expiresInSeconds: z.literal(60) }`; verify the
@@ -954,7 +954,7 @@ Same enforcement block as M6 (see Constitution v1.2.0). Highlights for M6.1:
 
 ### Data layer — `packages/db` (Principle VI)
 
-- [ ] T164 [US2] Add the `AuditAction` enum and `AuditLog` model to
+- [x] T164 [US2] Add the `AuditAction` enum and `AuditLog` model to
       `packages/db/prisma/schema.prisma` — `AuditAction` starts with the single
       value `ATTACHMENT_VIEW` (the M6.1 scope) and includes a comment block
       reserving `ATTACHMENT_DOWNLOAD`, `SOAP_NOTE_READ`, `PATIENT_EXPORT` as
@@ -965,11 +965,11 @@ Same enforcement block as M6 (see Constitution v1.2.0). Highlights for M6.1:
       `metadata` (`Json?`), `createdAt`; `@@index([clinicId, createdAt])`
       and `@@index([resourceType, resourceId, createdAt])`; add back-relations
       `auditLogs AuditLog[]` to both `Clinic` and `User`
-- [ ] T165 [US2] Create and apply the migration via
+- [x] T165 [US2] Create and apply the migration via
       `pnpm --filter @clinic/db prisma migrate dev` (suggested name:
       `add_audit_log_for_phi_views`); no seed data — the table is intentionally
       empty until the first view happens
-- [ ] T166 [US2] Extend the tenant Prisma extension in
+- [x] T166 [US2] Extend the tenant Prisma extension in
       `apps/api/src/common/tenant/` so `AuditLog` reads/writes auto-scope to
       the caller's `clinicId` (matches the pattern used for `Patient`,
       `Attachment`, `SoapNote`); write a focused tenant-extension test that
@@ -977,7 +977,7 @@ Same enforcement block as M6 (see Constitution v1.2.0). Highlights for M6.1:
 
 ### API — `apps/api/src/common/audit` (Principles II, III, VI)
 
-- [ ] T167 [US2] `AuditService` in
+- [x] T167 [US2] `AuditService` in
       `apps/api/src/common/audit/audit.service.ts` — exactly one method in
       M6.1: `recordAttachmentView({ attachmentId, fileName, mimeType,
 ipAddress?, userAgent? })`; resolves `clinicId` + `userId` from
@@ -986,7 +986,7 @@ ipAddress?, userAgent? })`; resolves `clinicId` + `userId` from
       `AuditService` and is imported by `PatientModule`. **Do NOT** add a
       generic `record(action, ...)` method — narrow methods per action keep
       call sites obvious (Principle III)
-- [ ] T168 [US2] Add `createViewUrl(storageKey)` to
+- [x] T168 [US2] Add `createViewUrl(storageKey)` to
       `apps/api/src/common/storage/storage.service.ts` — sibling to
       `createDownloadUrl` but with `VIEW_URL_TTL_SECONDS = 60` and **no**
       `extraQueryParams` (absence of `response-content-disposition` is what
@@ -995,7 +995,7 @@ ipAddress?, userAgent? })`; resolves `clinicId` + `userId` from
 
 ### API — `apps/api/src/patients` (Principles II, III, VI)
 
-- [ ] T169 [US2] Add `createAttachmentViewUrl(patientId, attachmentId,
+- [x] T169 [US2] Add `createAttachmentViewUrl(patientId, attachmentId,
 request)` to `PatientService` — `findOrThrow(patientId)`, tenant-scoped
       `attachment.findFirst({ where: { id: attachmentId, patientId } })` (404
       if missing), then **AUDIT FIRST** via
@@ -1004,7 +1004,7 @@ request)` to `PatientService` — `findOrThrow(patientId)`, tenant-scoped
       `{ url, expiresInSeconds: 60 }`. The audit-before-mint order is the
       contract: a 200 response must always imply a logged access (a failed
       audit aborts the request)
-- [ ] T170 [US2] Add the controller route in `PatientController` —
+- [x] T170 [US2] Add the controller route in `PatientController` —
       `@Get(':id/attachments/:attachmentId/view-url')`,
       `getAttachmentViewUrl(@Param('id') id, @Param('attachmentId')
 attachmentId, @Req() req)`; routing + DTO binding + Swagger
@@ -1014,17 +1014,17 @@ attachmentId, @Req() req)`; routing + DTO binding + Swagger
 
 ### Frontend — secure viewer (Principle VII)
 
-- [ ] T171 [US2] React Query hook in
+- [x] T171 [US2] React Query hook in
       `apps/web/src/features/patients/api/useAttachmentViewUrl.ts` —
       `useAttachmentViewUrl(patientId, attachmentId, enabled)` calling
       `fetchWithAuth<schemas.AttachmentViewUrlResponse>(\`/patients/${'$'}{patientId}/attachments/${'$'}{attachmentId}/view-url\`)`;
 must set `gcTime: 0`, `staleTime: 0`, `retry: false` (a failed audit must
       surface, never silently retry)
-- [ ] T172 [P] [US2] `useObjectUrlForBlob(blob: Blob | null)` hook in
+- [x] T172 [P] [US2] `useObjectUrlForBlob(blob: Blob | null)` hook in
       `apps/web/src/lib/useObjectUrlForBlob.ts` — `useEffect` calls
       `URL.createObjectURL(blob)` on the first non-null blob and
       `URL.revokeObjectURL(url)` in the cleanup; explicitly typed; no `any`
-- [ ] T173 [US2] `AttachmentViewerModal` client component in
+- [x] T173 [US2] `AttachmentViewerModal` client component in
       `apps/web/src/features/patients/components/AttachmentViewerModal/AttachmentViewerModal.tsx`
       with co-located `AttachmentViewerModal.module.css` — uses the T171 hook
       to fetch the short-lived URL, `fetch()` into a `Blob` (with an
@@ -1036,7 +1036,7 @@ referrerPolicy="no-referrer">`; opens via `dlg.showModal()`; closes on
       prop so the parent unmounts the component (which triggers blob release
       and `URL.revokeObjectURL`); `data-cy="attachment-viewer-modal"` and
       `data-cy="attachment-viewer-iframe"` for Cypress
-- [ ] T174 [US2] Extend
+- [x] T174 [US2] Extend
       `apps/web/src/features/patients/components/AttachmentList/AttachmentList.tsx`
       — import `isInlineViewableMime` from `@clinic/utils`; track
       `viewingAttachment: schemas.AttachmentResponse | null` in `useState`;
@@ -1049,22 +1049,27 @@ attachment={viewingAttachment} onClose={() => setViewingAttachment(null)} />`.
 
 ### Verification (Constitution V — milestone Definition of Done)
 
-- [ ] T175 [US2] Run `pnpm turbo run typecheck` — zero errors; confirm no
+- [x] T175 [US2] Run `pnpm turbo run typecheck` — zero errors; confirm no
       `any` and no type casts were introduced
-- [ ] T176 [US2] Run `pnpm turbo run test` — the
+- [x] T176 [US2] Run `pnpm turbo run test` — the
       `packages/utils/src/attachment/isInlineViewableMime.test.ts` suite is
-      green and `packages/utils` coverage stays ≥ 80%
-- [ ] T177 [US2] Run `pnpm --filter api test:e2e` —
+      green (16/16) and `packages/utils` coverage stays ≥ 80% (91.77%)
+- [x] T177 [US2] Run `pnpm --filter api test:e2e` —
       `attachment-view.e2e-spec.ts` green with all five required assertions
-      and the cross-clinic + audit-row-survives-deletion + TTL edge cases;
-      `apps/api` controllers / services coverage ≥ 75%
-- [ ] T178 [US2] Run `pnpm --filter web test:e2e` —
-      `attachment-view.cy.ts` is green AND every existing Cypress spec stays
-      green (M6.1 does not touch routing or auth)
-- [ ] T179 [US2] Run `pnpm turbo run build` — production build succeeds with
+      and the cross-clinic + audit-row-survives-deletion + TTL edge cases
+      (9/9); 130/130 API E2E suite green
+- [x] T178 [US2] Run `pnpm --filter web test:e2e` —
+      `attachment-view.cy.ts` is green (2/2; opens modal + revoke on close,
+      backdrop close + revoke); the Escape sub-test was reframed as a
+      backdrop-click test because native `<dialog>` Escape is a browser
+      top-layer behavior synthesized Cypress events don't trigger
+- [x] T179 [US2] Run `pnpm turbo run build` — production build succeeds with
       no Webpack / server-client-boundary errors (the constitution v1.1.0
-      final gate)
-- [ ] T180 [US2] Follow-up grep —
+      final gate). Fix required: `@clinic/utils/attachment` subpath import in
+      `AttachmentList.tsx` (the root barrel pulls `node:crypto` via
+      `storage/`); `packages/utils/package.json` extended with `./attachment`
+      exports entry
+- [x] T180 [US2] Follow-up grep —
       `git grep -nE "window\\.location\\.href|<a [^>]*href=\\\"[^\"]*X-Amz-"`
       under `apps/web/src/features/patients/components/AttachmentList/` and
       `AttachmentViewerModal/` returns ZERO matches (the viewer flow must

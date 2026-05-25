@@ -1,11 +1,15 @@
 'use client';
 
 import { schemas } from '@clinic/shared';
+// Subpath import — the root `@clinic/utils` barrel pulls `node:crypto` via
+// the `storage/` module, which fails the Next.js client bundle build.
+import { isInlineViewableMime } from '@clinic/utils/attachment';
 import { useState } from 'react';
 
 import { fetchWithAuth } from '@/lib/dashboard-api';
 
 import { usePatientAttachments } from '../../api/usePatientAttachments';
+import { AttachmentViewerModal } from '../AttachmentViewerModal/AttachmentViewerModal';
 
 import styles from './AttachmentList.module.css';
 
@@ -42,8 +46,11 @@ async function triggerDownload(patientId: string, attachmentId: string): Promise
 export function AttachmentList({ patientId }: AttachmentListProps): JSX.Element {
   const { data: attachments, isPending, isError } = usePatientAttachments(patientId);
   const [pendingId, setPendingId] = useState<string | null>(null);
+  const [viewingAttachment, setViewingAttachment] = useState<schemas.AttachmentResponse | null>(
+    null,
+  );
 
-  async function handleClick(attachmentId: string): Promise<void> {
+  async function handleDownload(attachmentId: string): Promise<void> {
     setPendingId(attachmentId);
     try {
       await triggerDownload(patientId, attachmentId);
@@ -59,25 +66,44 @@ export function AttachmentList({ patientId }: AttachmentListProps): JSX.Element 
   }
 
   return (
-    <ul className={styles.list}>
-      {attachments.map((att) => (
-        <li key={att.id} className={styles.item} data-cy="attachment-item">
-          <span className={styles.icon} aria-hidden="true">
-            {mimeIcon(att.mimeType)}
-          </span>
-          <span className={styles.name}>{att.fileName}</span>
-          <span className={styles.size}>{formatBytes(att.sizeBytes)}</span>
-          <button
-            type="button"
-            className={styles.download}
-            data-cy="attachment-download"
-            onClick={() => void handleClick(att.id)}
-            disabled={pendingId === att.id}
-          >
-            {pendingId === att.id ? 'Preparing…' : 'Download'}
-          </button>
-        </li>
-      ))}
-    </ul>
+    <>
+      <ul className={styles.list}>
+        {attachments.map((att) => (
+          <li key={att.id} className={styles.item} data-cy="attachment-item">
+            <span className={styles.icon} aria-hidden="true">
+              {mimeIcon(att.mimeType)}
+            </span>
+            <span className={styles.name}>{att.fileName}</span>
+            <span className={styles.size}>{formatBytes(att.sizeBytes)}</span>
+            {isInlineViewableMime(att.mimeType) && (
+              <button
+                type="button"
+                className={styles.view}
+                data-cy="attachment-view"
+                onClick={() => setViewingAttachment(att)}
+              >
+                View
+              </button>
+            )}
+            <button
+              type="button"
+              className={styles.download}
+              data-cy="attachment-download"
+              onClick={() => void handleDownload(att.id)}
+              disabled={pendingId === att.id}
+            >
+              {pendingId === att.id ? 'Preparing…' : 'Download'}
+            </button>
+          </li>
+        ))}
+      </ul>
+      {viewingAttachment && (
+        <AttachmentViewerModal
+          patientId={patientId}
+          attachment={viewingAttachment}
+          onClose={() => setViewingAttachment(null)}
+        />
+      )}
+    </>
   );
 }

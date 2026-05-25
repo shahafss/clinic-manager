@@ -12,6 +12,14 @@ const UPLOAD_URL_TTL_SECONDS = 900;
 const DOWNLOAD_URL_TTL_SECONDS = 300;
 
 /**
+ * Presigned VIEW URLs (M6.1 — PHI viewer) are deliberately the tightest TTL
+ * in the codebase: 60 s is the smallest window that survives a slow first
+ * byte while still being too short to be useful if intercepted. Distinct
+ * from the download TTL — different threat model, different number.
+ */
+const VIEW_URL_TTL_SECONDS = 60;
+
+/**
  * Errors thrown by the S3 SDK when the bucket is already there. Catching
  * these makes the bootstrap idempotent against concurrent boots and against
  * a bucket created out-of-band (e.g. by `mc mb`).
@@ -146,6 +154,35 @@ export class StorageService implements OnModuleInit {
       extraQueryParams: {
         'response-content-disposition': `attachment; filename="${safeName}"`,
       },
+    });
+  }
+
+  /**
+   * Returns a presigned GET URL for the M6.1 PHI inline-view flow.
+   *
+   * Differences from `createDownloadUrl`:
+   *
+   * - TTL is 60 s (vs 300 s) — the URL is fetched into a Blob immediately by
+   *   the modal and never needs to outlive that single request.
+   * - NO `response-content-disposition` query parameter — the storage server
+   *   serves the object with its native MIME type so the browser renders the
+   *   bytes inline rather than triggering a save dialog.
+   *
+   * The web client must consume this URL via `fetch()` and pipe the body into
+   * `URL.createObjectURL(blob)` — never assign it to `window.location` or an
+   * `<a href>`, which would leak the URL into browser history.
+   */
+  createViewUrl(storageKey: string): string {
+    return storage.presignS3Url({
+      method: 'GET',
+      endpoint: this.internalEndpoint,
+      publicEndpoint: this.publicEndpoint,
+      region: this.region,
+      accessKeyId: this.accessKeyId,
+      secretAccessKey: this.secretAccessKey,
+      objectPath: `/${this.bucket}/${storageKey}`,
+      expiresInSeconds: VIEW_URL_TTL_SECONDS,
+      now: new Date(),
     });
   }
 }

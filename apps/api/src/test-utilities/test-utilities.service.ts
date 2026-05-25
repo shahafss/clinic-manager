@@ -24,8 +24,11 @@ export class TestUtilitiesService {
   async resetAndSeed(): Promise<void> {
     assertTestDatabase();
 
-    // Truncate in dependency order (children before parents)
+    // Truncate in dependency order (children before parents).
+    // AuditLog (M6.1) has FKs to both User and Clinic — wipe it first so
+    // the User/Clinic deletions below don't violate the FK constraint.
     await this.prisma.$transaction([
+      this.prisma.auditLog.deleteMany(),
       this.prisma.soapNote.deleteMany(),
       this.prisma.attachment.deleteMany(),
       this.prisma.appointment.deleteMany(),

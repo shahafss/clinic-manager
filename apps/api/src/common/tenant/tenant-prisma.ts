@@ -14,6 +14,7 @@ const TENANT_MODELS = new Set([
   'TreatmentType',
   'Appointment',
   'RecurrenceRule',
+  'AuditLog',
 ]);
 
 /** Tenant models that additionally use `deletedAt` for soft deletion. */
