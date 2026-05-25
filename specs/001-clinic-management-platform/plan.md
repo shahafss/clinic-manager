@@ -165,3 +165,75 @@ feature folders into the existing tree.
 ## Complexity Tracking
 
 > No constitution violations. This section is intentionally empty.
+
+---
+
+## Addendum: Milestone 6.1 — Secure Medical Attachment Viewer (PHI Compliance)
+
+**Added**: 2026-05-25 (fast-follow to M6) · **Status**: design ready · implementation pending
+**Detailed design**: [`m6.1-design.md`](./m6.1-design.md)
+**Spec deltas**: FR-038 through FR-041 (new), SC-010 (new), three new edge cases, new
+`Audit Log Entry` key entity. See [spec.md](./spec.md).
+
+### Why M6.1
+
+The M6 attachment flow delivers Upload → List → Download (the existing 300 s presigned GET
+URL the browser hits via `window.location.href`). For richer files (PDF reports, dermatology
+images) practitioners want to **preview without saving to disk**. Opening a presigned S3
+URL in a new tab puts PHI in two durable places — the browser address bar / history AND
+the disk cache — so a "View" feature cannot be a thin wrapper around the existing
+`download-url` endpoint.
+
+M6.1 adds a secure in-app viewer that:
+
+1. Mints a presigned GET URL with a hard 60-second TTL (vs. the 300 s download URL).
+2. Has the client `fetch` the bytes into a `Blob` (URL never visible in address bar /
+   history, never appears on an `<a href>`) and render via `URL.createObjectURL` + an
+   `<iframe>` inside a modal.
+3. Revokes the object URL and clears the `Blob` reference on modal unmount.
+4. Records every view in a new tenant-scoped `AuditLog` table **before** the URL is
+   returned, so a 200 response always implies a logged access.
+
+### Scope (single thin slice)
+
+| Area              | Surface                                                      | New API?               |
+| ----------------- | ------------------------------------------------------------ | ---------------------- |
+| Pure helper       | `packages/utils/src/attachment/isInlineViewableMime.ts`      | n/a                    |
+| Shared schema     | `packages/shared/src/schemas/attachment.ts` (view-url types) | n/a                    |
+| Prisma model      | `AuditLog` + `AuditAction` enum (`packages/db/prisma`)       | n/a                    |
+| Storage           | `StorageService.createViewUrl()` — 60 s, inline disposition  | n/a                    |
+| API endpoint      | `GET /patients/:id/attachments/:attachmentId/view-url`       | Yes (one endpoint)     |
+| Audit writer      | `AuditService.recordAttachmentView()`                        | Internal               |
+| Frontend hook     | `useAttachmentViewUrl(patientId, attachmentId)`              | n/a                    |
+| Frontend modal    | `AttachmentViewerModal` (per-component file + CSS Module)    | n/a                    |
+| AttachmentList UI | New "View" button next to "Download"                         | n/a (extends existing) |
+
+No routing or auth changes. M6.1 reuses the existing M3 attachment metadata API and the
+M1 JWT + tenant context.
+
+### Constitution Check (re-evaluation for M6.1)
+
+Constitution v1.2.0 — re-evaluated against the M6.1 design:
+
+| Principle                                   | Status  | M6.1-specific notes                                                                                                                                                                                                                             |
+| ------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| I. Direct, Complete Code Output             | ✅ PASS | Process principle.                                                                                                                                                                                                                              |
+| II. Separation of Concerns (NON-NEGOTIABLE) | ✅ PASS | `isInlineViewableMime` lives in `packages/utils`; the AuditLog write is in `AuditService`, not in the patient controller; the modal's blob-lifecycle hook (`useObjectUrlForBlob`) extracts the `URL.createObjectURL`/`revokeObjectURL` glue.    |
+| III. SOLID & Simplicity                     | ✅ PASS | One new module (`AuditModule`) with a single service, one new endpoint, one new modal. No new dependencies.                                                                                                                                     |
+| IV. Type Safety (NON-NEGOTIABLE)            | ✅ PASS | DTOs inferred via `z.infer` from `attachmentViewUrlResponseSchema`; `AuditAction` is a Prisma enum reused as a typed string in the service; no `any`, no casts.                                                                                 |
+| V. Test-Backed Delivery (NON-NEGOTIABLE)    | ✅ PASS | Jest unit on `isInlineViewableMime`; Supertest E2E `attachment-view.e2e-spec.ts` with five required assertions; Cypress `attachment-view.cy.ts` covering modal open, iframe render, close, and assertion that `URL.revokeObjectURL` was called. |
+| VI. Multi-Tenant Isolation                  | ✅ PASS | The view-url endpoint reuses `TenantContext` and the Prisma extension (same path as M3 download-url); `AuditLog` is tenant-scoped by `clinicId` through the same extension; cross-clinic probe test mandated.                                   |
+| VII. Component & Styling Discipline         | ✅ PASS | `AttachmentViewerModal` and `useObjectUrlForBlob` are one component / hook per file with co-located `*.module.css` and tests; client component; React Query owns server state; no inline styles, no CSS-in-JS, no new tab.                      |
+| Technology Stack & Project Structure        | ✅ PASS | No new npm deps. AWS S3 presigner already in `packages/utils/storage` is reused with the new 60 s TTL. Native `<dialog>` element (same pattern as `AppointmentModal`) for the modal — no `react-modal`.                                         |
+| Development Workflow & Build Commands       | ✅ PASS | The constitution v1.1.0 final `pnpm turbo run build` gate catches any client-bundle drift (the modal is a client component; nothing should pull `node:crypto` into the browser).                                                                |
+
+**Result**: No violations. Complexity Tracking remains empty for M6.1.
+
+### Roadmap insertion
+
+M0 → M1 → M3 → M4 → M5 → M2 → **M6** → **M6.1** → M7 → M8 → M9 → M10.
+
+M6.1 ships as its own milestone — not folded back into M6 — because M6 is already
+implemented (branch `feat/m6-clinical-workflow`, commit `b16e851`) and the security review
+that motivates M6.1 happened after that commit landed. Treating it as M6.1 keeps the
+diff reviewable and makes the audit-log addition a self-contained PR.

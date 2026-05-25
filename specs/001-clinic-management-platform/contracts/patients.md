@@ -53,9 +53,43 @@ Issue a presigned upload URL for a file attachment.
 
 List attachment metadata for the patient. Response `200`: `Attachment[]`.
 
+### GET /patients/:id/attachments/:attachmentId/download-url
+
+Mint a short-lived presigned GET URL for the file. The signed URL carries
+`response-content-disposition: attachment; filename="<original>"` so the browser
+triggers a save-as. TTL: **300 seconds** (5 min). Tenant-scoped via the patient
+relation — clinic A asking for clinic B's attachment id resolves to `404`.
+
+- Response `200`: `{ url }`.
+- Errors: `404` if the attachment is absent, soft-deleted, or belongs to another clinic.
+
+### GET /patients/:id/attachments/:attachmentId/view-url (M6.1 — PHI viewer)
+
+Mint a short-lived presigned GET URL intended for **inline rendering** inside the
+secure in-app viewer modal. The signed URL does NOT carry
+`response-content-disposition: attachment` — the browser renders the bytes inline
+(PDF / image). TTL: **60 seconds**. The client must `fetch()` the URL into a
+`Blob` and feed `URL.createObjectURL(blob)` to an `<iframe>`; the presigned URL
+must never be assigned to `window.location` or an `<a href>` (it would leak into
+browser history).
+
+- Response `200`: `{ url, expiresInSeconds: 60 }`.
+- Side effect: an `AuditLog` row is written before the URL is returned —
+  `action: ATTACHMENT_VIEW`, `userId` from `TenantContext`, `resourceType: "Attachment"`,
+  `resourceId: <attachmentId>`, `metadata: { fileName, mimeType, ipAddress, userAgent }`.
+  A failed audit `INSERT` aborts with `500` and no URL is issued.
+- Errors: `404` if the attachment is absent, soft-deleted, or belongs to another clinic.
+- Auth: identical to the rest of the module — JWT required; rejected with `401`
+  if missing/invalid.
+
 ## Edge cases covered by E2E
 
-- Tenant isolation: clinic A receives `404` for clinic B's patient on every route.
+- Tenant isolation: clinic A receives `404` for clinic B's patient on every route, AND for
+  clinic B's attachment id on `download-url` / `view-url`.
 - Search: case-insensitive partial name match, phone match, empty query, pagination.
 - Soft delete then re-fetch returns `404`; the patient leaves the directory listing.
 - Attachment presign: MIME allowlist rejection and size-cap rejection.
+- View URL: TTL is exactly 60 seconds (assert the response body field, and that the signed
+  URL's `X-Amz-Expires=60` query parameter is present).
+- View audit: a `200` response always inserts exactly one `AuditLog` row scoped to the
+  caller's clinic; the row survives a subsequent attachment deletion.

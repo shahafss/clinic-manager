@@ -144,6 +144,31 @@ An inbound webhook record for idempotency and audit. Platform-level (not clinic-
   `rawPayload` (JSON), `processedAt` (nullable), `errorMessage` (nullable), `receivedAt`.
 - Reprocessing a duplicate `externalId` is a no-op.
 
+### AuditLog ⬜ (M6.1)
+
+An append-only record of sensitive PHI access. M6.1 only writes one action
+(`ATTACHMENT_VIEW`); the model is shaped so future actions (download, SOAP read,
+patient export) reuse the same table.
+
+- `id` (cuid, PK), `clinicId` (FK → Clinic — tenant scope), `userId` (FK → User —
+  who performed the action), `action` (`AuditAction` enum), `resourceType`
+  (string — e.g. `"Attachment"`), `resourceId` (string — the target entity's id),
+  `metadata` (Json, nullable — IP, user-agent, attachment `fileName`/`mimeType`
+  snapshot), `createdAt`.
+- Relations: belongs to `Clinic` and `User`. Append-only — the API never exposes
+  update or delete endpoints; the row stays even if the target resource is later
+  deleted (the `resourceId` is intentionally a plain `String`, not a FK, so a
+  cascade can't erase the audit trail).
+- Tenant scoping: rows are filtered by `clinicId` through the same Prisma
+  extension that scopes patients and SOAP notes — a clinic can never read another
+  clinic's audit history.
+- Indexes: `[clinicId, createdAt]` (per-clinic review), `[resourceType, resourceId, createdAt]`
+  (per-resource access history).
+- Write contract: the audit row is inserted **synchronously, in the same
+  transaction as** (or immediately before) the action it records. A failed audit
+  `INSERT` aborts the request so a successful response always implies a logged
+  access.
+
 ### InvoiceConfig ⬜ (M8)
 
 Per-clinic accounting-provider configuration.
@@ -165,6 +190,8 @@ A receipt issued through external accounting software.
 - **UserRole**: `PRACTITIONER`, `SYSTEM_ADMIN`.
 - **AppointmentStatus**: `SCHEDULED`, `CONFIRMED`, `COMPLETED`, `CANCELLED`, `NO_SHOW`.
 - **ReminderState**: `PENDING`, `SENT`, `CONFIRMED`, `FAILED`, `SKIPPED`.
+- **AuditAction**: `ATTACHMENT_VIEW` (M6.1). Reserved for future extension to
+  `ATTACHMENT_DOWNLOAD`, `SOAP_NOTE_READ`, `PATIENT_EXPORT`.
 
 ## State transitions
 
@@ -208,6 +235,7 @@ PENDING ──▶ SENT ──▶ CONFIRMED
 | FR-001–FR-005 (accounts, roles, isolation)  | Clinic, User, RefreshToken                                            |
 | FR-008–FR-016 (calendar & appointments)     | Appointment, RecurrenceRule, TreatmentType                            |
 | FR-017–FR-023 (patient mini-CRM)            | Patient, Attachment, SoapNote                                         |
+| FR-038–FR-041 (secure PHI viewer + audit)   | Attachment, AuditLog                                                  |
 | FR-024–FR-029 (WhatsApp reminders)          | Appointment (`reminderState`), ClinicNotificationConfig, WebhookEvent |
 | FR-030–FR-034 (invoicing)                   | Invoice, InvoiceConfig, TreatmentType (price)                         |
 | FR-035–FR-037 (admin, integration security) | Clinic, User, InvoiceConfig, ClinicNotificationConfig                 |
