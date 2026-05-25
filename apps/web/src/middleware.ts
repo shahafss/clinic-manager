@@ -36,9 +36,5 @@ export function middleware(request: NextRequest): NextResponse {
 }
 
 export const config = {
-  matcher: [
-    ...APP_ROUTE_SEGMENTS.map((s) => `/${s}/:path*`),
-    ...APP_ROUTE_SEGMENTS.map((s) => `/${s}`),
-    ...GUEST_PATHS,
-  ],
+  matcher: ['/((?!api|_next/static|_next/image|favicon.ico).*)'],
 };

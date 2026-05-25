@@ -1,4 +1,4 @@
-# Contract: AdminModule (M9 — planned)
+# Contract: AdminModule (M10 — planned; was M9 before the 2026-05-25 dashboard renumbering)
 
 Internal platform-oversight surface for `SYSTEM_ADMIN` users. Covers FR-035, FR-036.
 

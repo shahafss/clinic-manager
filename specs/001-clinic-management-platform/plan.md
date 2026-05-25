@@ -23,14 +23,21 @@ integrations (WhatsApp transport, invoicing) sit behind adapter interfaces so co
 providers are swappable per clinic. Pure logic lives in `packages/utils`; DTO contracts are
 Zod schemas in `packages/shared` shared by both API validation and frontend forms.
 
-**Delivery status** (as of 2026-05-24): M0, M1, M3, M4, M5, and M2 are COMPLETED.
-**Current milestone**: M6 — SOAP Notes, Patient Profile & UX / Routing Refactor.
-Detailed M6 design lives in [m6-design.md](./m6-design.md). The M6 scope expands
-the original SOAP-only definition (see root `plan.md` §M6) to also cover three
-structural UX / routing improvements agreed 2026-05-24: flattening the
-`/dashboard/*` URL prefix into top-level routes under an `(app)` route group,
-a global patient search in the authenticated `SiteHeader`, and a calendar-modal
-patient-name link to the patient profile. Remaining roadmap after M6: M7–M10.
+**Delivery status** (as of 2026-05-25): M0, M1, M3, M4, M5, M2, M6, and M6.1 are
+COMPLETED. **Current milestone**: M7 — Clinic Dashboard (this addendum,
+2026-05-25). Detailed M6 design lives in [m6-design.md](./m6-design.md); M6.1
+in [m6.1-design.md](./m6.1-design.md). The M6 scope expanded the original
+SOAP-only definition (see root `plan.md` §M6) to also cover three structural
+UX / routing improvements agreed 2026-05-24: flattening the `/dashboard/*` URL
+prefix into top-level routes under an `(app)` route group, a global patient
+search in the authenticated `SiteHeader`, and a calendar-modal patient-name
+link to the patient profile.
+
+**Roadmap renumbering (2026-05-25)**: with the introduction of M7 — Clinic
+Dashboard, the previously-planned notification / invoicing / admin / hardening
+milestones each shift one slot: old M7 → **M8** (Notifications), old M8 →
+**M9** (Invoicing), old M9 → **M10** (Admin), old M10 → **M11** (Hardening).
+Remaining roadmap after M6.1: **M7 → M8 → M9 → M10 → M11**.
 
 ## Technical Context
 
@@ -67,7 +74,8 @@ never inline in components/controllers); row-level multi-tenant isolation by `cl
 test coverage gates — `packages/utils` ≥ 80%, `apps/api` controllers/services ≥ 75%
 
 **Scale/Scope**: Solo-practitioner clinics (one user per clinic in v1; schema models
-multi-user for later). MVP scope is 10 milestones (M0–M10); M0 and M1 are complete
+multi-user for later). MVP scope is 12 milestones (M0–M6, M6.1, M7–M11; M7 added
+2026-05-25); M0, M1, M2, M3, M4, M5, M6, and M6.1 are complete
 
 ## Constitution Check
 
@@ -138,10 +146,11 @@ ClinicManager/
 │       │   ├── treatment-types/   # TreatmentTypeModule (M4)
 │       │   ├── appointments/      # AppointmentModule (M5)
 │       │   ├── soap-notes/        # SoapNoteModule (M6)
-│       │   ├── notifications/     # NotificationService + providers (M7)
-│       │   ├── webhooks/          # Inbound webhook receivers (M7)
-│       │   ├── invoices/          # InvoiceModule + providers (M8)
-│       │   └── admin/             # AdminModule (M9)
+│       │   ├── dashboard/         # DashboardModule (M7 — aggregation/read-only)
+│       │   ├── notifications/     # NotificationService + providers (M8)
+│       │   ├── webhooks/          # Inbound webhook receivers (M8)
+│       │   ├── invoices/          # InvoiceModule + providers (M9)
+│       │   └── admin/             # AdminModule (M10)
 │       └── test/e2e/              # Layer-2 Supertest specs per module
 ├── packages/
 │   ├── db/                        # Prisma schema, migrations, generated client, seed
@@ -231,9 +240,190 @@ Constitution v1.2.0 — re-evaluated against the M6.1 design:
 
 ### Roadmap insertion
 
-M0 → M1 → M3 → M4 → M5 → M2 → **M6** → **M6.1** → M7 → M8 → M9 → M10.
+M0 → M1 → M3 → M4 → M5 → M2 → **M6** → **M6.1** → **M7 (Dashboard, new)** → M8 → M9 → M10 → M11.
 
 M6.1 ships as its own milestone — not folded back into M6 — because M6 is already
 implemented (branch `feat/m6-clinical-workflow`, commit `b16e851`) and the security review
 that motivates M6.1 happened after that commit landed. Treating it as M6.1 keeps the
 diff reviewable and makes the audit-log addition a self-contained PR.
+
+---
+
+## Addendum: Milestone 7 — Clinic Dashboard
+
+**Added**: 2026-05-25 (after M6.1) · **Status**: design ready · implementation pending
+**Spec deltas**: no new functional requirements — the dashboard is a read-only
+aggregation surface over data already mandated by FR-005 (tenant isolation),
+FR-008/FR-009 (appointments), FR-017/FR-019 (patient directory + history), and
+FR-020 (SOAP notes). It does, however, materialize the implied "primary
+landing page after auth" surface that today exists only as a placeholder
+(`apps/web/src/app/(app)/dashboard/page.tsx` renders `<h1>Dashboard</h1>`).
+
+### Why M7
+
+`/dashboard` is the post-login landing page (`HOME_PATH = '/dashboard'`, set in
+M6 — see `apps/web/src/lib/routes.ts`), but it is the only authenticated route
+that has no content. M7 turns it into the practitioner's clinical control
+center: a glanceable summary of clinic health (counts), the day's agenda, the
+shortcuts the practitioner reaches for most often, and a feed of the latest
+clinical writes (new patients, new SOAP notes). It is the smallest possible
+slice that makes the landing page useful — no new entities, no new writes,
+no integrations, no cron.
+
+### Scope (single thin slice)
+
+| Area             | Surface                                                                          | New API?              |
+| ---------------- | -------------------------------------------------------------------------------- | --------------------- |
+| Pure helper      | `packages/utils/src/dashboard/dateRanges.ts` (day/week/month-in-tz)              | n/a                   |
+| Pure helper      | `packages/utils/src/dashboard/mergeActivityFeed.ts`                              | n/a                   |
+| Shared schemas   | `packages/shared/src/schemas/dashboard.ts` (metrics, agenda, activity, params)   | n/a                   |
+| API endpoint     | `GET /dashboard/metrics` (4 parallel `count()` calls)                            | Yes                   |
+| API endpoint     | `GET /dashboard/agenda?date=YYYY-MM-DD` (one `findMany` with selective includes) | Yes                   |
+| API endpoint     | `GET /dashboard/activity?limit=N` (two `findMany` merged by pure helper)         | Yes                   |
+| Backend module   | `apps/api/src/dashboard/` — `DashboardModule`, controller, service               | n/a                   |
+| Frontend hooks   | `useDashboardMetrics`, `useDashboardAgenda`, `useDashboardActivity`              | n/a                   |
+| Frontend feature | `apps/web/src/features/dashboard/` — page client + 4 widgets + skeletons         | n/a                   |
+| Dashboard page   | `apps/web/src/app/(app)/dashboard/page.tsx` upgraded to a thin shell             | n/a (rewrites the h1) |
+
+**Out of scope (M7)**: writes (no "Add note" or "Quick book" mutations on
+dashboard — Quick Actions are routing only), customization (no per-user widget
+toggles), date pickers (agenda defaults to today; week / month metrics are
+implicit on current week / current month), aggregated charts / trends (read
+totals only — no time-series).
+
+No new DB tables. No new Prisma models. No new npm dependencies (`date-fns-tz`
+already shipped for M5; `@tanstack/react-query` already shipped for M3).
+
+### Endpoint contracts (summary)
+
+See [`contracts/dashboard.md`](./contracts/dashboard.md) for the full
+endpoint contract. Headlines:
+
+- **All three endpoints** require a valid access token (`JwtAuthGuard`),
+  resolve `clinicId` from the request-scoped `TenantContext`, and let the
+  Prisma extension auto-scope every read.
+- **`/dashboard/metrics`**: returns `{ activePatients, appointmentsThisWeek,
+appointmentsThisMonth, soapNotesThisMonth }`. Four `prisma.<model>.count()`
+  calls fired via `Promise.all` — independent, indexed, no N+1. Active
+  patients excludes soft-deleted rows (`deletedAt: null`); appointment counts
+  exclude `CANCELLED` and `NO_SHOW` so they reflect actual workload; SOAP
+  notes are counted by `createdAt` within the current calendar month.
+- **`/dashboard/agenda`**: returns `{ date, items[] }` where each item is
+  `{ id, startsAt, endsAt, status, patient: { id, firstName, lastName },
+treatmentType: { name, color } }`. **One** `findMany` with selective
+  `include` — Prisma resolves the patient + treatment-type lookups in a single
+  SQL `LEFT JOIN`, so the per-row cost is constant. Items are ordered
+  `startsAt ASC`; cancelled and no-show appointments are excluded; the
+  optional `?date=` param is parsed in clinic timezone (defaults to today).
+- **`/dashboard/activity`**: returns `{ items[] }` where each item is a
+  discriminated union `{ type: 'patient_added' | 'soap_note_created',
+id, occurredAt, patient: { id, firstName, lastName } }`. Two **parallel**
+  `findMany` calls (top-`N` patients ordered by `createdAt DESC`, top-`N`
+  SOAP notes ordered by `createdAt DESC` with patient selected), merged by
+  the pure `mergeActivityFeed` helper in `packages/utils`. `limit` defaults
+  to 10 and is capped at 25 (Zod `.max(25)`).
+
+### Frontend layout (matching the marketing aesthetic)
+
+The page is composed of four widgets in a responsive CSS grid (1-column on
+mobile, 2-column on ≥ 1024px) using the existing pastel token palette from
+`apps/web/src/styles/tokens.css` already established in M2:
+
+```
+┌──────────────────────────────────────────────────────────────┐
+│  MetricsRow  (4 MetricCard children, full width)             │
+├──────────────────────────┬───────────────────────────────────┤
+│  QuickActionsPanel       │  AgendaWidget                     │
+│  (4 link buttons)        │  (today's appointments)           │
+│                          ├───────────────────────────────────┤
+│                          │  ActivityFeed                     │
+│                          │  (last 10 patient / SOAP writes)  │
+└──────────────────────────┴───────────────────────────────────┘
+```
+
+Quick Actions are pure `<Link href>` navigations — no mutations, no modals
+opened from this page:
+
+| Label                | Path              | Note                                                |
+| -------------------- | ----------------- | --------------------------------------------------- |
+| New Patient          | `/patients/new`   | M3 already provides this route                      |
+| Schedule Appointment | `/calendar?new=1` | M5's calendar opens `AppointmentModal` on this hint |
+| View Calendar        | `/calendar`       | M5 page                                             |
+| Patient List         | `/patients`       | M3 page                                             |
+
+Each widget owns its own loading state via its own React Query call (the
+constitution §VII "dashboard data fetching is React Query ONLY" rule): a
+metrics fetch failure doesn't break the agenda widget, and vice versa. Per-
+widget `*Skeleton` components render during `isPending`; per-widget error
+states render an inline retry button on `isError`.
+
+### Constitution Check (re-evaluation for M7)
+
+Constitution v1.2.0 — re-evaluated against the M7 design:
+
+| Principle                                   | Status  | M7-specific notes                                                                                                                                                                                                                              |
+| ------------------------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| I. Direct, Complete Code Output             | ✅ PASS | Process principle.                                                                                                                                                                                                                             |
+| II. Separation of Concerns (NON-NEGOTIABLE) | ✅ PASS | All date math lives in `packages/utils/src/dashboard/dateRanges.ts`; the activity merger lives in `packages/utils/src/dashboard/mergeActivityFeed.ts`. Service orchestrates Prisma + helpers; controller is routing + DTO binding only.        |
+| III. SOLID & Simplicity                     | ✅ PASS | Three narrow service methods (`getMetrics`, `getAgenda`, `getActivity`) — no generic `aggregate(kind, options)` god-method. No new abstractions beyond the helpers above. No new providers / adapters. No combined endpoint.                   |
+| IV. Type Safety (NON-NEGOTIABLE)            | ✅ PASS | All DTOs inferred via `z.infer` from `dashboard*ResponseSchema`; the activity item is a Zod discriminated union (no manual narrowing); `?date` and `?limit` parsed by `dashboardAgendaQuerySchema` / `dashboardActivityQuerySchema`; no `any`. |
+| V. Test-Backed Delivery (NON-NEGOTIABLE)    | ✅ PASS | Jest unit on both pure helpers; Supertest `dashboard.e2e-spec.ts` with the five required assertions across all three endpoints; three Cypress specs: render, quick-action routing, tenant isolation.                                           |
+| VI. Multi-Tenant Isolation                  | ✅ PASS | `DashboardService` uses `TenantContext`; every query goes through the existing tenant-scoped Prisma extension (already covers `Patient`, `Appointment`, `SoapNote`); cross-clinic probe mandatory.                                             |
+| VII. Component & Styling Discipline         | ✅ PASS | `page.tsx` is a thin Server Component shell that exports `metadata` + renders `<DashboardPageClient />`; all widgets are client components, one component per file, co-located `*.module.css`; CSS Modules only; React Query for all reads.    |
+| Technology Stack & Project Structure        | ✅ PASS | No new dependencies. New `DashboardModule` slots into the existing `apps/api/src/` layout; new `features/dashboard/` slots into the existing `apps/web/src/features/` layout.                                                                  |
+| Development Workflow & Build Commands       | ✅ PASS | The constitution v1.1.0 final `pnpm turbo run build` gate applies — no server-side helpers leak into the client bundle (`packages/utils/src/dashboard/` is pure ESM, no `node:*` imports).                                                     |
+
+**Result**: No violations. Complexity Tracking remains empty for M7.
+
+### Test plan (summary)
+
+- **Unit (`packages/utils`)**:
+  - `dateRanges.test.ts` — week-boundary (Mon/Sun start), DST forward + back,
+    end-of-month rollover, month with 28/29/30/31 days, clinic TZ matches
+    `Asia/Jerusalem` (the project default).
+  - `mergeActivityFeed.test.ts` — empty inputs, single source dominates,
+    interleaving by `occurredAt`, exact-tie ordering deterministic,
+    `limit` truncation, `limit > total` returns all.
+- **API E2E (`apps/api/test/e2e/dashboard/dashboard.e2e-spec.ts`)** — proves
+  the five required assertions × three endpoints, **plus** these dashboard-
+  specific edges:
+  - Empty clinic returns `0` / `[]` everywhere (no nulls, no errors).
+  - Soft-deleted patients are not counted in `activePatients`.
+  - `CANCELLED` and `NO_SHOW` appointments are excluded from
+    `appointmentsThisWeek` / `appointmentsThisMonth` AND from `/agenda`.
+  - `?date=YYYY-MM-DD` parsed in the clinic's local timezone — an appointment
+    that crosses midnight local but is "tomorrow UTC" still lands on the
+    correct local day.
+  - Cross-tenant probe: clinic A seeded with 7 patients / 3 today-appts /
+    2 SOAP notes; clinic B seeded with 99 patients / 99 today-appts / 99
+    SOAP notes. Clinic A's responses MUST contain only clinic A's numbers
+    and items; **no** clinic B id, name, or count appears anywhere in any
+    of the three responses.
+- **Cypress (`apps/web/cypress/e2e/`)**:
+  - `dashboard.cy.ts` — log in → land on `/dashboard` → assert each widget
+    renders (metric cards with numeric content; agenda items list or
+    "No appointments today" empty state; activity feed list or empty state);
+    assert each widget's skeleton was visible at some point during load
+    (intercept the API with `cy.intercept` + a slight delay to make the
+    skeleton observable).
+  - `dashboard-quick-actions.cy.ts` — for each of the four buttons, click and
+    `cy.location('pathname').should('eq', <expected>)` (and `search` for
+    `?new=1` on Schedule Appointment).
+  - `dashboard-tenant-isolation.cy.ts` — seed two clinics with distinct
+    counts (e.g. clinic A: 3 patients; clinic B: 11 patients); log in as
+    A → assert the Active Patients card reads `3`; log out + log in as B →
+    assert the same card reads `11`; AND assert no clinic A patient name
+    appears anywhere on the dashboard while logged in as B.
+
+### Dependencies & roadmap position
+
+- **Depends on**: M3 (Patient, soft-delete), M5 (Appointment, status enum,
+  startsAt indexing), M6 (SoapNote model + tenant extension already covers
+  it), M2 (pastel tokens / dashboard typography), M1 (`TenantContext`,
+  `JwtAuthGuard`).
+- **Blocks**: nothing. M8 (Notifications) and M9 (Invoicing) are independent
+  of dashboard read-aggregation. M10 (Admin) may later reuse the same
+  aggregation patterns at the platform level but does not depend on this
+  module's code.
+- **Detailed dependency-ordered task list**: see
+  [`tasks.md`](./tasks.md) Phase 7.2, starting at **T181**.

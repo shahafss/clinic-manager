@@ -1,4 +1,4 @@
-# Contract: NotificationModule + WebhookModule (M7 — planned)
+# Contract: NotificationModule + WebhookModule (M8 — planned; was M7 before the 2026-05-25 dashboard renumbering)
 
 Automated WhatsApp reminders (outbound) and the inbound webhook that turns patient replies
 into appointment confirmations. Covers FR-024–FR-029.
