@@ -2,7 +2,7 @@
 
 These files describe the NestJS REST API exposed by `apps/api` — the single authoritative
 business-logic surface. The Next.js frontend consumes only this API. Each domain module gets
-one contract file; `auth` is shipped (M1), the rest are planned (M3–M9).
+one contract file; `auth` is shipped (M1), the rest are planned (M3–M10).
 
 ## Conventions
 
@@ -56,6 +56,7 @@ Every endpoint contract below ships with a Supertest E2E spec proving all five:
 | [treatment-types.md](./treatment-types.md) | TreatmentTypeModule                | M4        | ⬜ planned |
 | [appointments.md](./appointments.md)       | AppointmentModule                  | M5        | ⬜ planned |
 | [soap-notes.md](./soap-notes.md)           | SoapNoteModule                     | M6        | ⬜ planned |
-| [notifications.md](./notifications.md)     | NotificationModule + WebhookModule | M7        | ⬜ planned |
-| [invoices.md](./invoices.md)               | InvoiceModule                      | M8        | ⬜ planned |
-| [admin.md](./admin.md)                     | AdminModule                        | M9        | ⬜ planned |
+| [dashboard.md](./dashboard.md)             | DashboardModule                    | M7        | ⬜ planned |
+| [notifications.md](./notifications.md)     | NotificationModule + WebhookModule | M8        | ⬜ planned |
+| [invoices.md](./invoices.md)               | InvoiceModule                      | M9        | ⬜ planned |
+| [admin.md](./admin.md)                     | AdminModule                        | M10       | ⬜ planned |

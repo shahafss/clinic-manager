@@ -1,4 +1,4 @@
-# Contract: InvoiceModule (M8 — planned)
+# Contract: InvoiceModule (M9 — planned; was M8 before the 2026-05-25 dashboard renumbering)
 
 Receipt generation through external accounting software. All endpoints authenticated and
 clinic-scoped. Covers FR-030–FR-034, FR-037.
