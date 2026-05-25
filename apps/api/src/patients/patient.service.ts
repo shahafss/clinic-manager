@@ -2,6 +2,7 @@ import { schemas } from '@clinic/shared';
 import { phone } from '@clinic/utils';
 import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 
+import { AuditService } from '../common/audit/audit.service';
 import { StorageService } from '../common/storage/storage.service';
 import { TENANT_PRISMA, type TenantPrismaClient } from '../common/tenant/tenant-prisma';
 import { TenantContext } from '../common/tenant/tenant.context';
@@ -60,6 +61,7 @@ export class PatientService {
     @Inject(TENANT_PRISMA) private readonly db: TenantPrismaClient,
     private readonly tenant: TenantContext,
     private readonly storage: StorageService,
+    private readonly audit: AuditService,
   ) {}
 
   async list(query: schemas.PatientQuery): Promise<schemas.PatientListResponse> {
@@ -195,6 +197,49 @@ export class PatientService {
     if (!attachment) throw new NotFoundException('Attachment not found');
     return {
       url: this.storage.createDownloadUrl(attachment.storageKey, attachment.fileName),
+    };
+  }
+
+  /**
+   * M6.1 secure inline-view flow. Returns a 60-second presigned GET URL with
+   * NO `response-content-disposition: attachment` so the browser renders the
+   * file inline inside the viewer modal.
+   *
+   * Order is intentional:
+   *   1. Resolve the patient (404 if cross-tenant or missing).
+   *   2. Resolve the attachment under that patient (404 if missing).
+   *   3. **Audit FIRST** — a failed audit `INSERT` aborts the request so a
+   *      successful `200` response always implies a logged access.
+   *   4. Mint the short-lived URL.
+   *
+   * `userId`, `ipAddress`, and `userAgent` are passed in from the controller
+   * (which has access to `@CurrentUser` and the raw `Request`) rather than
+   * pulled from `TenantContext`, which only carries `clinicId`.
+   */
+  async createAttachmentViewUrl(
+    patientId: string,
+    attachmentId: string,
+    request: { userId: string; ipAddress?: string; userAgent?: string },
+  ): Promise<schemas.AttachmentViewUrlResponse> {
+    await this.findOrThrow(patientId);
+    const attachment = await this.db.attachment.findFirst({
+      where: { id: attachmentId, patientId },
+    });
+    if (!attachment) throw new NotFoundException('Attachment not found');
+
+    await this.audit.recordAttachmentView({
+      attachmentId: attachment.id,
+      fileName: attachment.fileName,
+      mimeType: attachment.mimeType,
+      userId: request.userId,
+      // exactOptionalPropertyTypes: omit undefined keys entirely
+      ...(request.ipAddress !== undefined && { ipAddress: request.ipAddress }),
+      ...(request.userAgent !== undefined && { userAgent: request.userAgent }),
+    });
+
+    return {
+      url: this.storage.createViewUrl(attachment.storageKey),
+      expiresInSeconds: 60,
     };
   }
 

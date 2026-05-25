@@ -157,6 +157,13 @@ confirm that a Practitioner-role account cannot reach the admin area.
 - A patient confirmation reply arrives after the appointment has already passed.
 - Receipt generation is attempted before the clinic has configured its accounting integration.
 - A user attempts to view or modify another clinic's patients, appointments, or invoices.
+- A practitioner opens the secure attachment viewer, leaves it open past the 60-second
+  presigned-URL TTL, and the underlying URL stops working — the already-rendered file
+  remains visible because the bytes were fetched into memory before expiry.
+- A practitioner closes the attachment viewer modal — the in-memory `Blob` MUST be released
+  and the corresponding `blob:` object URL MUST be revoked so the bytes do not linger.
+- A user requests to view an attachment that belongs to another clinic — the request is
+  rejected (404) AND no audit-log entry is written under the requesting clinic.
 
 ## Requirements _(mandatory)_
 
@@ -223,6 +230,22 @@ confirm that a Practitioner-role account cannot reach the admin area.
 
 - **FR-037**: System MUST store credentials for external services (messaging and accounting) securely and never expose them to client applications.
 
+**PHI Attachment Viewer & Audit (added 2026-05-25 — M6.1)**
+
+- **FR-038**: Practitioners MUST be able to view an attached patient file inline within the
+  authenticated dashboard, without the file's underlying storage URL being recorded in the
+  browser's address bar, navigation history, or any HTTP `Referer`.
+- **FR-039**: Any URL the System mints to deliver an attachment for inline viewing MUST
+  expire in 60 seconds or less from issuance, so that a leaked URL ceases to grant access
+  almost immediately.
+- **FR-040**: System MUST record an audit-log entry every time a user requests to view a
+  specific attachment, capturing at minimum: the acting user, the clinic, the attachment id,
+  and the timestamp. The audit entry MUST be written before the file or URL is returned to
+  the user.
+- **FR-041**: The viewer surface MUST release the in-memory file bytes (revoke any
+  `blob:`/object URL and discard the `Blob`) as soon as it closes, so the PHI does not
+  remain in browser memory after the modal is dismissed.
+
 ### Key Entities _(include if feature involves data)_
 
 - **Clinic**: A practitioner's workspace and the unit of data isolation; owns all patients, appointments, treatment types, and integration settings.
@@ -233,6 +256,9 @@ confirm that a Practitioner-role account cannot reach the admin area.
 - **Recurrence Rule**: The pattern that generates a series of recurring appointments.
 - **SOAP Note**: A structured treatment summary (Subjective, Objective, Assessment, Plan) tied to a patient and optionally an appointment.
 - **Attachment**: A document or image file linked to a patient profile.
+- **Audit Log Entry**: An append-only record of a sensitive PHI access event (who, which
+  clinic, which action, which resource, when) — initially used to track attachment-view
+  requests.
 - **Reminder**: The reminder message and confirmation state associated with an appointment.
 - **Receipt**: A financial document issued through external accounting software, referencing an appointment and its amount.
 
@@ -249,6 +275,9 @@ confirm that a Practitioner-role account cannot reach the admin area.
 - **SC-007**: A practitioner can locate any patient through directory search in under 5 seconds.
 - **SC-008**: 100% of attempts to access another clinic's data are blocked.
 - **SC-009**: At least 95% of new practitioners complete sign-up and reach their dashboard on the first attempt without assistance.
+- **SC-010**: 100% of attachment-view requests result in an audit-log row before the file
+  is delivered to the user; zero presigned view URLs are minted with a TTL longer than 60
+  seconds.
 
 ## Assumptions
 

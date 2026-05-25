@@ -70,3 +70,19 @@ export const attachmentResponseSchema = z.object({
   uploadedAt: z.string(),
 });
 export type AttachmentResponse = z.infer<typeof attachmentResponseSchema>;
+
+/**
+ * Inline-view URL response (M6.1 — PHI viewer).
+ *
+ * Returned by `GET /patients/:id/attachments/:attachmentId/view-url`. The URL
+ * is a presigned S3 GET with a hard 60-second TTL and WITHOUT
+ * `response-content-disposition: attachment`, so the browser renders inline.
+ * `expiresInSeconds` is `z.literal(60)` rather than a generic `number` to make
+ * the TTL part of the type contract — a client that destructures
+ * `{ url, expiresInSeconds }` will not type-check against a longer-lived URL.
+ */
+export const attachmentViewUrlResponseSchema = z.object({
+  url: z.string().url(),
+  expiresInSeconds: z.literal(60),
+});
+export type AttachmentViewUrlResponse = z.infer<typeof attachmentViewUrlResponseSchema>;

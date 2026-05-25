@@ -159,7 +159,56 @@ Decision / Rationale / Alternatives format.
 - **Alternatives considered**: A single VPS for everything (rejected — more ops burden);
   all-in on one cloud (not required for this scale).
 
+## 17. Secure in-app attachment viewer (PHI) — M6.1
+
+- **Decision**: Add a new endpoint `GET /patients/:id/attachments/:attachmentId/view-url`
+  that issues a presigned S3 GET URL with a **60-second** TTL and WITHOUT the
+  `response-content-disposition: attachment` query parameter, so the browser renders the
+  object inline. The web client `fetch`es that URL into a `Blob`, calls
+  `URL.createObjectURL(blob)`, and feeds the resulting `blob:` URL into an `<iframe>` inside
+  a modal over the patient profile. On unmount, `URL.revokeObjectURL` releases the blob and
+  the iframe is removed so the PHI is dropped from the renderer's memory.
+- **Rationale**: PHI must never appear in a place the user (or a shoulder-surfer, or a
+  shared browser history sync) can re-open after the session ends.
+  - Opening a presigned S3 URL in a new tab puts the **bytes** in the disk cache AND the
+    **URL** in browser history; both are durable and outlive the modal. The blob-URL
+    approach keeps the URL ephemeral (only `blob:<origin>/<uuid>`, opaque to history) and
+    the bytes confined to the page's heap.
+  - The 60-second TTL is the smallest window that survives a slow first byte while still
+    being too short to be useful if intercepted. We deliberately do not reuse the existing
+    300-second download TTL — different threat model, different number.
+  - The audit row is written **synchronously before** the URL is minted so a successful
+    `200` response always corresponds to a logged access; if the audit `INSERT` fails the
+    user gets a `500` and no URL is leaked.
+- **Alternatives considered**:
+  - **Stream bytes through the API as a proxy** (e.g. `GET /…/attachments/:id/view` returns
+    `application/pdf`, no presigned URL ever leaves the API). Strongest PHI posture (the
+    storage URL never exists client-side) but adds streaming infrastructure (range requests,
+    backpressure, doubled egress through Fly.io). Deferred — the blob-fetch pattern already
+    keeps the URL out of history and the API can switch to proxy later without changing the
+    client contract.
+  - **Reuse the existing 300 s download URL and just open it in an `<iframe>`**. Cheaper but
+    leaves the presigned URL on the DOM and in network logs for 5 minutes; rejected.
+  - **Audit log via NestJS interceptor on every read**. Cleaner cross-cutting story, but
+    M6.1 only needs one call site (the new `view-url` endpoint) and the interceptor would
+    over-fire on noise routes. Deferred to a hardening pass.
+- **Audit scope in M6.1**: only `ATTACHMENT_VIEW` is wired. The `AuditAction` enum and the
+  `AuditLog` table are shaped so that adding `ATTACHMENT_DOWNLOAD` (and later SOAP/patient
+  reads) is a one-line service-side change. Extending to download is flagged as M10
+  hardening, not M6.1.
+- **Iframe hardening**: the `<iframe>` is rendered with `sandbox="allow-same-origin"` (no
+  `allow-scripts`) and `referrerpolicy="no-referrer"`. The MIME allowlist (`image/*`,
+  `application/pdf`) is reused from `packages/shared/attachment.ts`, and the View button is
+  only shown for MIMEs that browsers render inline — a pure helper
+  `isInlineViewableMime(mimeType)` in `packages/utils/attachment/` is the single source of
+  truth.
+- **Why the React Query layer does NOT cache the blob**: caching PHI bytes on the
+  client across modal opens defeats the purpose. The `viewBlob` lives only in
+  `useState` inside `AttachmentViewerModal`, is cleared on unmount, and the React Query
+  cache holds only the (already-expired-by-the-time-you-need-it) URL string with
+  `gcTime: 0`.
+
 ## Open items
 
 None. All Technical Context fields are resolved; the Constitution Check gate passed with no
-violations.
+violations (re-verified after M6.1 design).

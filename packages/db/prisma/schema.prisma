@@ -2,13 +2,14 @@
 // Clinic Manager — Prisma schema
 //
 // Models land per-milestone (see plan §3 / §4):
-//   M1 → Clinic, User, RefreshToken
-//   M3 → Patient, Attachment
-//   M4 → TreatmentType
-//   M5 → Appointment, RecurrenceRule
-//   M6 → SoapNote
-//   M7 → ClinicNotificationConfig, WebhookEvent
-//   M8 → Invoice, InvoiceConfig
+//   M1   → Clinic, User, RefreshToken
+//   M3   → Patient, Attachment
+//   M4   → TreatmentType
+//   M5   → Appointment, RecurrenceRule
+//   M6   → SoapNote
+//   M6.1 → AuditLog, AuditAction (PHI-access audit, secure attachment viewer)
+//   M7   → ClinicNotificationConfig, WebhookEvent
+//   M8   → Invoice, InvoiceConfig
 //
 // Bootstrap is intentionally empty so the toolchain is exercised
 // before any domain code lands.
@@ -37,6 +38,7 @@ model Clinic {
   treatmentTypes  TreatmentType[]
   appointments    Appointment[]
   recurrenceRules RecurrenceRule[]
+  auditLogs       AuditLog[]
 }
 
 model User {
@@ -50,6 +52,7 @@ model User {
   refreshTokens       RefreshToken[]
   appointments        Appointment[]
   authoredSoapNotes   SoapNote[]
+  auditLogs           AuditLog[]
   failedLoginAttempts Int            @default(0)
   lockedAt            DateTime?
   createdAt           DateTime       @default(now())
@@ -197,4 +200,34 @@ model SoapNote {
   updatedAt     DateTime    @updatedAt
 
   @@index([patientId, createdAt])
+}
+
+// ───────── PHI access audit (M6.1) ─────────
+
+// AuditAction is intentionally narrow in M6.1 — only the action that ships
+// with this milestone. Future PHI-access events extend this enum:
+//   - ATTACHMENT_DOWNLOAD : when audit is added to the existing download flow
+//   - SOAP_NOTE_READ      : if SOAP-note reads become auditable
+//   - PATIENT_EXPORT      : when the bulk export feature lands
+enum AuditAction {
+  ATTACHMENT_VIEW
+}
+
+model AuditLog {
+  id           String      @id @default(cuid())
+  clinicId     String
+  clinic       Clinic      @relation(fields: [clinicId], references: [id])
+  userId       String
+  user         User        @relation(fields: [userId], references: [id])
+  action       AuditAction
+  // resourceType + resourceId are intentionally plain strings (NOT FK
+  // relations) so the audit row survives even if the target resource is
+  // later deleted — the audit trail must outlive the data it logs.
+  resourceType String
+  resourceId   String
+  metadata     Json?
+  createdAt    DateTime    @default(now())
+
+  @@index([clinicId, createdAt])
+  @@index([resourceType, resourceId, createdAt])
 }
