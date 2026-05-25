@@ -29,11 +29,20 @@ interface AttachmentViewerModalProps {
  *     enters browser history.
  *  4. Pipe the `Blob` through `useObjectUrlForBlob`, which mints a
  *     `blob:<origin>/<uuid>` URL opaque to history and revokes it on unmount.
- *  5. Render the `blob:` URL into an `<iframe sandbox="allow-same-origin"
- *     referrerpolicy="no-referrer">` — sandbox blocks any script the file
- *     might carry (defensive against unknown PDF / image quirks) and the
- *     referrer policy prevents the storage URL from leaking through any
- *     subsequent navigation inside the iframe.
+ *  5. Render the `blob:` URL by MIME type:
+ *     - **Images** (`image/*`) → `<img>`. `<img>` cannot execute scripts,
+ *       so it gives us security for free with better UX than an iframe.
+ *     - **PDFs** (`application/pdf`) → `<iframe>` WITHOUT `sandbox`.
+ *       Chrome's built-in PDF viewer runs as an internal plugin; the
+ *       `sandbox` attribute blocks plugins, so a sandboxed iframe renders
+ *       "This page has been blocked by Chrome" instead of the PDF.
+ *       Dropping `sandbox` is safe here because (a) the MIME type is
+ *       enforced server-side by `ALLOWED_ATTACHMENT_MIME_TYPES` (no SVG,
+ *       no HTML, no arbitrary application/*), (b) the URL is a `blob:`
+ *       under our origin, and (c) Chrome's PDF viewer is already a
+ *       process-isolated, sandboxed renderer.
+ *     `referrerpolicy="no-referrer"` stays on the iframe as
+ *     defense-in-depth against any subsequent navigation.
  *
  * Every close path — × button, Escape, backdrop click, parent state — funnels
  * through the dialog's `close` event, which calls `onClose`; the parent then
@@ -123,12 +132,24 @@ export function AttachmentViewerModal({
       <div className={styles.body}>
         {(isPending || (!blob && !fetchError)) && <p className={styles.state}>Loading…</p>}
         {fetchError && <p className={styles.error}>Could not load file: {fetchError}</p>}
-        {objectUrl && (
+        {objectUrl && attachment.mimeType.startsWith('image/') && (
+          // <img> can't execute scripts — security comes for free; better
+          // sizing UX than an iframe wrapping the same bytes.
+          <img
+            src={objectUrl}
+            alt={attachment.fileName}
+            className={styles.image}
+            data-cy="attachment-viewer-image"
+          />
+        )}
+        {objectUrl && !attachment.mimeType.startsWith('image/') && (
+          // No `sandbox` — Chrome's native PDF viewer is a plugin and the
+          // sandbox attribute blocks plugins. See the component header for
+          // the full security rationale.
           <iframe
             src={objectUrl}
             title={attachment.fileName}
             className={styles.iframe}
-            sandbox="allow-same-origin"
             referrerPolicy="no-referrer"
             data-cy="attachment-viewer-iframe"
           />
