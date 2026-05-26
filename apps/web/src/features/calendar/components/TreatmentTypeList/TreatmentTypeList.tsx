@@ -1,6 +1,7 @@
 'use client';
 
 import { type schemas } from '@clinic/shared';
+import { useTranslations } from 'next-intl';
 
 import styles from './TreatmentTypeList.module.css';
 
@@ -10,8 +11,10 @@ export interface TreatmentTypeListProps {
 }
 
 export function TreatmentTypeList({ treatmentTypes, onDeactivate }: TreatmentTypeListProps) {
+  const t = useTranslations('treatmentTypes.list');
+
   if (treatmentTypes.length === 0) {
-    return <p className={styles.empty}>No treatment types yet.</p>;
+    return <p className={styles.empty}>{t('empty')}</p>;
   }
 
   return (
@@ -26,11 +29,11 @@ export function TreatmentTypeList({ treatmentTypes, onDeactivate }: TreatmentTyp
           <div className={styles.details}>
             <span className={styles.name}>{tt.name}</span>
             <span className={styles.meta}>
-              {tt.defaultDurationMin} min
+              {tt.defaultDurationMin} {t('minutesUnit')}
               {tt.defaultPriceCents != null && ` · ₪${(tt.defaultPriceCents / 100).toFixed(0)}`}
             </span>
           </div>
-          {!tt.isActive && <span className={styles.badge}>Inactive</span>}
+          {!tt.isActive && <span className={styles.badge}>{t('inactive')}</span>}
           {tt.isActive && onDeactivate && (
             <button
               type="button"
@@ -38,7 +41,7 @@ export function TreatmentTypeList({ treatmentTypes, onDeactivate }: TreatmentTyp
               onClick={() => onDeactivate(tt.id)}
               data-cy="treatment-type-deactivate"
             >
-              Deactivate
+              {t('deactivate')}
             </button>
           )}
         </li>

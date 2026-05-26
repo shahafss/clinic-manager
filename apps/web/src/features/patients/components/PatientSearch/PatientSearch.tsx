@@ -1,7 +1,10 @@
 'use client';
 
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useTranslations } from 'next-intl';
+import { usePathname, useSearchParams } from 'next/navigation';
 import type { ChangeEvent } from 'react';
+
+import { useRouter } from '@/i18n/routing';
 
 import styles from './PatientSearch.module.css';
 
@@ -10,6 +13,7 @@ export function PatientSearch(): JSX.Element {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const t = useTranslations('patients.list');
 
   function handleChange(event: ChangeEvent<HTMLInputElement>): void {
     const params = new URLSearchParams(searchParams.toString());
@@ -29,8 +33,8 @@ export function PatientSearch(): JSX.Element {
       <input
         type="search"
         className={styles.input}
-        placeholder="Search by name or phone…"
-        aria-label="Search patients"
+        placeholder={t('searchPlaceholder')}
+        aria-label={t('searchPlaceholder')}
         data-cy="patient-search"
         defaultValue={searchParams.get('q') ?? ''}
         onChange={handleChange}

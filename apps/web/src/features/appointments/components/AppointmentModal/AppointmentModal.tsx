@@ -3,15 +3,17 @@
 import { schemas } from '@clinic/shared';
 import { datetimeLocalToIso, minutesBetween, toDatetimeLocalValue } from '@clinic/utils/date';
 import { zodResolver } from '@hookform/resolvers/zod';
-import Link from 'next/link';
+import { useMessages, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
+import { ExternalLinkIcon } from '@/components/ui/icons/ExternalLinkIcon';
 import { useTreatmentTypeList } from '@/features/calendar/api/useTreatmentTypes';
 import { useApplyAppointmentStatus } from '@/features/appointments/api/useAppointments';
 import { usePatient } from '@/features/patients/api/usePatients';
 import { PatientForm } from '@/features/patients/components/PatientForm/PatientForm';
+import { Link } from '@/i18n/routing';
 
 import { PatientPicker } from '../PatientPicker/PatientPicker';
 import { AppointmentStatusControl } from '../AppointmentStatusControl/AppointmentStatusControl';
@@ -55,6 +57,20 @@ export function AppointmentModal({
   const { data: treatmentTypes = [] } = useTreatmentTypeList();
   const applyStatus = useApplyAppointmentStatus();
   const { data: currentPatient } = usePatient(appointment?.patientId ?? '');
+  const t = useTranslations('appointments');
+  const tCommon = useTranslations('common');
+  const messages = useMessages();
+  // Preset translations for treatment type names stored in the DB.
+  // Falls back to the raw DB name when no preset key matches.
+  const treatmentPresets = messages.treatmentTypes.presets as Record<string, string>;
+  const translateTreatmentName = (name: string): string => {
+    const key = name
+      .trim()
+      .toLowerCase()
+      .replace(/[\s-]+/g, '_')
+      .replace(/[^a-z0-9_]/g, '');
+    return treatmentPresets[key] ?? name;
+  };
 
   const [view, setView] = useState<'appointment' | 'new-patient'>('appointment');
   const [displayStatus, setDisplayStatus] = useState<schemas.AppointmentStatus>(
@@ -119,10 +135,10 @@ export function AppointmentModal({
 
   const modalTitle =
     view === 'new-patient'
-      ? 'New Patient'
+      ? t('newPatient')
       : mode === 'create'
-        ? 'New Appointment'
-        : 'Edit Appointment';
+        ? t('modal.title.create')
+        : t('modal.title.edit');
 
   return (
     <div className={styles.backdrop} role="dialog" aria-modal="true" data-cy="appointment-modal">
@@ -133,7 +149,7 @@ export function AppointmentModal({
             type="button"
             className={styles.closeBtn}
             onClick={onClose}
-            aria-label="Close"
+            aria-label={t('modal.close')}
             data-cy="appointment-modal-close"
           >
             ×
@@ -153,7 +169,7 @@ export function AppointmentModal({
           <form onSubmit={handleSubmit(onValid)} noValidate>
             <div className={styles.field}>
               <label className={styles.label} htmlFor="patientId">
-                Patient
+                {t('field.patient')}
               </label>
               <PatientPicker
                 value={watch('patientId')}
@@ -165,17 +181,18 @@ export function AppointmentModal({
                 <Link
                   href={`/patients/${appointment.patientId}`}
                   className={styles.patientLink}
+                  aria-label={t('modal.viewPatientProfile')}
                   data-testid="appointment-patient-link"
                   onClick={onClose}
                 >
-                  View {currentPatient.fullName}&apos;s profile →
+                  <ExternalLinkIcon size={16} />
                 </Link>
               )}
             </div>
 
             <div className={styles.field}>
               <label className={styles.label} htmlFor="treatmentTypeId">
-                Treatment Type
+                {t('field.treatmentType')}
               </label>
               <select
                 id="treatmentTypeId"
@@ -183,10 +200,11 @@ export function AppointmentModal({
                 data-cy="treatment-type-select"
                 {...register('treatmentTypeId')}
               >
-                <option value="">Select a treatment type…</option>
+                <option value="">{t('field.treatmentTypePlaceholder')}</option>
                 {treatmentTypes.map((tt) => (
                   <option key={tt.id} value={tt.id}>
-                    {tt.name} ({tt.defaultDurationMin} min)
+                    {translateTreatmentName(tt.name)} ({tt.defaultDurationMin}{' '}
+                    {t('field.durationUnit')})
                   </option>
                 ))}
               </select>
@@ -197,7 +215,7 @@ export function AppointmentModal({
 
             <div className={styles.field}>
               <label className={styles.label} htmlFor="startsAt">
-                Start time
+                {t('field.startsAt')}
               </label>
               <input
                 id="startsAt"
@@ -211,7 +229,7 @@ export function AppointmentModal({
 
             <div className={styles.field}>
               <label className={styles.label} htmlFor="durationMin">
-                Duration (minutes)
+                {t('field.duration')}
               </label>
               <input
                 id="durationMin"
@@ -226,7 +244,7 @@ export function AppointmentModal({
 
             <div className={styles.field}>
               <label className={styles.label} htmlFor="notes">
-                Notes
+                {t('field.notes')}
               </label>
               <textarea
                 id="notes"
@@ -245,7 +263,7 @@ export function AppointmentModal({
                   {...register('recurring')}
                 />
                 <label className={styles.label} htmlFor="recurring">
-                  Repeat weekly (12 weeks)
+                  {t('recurrence.toggle')}
                 </label>
               </div>
             )}
@@ -265,7 +283,7 @@ export function AppointmentModal({
                   onClick={onDelete}
                   data-cy="appointment-modal-delete"
                 >
-                  Delete
+                  {t('modal.delete')}
                 </button>
               )}
               <button
@@ -274,10 +292,10 @@ export function AppointmentModal({
                 onClick={onClose}
                 data-cy="appointment-modal-cancel"
               >
-                Cancel
+                {tCommon('cancel')}
               </button>
               <button type="submit" className={styles.submitBtn} data-cy="appointment-modal-submit">
-                {mode === 'create' ? 'Book Appointment' : 'Save Changes'}
+                {mode === 'create' ? t('submit.create') : t('submit.edit')}
               </button>
             </div>
           </form>

@@ -10,6 +10,8 @@ import type { Appointment, RecurrenceRule } from '@prisma/client';
 const { addMinutes, expandRRule } = date;
 const { findConflictingAppointments } = appointment;
 
+type AppointmentWithPatient = Appointment & { patient: { fullName: string } | null };
+
 function toResponse(row: Appointment): schemas.AppointmentResponse {
   return {
     id: row.id,
@@ -24,6 +26,13 @@ function toResponse(row: Appointment): schemas.AppointmentResponse {
     recurrenceRuleId: row.recurrenceRuleId,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
+  };
+}
+
+function toResponseWithPatient(row: AppointmentWithPatient): schemas.AppointmentResponse {
+  return {
+    ...toResponse(row),
+    patientName: row.patient?.fullName,
   };
 }
 
@@ -51,8 +60,9 @@ export class AppointmentService {
         ...(patientId ? { patientId } : {}),
       },
       orderBy: { startsAt: 'asc' },
+      include: { patient: { select: { fullName: true } } },
     });
-    return rows.map(toResponse);
+    return rows.map(toResponseWithPatient);
   }
 
   async getById(id: string): Promise<schemas.AppointmentResponse> {

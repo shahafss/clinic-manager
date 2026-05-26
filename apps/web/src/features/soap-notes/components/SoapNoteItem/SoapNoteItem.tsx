@@ -2,6 +2,7 @@
 
 import { schemas } from '@clinic/shared';
 import { isoToLocalDate } from '@clinic/utils/date';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { SoapNoteForm } from '../SoapNoteForm/SoapNoteForm';
@@ -14,6 +15,8 @@ interface SoapNoteItemProps {
 }
 
 export function SoapNoteItem({ note, patientId }: SoapNoteItemProps): JSX.Element {
+  const t = useTranslations('patients.profile.soap');
+  const tProfile = useTranslations('patients.profile');
   const [expanded, setExpanded] = useState(false);
   const [editing, setEditing] = useState(false);
 
@@ -47,31 +50,32 @@ export function SoapNoteItem({ note, patientId }: SoapNoteItemProps): JSX.Elemen
           onClick={() => setEditing(true)}
           data-testid="edit-soap-note"
         >
-          Edit
+          {tProfile('edit')}
         </button>
       </div>
 
       {expanded && (
         <dl className={styles.sections}>
           <div className={styles.section}>
-            <dt className={styles.term}>Subjective</dt>
+            <dt className={styles.term}>{t('sections.subjective')}</dt>
             <dd className={styles.value}>{note.subjective}</dd>
           </div>
           <div className={styles.section}>
-            <dt className={styles.term}>Objective</dt>
+            <dt className={styles.term}>{t('sections.objective')}</dt>
             <dd className={styles.value}>{note.objective}</dd>
           </div>
           <div className={styles.section}>
-            <dt className={styles.term}>Assessment</dt>
+            <dt className={styles.term}>{t('sections.assessment')}</dt>
             <dd className={styles.value}>{note.assessment}</dd>
           </div>
           <div className={styles.section}>
-            <dt className={styles.term}>Plan</dt>
+            <dt className={styles.term}>{t('sections.plan')}</dt>
             <dd className={styles.value}>{note.plan}</dd>
           </div>
           <p className={styles.timestamps}>
-            Created {createdDate}
-            {updatedDate !== createdDate && ` · Updated ${updatedDate}`}
+            {t('timestamps.createdAt', { date: createdDate })}
+            {updatedDate !== createdDate &&
+              ` · ${t('timestamps.updatedAt', { date: updatedDate })}`}
           </p>
         </dl>
       )}

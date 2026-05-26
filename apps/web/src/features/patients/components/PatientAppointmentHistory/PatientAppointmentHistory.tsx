@@ -2,6 +2,7 @@
 
 import { schemas } from '@clinic/shared';
 import { compareByIsoDesc, daysFromNowIso, epochIso, isoToLocalDate } from '@clinic/utils/date';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { useAppointmentList } from '@/features/appointments/api/useAppointments';
@@ -30,6 +31,8 @@ function AppointmentRow({
   patientId: string;
   soapNotes: schemas.SoapNoteResponse[];
 }): JSX.Element {
+  const t = useTranslations('patients.profile');
+  const tStatus = useTranslations('appointments.status');
   const [addingNote, setAddingNote] = useState(false);
   const linkedNote = soapNotes.find((n) => n.appointmentId === appointment.id);
 
@@ -40,7 +43,7 @@ function AppointmentRow({
       <div className={styles.rowHeader}>
         <span className={styles.date}>{date}</span>
         <span className={styles.status} data-cy={`status-${appointment.status}`}>
-          {appointment.status}
+          {tStatus(appointment.status)}
         </span>
         {!linkedNote && !addingNote && (
           <button
@@ -49,7 +52,7 @@ function AppointmentRow({
             data-testid="add-soap-note"
             onClick={() => setAddingNote(true)}
           >
-            Add SOAP Note
+            {t('history.addSoapNote')}
           </button>
         )}
       </div>
@@ -76,6 +79,7 @@ function AppointmentRow({
 export function PatientAppointmentHistory({
   patientId,
 }: PatientAppointmentHistoryProps): JSX.Element {
+  const t = useTranslations('patients.profile.history');
   const { data: appointments, isPending: apptPending } = useAppointmentList({
     from: HISTORY_FROM,
     to: HISTORY_TO,
@@ -83,7 +87,7 @@ export function PatientAppointmentHistory({
   });
   const { data: soapNotes = [] } = useSoapNoteList(patientId);
 
-  if (apptPending) return <p className={styles.state}>Loading history…</p>;
+  if (apptPending) return <p className={styles.state}>{t('loading')}</p>;
 
   const sorted = appointments
     ? [...appointments].sort((a, b) => compareByIsoDesc(a.startsAt, b.startsAt))
@@ -91,9 +95,9 @@ export function PatientAppointmentHistory({
 
   return (
     <section className={styles.section} data-testid="patient-appointment-history">
-      <h2 className={styles.title}>Appointment History</h2>
+      <h2 className={styles.title}>{t('title')}</h2>
       {sorted.length === 0 ? (
-        <p className={styles.empty}>No appointments yet.</p>
+        <p className={styles.empty}>{t('empty')}</p>
       ) : (
         <div className={styles.rows}>
           {sorted.map((appt) => (

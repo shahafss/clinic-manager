@@ -8,6 +8,7 @@ import type {
   EventInput,
 } from '@fullcalendar/core';
 import type { EventResizeDoneArg } from '@fullcalendar/interaction';
+import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { schemas } from '@clinic/shared';
@@ -38,17 +39,28 @@ function appointmentsToEvents(
     const colorHex = colorByTreatmentType.get(appt.treatmentTypeId) ?? '#6B7280';
     return {
       id: appt.id,
+      // title holds the treatment type name — used as the event subtitle in CalendarEventBlock
       title: nameByTreatmentType.get(appt.treatmentTypeId) ?? '',
       start: appt.startsAt,
       end: appt.endsAt,
       backgroundColor: colorHex,
       borderColor: colorHex,
-      extendedProps: { appointment: appt, colorHex, status: appt.status },
+      extendedProps: {
+        appointment: appt,
+        colorHex,
+        status: appt.status,
+        // patientName is joined server-side via Prisma include on the list query
+        patientName: appt.patientName ?? '—',
+      },
     };
   });
 }
 
 export function CalendarPageClient() {
+  const tCal = useTranslations('calendar');
+  const tAppt = useTranslations('appointments.modal');
+  const locale = useLocale();
+
   // Empty until FullCalendar reports its visible range via `datesSet` on mount;
   // the appointments query stays disabled while `from`/`to` are blank.
   const [visibleWindow, setVisibleWindow] = useState<{ from: string; to: string }>({
@@ -65,6 +77,7 @@ export function CalendarPageClient() {
 
   const colorByTreatmentType = new Map(treatmentTypes.map((tt) => [tt.id, tt.colorHex]));
   const nameByTreatmentType = new Map(treatmentTypes.map((tt) => [tt.id, tt.name]));
+  // patientName comes from the API via Prisma include — no frontend dictionary needed
   const events = appointmentsToEvents(appointments, colorByTreatmentType, nameByTreatmentType);
 
   function handleDatesSet(arg: DatesSetArg) {
@@ -131,7 +144,7 @@ export function CalendarPageClient() {
   return (
     <section className={styles.page}>
       <header className={styles.header}>
-        <h1 className={styles.title}>Calendar</h1>
+        <h1 className={styles.title}>{tCal('title')}</h1>
         <button
           type="button"
           className={styles.newAppointmentBtn}
@@ -140,12 +153,13 @@ export function CalendarPageClient() {
             setModal({ open: true, mode: 'create', startsAt: nowDatetimeLocalValue() })
           }
         >
-          + New Appointment
+          + {tAppt('title.create')}
         </button>
       </header>
 
       <CalendarView
         events={events}
+        locale={locale}
         timeZone="local"
         onDatesSet={handleDatesSet}
         onDateSelect={handleDateSelect}

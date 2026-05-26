@@ -2,16 +2,9 @@
 
 import { schemas } from '@clinic/shared';
 import clsx from 'clsx';
+import { useTranslations } from 'next-intl';
 
 import styles from './AppointmentStatusControl.module.css';
-
-const STATUS_LABELS: Record<schemas.AppointmentStatus, string> = {
-  SCHEDULED: 'Scheduled',
-  CONFIRMED: 'Confirmed',
-  COMPLETED: 'Completed',
-  CANCELLED: 'Cancelled',
-  NO_SHOW: 'No-show',
-};
 
 export interface AppointmentStatusControlProps {
   currentStatus: schemas.AppointmentStatus;
@@ -22,9 +15,11 @@ export function AppointmentStatusControl({
   currentStatus,
   onTransition,
 }: AppointmentStatusControlProps) {
+  const t = useTranslations('appointments');
+
   return (
     <div className={styles.wrapper} data-cy="appointment-status-control">
-      <span className={styles.label}>Status</span>
+      <span className={styles.label}>{t('field.status')}</span>
       <div className={styles.actions}>
         {schemas.appointmentStatusSchema.options.map((status) => {
           const isCurrent = status === currentStatus;
@@ -38,7 +33,7 @@ export function AppointmentStatusControl({
               disabled={isCurrent}
               onClick={() => onTransition(status)}
             >
-              {STATUS_LABELS[status]}
+              {t(`status.${status}`)}
             </button>
           );
         })}

@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+
 import { useSoapNoteList } from '../../api/useSoapNotes';
 import { SoapNoteItem } from '../SoapNoteItem/SoapNoteItem';
 
@@ -10,11 +12,12 @@ interface SoapNoteListProps {
 }
 
 export function SoapNoteList({ patientId }: SoapNoteListProps): JSX.Element {
+  const t = useTranslations('patients.profile.soap');
   const { data: notes, isPending, isError } = useSoapNoteList(patientId);
 
-  if (isPending) return <p className={styles.state}>Loading notes…</p>;
-  if (isError) return <p className={styles.state}>Failed to load notes.</p>;
-  if (!notes || notes.length === 0) return <p className={styles.empty}>No unlinked notes yet.</p>;
+  if (isPending) return <p className={styles.state}>{t('loading')}</p>;
+  if (isError) return <p className={styles.state}>{t('loadError')}</p>;
+  if (!notes || notes.length === 0) return <p className={styles.empty}>{t('empty')}</p>;
 
   return (
     <ul className={styles.list}>

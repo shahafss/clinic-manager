@@ -3,7 +3,7 @@
 import { schemas } from '@clinic/shared';
 import { zodResolver } from '@hookform/resolvers/zod';
 import clsx from 'clsx';
-import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
@@ -12,6 +12,7 @@ import {
   usePatient,
   useUpdatePatient,
 } from '@/features/patients/api/usePatients';
+import { useRouter } from '@/i18n/routing';
 
 import styles from './PatientForm.module.css';
 
@@ -43,6 +44,8 @@ export function PatientForm({
   compact = false,
 }: PatientFormProps): JSX.Element {
   const router = useRouter();
+  const t = useTranslations('patients.form');
+  const tCommon = useTranslations('common');
   const [globalError, setGlobalError] = useState<string | null>(null);
 
   const existing = usePatient(mode === 'edit' ? (patientId ?? '') : '');
@@ -70,7 +73,7 @@ export function PatientForm({
   });
 
   if (mode === 'edit' && existing.isPending) {
-    return <p className={styles.state}>Loading patient…</p>;
+    return <p className={styles.state}>{t('loading')}</p>;
   }
 
   async function onSubmit(values: PatientFormValues): Promise<void> {
@@ -88,7 +91,7 @@ export function PatientForm({
         router.push(`/patients/${patientId ?? ''}`);
       }
     } catch {
-      setGlobalError('Could not save the patient. Please try again.');
+      setGlobalError(t('errors.generic'));
     }
   }
 
@@ -98,12 +101,11 @@ export function PatientForm({
       onSubmit={handleSubmit(onSubmit)}
       noValidate
     >
-      <h2 className={styles.heading}>{mode === 'create' ? 'New patient' : 'Edit patient'}</h2>
       {globalError && <p className={styles.globalError}>{globalError}</p>}
 
       <div className={styles.field}>
         <label className={styles.label} htmlFor="fullName">
-          Full name
+          {t('fullName')}
         </label>
         <input
           id="fullName"
@@ -115,7 +117,7 @@ export function PatientForm({
 
       <div className={styles.field}>
         <label className={styles.label} htmlFor="phone">
-          Phone
+          {t('phone')}
         </label>
         <input
           id="phone"
@@ -127,7 +129,7 @@ export function PatientForm({
 
       <div className={styles.field}>
         <label className={styles.label} htmlFor="email">
-          Email <span className={styles.optional}>(optional)</span>
+          {t('email')}
         </label>
         <input
           id="email"
@@ -140,7 +142,7 @@ export function PatientForm({
 
       <div className={styles.field}>
         <label className={styles.label} htmlFor="mainComplaint">
-          Main complaint <span className={styles.optional}>(optional)</span>
+          {t('mainComplaint')}
         </label>
         <textarea
           id="mainComplaint"
@@ -155,7 +157,7 @@ export function PatientForm({
 
       <div className={styles.field}>
         <label className={styles.label} htmlFor="notes">
-          Notes <span className={styles.optional}>(optional)</span>
+          {t('notes')}
         </label>
         <textarea
           id="notes"
@@ -169,7 +171,7 @@ export function PatientForm({
       <div className={styles.actions}>
         {onCancel && (
           <button type="button" className={styles.cancel} onClick={onCancel}>
-            Cancel
+            {tCommon('cancel')}
           </button>
         )}
         <button
@@ -178,7 +180,7 @@ export function PatientForm({
           disabled={isSubmitting}
           data-cy="patient-form-submit"
         >
-          {isSubmitting ? 'Saving…' : 'Save patient'}
+          {isSubmitting ? t('submitting') : mode === 'create' ? t('submitCreate') : t('submitEdit')}
         </button>
       </div>
     </form>

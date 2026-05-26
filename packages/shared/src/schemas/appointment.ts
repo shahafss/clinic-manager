@@ -60,6 +60,8 @@ export const appointmentResponseSchema = z.object({
   recurrenceRuleId: z.string().nullable(),
   createdAt: z.string(),
   updatedAt: z.string(),
+  /** Populated when the appointment is fetched as part of a list (via Prisma include). */
+  patientName: z.string().optional(),
 });
 
 export const recurrenceRuleResponseSchema = z.object({

@@ -1,6 +1,7 @@
 'use client';
 
 import { schemas } from '@clinic/shared';
+import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 
 import { usePatient, usePatientList } from '@/features/patients/api/usePatients';
@@ -15,6 +16,7 @@ export interface PatientPickerProps {
 }
 
 export function PatientPicker({ value, onChange, onRequestNewPatient }: PatientPickerProps) {
+  const t = useTranslations('appointments.patientPicker');
   const [query, setQuery] = useState('');
   const [internalSelectedName, setInternalSelectedName] = useState('');
   const [showDropdown, setShowDropdown] = useState(false);
@@ -54,7 +56,7 @@ export function PatientPicker({ value, onChange, onRequestNewPatient }: PatientP
         ref={inputRef}
         type="text"
         className={styles.input}
-        placeholder="Search patients…"
+        placeholder={t('placeholder')}
         value={displayValue}
         data-cy="patient-picker-input"
         onChange={handleInputChange}
@@ -88,7 +90,7 @@ export function PatientPicker({ value, onChange, onRequestNewPatient }: PatientP
                 onRequestNewPatient();
               }}
             >
-              + Create new patient
+              {t('createNew')}
             </button>
           )}
         </div>

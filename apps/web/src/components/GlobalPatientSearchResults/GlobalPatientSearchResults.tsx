@@ -1,7 +1,9 @@
 'use client';
 
 import { schemas } from '@clinic/shared';
-import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
+
+import { useRouter } from '@/i18n/routing';
 
 import styles from './GlobalPatientSearchResults.module.css';
 
@@ -18,6 +20,7 @@ export function GlobalPatientSearchResults({
   listboxId,
   onSelect,
 }: GlobalPatientSearchResultsProps): JSX.Element {
+  const t = useTranslations('header.search');
   const router = useRouter();
 
   function handleClick(id: string): void {
@@ -26,12 +29,7 @@ export function GlobalPatientSearchResults({
   }
 
   return (
-    <ul
-      role="listbox"
-      id={listboxId}
-      className={styles.listbox}
-      aria-label="Patient search results"
-    >
+    <ul role="listbox" id={listboxId} className={styles.listbox} aria-label={t('resultsLabel')}>
       {results.map((patient, i) => (
         <li
           key={patient.id}

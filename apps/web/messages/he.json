@@ -1,0 +1,285 @@
+{
+  "common": {
+    "save": "שמור",
+    "cancel": "ביטול",
+    "delete": "מחק",
+    "edit": "עריכה",
+    "loading": "טוען…",
+    "retry": "נסה שנית",
+    "confirm": "אישור",
+    "back": "חזרה"
+  },
+  "auth": {
+    "login": {
+      "title": "ברוך הבא",
+      "subtitle": "התחבר לחשבון הקליניקה שלך",
+      "email": "אימייל",
+      "password": "סיסמה",
+      "submit": "כניסה",
+      "submitting": "מתחבר…",
+      "forgotPassword": "שכחת סיסמה?",
+      "createAccount": "יצירת חשבון",
+      "errors": {
+        "invalidCredentials": "אימייל או סיסמה שגויים",
+        "generic": "משהו השתבש. נסה שנית."
+      }
+    },
+    "signup": {
+      "title": "יצירת קליניקה",
+      "subtitle": "הגדר את החשבון שלך תוך פחות מדקה",
+      "clinicName": "שם הקליניקה",
+      "fullName": "שם מלא",
+      "email": "אימייל",
+      "password": "סיסמה",
+      "submit": "יצירת חשבון",
+      "submitting": "יוצר…",
+      "alreadyHaveAccount": "כבר יש לך חשבון?",
+      "signIn": "התחבר",
+      "errors": {
+        "emailExists": "חשבון עם אימייל זה כבר קיים.",
+        "generic": "משהו השתבש. נסה שנית."
+      }
+    },
+    "forgotPassword": {
+      "title": "איפוס סיסמה",
+      "subtitle": "הזן את האימייל שלך ונשלח קישור לאיפוס.",
+      "email": "אימייל",
+      "submit": "שלח קישור לאיפוס",
+      "submitting": "שולח…",
+      "backToSignIn": "חזרה לכניסה",
+      "successTitle": "בדוק את האימייל שלך",
+      "successSubtitle": "אם קיים חשבון עם כתובת זו, שלחנו קישור לאיפוס."
+    }
+  },
+  "patients": {
+    "list": {
+      "title": "מטופלים",
+      "searchPlaceholder": "חיפוש לפי שם או טלפון…",
+      "add": "מטופל חדש",
+      "empty": "לא נמצאו מטופלים",
+      "loadingError": "לא ניתן לטעון מטופלים.",
+      "loading": "טוען מטופלים…",
+      "columns": {
+        "name": "שם",
+        "phone": "טלפון",
+        "email": "אימייל",
+        "createdAt": "תאריך הוספה"
+      },
+      "pagination": {
+        "previous": "הקודם",
+        "next": "הבא"
+      }
+    },
+    "form": {
+      "fullName": "שם מלא",
+      "phone": "טלפון",
+      "email": "אימייל (אופציונלי)",
+      "mainComplaint": "תלונה עיקרית (אופציונלי)",
+      "notes": "הערות (אופציונלי)",
+      "submitCreate": "שמור מטופל",
+      "submitEdit": "עדכן מטופל",
+      "submitting": "שומר…",
+      "loading": "טוען מטופל…",
+      "back": "← חזרה למטופלים",
+      "errors": {
+        "generic": "שמירת המטופל נכשלה."
+      }
+    },
+    "profile": {
+      "title": "פרופיל מטופל",
+      "edit": "עריכה",
+      "delete": "מחק",
+      "deleteConfirm": "למחוק מטופל זה? הרשומה שלו תוסר מהספרייה.",
+      "loading": "טוען מטופל…",
+      "notFound": "מטופל לא נמצא.",
+      "details": {
+        "phone": "טלפון",
+        "email": "אימייל",
+        "mainComplaint": "תלונה עיקרית",
+        "notes": "הערות"
+      },
+      "history": {
+        "title": "היסטוריית פגישות",
+        "empty": "אין פגישות עדיין.",
+        "loading": "טוען היסטוריה…",
+        "addSoapNote": "הוסף רשומת SOAP"
+      },
+      "soap": {
+        "title": "רשומות SOAP",
+        "generalNotes": "הערות כלליות",
+        "empty": "אין רשומות SOAP.",
+        "addForAppointment": "הוסף רשומה לפגישה",
+        "addUnlinked": "הוסף רשומה",
+        "loading": "טוען רשומות…",
+        "loadError": "טעינת הרשומות נכשלה.",
+        "sections": {
+          "subjective": "סובייקטיבי",
+          "objective": "אובייקטיבי",
+          "assessment": "הערכה",
+          "plan": "תוכנית"
+        },
+        "save": "שמור רשומה",
+        "saving": "שומר…",
+        "cancel": "ביטול",
+        "timestamps": {
+          "createdAt": "נוצר {date}",
+          "updatedAt": "עודכן {date}"
+        }
+      },
+      "attachments": {
+        "title": "קבצים מצורפים",
+        "empty": "אין קבצים מצורפים.",
+        "upload": "העלה קובץ",
+        "addFile": "הוסף קובץ",
+        "selectFile": "בחר קובץ",
+        "noFileSelected": "לא נבחר קובץ",
+        "view": "צפייה",
+        "download": "הורדה",
+        "loading": "טוען קבצים…",
+        "loadingError": "לא ניתן לטעון קבצים.",
+        "uploading": "מעלה…",
+        "uploadError": "ההעלאה נכשלה. נסה שנית.",
+        "preparing": "מכין…",
+        "closeViewer": "סגור תצוגה",
+        "loadError": "לא ניתן לטעון את הקובץ: {error}"
+      }
+    }
+  },
+  "calendar": {
+    "title": "לוח שנה",
+    "weekView": "שבוע",
+    "dayView": "יום",
+    "today": "היום",
+    "previous": "הקודם",
+    "next": "הבא"
+  },
+  "appointments": {
+    "modal": {
+      "title": {
+        "create": "פגישה חדשה",
+        "edit": "עריכת פגישה"
+      },
+      "close": "סגור",
+      "delete": "מחק פגישה",
+      "viewPatientProfile": "פתח פרופיל מטופל"
+    },
+    "field": {
+      "patient": "מטופל",
+      "treatmentType": "סוג טיפול",
+      "startsAt": "תאריך ושעה",
+      "duration": "משך (דקות)",
+      "notes": "הערות",
+      "status": "סטטוס",
+      "treatmentTypePlaceholder": "בחר סוג טיפול…",
+      "durationUnit": "דק׳"
+    },
+    "status": {
+      "SCHEDULED": "מתוכנן",
+      "CONFIRMED": "מאושר",
+      "COMPLETED": "הושלם",
+      "CANCELLED": "בוטל",
+      "NO_SHOW": "לא הגיע"
+    },
+    "recurrence": {
+      "toggle": "חזרה שבועית"
+    },
+    "submit": {
+      "create": "שמור פגישה",
+      "edit": "עדכן פגישה",
+      "submitting": "שומר…"
+    },
+    "errors": {
+      "doubleBooking": "יש פגישה חופפת בזמן הזה.",
+      "invalidTransition": "מעבר סטטוס לא חוקי."
+    },
+    "newPatient": "מטופל חדש",
+    "backToAppointment": "חזרה לפגישה",
+    "patientPicker": {
+      "placeholder": "חיפוש מטופל…",
+      "createNew": "+ מטופל חדש"
+    }
+  },
+  "treatmentTypes": {
+    "presets": {
+      "cosmetic": "קוסמטיקה",
+      "massage": "עיסוי",
+      "deep_tissue_massage": "עיסוי רקמות עמוק",
+      "physiotherapy": "פיזיותרפיה",
+      "checkup": "בדיקה",
+      "follow_up": "מעקב",
+      "consultation": "ייעוץ",
+      "acupuncture": "דיקור",
+      "reflexology": "רפלקסולוגיה",
+      "dental_cleaning": "ניקוי שיניים",
+      "initial_assessment": "הערכה ראשונית"
+    },
+    "form": {
+      "name": "שם",
+      "namePlaceholder": "לדוג׳ עיסוי עמוק",
+      "duration": "משך (דקות)",
+      "color": "צבע",
+      "price": "מחיר ברירת מחדל (₪) — אופציונלי",
+      "pricePlaceholder": "לדוג׳ 300",
+      "saving": "שומר…",
+      "submit": "הוסף סוג טיפול"
+    },
+    "list": {
+      "empty": "אין סוגי טיפול עדיין.",
+      "minutesUnit": "דק׳",
+      "inactive": "לא פעיל",
+      "deactivate": "השבת"
+    }
+  },
+  "marketing": {
+    "hero": {
+      "headline": "נהל את הקליניקה שלך, לא את הגיליונות.",
+      "subcopy": "ניהול פגישות, רשומות מטופלים, תזכורות WhatsApp וחשבונות — מאורגן יפה במקום אחד לעוסקים עצמאיים.",
+      "cta": "התחל בחינם",
+      "dashboard": "עבור ללוח הבקרה"
+    },
+    "features": {
+      "title": "כל מה שהקליניקה שלך צריכה",
+      "scheduling": {
+        "title": "תזמון חכם",
+        "description": "פגישות בגרירה ושחרור, סדרות חוזרות ומניעת כפילויות — כדי שהלוח שנה שלך תמיד יהיה הגיוני."
+      },
+      "crm": {
+        "title": "CRM מטופלים",
+        "description": "ספרייה חיפוש של מטופלים, פרופילים מפורטים, רשומות SOAP וקבצים מצורפים מאובטחים — הכל במקום אחד."
+      },
+      "reminders": {
+        "title": "תזכורות WhatsApp",
+        "description": "תזכורות פגישות אוטומטיות דרך WhatsApp שמטופלים יכולים לאשר בתגובה אחת — פחות no-shows, פחות מרדף."
+      },
+      "invoicing": {
+        "title": "חשבונות מיידיים",
+        "description": "צור קבלות בלחיצה אחת ושלח אותן ישירות למטופלים דרך תוכנת הנהלת החשבונות שלך."
+      }
+    }
+  },
+  "header": {
+    "signIn": "כניסה",
+    "nav": {
+      "features": "תכונות",
+      "about": "אודות"
+    },
+    "search": {
+      "placeholder": "חיפוש מטופל…",
+      "ariaLabel": "חיפוש מטופלים",
+      "resultsLabel": "תוצאות חיפוש מטופל"
+    },
+    "menu": {
+      "openMenu": "פתח תפריט משתמש",
+      "profile": "פרופיל",
+      "settings": "הגדרות",
+      "signOut": "יציאה"
+    }
+  },
+  "languageSwitcher": {
+    "label": "שפה",
+    "locales": {
+      "he": "עברית",
+      "en": "English"
+    }
+  }
+}

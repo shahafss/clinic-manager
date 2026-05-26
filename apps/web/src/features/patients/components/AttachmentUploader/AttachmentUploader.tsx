@@ -1,7 +1,8 @@
 'use client';
 
 import { schemas } from '@clinic/shared';
-import type { ChangeEvent } from 'react';
+import { useId, useRef, useState, type ChangeEvent } from 'react';
+import { useTranslations } from 'next-intl';
 
 import { usePatientAttachments, useUploadAttachment } from '@/features/patients/api/usePatients';
 
@@ -11,11 +12,16 @@ const ACCEPTED_TYPES = schemas.ALLOWED_ATTACHMENT_MIME_TYPES.join(',');
 
 /** Lists a patient's file attachments and uploads new ones via a presigned URL. */
 export function AttachmentUploader({ patientId }: { patientId: string }): JSX.Element {
+  const t = useTranslations('patients.profile.attachments');
   const { data: attachments } = usePatientAttachments(patientId);
   const uploadAttachment = useUploadAttachment(patientId);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const inputId = useId();
+  const [fileName, setFileName] = useState<string | null>(null);
 
   function handleFileChange(event: ChangeEvent<HTMLInputElement>): void {
     const file = event.target.files?.[0];
+    setFileName(file?.name ?? null);
     event.target.value = '';
     if (file) {
       uploadAttachment.mutate(file);
@@ -24,21 +30,35 @@ export function AttachmentUploader({ patientId }: { patientId: string }): JSX.El
 
   return (
     <section className={styles.uploader}>
-      <h2 className={styles.title}>Attachments</h2>
-
-      <label className={styles.field}>
-        <span className={styles.fieldLabel}>Add a file</span>
+      <div className={styles.field}>
+        {/* Native input is visually hidden; the custom button triggers it */}
         <input
+          ref={inputRef}
+          id={inputId}
           type="file"
-          className={styles.input}
+          className={styles.hiddenInput}
           accept={ACCEPTED_TYPES}
           data-cy="attachment-input"
           onChange={handleFileChange}
+          tabIndex={-1}
+          aria-hidden="true"
         />
-      </label>
+        <button
+          type="button"
+          className={styles.fileBtn}
+          onClick={() => inputRef.current?.click()}
+          disabled={uploadAttachment.isPending}
+          data-cy="attachment-select-btn"
+        >
+          {t('selectFile')}
+        </button>
+        <span className={styles.fileNameDisplay} aria-live="polite">
+          {fileName ?? t('noFileSelected')}
+        </span>
+      </div>
 
-      {uploadAttachment.isPending && <p className={styles.status}>Uploading…</p>}
-      {uploadAttachment.isError && <p className={styles.error}>Upload failed. Please try again.</p>}
+      {uploadAttachment.isPending && <p className={styles.status}>{t('uploading')}</p>}
+      {uploadAttachment.isError && <p className={styles.error}>{t('uploadError')}</p>}
 
       {attachments && attachments.length > 0 ? (
         <ul className={styles.list}>
@@ -49,7 +69,7 @@ export function AttachmentUploader({ patientId }: { patientId: string }): JSX.El
           ))}
         </ul>
       ) : (
-        <p className={styles.empty}>No attachments yet.</p>
+        <p className={styles.empty}>{t('empty')}</p>
       )}
     </section>
   );

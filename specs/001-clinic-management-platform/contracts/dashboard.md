@@ -1,4 +1,4 @@
-# Contract: DashboardModule (M7 — planned, added 2026-05-25)
+# Contract: DashboardModule (M8 — planned; was M7 before the 2026-05-25 late-afternoon renumbering when i18n / RTL was inserted as M7)
 
 Read-only aggregation endpoints that materialize the clinical control center
 at `/dashboard`. The dashboard adds no new entities and no new writes — every

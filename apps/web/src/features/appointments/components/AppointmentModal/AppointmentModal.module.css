@@ -126,7 +126,7 @@
 }
 
 .deleteBtn {
-  margin-right: auto;
+  margin-inline-end: auto;
   background: none;
   border: 1px solid var(--color-danger-500);
   border-radius: var(--radius-md);
@@ -154,13 +154,25 @@
 }
 
 .patientLink {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   margin-top: var(--space-1);
-  font-size: var(--text-xs);
-  color: var(--color-primary);
+  padding: var(--space-1);
+  color: var(--color-text-muted);
+  border-radius: var(--radius-sm);
   text-decoration: none;
+  transition:
+    color var(--motion-fast),
+    background var(--motion-fast);
 }
 
 .patientLink:hover {
-  text-decoration: underline;
+  color: var(--color-primary-500);
+  background: var(--color-surface-hover);
+}
+
+.patientLink:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }

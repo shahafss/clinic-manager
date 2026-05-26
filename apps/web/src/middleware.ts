@@ -1,38 +1,29 @@
-import { NextResponse } from 'next/server';
+import createIntlMiddleware from 'next-intl/middleware';
 import type { NextRequest } from 'next/server';
 
-import { APP_ROUTE_SEGMENTS, GUEST_PATHS, HOME_PATH, LOGIN_PATH } from '@/lib/routes';
+import { routing } from '@/i18n/routing';
+import { authGuard } from './middleware-auth';
 
-export function middleware(request: NextRequest): NextResponse {
-  const { pathname } = request.nextUrl;
+const intl = createIntlMiddleware(routing);
 
-  // The access token lives in memory on the client, not in a cookie.
-  // The only durable auth signal in middleware is the refresh token cookie.
-  // Presence = "likely authenticated"; absence = "definitely unauthenticated".
-  const hasRefreshToken = request.cookies.has('refresh_token');
+export function middleware(request: NextRequest) {
+  const intlResponse = intl(request);
 
-  const isProtected = APP_ROUTE_SEGMENTS.some(
-    (seg) => pathname === `/${seg}` || pathname.startsWith(`/${seg}/`),
-  );
-
-  if (isProtected) {
-    if (!hasRefreshToken) {
-      const loginUrl = request.nextUrl.clone();
-      loginUrl.pathname = LOGIN_PATH;
-      loginUrl.searchParams.set('next', pathname);
-      return NextResponse.redirect(loginUrl);
-    }
-    return NextResponse.next();
+  // If next-intl wants to redirect (locale normalisation), let it.
+  if (intlResponse.status >= 300 && intlResponse.status < 400) {
+    return intlResponse;
   }
 
-  if (GUEST_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`))) {
-    if (hasRefreshToken) {
-      return NextResponse.redirect(new URL(HOME_PATH, request.url));
-    }
-    return NextResponse.next();
+  // Auth guard runs for access control, but we return intlResponse on
+  // success to preserve the locale rewrite/headers that next-intl set.
+  // Returning authGuard(request) directly would drop those, causing the
+  // [locale] segment to miss on default-locale paths like `/`.
+  const authResponse = authGuard(request);
+  if (authResponse.status >= 300) {
+    return authResponse;
   }
 
-  return NextResponse.next();
+  return intlResponse;
 }
 
 export const config = {

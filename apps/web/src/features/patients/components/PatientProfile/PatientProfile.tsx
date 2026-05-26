@@ -1,25 +1,24 @@
 'use client';
 
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 
 import { useDeletePatient, usePatient } from '@/features/patients/api/usePatients';
+import { Link, useRouter } from '@/i18n/routing';
 
 import styles from './PatientProfile.module.css';
 
 /** Read-only patient profile with personal details and an appointment-history slot. */
 export function PatientProfile({ patientId }: { patientId: string }): JSX.Element {
   const router = useRouter();
+  const t = useTranslations('patients.profile');
   const { data: patient, isPending, isError } = usePatient(patientId);
   const deletePatient = useDeletePatient();
 
-  if (isPending) return <p className={styles.state}>Loading patient…</p>;
-  if (isError || !patient) return <p className={styles.state}>Patient not found.</p>;
+  if (isPending) return <p className={styles.state}>{t('loading')}</p>;
+  if (isError || !patient) return <p className={styles.state}>{t('notFound')}</p>;
 
   async function handleDelete(): Promise<void> {
-    const confirmed = window.confirm(
-      'Delete this patient? Their record will be removed from the directory.',
-    );
+    const confirmed = window.confirm(t('deleteConfirm'));
     if (!confirmed) return;
     await deletePatient.mutateAsync(patientId);
     router.push('/patients');
@@ -35,7 +34,7 @@ export function PatientProfile({ patientId }: { patientId: string }): JSX.Elemen
             className={styles.editButton}
             data-cy="edit-patient"
           >
-            Edit
+            {t('edit')}
           </Link>
           <button
             type="button"
@@ -44,26 +43,26 @@ export function PatientProfile({ patientId }: { patientId: string }): JSX.Elemen
             disabled={deletePatient.isPending}
             data-cy="delete-patient"
           >
-            Delete
+            {t('delete')}
           </button>
         </div>
       </header>
 
       <dl className={styles.details}>
         <div className={styles.detail}>
-          <dt className={styles.term}>Phone</dt>
+          <dt className={styles.term}>{t('details.phone')}</dt>
           <dd className={styles.value}>{patient.phoneE164}</dd>
         </div>
         <div className={styles.detail}>
-          <dt className={styles.term}>Email</dt>
+          <dt className={styles.term}>{t('details.email')}</dt>
           <dd className={styles.value}>{patient.email ?? '—'}</dd>
         </div>
         <div className={styles.detail}>
-          <dt className={styles.term}>Main complaint</dt>
+          <dt className={styles.term}>{t('details.mainComplaint')}</dt>
           <dd className={styles.value}>{patient.mainComplaint ?? '—'}</dd>
         </div>
         <div className={styles.detail}>
-          <dt className={styles.term}>Notes</dt>
+          <dt className={styles.term}>{t('details.notes')}</dt>
           <dd className={styles.value}>{patient.notes ?? '—'}</dd>
         </div>
       </dl>

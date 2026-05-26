@@ -1,23 +1,30 @@
 'use client';
 
-import Link from 'next/link';
+import { useLocale, useTranslations } from 'next-intl';
 
+import { Link } from '@/i18n/routing';
+
+import { type Locale } from '@clinic/shared';
 import { Button } from '@clinic/ui';
 
 import { useCurrentUser } from '@/features/auth/api/useCurrentUser';
 import { GlobalPatientSearch } from '@/components/GlobalPatientSearch/GlobalPatientSearch';
+import { LanguageSwitcher } from '@/components/LanguageSwitcher/LanguageSwitcher';
 import { Logo } from '@/components/Logo/Logo';
 import { UserMenu } from '@/components/UserMenu/UserMenu';
 
 import styles from './SiteHeader.module.css';
 
-const NAV_LINKS = [
-  { href: '/#features', label: 'Features' },
-  { href: '/#about', label: 'About' },
-] as const;
-
 export function SiteHeader(): JSX.Element {
   const { data: user, isLoading } = useCurrentUser();
+  const t = useTranslations('header');
+  const tLang = useTranslations('languageSwitcher');
+  const currentLocale = useLocale() as Locale;
+
+  const navLinks = [
+    { href: '/#features', label: t('nav.features') },
+    { href: '/#about', label: t('nav.about') },
+  ] as const;
 
   return (
     <header className={styles.root} data-testid="site-header">
@@ -25,7 +32,7 @@ export function SiteHeader(): JSX.Element {
         <Logo />
 
         <nav className={styles.nav} aria-label="Main navigation">
-          {NAV_LINKS.map(({ href, label }) => (
+          {navLinks.map(({ href, label }) => (
             <Link key={href} href={href} className={styles.navLink}>
               {label}
             </Link>
@@ -35,9 +42,10 @@ export function SiteHeader(): JSX.Element {
         {!isLoading && user && <GlobalPatientSearch />}
 
         <div className={styles.actions}>
+          <LanguageSwitcher currentLocale={currentLocale} label={tLang('label')} />
           {!isLoading && !user && (
             <Link href="/login">
-              <Button variant="secondary">Sign in</Button>
+              <Button variant="secondary">{t('signIn')}</Button>
             </Link>
           )}
           {!isLoading && user && <UserMenu email={user.email} />}
