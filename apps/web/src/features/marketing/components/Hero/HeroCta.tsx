@@ -17,7 +17,7 @@ export function HeroCta(): JSX.Element {
 
   if (user) {
     return (
-      <Link href="/calendar">
+      <Link href="/dashboard">
         <Button>{t('dashboard')}</Button>
       </Link>
     );
