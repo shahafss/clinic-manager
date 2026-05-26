@@ -41,6 +41,10 @@
     "./attachment": {
       "types": "./dist/attachment/index.d.ts",
       "default": "./dist/attachment/index.js"
+    },
+    "./i18n": {
+      "types": "./dist/i18n/index.d.ts",
+      "default": "./dist/i18n/index.js"
     }
   },
   "files": [
@@ -54,6 +58,7 @@
     "test": "jest"
   },
   "dependencies": {
+    "@clinic/shared": "workspace:*",
     "date-fns": "^4.1.0",
     "date-fns-tz": "^3.2.0",
     "libphonenumber-js": "^1.11.18",

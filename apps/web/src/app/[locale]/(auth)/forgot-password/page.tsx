@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useTranslations } from 'next-intl';
 import { z } from 'zod';
 import clsx from 'clsx';
 
@@ -15,6 +16,7 @@ const ForgotPasswordForm = z.object({
 type FormValues = z.infer<typeof ForgotPasswordForm>;
 
 export default function ForgotPasswordPage(): JSX.Element {
+  const t = useTranslations('auth.forgotPassword');
   const [submitted, setSubmitted] = useState(false);
 
   const {
@@ -26,9 +28,8 @@ export default function ForgotPasswordPage(): JSX.Element {
   });
 
   async function onSubmit(_values: FormValues): Promise<void> {
-    // Password reset email is a post-MVP feature (no endpoint yet).
-    // The form accepts the email and shows a confirmation to avoid
-    // leaking whether the address is registered.
+    // Password reset is post-MVP — accepts email and shows confirmation to
+    // avoid leaking whether the address is registered.
     setSubmitted(true);
   }
 
@@ -36,13 +37,11 @@ export default function ForgotPasswordPage(): JSX.Element {
     return (
       <div className={styles.page}>
         <div className={styles.card}>
-          <h1 className={styles.heading}>Check your email</h1>
-          <p className={styles.subheading}>
-            If an account exists for that address, we sent a reset link.
-          </p>
+          <h1 className={styles.heading}>{t('successTitle')}</h1>
+          <p className={styles.subheading}>{t('successSubtitle')}</p>
           <div className={styles.footer}>
             <Link href="/login" className={styles.link}>
-              Back to sign in
+              {t('backToSignIn')}
             </Link>
           </div>
         </div>
@@ -53,13 +52,13 @@ export default function ForgotPasswordPage(): JSX.Element {
   return (
     <div className={styles.page}>
       <div className={styles.card}>
-        <h1 className={styles.heading}>Reset password</h1>
-        <p className={styles.subheading}>Enter your email and we&apos;ll send a reset link.</p>
+        <h1 className={styles.heading}>{t('title')}</h1>
+        <p className={styles.subheading}>{t('subtitle')}</p>
 
         <form className={styles.form} onSubmit={handleSubmit(onSubmit)} noValidate>
           <div className={styles.fieldGroup}>
             <label className={styles.label} htmlFor="email">
-              Email
+              {t('email')}
             </label>
             <input
               id="email"
@@ -72,13 +71,13 @@ export default function ForgotPasswordPage(): JSX.Element {
           </div>
 
           <button type="submit" className={styles.submitButton} disabled={isSubmitting}>
-            {isSubmitting ? 'Sending…' : 'Send reset link'}
+            {isSubmitting ? t('submitting') : t('submit')}
           </button>
         </form>
 
         <div className={styles.footer}>
           <Link href="/login" className={styles.link}>
-            Back to sign in
+            {t('backToSignIn')}
           </Link>
         </div>
       </div>

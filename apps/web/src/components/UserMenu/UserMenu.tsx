@@ -3,10 +3,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { useQueryClient } from '@tanstack/react-query';
-import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 
 import { apiFetch } from '@/lib/api-client';
 import { clearAccessToken } from '@/lib/dashboard-api';
+import { useRouter } from '@/i18n/routing';
 import { Avatar } from '@/components/Avatar/Avatar';
 
 import styles from './UserMenu.module.css';
@@ -15,9 +16,8 @@ interface UserMenuProps {
   readonly email: string;
 }
 
-const PLACEHOLDER_ITEMS = ['Profile', 'Settings'] as const;
-
 export function UserMenu({ email }: UserMenuProps): JSX.Element {
+  const t = useTranslations('header.menu');
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const queryClient = useQueryClient();
@@ -69,7 +69,7 @@ export function UserMenu({ email }: UserMenuProps): JSX.Element {
         onClick={() => setOpen((prev) => !prev)}
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label="Open user menu"
+        aria-label={t('openMenu')}
       >
         <Avatar email={email} />
       </button>
@@ -78,24 +78,19 @@ export function UserMenu({ email }: UserMenuProps): JSX.Element {
         <div className={styles.popover} role="menu" data-testid="user-menu">
           <div className={styles.popoverEmail}>{email}</div>
           <hr className={styles.divider} />
-          {PLACEHOLDER_ITEMS.map((item) => (
-            <button
-              key={item}
-              type="button"
-              className={styles.menuItem}
-              role="menuitem"
-              onClick={close}
-            >
-              {item}
-            </button>
-          ))}
+          <button type="button" className={styles.menuItem} role="menuitem" onClick={close}>
+            {t('profile')}
+          </button>
+          <button type="button" className={styles.menuItem} role="menuitem" onClick={close}>
+            {t('settings')}
+          </button>
           <button
             type="button"
             className={`${styles.menuItem} ${styles.menuItemSignOut}`}
             role="menuitem"
             onClick={() => void handleSignOut()}
           >
-            Sign out
+            {t('signOut')}
           </button>
         </div>
       )}

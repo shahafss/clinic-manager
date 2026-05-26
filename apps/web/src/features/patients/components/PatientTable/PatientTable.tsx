@@ -1,9 +1,10 @@
 'use client';
 
-import Link from 'next/link';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useTranslations } from 'next-intl';
+import { usePathname, useSearchParams } from 'next/navigation';
 
 import { usePatientList } from '@/features/patients/api/usePatients';
+import { Link, useRouter } from '@/i18n/routing';
 
 import styles from './PatientTable.module.css';
 
@@ -14,6 +15,7 @@ export function PatientTable(): JSX.Element {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const t = useTranslations('patients.list');
   const q = searchParams.get('q') ?? '';
   const page = Math.max(1, Number(searchParams.get('page') ?? '1'));
 
@@ -25,18 +27,18 @@ export function PatientTable(): JSX.Element {
     router.replace(`${pathname}?${params.toString()}`);
   }
 
-  if (isPending) return <p className={styles.state}>Loading patients…</p>;
-  if (isError) return <p className={styles.state}>Could not load patients.</p>;
-  if (data.items.length === 0) return <p className={styles.state}>No patients found</p>;
+  if (isPending) return <p className={styles.state}>{t('loading')}</p>;
+  if (isError) return <p className={styles.state}>{t('loadingError')}</p>;
+  if (data.items.length === 0) return <p className={styles.state}>{t('empty')}</p>;
 
   const totalPages = Math.max(1, Math.ceil(data.total / data.pageSize));
 
   return (
     <div className={styles.wrapper}>
       <div className={styles.head} aria-hidden="true">
-        <span>Name</span>
-        <span>Phone</span>
-        <span>Email</span>
+        <span>{t('columns.name')}</span>
+        <span>{t('columns.phone')}</span>
+        <span>{t('columns.email')}</span>
       </div>
       <ul className={styles.list}>
         {data.items.map((patient) => (
@@ -57,10 +59,10 @@ export function PatientTable(): JSX.Element {
             disabled={page <= 1}
             onClick={() => goToPage(page - 1)}
           >
-            Previous
+            {t('pagination.previous')}
           </button>
           <span className={styles.muted}>
-            Page {page} of {totalPages}
+            {page} / {totalPages}
           </span>
           <button
             type="button"
@@ -68,7 +70,7 @@ export function PatientTable(): JSX.Element {
             disabled={page >= totalPages}
             onClick={() => goToPage(page + 1)}
           >
-            Next
+            {t('pagination.next')}
           </button>
         </div>
       )}

@@ -20,10 +20,19 @@ auth-aware `SiteHeader` detailed in Phase 6 (T094–T118); **M6 (SOAP Notes,
 Patient Profile & UX / Routing Refactor)** in Phase 7 (T119–T156, architecturally
 specified in [`m6-design.md`](./m6-design.md)); and **M6.1 (Secure Medical
 Attachment Viewer)** in Phase 7.1 (T157–T180, design in
-[`m6.1-design.md`](./m6.1-design.md)). **M7 (Clinic Dashboard) is the current
-milestone** — detailed in Phase 7.2 (T181–T209) and architecturally specified in
-[`plan.md`](./plan.md) "Addendum: Milestone 7 — Clinic Dashboard" (added
-2026-05-25). M8–M11 follow as a dependency-ordered roadmap.
+[`m6.1-design.md`](./m6.1-design.md)).
+
+**M7 (Internationalization & RTL Infrastructure) is complete** ✅ —
+detailed in Phase 7.2 (T181–T213) and architecturally specified in
+[`plan.md`](./plan.md) "Addendum: Milestone 7 — Internationalization (i18n) &
+RTL Infrastructure" (inserted 2026-05-25 late afternoon, ahead of the
+previously-planned Clinic Dashboard, which moves to M8).
+
+**M8 (Clinic Dashboard, was M7 before the 2026-05-25 late-afternoon
+renumbering)** is detailed in Phase 7.3 (T214–T242) and architecturally
+specified in [`plan.md`](./plan.md) "Addendum: Milestone 8 — Clinic Dashboard"
+(its task IDs were shifted from T181..T209 to T214..T242 to make room for M7's
+T181..T213). M9–M12 follow as a dependency-ordered roadmap.
 
 ## Format: `[ID] [P?] [Story] Description`
 
@@ -43,17 +52,18 @@ milestone** — detailed in Phase 7.2 (T181–T209) and architecturally specifie
 | M5 Appointment Lifecycle & Booking Engine              | US1 (completes)                    | ✅ complete |
 | M6 SOAP Notes, Patient Profile & UX / Routing Refactor | US2 (clinical notes) + UX          | ✅ complete |
 | M6.1 Secure Medical Attachment Viewer (PHI)            | US2 (FR-038–FR-041, SC-010)        | ✅ complete |
-| M7 Clinic Dashboard (added 2026-05-25)                 | landing surface for US1+US2+US5    | current     |
-| M8 Notifications: Reminders (was M7)                   | US3                                | roadmap     |
-| M9 Invoicing Integration (was M8)                      | US4                                | roadmap     |
-| M10 System Admin Surface (was M9)                      | US6                                | roadmap     |
-| M11 Hardening & Launch Prep (was M10)                  | cross-cutting                      | roadmap     |
+| M7 i18n & RTL Infrastructure (inserted 2026-05-25 PM)  | foundation for all UI surfaces     | ✅ complete |
+| M8 Clinic Dashboard (was M7)                           | landing surface for US1+US2+US5    | roadmap     |
+| M9 Notifications: Reminders (was M8 / orig M7)         | US3                                | roadmap     |
+| M10 Invoicing Integration (was M9 / orig M8)           | US4                                | roadmap     |
+| M11 System Admin Surface (was M10 / orig M9)           | US6                                | roadmap     |
+| M12 Hardening & Launch Prep (was M11 / orig M10)       | cross-cutting                      | roadmap     |
 
 ---
 
 ## Architecture Convention — SPA inside Next.js
 
-Adopted 2026-05-22; governs **all upcoming authenticated features (M6–M11)**.
+Adopted 2026-05-22; governs **all upcoming authenticated features (M6–M12)**.
 See `CLAUDE.md` §3 and constitution Principle VII (v1.2.0).
 
 - **Public marketing pages** (the `(marketing)` route group) stay Server
@@ -67,9 +77,11 @@ See `CLAUDE.md` §3 and constitution Principle VII (v1.2.0).
   NestJS API. No Server Component data fetching and no Server Actions in the
   dashboard.
 
-Every new M6–M11 frontend task MUST follow this pattern; task descriptions in
+Every new M6–M12 frontend task MUST follow this pattern; task descriptions in
 those phases assume it without restating it. (Completed milestones M1–M5 are
-left as-is as a historical record; M3/M5 dashboard pages were migrated to this
+left as-is as a historical record (the M7 i18n refactor in Phase 7.2 brings
+their components into the translation-key model and the CSS-logical-properties
+layout discipline); M3/M5 dashboard pages were migrated to this
 pattern when the convention was adopted.)
 
 ---
@@ -156,7 +168,7 @@ treatment types (confirming a duplicate name within the clinic is rejected), the
 color-coded mock blocks at the correct local times — including blocks that straddle an
 `Asia/Jerusalem` DST boundary.
 
-**Depends on**: M1 (auth, tenancy). **Blocks**: M5 (appointments), M9 (treatment-type pricing — was M8 before the 2026-05-25 renumbering).
+**Depends on**: M1 (auth, tenancy). **Blocks**: M5 (appointments), M10 (treatment-type pricing — was M9 before the 2026-05-25 late-afternoon i18n insertion, originally M8).
 
 - [x] T039 [US1] Install FullCalendar in `apps/web` — `@fullcalendar/react @fullcalendar/core @fullcalendar/timegrid @fullcalendar/interaction`
 - [x] T040 [P] [US1] Ensure the `date-fns-tz` dependency is declared in `packages/utils/package.json`
@@ -213,9 +225,10 @@ each block shows the correct treatment-type color and status tag in both the wee
 daily views.
 
 **Depends on**: M3 (patients), M4 (treatment types, calendar foundation, date/timezone
-utilities). **Blocks**: M6 (SOAP notes attach to appointments), M7 (dashboard agenda
-reads appointments), M8 (reminders target appointments — was M7 before the 2026-05-25
-renumbering), M9 (invoices reference appointments — was M8).
+utilities). **Blocks**: M6 (SOAP notes attach to appointments), M8 (dashboard agenda
+reads appointments — was M7 before the 2026-05-25 late-afternoon i18n insertion),
+M9 (reminders target appointments — was M8, originally M7), M10 (invoices
+reference appointments — was M9, originally M8).
 
 ### Constitution enforcement (applies to every task in this phase)
 
@@ -346,8 +359,8 @@ and closes on Escape and on an outside click.
 
 **Depends on**: M0 (Next.js App Router scaffold, `@clinic/ui`, `QueryProvider`, design
 tokens) and **M1** (the `GET /auth/me` endpoint and the `fetchWithAuth` refresh-aware
-client). **No dependency on M3–M11** — M2 can still ship independently and in any order
-relative to the calendar, CRM, dashboard, and notification milestones.
+client). **No dependency on M3–M12** — M2 can still ship independently and in any order
+relative to the calendar, CRM, i18n, dashboard, and notification milestones.
 
 ### Constitution enforcement (applies to every task in this phase)
 
@@ -501,9 +514,10 @@ appointment row, edit it, upload a file attachment, and reload — every change
 persists and a SOAP note attached to a foreign-clinic appointment is rejected.
 
 **Depends on**: M3 (patients, attachments endpoints), M5 (appointments,
-`AppointmentModal`). **Blocks**: M7 (dashboard recent-activity feed reads SOAP
-notes), M9 (the M9 PRD Flow #2 "Daily Routine" Cypress spec sequences SOAP-note
-creation before invoice generation — was M8 before the 2026-05-25 renumbering).
+`AppointmentModal`). **Blocks**: M8 (dashboard recent-activity feed reads SOAP
+notes — was M7 before the 2026-05-25 late-afternoon i18n insertion), M10 (the
+M10 PRD Flow #2 "Daily Routine" Cypress spec sequences SOAP-note creation
+before invoice generation — was M9 / originally M8).
 
 ### Constitution enforcement (applies to every task in this phase)
 
@@ -858,10 +872,10 @@ row was written for the view, scoped to the caller's `clinicId` and `userId`;
 endpoint AND no `AuditLog` row is written under the requesting clinic.
 
 **Depends on**: M3 (Attachment + tenant Prisma extension), M6 (AttachmentList
-already mounted on the patient profile). **Blocks**: nothing yet (M7 dashboard,
-M8 notifications all independent of the audit surface); the `AuditLog` table is
-the foundation for future PHI-access audit work in M11 (hardening — was M10
-before the 2026-05-25 renumbering).
+already mounted on the patient profile). **Blocks**: nothing yet (M7 i18n,
+M8 dashboard, M9 notifications all independent of the audit surface); the
+`AuditLog` table is the foundation for future PHI-access audit work in M12
+(hardening — was M11, originally M10).
 
 ### Constitution enforcement (applies to every task in this phase)
 
@@ -1124,7 +1138,501 @@ T171  useAttachmentViewUrl.ts          — apps/web/src/features/patients/api/
 T172  useObjectUrlForBlob.ts           — apps/web/src/lib/
 ```
 
-## Phase 7.2: Milestone 7 — Clinic Dashboard (turns `/dashboard` into the clinical control center)
+## Phase 7.2: Milestone 7 — Internationalization (i18n) & RTL Infrastructure (foundation for every UI surface in M8–M12)
+
+**Goal**: Establish multi-language + RTL infrastructure BEFORE the dashboard
+ships, so subsequent milestones add translation keys + logical CSS as they
+build instead of being retro-refactored later. Install `next-intl`, model
+Hebrew (default, RTL) and English (LTR), drive `<html lang dir>` from the
+active locale, refactor today's surfaces (Login, Patient List, Calendar,
+Patient Profile, plus global chrome and the marketing homepage) into
+translation keys, sweep CSS Modules for logical properties, ship an
+accessible language switcher.
+
+**Detailed design**: see [`plan.md`](./plan.md) "Addendum: Milestone 7 —
+Internationalization (i18n) & RTL Infrastructure". No new functional
+requirements; this is infrastructure that surfaces the spec's existing
+target-market assumption ("Hebrew-speaking independent clinic practitioners").
+See also [`contracts/i18n.md`](./contracts/i18n.md) for the canonical
+locale-routing + `dir` contract.
+
+**Independent Test**: An unauthenticated visitor loads `/` and sees the
+pastel marketing homepage in Hebrew with `<html lang="he" dir="rtl">` — the
+SiteHeader's "Sign in" button and the language-switcher land on the visual
+left (mirrored), the hero text reads right-to-left; the visitor clicks the
+language switcher, picks English, lands on `/en` with `<html lang="en"
+dir="ltr">` and every visible label in English, with chrome positions
+mirrored to LTR. A returning practitioner with `NEXT_LOCALE=en` cookie set
+visits `/dashboard` and is redirected to `/en/dashboard` automatically.
+Logging in (`/en/login`) and reaching `/en/dashboard` works end to end, and
+the existing M3 / M5 / M6 surfaces (Patient List at `/en/patients`, Calendar
+at `/en/calendar`, Patient Profile at `/en/patients/[id]`) render fully in
+English without overlapping or clipped layout in either dir mode. Clearing
+the cookie and reloading falls back through `Accept-Language` to the default
+Hebrew.
+
+**Depends on**: M0 (Next.js App Router scaffold), M1 (auth middleware
+pattern), M2 (`SiteHeader` chrome where the `LanguageSwitcher` mounts), M3
+(patient list / form / profile), M5 (calendar + `AppointmentModal`), M6
+(`SoapNoteForm` / `SoapNoteList` / `AttachmentList` / `PatientAppointmentHistory`
+/ flattened routes constants in `apps/web/src/lib/routes.ts`), M6.1
+(`AttachmentViewerModal`). **Blocks**: M8 (Dashboard) — and by inheritance
+every subsequent milestone (M9–M12) which builds on M7's translation-key +
+logical-CSS conventions.
+
+### Constitution enforcement (applies to every task in this phase)
+
+Same enforcement block as M6 / M6.1 (see Constitution v1.2.0). Highlights for M7:
+
+- **Principle II — Separation of Concerns**: locale + dir resolution lives in
+  `packages/utils/src/i18n/`; the `Locale` enum + label / dir maps live in
+  `packages/shared/src/i18n/`. **No `t('…')` lookups inside `packages/utils`**
+  — pure helpers do not depend on translation runtime. The next-intl
+  middleware is composed as a thin pipe; the existing auth-guard function
+  body is unchanged.
+- **Principle III — SOLID & Simplicity**: ONE framework (`next-intl`) — no
+  parallel `react-intl` / `i18next` / hand-rolled loader. Two locales, one
+  routing strategy (`localePrefix: 'as-needed'`), one cookie. The language
+  switcher is a `<select>`-pattern menu — no headless-ui dep, no popover
+  library. `const` only.
+- **Principle IV — Type Safety**: `Locale` is a Zod `z.enum(SUPPORTED_LOCALES)`
+  whose inferred type is the only `Locale` import site-wide; `IntlMessages`
+  global augmentation makes `t('…')` keys typechecked; `getDirForLocale`
+  returns the literal-union `'rtl' | 'ltr'`; no `any`, no casts.
+- **Principle V — Test-Backed Delivery**: T184–T187 are written FIRST and
+  must FAIL before T188–T208. The constitution's "API E2E" layer is N/A —
+  M7 introduces no API endpoint; verification is unit (`packages/utils`
+  i18n helpers) + Cypress (three new specs + updates to every existing
+  spec that asserted hardcoded labels).
+- **Principle VI — Multi-Tenant Isolation**: the locale cookie is a
+  per-browser preference, NOT tenant data. No backend write, no tenant
+  boundary crossed. The middleware composition preserves the existing
+  `/login?next=…` auth redirect (which already protects tenant-scoped
+  routes); the `next=` value carries the locale prefix so users land back on
+  the locale they came from after authenticating.
+- **Principle VII — Component & Styling Discipline**: marketing routes stay
+  Server Components and dashboard routes stay Client Components — moving
+  both under `app/[locale]/` does NOT change the rendering model. **CSS
+  Modules ONLY** — the layout adapts via CSS logical properties INSIDE the
+  existing CSS Modules; the user-brief mention of "Tailwind logical
+  properties" is interpreted as "CSS logical properties" and Tailwind is
+  NOT introduced (the constitution forbids it). `LanguageSwitcher` is one
+  component / one file with co-located `LanguageSwitcher.module.css`.
+
+### Story setup
+
+- [x] T181 [US-i18n] Confirm the new dependency surface — **only**
+      `next-intl` is added (in `apps/web/package.json`). No `@formatjs/*`
+      add-ons (next-intl ships its own locale matcher), no `react-intl`,
+      no `i18next` family, no Tailwind. The backend (`apps/api`) and the
+      shared packages (`packages/{db,shared,utils,ui,config}`) gain no new
+      runtime deps in M7; `packages/shared` gains pure constants only.
+- [x] T182 [US-i18n] Document the locale model in
+      `packages/shared/src/i18n/locales.ts` (created in T189) as the single
+      source of truth for `SUPPORTED_LOCALES`, `DEFAULT_LOCALE`,
+      `LOCALE_TO_DIR`, and `LOCALE_LABELS`; verify the existing
+      `apps/web/src/lib/routes.ts` (M6) does NOT hardcode any path that
+      conflicts with the new `[locale]` segment — its `APP_ROUTE_SEGMENTS`
+      describes path SHAPES that the next-intl middleware will rewrite, so
+      no change to the route constants is required.
+- [x] T183 [US-i18n] Audit the existing CSS Modules under
+      `apps/web/src/` for directional-property usage that the T200 sweep
+      will need to convert: run
+      `git grep -nE "(margin-(left|right)|padding-(left|right)|border-(left|right)|float:\\s*(left|right)|text-align:\\s*(left|right)|^\\s*(left|right):)" apps/web/src/`
+      and record the file list as the input to T200. This audit task only
+      enumerates — the actual rewrites happen in T200 after the test specs
+      are landed and confirmed red.
+
+### Tests for User Story i18n — M7 scope (REQUIRED — Constitution Principle V) ⚠️
+
+> **NOTE: Write these specs FIRST and confirm they FAIL before implementing T188–T208.**
+
+- [x] T184 [P] [US-i18n] Jest unit tests for the pure i18n helpers in
+      `packages/utils/src/i18n/i18n.test.ts` — cover `getDirForLocale('he')
+    === 'rtl'`, `getDirForLocale('en') === 'ltr'`, an unrecognized locale
+      falls back to the default's direction; `isSupportedLocale('he' |
+    'en')` returns `true`, any other input (including empty string, an
+      unknown ISO code like `'fr'`, and a non-string `unknown` narrowed in)
+      returns `false`; `resolveLocaleFromHeader('he, en;q=0.9')` returns
+      `'he'`, `resolveLocaleFromHeader('fr-FR, en;q=0.9, he;q=0.5')` returns
+      `'en'` (best match against `SUPPORTED_LOCALES`),
+      `resolveLocaleFromHeader('')` returns `'he'` (default); assert ≥ 80%
+      line / branch coverage of the module
+- [x] T185 [P] [US-i18n] Cypress spec
+      `apps/web/cypress/e2e/language-switch.cy.ts` — visit `/`, assert
+      `cy.document().its('documentElement').should('have.attr', 'lang',
+    'he').and('have.attr', 'dir', 'rtl')`; assert the visible
+      `SiteHeader` "Sign in" label reads the Hebrew translation
+      (sourced from `he.json` via `cy.fixture` so the assertion is
+      key-driven, not literal-driven); click the `LanguageSwitcher`,
+      pick English; assert the URL is now `/en`, `<html lang="en"
+    dir="ltr">`, and the "Sign in" label reads the English value from
+      `en.json`. Switch back — URL becomes `/`. Reload — locale persists
+      via cookie
+- [x] T186 [P] [US-i18n] Cypress spec
+      `apps/web/cypress/e2e/rtl-layout.cy.ts` — log in as the seeded demo
+      practitioner (default he/rtl); for the `SiteHeader`, the
+      authenticated patient table, the calendar week view, the open
+      `AppointmentModal`, and the open `AttachmentViewerModal`, assert in
+      RTL: (a) no horizontal page scroll exists
+      (`cy.window().its('document.body.scrollWidth').should('eq',
+    <window.innerWidth>)`), (b) the `SiteHeader` logo lands on the visual
+      right and the avatar on the visual left (assert via
+      `getBoundingClientRect().x` thresholds), (c) the `GlobalPatientSearch`
+      listbox opens beneath the input within the viewport (no overflow),
+      (d) the `AppointmentModal` close-button mirrors to the visual left.
+      Switch to en/ltr, assert each of the same items in the mirrored
+      position. The spec is visual-behavior-only — no snapshot assertions
+- [x] T187 [P] [US-i18n] Cypress spec
+      `apps/web/cypress/e2e/locale-persistence.cy.ts` — visit `/`, switch
+      to English; navigate to `/en/login` via the header link, log in,
+      assert the landing route is `/en/dashboard`; reload — locale
+      persists; `cy.clearCookie('NEXT_LOCALE')` and visit `/dashboard`,
+      assert the user is now served the Hebrew default (cookie cleared,
+      `Accept-Language` chain falls back to default `he`). Then update
+      every existing Cypress spec that asserted hardcoded English labels —
+      `marketing-homepage.cy.ts`, `global-header.cy.ts`, `smoke.cy.ts`,
+      `signup-login.cy.ts`, `patients-crud.cy.ts`,
+      `calendar-renders.cy.ts`, `appointment-lifecycle.cy.ts`,
+      `new-patient-and-appointment.cy.ts`,
+      `existing-patient-appointment.cy.ts`, `soap-note-form.cy.ts`,
+      `global-patient-search.cy.ts`, `routing-flattening.cy.ts`,
+      `attachment-view.cy.ts` — to drive their label assertions from
+      `cy.fixture('messages/he.json')` (or `en.json` when the spec
+      deliberately switches), so the M7 refactor cannot silently break any
+      existing flow; each updated spec stays in the same file, no new
+      filenames
+
+### Pure logic — `packages/utils` (Principle II)
+
+- [x] T188 [US-i18n] Implement the pure i18n helpers in
+      `packages/utils/src/i18n/i18n.ts` and export from
+      `packages/utils/src/i18n/index.ts` plus the package barrel —
+      `getDirForLocale(locale: Locale): 'rtl' | 'ltr'` (a literal-union
+      return, NOT `string`), `isSupportedLocale(value: unknown): value is
+    Locale` (typeguard via `LocaleSchema.safeParse`),
+      `resolveLocaleFromHeader(accept: string | null | undefined,
+    supported = SUPPORTED_LOCALES, fallback = DEFAULT_LOCALE): Locale`
+      (parses an `Accept-Language` value and picks the highest-q match in
+      `supported`; an empty/unparseable header returns `fallback`); pure
+      functions, no side effects; makes T184 pass. Imports `Locale`,
+      `SUPPORTED_LOCALES`, `LOCALE_TO_DIR` from `packages/shared`
+
+### Shared contracts — `packages/shared` (Principle IV)
+
+- [x] T189 [P] [US-i18n] Add the locale constants module in
+      `packages/shared/src/i18n/locales.ts` —
+      `SUPPORTED_LOCALES = ['he', 'en'] as const`,
+      `DEFAULT_LOCALE = 'he' as const`,
+      `LocaleSchema = z.enum(SUPPORTED_LOCALES)`,
+      `type Locale = z.infer<typeof LocaleSchema>`,
+      `LOCALE_TO_DIR = { he: 'rtl', en: 'ltr' } as const`,
+      `type Dir = (typeof LOCALE_TO_DIR)[Locale]`,
+      `LOCALE_LABELS: Record<Locale, string> = { he: 'עברית', en:
+    'English' }`; update `packages/shared/src/index.ts` barrel to
+      re-export `./i18n/locales` so consumers do
+      `import { Locale, LOCALE_TO_DIR } from '@clinic/shared'`. No
+      `any`, no casts — `LocaleSchema` is the single source of truth
+
+### Frontend — `apps/web` install + config (Principle II / III)
+
+- [x] T190 [US-i18n] Install `next-intl` in `apps/web` —
+      `pnpm --filter web add next-intl`; confirm the version is the latest
+      stable App-Router-compatible release; confirm the install does NOT
+      transitively pull `node:crypto` or any other server-only module into
+      the client bundle (the M6.1 build gate caught this for
+      `packages/utils/storage`; we pre-check it here by inspecting the
+      generated `pnpm-lock.yaml` and the build output in T212)
+- [x] T191 [US-i18n] `apps/web/src/i18n/request.ts` — next-intl's
+      `getRequestConfig` factory. Receives the candidate locale from the
+      route segment / cookie / header chain, runs it through
+      `LocaleSchema.parse` from `@clinic/shared` (an invalid candidate
+      throws and next-intl serves the default), dynamically imports
+      `../../messages/${locale}.json` as the messages bundle, and returns
+      `{ locale, messages }`. One file, no inline parsing logic — schema
+      validation is via `LocaleSchema`
+- [x] T192 [US-i18n] `apps/web/src/i18n/routing.ts` — `defineRouting({
+    locales: SUPPORTED_LOCALES, defaultLocale: DEFAULT_LOCALE,
+    localePrefix: 'as-needed' })`; export the `routing` object PLUS the
+      typed locale-aware navigation helpers `({ Link, redirect, usePathname,
+    useRouter, getPathname } = createNavigation(routing))` for use by
+      every client component; do NOT export the raw `string`-typed
+      `next/link` from this module. Constants are pulled from `@clinic/shared`
+- [x] T193 [US-i18n] Update `apps/web/next.config.mjs` to register the
+      next-intl plugin —
+      `import createNextIntlPlugin from 'next-intl/plugin'; const withNextIntl =
+    createNextIntlPlugin('./src/i18n/request.ts'); export default
+    withNextIntl(<existing config>)`; verify the existing
+      `experimental` / `images` / etc. config remains intact (no other
+      config field changes)
+- [x] T194 [US-i18n] Update `apps/web/src/middleware.ts` to compose
+      next-intl's locale middleware with the existing auth guard — extract
+      the existing auth-guard body into `middleware-auth.ts` as a named
+      function (no behavior change); the new top-level `middleware` calls
+      `createIntlMiddleware(routing)` first; if intl returns a redirect /
+      rewrite (`status >= 300 && < 400`), return it directly; otherwise
+      delegate to the auth guard with the (now locale-stripped) request.
+      Extend `config.matcher` to cover both prefixed and unprefixed
+      variants of every existing protected path — derived from
+      `APP_ROUTE_SEGMENTS` (M6) and `GUEST_PATHS` (M6), NOT hardcoded
+      strings. The `/login?next=…` redirect MUST preserve the locale
+      prefix on the `next=` value so post-login the user lands back on
+      the same locale's route
+
+### Translation dictionaries — `apps/web/messages` (Principle V — authoritative he set)
+
+- [x] T195 [P] [US-i18n] `apps/web/messages/he.json` — authoritative key
+      set covering every UI surface refactored in T203–T208: `common.*`
+      (`save`, `cancel`, `delete`, `edit`, `loading`, `retry`, `confirm`,
+      `back`), `auth.login.*` (full Login form labels + error messages),
+      `auth.signup.*`, `auth.forgotPassword.*`, `patients.list.*`
+      (`title`, `search.placeholder`, `add`, `empty`, `columns.firstName`,
+      `columns.lastName`, `columns.phone`, `columns.email`,
+      `columns.createdAt`), `patients.form.*`, `patients.profile.*`
+      (`title`, `history.title`, `history.empty`, `soap.title`,
+      `soap.empty`, `soap.addForAppointment`, `soap.addUnlinked`,
+      `attachments.title`, `attachments.empty`, `attachments.upload`,
+      `attachments.view`, `attachments.download`), `calendar.*` (`title`,
+      `weekView`, `dayView`, `today`, `previous`, `next`), `appointments.*`
+      (`modal.title.create`, `modal.title.edit`, `field.patient`,
+      `field.treatmentType`, `field.startsAt`, `field.duration`,
+      `field.notes`, `field.status`, `status.scheduled`, `status.confirmed`,
+      `status.completed`, `status.cancelled`, `status.noShow`,
+      `recurrence.toggle`, `errors.doubleBooking`,
+      `errors.invalidTransition`), `marketing.hero.*`,
+      `marketing.feature.*.title` / `.description`, `header.signIn`,
+      `header.menu.profile`, `header.menu.settings`, `header.menu.signOut`,
+      `languageSwitcher.label`, `languageSwitcher.locales.he` (`'עברית'`),
+      `languageSwitcher.locales.en` (`'English'`). Hebrew is the
+      authoritative key set — every leaf path here must exist in
+      `en.json` (T196), and the M7 verification grep (T213) treats
+      `he.json` as the schema
+- [x] T196 [P] [US-i18n] `apps/web/messages/en.json` — English mirror of
+      every leaf path in `he.json` (T195). Same JSON tree shape, English
+      copy. A leaf path that exists in `he.json` but NOT in `en.json` is a
+      typecheck failure (T197's `IntlMessages` augmentation makes this
+      true) AND a grep-time failure (T213)
+- [x] T197 [US-i18n] Add the typed `IntlMessages` augmentation in
+      `apps/web/src/global.d.ts` — `type Messages = typeof import('../messages/he.json'); declare
+    global { interface IntlMessages extends Messages {} } export {};` —
+      so `useTranslations('patients.list')` typechecks every key argument
+      against the `he.json` schema and a typo (e.g. `t('titel')`) fails
+      `pnpm turbo run typecheck`. Verify `apps/web/tsconfig.json` already
+      includes `global.d.ts` (it should, via the default `include`
+      pattern)
+
+### Frontend — App Router structure & layout (Principle VII)
+
+- [x] T198 [US-i18n] Move `apps/web/src/app/(marketing)/` and
+      `apps/web/src/app/(app)/` under a new `apps/web/src/app/[locale]/`
+      segment so the final tree is
+      `app/[locale]/(marketing)/page.tsx`,
+      `app/[locale]/(app)/dashboard/page.tsx`, etc. Add
+      `app/[locale]/layout.tsx` as the new outer layout (the existing
+      `app/layout.tsx` becomes the very outermost shell with `QueryProvider`
+      from M2 and no `<html>` tags; the `<html>` tag moves into
+      `[locale]/layout.tsx`). Add a `generateStaticParams` export to
+      `[locale]/layout.tsx` returning
+      `SUPPORTED_LOCALES.map((locale) => ({ locale }))`. All co-located
+      `*PageClient.tsx` / `*.module.css` files move with their `page.tsx`
+      — no inline rename
+- [x] T199 [US-i18n] In `apps/web/src/app/[locale]/layout.tsx`, set
+      `<html lang={locale} dir={LOCALE_TO_DIR[locale]}>` (constants from
+      `@clinic/shared`) and wrap `{children}` in
+      `<NextIntlClientProvider locale={locale} messages={messages}>` (the
+      messages are loaded by `request.ts` — T191 — and provided here);
+      keep the existing M2 `<SiteHeader />` mount but wrap the chrome with
+      `NextIntlClientProvider` so client components downstream can call
+      `useTranslations`. No imperative `documentElement.setAttribute`
+      anywhere
+
+### Frontend — CSS logical-properties sweep (Principle II / VII)
+
+- [x] T200 [US-i18n] Sweep every `apps/web/src/**/*.module.css`
+      enumerated in T183 and replace directional values with logical
+      equivalents per the substitution table in
+      [`plan.md`](./plan.md) §M7 Substitution Map — `margin-left/right →
+    margin-inline-start/end`, `padding-left/right →
+    padding-inline-start/end`, `border-left/right →
+    border-inline-start/end`, `border-top-left-radius →
+    border-start-start-radius` (and three more corners),
+      `left:/right: → inset-inline-start/end`, `text-align: left/right →
+    text-align: start/end`, `float: left/right → float:
+    inline-start/inline-end`. Vertical / block-axis properties are
+      untouched. Any property that MUST stay physical (decorative
+      `box-shadow` offset, animation pivot, marketing-hero
+      `linear-gradient(to right, …)`) carries a `/* physical, intentional
+    */` comment — the T213 grep allowlists comments. No new `*.module.css`
+      file is introduced
+
+### Frontend — `LanguageSwitcher` component (Principle VII)
+
+- [x] T201 [US-i18n] `LanguageSwitcher` client component in
+      `apps/web/src/components/LanguageSwitcher/LanguageSwitcher.tsx` +
+      co-located `LanguageSwitcher.module.css` — `"use client"`; renders a
+      combobox-style `<button aria-haspopup="listbox" aria-expanded={…}>`
+      labeled with `LOCALE_LABELS[currentLocale]` and a `<ul role="listbox">`
+      listing `SUPPORTED_LOCALES.map(...)`; on selection, calls
+      `next-intl`'s typed `useRouter().replace(pathname, { locale })` so
+      the URL prefix flips, the `NEXT_LOCALE` cookie is set, and `<html
+    lang dir>` updates on the next render via T199. Closes on Escape, on
+      outside click, and on selection; tracks `activeIndex` with
+      ArrowUp / ArrowDown / Enter. `data-cy="language-switcher"` /
+      `data-cy="language-switcher-option-he"` / `…-en`. One component per
+      file, CSS Modules + logical properties only
+- [x] T202 [US-i18n] Mount `<LanguageSwitcher />` inside
+      `apps/web/src/components/SiteHeader/SiteHeader.tsx` between the
+      `<nav>` and the existing auth-aware action slot — visible for both
+      visitors and authenticated practitioners (locale is a
+      browser-preference, not auth-gated, so the visitor-mode header also
+      offers it). Wire through `useTranslations('header')` to populate the
+      switcher's `aria-label` and existing chrome labels (do NOT duplicate
+      label strings from T201)
+
+### Frontend — component refactor sweep (extract English literals → translation keys) (Principle II / IV)
+
+- [x] T203 [P] [US-i18n] Refactor Login + Signup + Forgot-Password pages
+      and their co-located `*PageClient` + form components — every visible
+      label, placeholder, button caption, and inline validation error is
+      sourced from `useTranslations('auth.login' | 'auth.signup' |
+    'auth.forgotPassword')`. The error-message mapping `errorCode →
+    translationKey` lives in a small pure helper in
+      `apps/web/src/features/auth/lib/translateAuthError.ts` (NOT inline
+      in the page) — error codes already exist in the API contract
+- [x] T204 [P] [US-i18n] Refactor the Patient List feature —
+      `PatientsPageClient.tsx`, `PatientTable.tsx`, `PatientSearch.tsx`,
+      `PatientForm.tsx`, `NewPatientPageClient.tsx` — every literal becomes
+      `t(...)` against `patients.list` / `patients.form` keys. The phone
+      / email validation error mapping stays in the existing pure utility;
+      only the rendered string changes
+- [x] T205 [P] [US-i18n] Refactor the Calendar feature —
+      `CalendarPageClient.tsx`, `CalendarView.tsx`, `CalendarEventBlock.tsx`,
+      `TreatmentTypeForm.tsx`, `TreatmentTypeList.tsx`, `AppointmentModal.tsx`,
+      `PatientPicker.tsx`, `AppointmentStatusControl.tsx` — every literal
+      becomes `t(...)` against `calendar.*` / `appointments.*`. Pass the
+      active locale to FullCalendar via its `locale` config option so
+      day / month names render in the user's language and its built-in
+      `direction` config aligns with `<html dir>`. Status tag labels read
+      from `appointments.status.*` keys
+- [x] T206 [P] [US-i18n] Refactor the Patient Profile feature —
+      `PatientDetailPageClient.tsx`, `PatientProfile.tsx`,
+      `PatientAppointmentHistory.tsx`, `AttachmentList.tsx`,
+      `AttachmentUploader.tsx`, `AttachmentViewerModal.tsx`,
+      `SoapNoteList.tsx`, `SoapNoteForm.tsx`, `SoapNoteItem.tsx` — every
+      literal becomes `t(...)` against `patients.profile.*` keys; date /
+      time formatting in `PatientAppointmentHistory` flows through
+      `useFormatter().dateTime(...)` so the locale's `Intl.DateTimeFormat`
+      defaults apply
+- [x] T207 [P] [US-i18n] Refactor the global authenticated chrome —
+      `SiteHeader.tsx`, `SiteFooter.tsx`, `UserMenu.tsx`, `Avatar.tsx`
+      (alt text), `Logo.tsx` (alt / aria-label), `GlobalPatientSearch.tsx`,
+      `GlobalPatientSearchResults.tsx` — labels from `header.*` and
+      `common.*` keys
+- [x] T208 [P] [US-i18n] Refactor the marketing surface —
+      `Hero.tsx`, `FeatureCard.tsx`, `FeatureGrid.tsx`,
+      `apps/web/src/features/marketing/content.ts` — replace the
+      hardcoded English copy in `content.ts` with keys that map into
+      `marketing.*`; the content module exports the _key list_, and the
+      components call `t(key)` at render time. This preserves the existing
+      "content module owns the list, components render it" split while
+      moving the strings into the dictionaries
+
+### Verification (Constitution V — milestone Definition of Done)
+
+- [x] T209 [US-i18n] Run `pnpm turbo run typecheck` — zero errors; confirm
+      no `any`, no `as` casts were introduced. Typed `IntlMessages`
+      (T197) catches typos in `t('…')` keys at typecheck time — a missing
+      key MUST fail this gate
+- [x] T210 [US-i18n] Run `pnpm turbo run test` — the
+      `packages/utils/src/i18n/i18n.test.ts` suite is green and
+      `packages/utils` coverage stays ≥ 80%
+- [x] T211 [US-i18n] Run `pnpm --filter web test:e2e` — the three new
+      Cypress specs (`language-switch.cy.ts`, `rtl-layout.cy.ts`,
+      `locale-persistence.cy.ts`) are green AND every existing Cypress
+      spec rewired in T187 stays green
+- [x] T212 [US-i18n] Run `pnpm turbo run build` — production build
+      succeeds with no Webpack / server-client-boundary errors (the
+      constitution v1.1.0 final gate). The next-intl plugin emits its
+      message manifest, the `[locale]` segment generates static params
+      from `SUPPORTED_LOCALES`, and the next-intl bundle does NOT pull
+      `node:*` modules into the client (if it does — same remedy as M6.1's
+      `packages/utils/storage` subpath split)
+- [x] T213 [US-i18n] Follow-up greps — TWO grep audits must each return
+      ZERO matches: 1. Directional CSS:
+      `git grep -nE "(margin-(left|right)|padding-(left|right)|border-(left|right)|float:\\s*(left|right)|text-align:\\s*(left|right)|^\\s*(left|right):)" apps/web/src/`
+      excluding lines that contain `/* physical, intentional */`
+      (allowlisted per the substitution map's intentional retentions). 2. English literal sweep:
+      `git grep -nE "(>([A-Z][a-z]+ ){2,}[A-Z][a-z]+<|>[A-Z][a-z]+\\s+[a-z]+<)" apps/web/src/features/{auth,patients,calendar,appointments,soap-notes,marketing}/ apps/web/src/components/{SiteHeader,SiteFooter,UserMenu,GlobalPatientSearch,GlobalPatientSearchResults,LanguageSwitcher}/`
+      — any TSX literal that looks like a multi-word English phrase
+      inside JSX is a missed refactor. Allowed exceptions: ARIA
+      test-ids (`data-cy="…"`), CSS-Module class names, the
+      `LanguageSwitcher` option labels (which are intentionally the
+      literal language names from `LOCALE_LABELS`)
+
+**Checkpoint**: the entire authenticated and marketing UI surfaces in Hebrew
+(default) with `<html lang="he" dir="rtl">`, every literal label sourced
+from `messages/he.json`, every CSS Module using logical properties; the
+`LanguageSwitcher` flips to English and the same surfaces re-render under
+`/en/...` with `<html lang="en" dir="ltr">`; layout integrity is preserved
+in both directions; the locale persists across reloads via the
+`NEXT_LOCALE` cookie. M8 (Dashboard) can now build with translation keys
+from day one.
+
+### Dependencies within Milestone 7
+
+- T181–T183 (setup / audit) → first.
+- T184–T187 (tests) are written next and must FAIL before T188–T208.
+- T188 (utils helpers) makes T184 pass and is consumed by T194
+  (middleware) + T199 (`<html lang dir>` setter).
+- T189 (shared `Locale` constants) blocks T188 (utils consume the
+  constants), T191 (request config consumes `LocaleSchema`), T192
+  (routing consumes constants), T194 (middleware matcher derives from
+  `SUPPORTED_LOCALES`), T199 (layout reads `LOCALE_TO_DIR`).
+- T190 (install next-intl) blocks T191–T194 (every file that imports it).
+- T191 + T192 (next-intl request + routing) block T193 (next.config
+  plugin) and T194 (middleware).
+- T193 + T194 (config + middleware) block T198 (`[locale]` segment move
+  — the build needs to resolve before the move is meaningful).
+- T195 (he.json) is authoritative and blocks T196 (en.json mirror) and
+  T197 (`IntlMessages` augmentation imports `he.json`'s type).
+- T197 (typed messages) blocks T203–T208 (every refactor relies on
+  `t('…')` keys being typechecked).
+- T198 (route-group move) blocks T199 (new `[locale]` layout) and T200
+  (the CSS sweep operates on the moved file paths — but file paths
+  inside `apps/web/src/` don't change, only the route segment, so the
+  ordering is logical not strict).
+- T199 (layout + `dir`) blocks T201 (the switcher relies on the layout
+  reading `dir` from the locale) and T202 (mount in header).
+- T201 (switcher) blocks T202 (mount).
+- T200 (CSS sweep) and T203–T208 (label refactor sweeps) are independent
+  of each other but BOTH must land before T211 (Cypress) can pass.
+- T209–T213 (verification) run after T208.
+
+### Parallel execution — Milestone 7
+
+#### After T183 (tests)
+
+```text
+T184  Jest i18n utils tests              — packages/utils/src/i18n/i18n.test.ts
+T185  Cypress language-switch.cy.ts       — apps/web/cypress/e2e/
+T186  Cypress rtl-layout.cy.ts            — apps/web/cypress/e2e/
+T187  Cypress locale-persistence + spec rewrites — apps/web/cypress/e2e/
+```
+
+#### After T194 (middleware live) + T197 (typed messages)
+
+```text
+T203  Refactor Login / Signup / Forgot-Password — apps/web/src/app/[locale]/(auth)/
+T204  Refactor Patient List              — apps/web/src/features/patients/
+T205  Refactor Calendar + Appointments    — apps/web/src/features/{calendar,appointments}/
+T206  Refactor Patient Profile           — apps/web/src/features/{patients/components/PatientProfile,soap-notes}/
+T207  Refactor global chrome              — apps/web/src/components/{SiteHeader,SiteFooter,UserMenu,GlobalPatientSearch}/
+T208  Refactor marketing                  — apps/web/src/features/marketing/
+```
+
+---
+
+## Phase 7.3: Milestone 8 — Clinic Dashboard (turns `/dashboard` into the clinical control center; was Phase 7.2 / M7 before the 2026-05-25 late-afternoon insertion of M7 i18n)
 
 **Goal**: Replace the placeholder `<h1>Dashboard</h1>` at `/dashboard` with the
 practitioner's clinical control center: a high-level metrics row, a quick-action
@@ -1132,10 +1640,11 @@ panel, today's agenda, and a recent-activity feed. Read-only aggregation over
 existing M3 / M5 / M6 data — no new tables, no new entities, no writes from this
 page.
 
-**Detailed design**: see [`plan.md`](./plan.md) "Addendum: Milestone 7 — Clinic
-Dashboard". Materializes the implied landing surface for FR-005 (tenant
-isolation), FR-008 (calendar overview), FR-017 (patient directory), and
-FR-020 (SOAP notes) — no new functional requirements.
+**Detailed design**: see [`plan.md`](./plan.md) "Addendum: Milestone 8 — Clinic
+Dashboard (was M7 before the 2026-05-25 late-afternoon renumbering)".
+Materializes the implied landing surface for FR-005 (tenant isolation), FR-008
+(calendar overview), FR-017 (patient directory), and FR-020 (SOAP notes) — no
+new functional requirements.
 
 **Independent Test**: An authenticated practitioner can (a) log in and land on
 `/dashboard` and see four populated regions — metrics row (Active Patients,
@@ -1151,19 +1660,24 @@ anywhere on the dashboard.
 
 **Depends on**: M3 (Patient soft-delete), M5 (Appointment, status enum,
 `startsAt`), M6 (SoapNote model + tenant extension coverage), M2 (pastel
-tokens / dashboard typography), M1 (`TenantContext`, `JwtAuthGuard`).
-**Blocks**: nothing — M8 (Notifications), M9 (Invoicing), M10 (Admin) are
+tokens / dashboard typography), M1 (`TenantContext`, `JwtAuthGuard`), **M7
+(i18n / RTL infrastructure — every dashboard label uses `useTranslations`
+keys not English literals; every widget uses CSS logical properties so the
+grid mirrors in `dir="rtl"`)**.
+**Blocks**: nothing — M9 (Notifications), M10 (Invoicing), M11 (Admin) are
 independent.
 
 ### Constitution enforcement (applies to every task in this phase)
 
-Same enforcement block as M6 / M6.1 (see Constitution v1.2.0). Highlights for M7:
+Same enforcement block as M6 / M6.1 / M7 (see Constitution v1.2.0). Highlights for M8:
 
 - **Principle II — Separation of Concerns**: every date-range computation in
   `packages/utils/src/dashboard/dateRanges.ts`; the activity-feed merger in
   `packages/utils/src/dashboard/mergeActivityFeed.ts`; **no** inline date math
   inside `DashboardService` or inside any React component; controller is
-  routing + DTO binding only.
+  routing + DTO binding only. **All label text goes through `useTranslations`
+  keys added in M7's `apps/web/messages/{he,en}.json`** — no English literals
+  in JSX.
 - **Principle III — SOLID & Simplicity**: three narrow service methods
   (`getMetrics`, `getAgenda`, `getActivity`) — no generic `aggregate(kind, opts)`
   god-method, no combined `/dashboard/overview` endpoint, no per-user widget
@@ -1172,8 +1686,8 @@ Same enforcement block as M6 / M6.1 (see Constitution v1.2.0). Highlights for M7
   `packages/shared/src/schemas/dashboard.ts`; activity item is a Zod
   discriminated union (`z.discriminatedUnion('type', […])`); query params
   validated by Zod schemas — no `any`, no casts.
-- **Principle V — Test-Backed Delivery**: T184–T186 are written FIRST and must
-  FAIL before T187–T201.
+- **Principle V — Test-Backed Delivery**: T217–T219 are written FIRST and must
+  FAIL before T220–T234.
 - **Principle VI — Multi-Tenant Isolation**: `DashboardService` uses
   `TenantContext`; every Prisma read flows through the existing tenant
   extension (already covers `Patient`, `Appointment`, `SoapNote`); cross-
@@ -1182,30 +1696,33 @@ Same enforcement block as M6 / M6.1 (see Constitution v1.2.0). Highlights for M7
   thin Server Component shell that exports `metadata` + renders one
   `<DashboardPageClient />`; every widget is its own one-component-per-file
   client component with co-located `*.module.css`; React Query owns server
-  state per widget; CSS Modules only.
+  state per widget; CSS Modules only. **Every dashboard `*.module.css` uses
+  CSS logical properties (per M7's substitution map)** so the grid + cards
+  - skeleton placeholders mirror correctly in `dir="rtl"`.
 
 ### Story setup
 
-- [ ] T181 [US-Dashboard] Confirm M7 needs no new npm dependencies — `date-fns-tz`
+- [ ] T214 [US-Dashboard] Confirm M8 needs no new npm dependencies — `date-fns-tz`
       already ships from M5 (recurrence math), `@tanstack/react-query` already
-      ships from M3, native CSS Grid handles layout. No charting library, no
-      icon library beyond the M2-shipped inline SVG primitives.
-- [ ] T182 [US-Dashboard] Confirm the project's clinic timezone constant is
+      ships from M3, `next-intl` already ships from M7, native CSS Grid
+      handles layout. No charting library, no icon library beyond the
+      M2-shipped inline SVG primitives.
+- [ ] T215 [US-Dashboard] Confirm the project's clinic timezone constant is
       reachable from the API (the existing `Asia/Jerusalem` default used by M5
       recurrence). If it lives only in `packages/utils/src/datetime/`, expose
       a `CLINIC_TIMEZONE` constant from the barrel so `DashboardService` can
       pass it to `dateRanges` helpers without re-deriving it.
-- [ ] T183 [US-Dashboard] Verify the existing Prisma tenant extension's
+- [ ] T216 [US-Dashboard] Verify the existing Prisma tenant extension's
       allow-list already includes `Patient`, `Appointment`, `SoapNote` (it
-      does — added in M3 / M5 / M6). M7 adds NO new model, so no extension
+      does — added in M3 / M5 / M6). M8 adds NO new model, so no extension
       change is required. Add a one-line code comment in the extension noting
       that `DashboardService` reads rely on this allow-list.
 
-### Tests for User Story Dashboard — M7 scope (REQUIRED — Constitution Principle V) ⚠️
+### Tests for User Story Dashboard — M8 scope (REQUIRED — Constitution Principle V) ⚠️
 
-> **NOTE: Write these tests FIRST and ensure they FAIL before implementing T187–T201.**
+> **NOTE: Write these tests FIRST and ensure they FAIL before implementing T220–T234.**
 
-- [ ] T184 [P] [US-Dashboard] Jest unit tests for the date-range helpers in
+- [ ] T217 [P] [US-Dashboard] Jest unit tests for the date-range helpers in
       `packages/utils/src/dashboard/dateRanges.test.ts` — cover
       `startOfDayInTz` / `endOfDayInTz` (a UTC instant near local midnight
       lands on the correct local day), `startOfWeekInTz` (Monday start —
@@ -1214,14 +1731,14 @@ Same enforcement block as M6 / M6.1 (see Constitution v1.2.0). Highlights for M7
       forward and DST back (US tz used as a fixture so the test is portable;
       `Asia/Jerusalem` covered as the project default); assert ≥ 80% line/
       branch coverage of the module
-- [ ] T185 [P] [US-Dashboard] Jest unit tests for the activity-feed merger in
+- [ ] T218 [P] [US-Dashboard] Jest unit tests for the activity-feed merger in
       `packages/utils/src/dashboard/mergeActivityFeed.test.ts` — cover empty
       inputs (`[],[]` → `[]`), single-source dominance (`[a,b,c],[]` → in
       order), interleaving by `occurredAt DESC`, tie-breaking (when two items
       share the same `occurredAt`, the order is stable and deterministic),
       `limit` truncation (input total > limit), `limit > total` returns all
       items, negative / zero limit guarded; assert ≥ 80% coverage
-- [ ] T186 [P] [US-Dashboard] API E2E spec
+- [ ] T219 [P] [US-Dashboard] API E2E spec
       `apps/api/test/e2e/dashboard/dashboard.e2e-spec.ts` proving the five
       required assertions × three endpoints — (1) **auth**: no/invalid token
       → 401 on `GET /dashboard/metrics`, `GET /dashboard/agenda`,
@@ -1240,10 +1757,10 @@ Same enforcement block as M6 / M6.1 (see Constitution v1.2.0). Highlights for M7
       `appointmentsThisWeek` / `appointmentsThisMonth` AND from `/agenda`;
       an appointment whose UTC `startsAt` is "tomorrow UTC" but "today" in
       clinic-local time lands on today's agenda
-- [ ] T187 [P] [US-Dashboard] Cypress spec `apps/web/cypress/e2e/dashboard.cy.ts`
+- [ ] T220 [P] [US-Dashboard] Cypress spec `apps/web/cypress/e2e/dashboard.cy.ts`
       — log in → assert `/dashboard` URL → assert each of the four widgets is
       visible by its `data-cy` hook (`dashboard-metrics`, `dashboard-quick-
-    actions`, `dashboard-agenda`, `dashboard-activity`); intercept each of
+  actions`, `dashboard-agenda`, `dashboard-activity`); intercept each of
       the three `GET /dashboard/*` endpoints with `cy.intercept` and a 200ms
       delay so the skeleton component is observable; assert each
       `data-cy="*-skeleton"` exists at first then is replaced by the real
@@ -1251,7 +1768,7 @@ Same enforcement block as M6 / M6.1 (see Constitution v1.2.0). Highlights for M7
       the agenda either renders ≥ 1 item or the "No appointments today"
       empty state; assert activity feed either renders ≥ 1 item or the empty
       state
-- [ ] T188 [P] [US-Dashboard] Cypress spec
+- [ ] T221 [P] [US-Dashboard] Cypress spec
       `apps/web/cypress/e2e/dashboard-quick-actions.cy.ts` — log in, land on
       `/dashboard`; for each Quick Action button by `data-cy`
       (`quick-action-new-patient`, `quick-action-schedule-appointment`,
@@ -1259,7 +1776,7 @@ Same enforcement block as M6 / M6.1 (see Constitution v1.2.0). Highlights for M7
       assert `cy.location('pathname')` matches the expected path; for
       Schedule Appointment additionally assert `cy.location('search')`
       contains `new=1`; navigate back to `/dashboard` between assertions
-- [ ] T189 [P] [US-Dashboard] Cypress spec
+- [ ] T222 [P] [US-Dashboard] Cypress spec
       `apps/web/cypress/e2e/dashboard-tenant-isolation.cy.ts` — seed two
       clinics with strictly different counts (A: 3 patients, 1 today-appt
       for `Alice`; B: 11 patients, 0 today-appts, no `Alice`); log in as
@@ -1268,28 +1785,28 @@ Same enforcement block as M6 / M6.1 (see Constitution v1.2.0). Highlights for M7
       `/login`); log in as clinic B's user → assert Active Patients card
       text contains `11` and NOT `3`; assert the entire `/dashboard` DOM
       contains no occurrence of `Alice` (Cypress `cy.contains('Alice')
-    .should('not.exist')`)
+  .should('not.exist')`)
 
 ### Pure logic — `packages/utils` (Principle II)
 
-- [ ] T190 [US-Dashboard] Implement `dateRanges.ts` in
+- [ ] T223 [US-Dashboard] Implement `dateRanges.ts` in
       `packages/utils/src/dashboard/dateRanges.ts` and export from
       `packages/utils/src/dashboard/index.ts` plus the package barrel — pure
       functions backed by `date-fns-tz`: `startOfDayInTz(date, tz)`,
       `endOfDayInTz(date, tz)`, `startOfWeekInTz(date, tz)` (Monday-start;
       this is a deliberate choice — document in a code comment), `endOf
-    WeekInTz`, `startOfMonthInTz`, `endOfMonthInTz`; every function returns
+  WeekInTz`, `startOfMonthInTz`, `endOfMonthInTz`; every function returns
       a `Date` representing the UTC instant of the local boundary; no
-      side effects; makes T184 pass
-- [ ] T191 [P] [US-Dashboard] Implement `mergeActivityFeed.ts` in
+      side effects; makes T217 pass
+- [ ] T224 [P] [US-Dashboard] Implement `mergeActivityFeed.ts` in
       `packages/utils/src/dashboard/mergeActivityFeed.ts` — pure function
       `mergeActivityFeed<T extends { occurredAt: Date }>(a: T[], b: T[],
-    limit: number): T[]` that concatenates, sorts by `occurredAt` desc
+  limit: number): T[]` that concatenates, sorts by `occurredAt` desc
       (stable; ties preserve input order), and slices to `limit`;
-      `limit` guarded `Math.max(0, limit | 0)`; makes T185 pass
-- [ ] T192 [US-Dashboard] Add a `packages/utils/package.json` exports entry
+      `limit` guarded `Math.max(0, limit | 0)`; makes T218 pass
+- [ ] T225 [US-Dashboard] Add a `packages/utils/package.json` exports entry
       `"./dashboard": { "import": "./src/dashboard/index.ts", "types":
-    "./src/dashboard/index.ts" }` if the build gate fails on the first
+  "./src/dashboard/index.ts" }` if the build gate fails on the first
       compile of the API service importing the new helpers — mirrors the
       M6.1 `./attachment` subpath pattern, which exists specifically to keep
       the root barrel from pulling node-only modules into the web bundle.
@@ -1298,51 +1815,51 @@ Same enforcement block as M6 / M6.1 (see Constitution v1.2.0). Highlights for M7
 
 ### Shared contracts — `packages/shared` (Principle IV)
 
-- [ ] T193 [P] [US-Dashboard] Add the dashboard schemas to a new
+- [ ] T226 [P] [US-Dashboard] Add the dashboard schemas to a new
       `packages/shared/src/schemas/dashboard.ts` — define and export:
       `dashboardMetricsResponseSchema` (`{ activePatients, appointments
-    ThisWeek, appointmentsThisMonth, soapNotesThisMonth }`, all
+  ThisWeek, appointmentsThisMonth, soapNotesThisMonth }`, all
       `z.number().int().nonnegative()`); `dashboardAgendaQuerySchema`
       (`{ date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional() }`);
       `dashboardAgendaItemSchema` (`{ id, startsAt: z.coerce.date(),
-    endsAt: z.coerce.date(), status: appointmentStatusEnum, patient: { id,
-    firstName, lastName }, treatmentType: { name, color } }`);
+  endsAt: z.coerce.date(), status: appointmentStatusEnum, patient: { id,
+  firstName, lastName }, treatmentType: { name, color } }`);
       `dashboardAgendaResponseSchema` (`{ date: z.string(),
-    items: dashboardAgendaItemSchema.array() }`);
+  items: dashboardAgendaItemSchema.array() }`);
       `dashboardActivityQuerySchema` (`{ limit: z.coerce.number().int()
-    .min(1).max(25).default(10).optional() }`);
+  .min(1).max(25).default(10).optional() }`);
       `dashboardActivityItemSchema` (`z.discriminatedUnion('type', [
-    patientAddedSchema, soapNoteCreatedSchema ])`);
+  patientAddedSchema, soapNoteCreatedSchema ])`);
       `dashboardActivityResponseSchema` (`{ items:
-    dashboardActivityItemSchema.array() }`); inferred TS types via
+  dashboardActivityItemSchema.array() }`); inferred TS types via
       `z.infer` exported alongside. Update
       `packages/shared/src/schemas/index.ts` barrel to re-export `./dashboard`
 
 ### API — `apps/api/src/dashboard` (Principles II, III, VI)
 
-- [ ] T194 [US-Dashboard] `DashboardService` in
+- [ ] T227 [US-Dashboard] `DashboardService` in
       `apps/api/src/dashboard/dashboard.service.ts` — three methods, each
       using the tenant-scoped Prisma client (auto-clinicId via the
       extension): `getMetrics()`: `Promise.all` of four `prisma.<model>
-    .count` calls (`patient` where `deletedAt: null`; `appointment` where
+  .count` calls (`patient` where `deletedAt: null`; `appointment` where
       `startsAt` in current week range AND `status NOT IN ('CANCELLED',
-    'NO_SHOW')`; `appointment` for month with same status filter;
+  'NO_SHOW')`; `appointment` for month with same status filter;
       `soapNote` where `createdAt` in current month); ranges computed via
       the new `packages/utils/dashboard/dateRanges` helpers — NO inline
       date math; `getAgenda(date?: string)`: parse `date` (or default to
       today) into `startOfDayInTz` / `endOfDayInTz`, one
       `prisma.appointment.findMany` with `where: { startsAt: { gte,
-    lt }, status: { in: ['SCHEDULED', 'CONFIRMED', 'COMPLETED'] } }`,
+  lt }, status: { in: ['SCHEDULED', 'CONFIRMED', 'COMPLETED'] } }`,
       `orderBy: { startsAt: 'asc' }`, `include: { patient: { select: { id,
-    firstName, lastName } }, treatmentType: { select: { name, color } } }`
+  firstName, lastName } }, treatmentType: { select: { name, color } } }`
       — Prisma resolves the JOINs in a single SQL statement, no N+1;
       `getActivity(limit = 10)`: two parallel `prisma.patient.findMany`
       (`select: { id, firstName, lastName, createdAt }`, `orderBy: createdAt
-    desc`, `take: limit`) and `prisma.soapNote.findMany` (`include: {
-    patient: { select } }`, same ordering/take); map each to the
+  desc`, `take: limit`) and `prisma.soapNote.findMany` (`include: {
+  patient: { select } }`, same ordering/take); map each to the
       `dashboardActivityItemSchema` shape and merge via the pure
       `mergeActivityFeed` helper — NO inline merging logic
-- [ ] T195 [US-Dashboard] `DashboardController` in
+- [ ] T228 [US-Dashboard] `DashboardController` in
       `apps/api/src/dashboard/dashboard.controller.ts` —
       `@Controller('dashboard')` + `@UseGuards(JwtAuthGuard)`;
       `@Get('metrics')`, `@Get('agenda')`, `@Get('activity')` — each method
@@ -1350,7 +1867,7 @@ Same enforcement block as M6 / M6.1 (see Constitution v1.2.0). Highlights for M7
       `ZodValidationPipe(dashboard*QuerySchema)` and delegate to the service.
       No business logic, no inline filtering. Add `@ApiTags('dashboard')`
       and `@ApiResponse` decorators for Swagger
-- [ ] T196 [US-Dashboard] `DashboardModule` in
+- [ ] T229 [US-Dashboard] `DashboardModule` in
       `apps/api/src/dashboard/dashboard.module.ts` — declare the controller
       and service; import `PrismaModule` (or whichever module exposes the
       tenant-scoped Prisma — match M3 / M5 / M6); register the module in the
@@ -1358,7 +1875,7 @@ Same enforcement block as M6 / M6.1 (see Constitution v1.2.0). Highlights for M7
 
 ### Frontend — feature folder & React Query hooks (Principle VII)
 
-- [ ] T197 [P] [US-Dashboard] React Query hooks in
+- [ ] T230 [P] [US-Dashboard] React Query hooks in
       `apps/web/src/features/dashboard/api/` — one file per hook,
       one-export-per-file: `useDashboardMetrics.ts` calls
       `fetchWithAuth<schemas.DashboardMetricsResponse>('/dashboard/metrics')`
@@ -1372,26 +1889,26 @@ Same enforcement block as M6 / M6.1 (see Constitution v1.2.0). Highlights for M7
 
 ### Frontend — page shell (Principle VII)
 
-- [ ] T198 [US-Dashboard] Replace
-      `apps/web/src/app/(app)/dashboard/page.tsx` with a thin Server
-      Component shell — REMOVE the `'use client'` and the `<h1>Dashboard
-    </h1>`; export `metadata = { title: 'Dashboard | ClinicManager' }`
-      and the default function returns `<DashboardPageClient />`. The file
-      MUST own only `metadata` + route segment config (e.g. `dynamic =
-    'force-dynamic'` if needed for auth) — no UI, no state
+- [ ] T231 [US-Dashboard] Replace
+    `apps/web/src/app/(app)/dashboard/page.tsx` with a thin Server
+    Component shell — REMOVE the `'use client'` and the `<h1>Dashboard
+  </h1>`; export `metadata = { title: 'Dashboard | ClinicManager' }`
+    and the default function returns `<DashboardPageClient />`. The file
+    MUST own only `metadata` + route segment config (e.g. `dynamic =
+  'force-dynamic'` if needed for auth) — no UI, no state
 
 ### Frontend — widgets (Principle VII — one component per file, co-located CSS Modules)
 
-- [ ] T199 [US-Dashboard] `DashboardPageClient` in
+- [ ] T232 [US-Dashboard] `DashboardPageClient` in
       `apps/web/src/features/dashboard/components/DashboardPageClient/
-    DashboardPageClient.tsx` + `.module.css` — `'use client'`; renders
+  DashboardPageClient.tsx` + `.module.css` — `'use client'`; renders
       the responsive CSS Grid containing `<MetricsRow />`,
       `<QuickActionsPanel />`, `<AgendaWidget />`, `<ActivityFeed />`; the
       grid is 1-column at `<1024px` and 2-column at `≥1024px` (CSS only — no
       JS breakpoint matching); uses the pastel tokens from
       `apps/web/src/styles/tokens.css` shipped in M2; `data-cy=
-    "dashboard-page"`
-- [ ] T200 [P] [US-Dashboard] `MetricsRow` +
+  "dashboard-page"`
+- [ ] T233 [P] [US-Dashboard] `MetricsRow` +
       `MetricsRowSkeleton` + `MetricCard` — three files in
       `apps/web/src/features/dashboard/components/MetricsRow/` (the row
       and skeleton are siblings; the card is its own subdirectory). The row
@@ -1401,9 +1918,9 @@ Same enforcement block as M6 / M6.1 (see Constitution v1.2.0). Highlights for M7
       on `isPending` render `<MetricsRowSkeleton />`; on `isError` render an
       inline retry button that calls `refetch()`. Each MetricCard is a
       presentational `{ label, value }` component. `data-cy=
-    "dashboard-metrics"` on the row; `data-cy="dashboard-metrics-
-    skeleton"` on the skeleton
-- [ ] T201 [P] [US-Dashboard] `QuickActionsPanel` in
+  "dashboard-metrics"` on the row; `data-cy="dashboard-metrics-
+  skeleton"` on the skeleton
+- [ ] T234 [P] [US-Dashboard] `QuickActionsPanel` in
       `apps/web/src/features/dashboard/components/QuickActionsPanel/` +
       `.module.css` — renders four `next/link` `<Link href>` buttons; href
       and `data-cy` values:
@@ -1413,7 +1930,7 @@ Same enforcement block as M6 / M6.1 (see Constitution v1.2.0). Highlights for M7
       `('/patients', 'quick-action-patient-list')`. Each button is styled
       via the module's `.button` class; no JS click handlers — pure link
       navigation. `data-cy="dashboard-quick-actions"` on the panel
-- [ ] T202 [P] [US-Dashboard] `AgendaWidget` +
+- [ ] T235 [P] [US-Dashboard] `AgendaWidget` +
       `AgendaWidgetSkeleton` + `AgendaItem` in
       `apps/web/src/features/dashboard/components/AgendaWidget/` — the
       widget calls `useDashboardAgenda()`, renders a header
@@ -1426,7 +1943,7 @@ Same enforcement block as M6 / M6.1 (see Constitution v1.2.0). Highlights for M7
       `isError` an inline retry button. `data-cy="dashboard-agenda"` on the
       widget; `data-cy="dashboard-agenda-skeleton"` on the skeleton;
       `data-cy="dashboard-agenda-item"` on each item
-- [ ] T203 [P] [US-Dashboard] `ActivityFeed` +
+- [ ] T236 [P] [US-Dashboard] `ActivityFeed` +
       `ActivityFeedSkeleton` + `ActivityFeedItem` in
       `apps/web/src/features/dashboard/components/ActivityFeed/` — the feed
       calls `useDashboardActivity()`, renders a header ("Recent Activity") + either a list of `<ActivityFeedItem>` children or the empty-state
@@ -1437,36 +1954,36 @@ Same enforcement block as M6 / M6.1 (see Constitution v1.2.0). Highlights for M7
       a `formatRelativeShort` pure helper in `packages/utils/datetime/`
       (extract if it doesn't already exist — Principle II forbids inline
       time math); on `isPending` renders `ActivityFeedSkeleton`. `data-cy=
-    "dashboard-activity"` on the feed; `data-cy="dashboard-activity-
-    skeleton"` on the skeleton; `data-cy="dashboard-activity-item"` on
+  "dashboard-activity"` on the feed; `data-cy="dashboard-activity-
+  skeleton"` on the skeleton; `data-cy="dashboard-activity-item"` on
       each item
 
 ### Verification (Constitution V — milestone Definition of Done)
 
-- [ ] T204 [US-Dashboard] Run `pnpm turbo run typecheck` — zero TypeScript
+- [ ] T237 [US-Dashboard] Run `pnpm turbo run typecheck` — zero TypeScript
       errors; confirm no `any`, no `as` casts were introduced in the new
       dashboard code (`git diff` of `apps/api/src/dashboard/`,
       `apps/web/src/features/dashboard/`, `packages/utils/src/dashboard/`,
       and `packages/shared/src/schemas/dashboard.ts`)
-- [ ] T205 [US-Dashboard] Run `pnpm turbo run test` — the new
+- [ ] T238 [US-Dashboard] Run `pnpm turbo run test` — the new
       `dateRanges.test.ts` and `mergeActivityFeed.test.ts` suites are green
       and `packages/utils` coverage stays ≥ 80%
-- [ ] T206 [US-Dashboard] Run `pnpm --filter api test:e2e` —
+- [ ] T239 [US-Dashboard] Run `pnpm --filter api test:e2e` —
       `dashboard.e2e-spec.ts` is green: all five required assertions across
       all three endpoints, the cross-clinic probe with strictly different
       seeded counts, the empty-clinic edge, the soft-deleted-patient edge,
       the cancelled / no-show exclusion, the local-day boundary edge; full
       API suite still green
-- [ ] T207 [US-Dashboard] Run `pnpm --filter web test:e2e` —
+- [ ] T240 [US-Dashboard] Run `pnpm --filter web test:e2e` —
       `dashboard.cy.ts`, `dashboard-quick-actions.cy.ts`, and
       `dashboard-tenant-isolation.cy.ts` all green; no pre-existing dev-
       suite regressions introduced
-- [ ] T208 [US-Dashboard] Run `pnpm turbo run build` — production build
+- [ ] T241 [US-Dashboard] Run `pnpm turbo run build` — production build
       succeeds with no Webpack / server-client-boundary errors (the
       constitution v1.1.0 final gate). If a barrel pulls a `node:*` module
       into the client bundle through `packages/utils`, fall back to the
-      M6.1 subpath-export remedy (`./dashboard` exports entry — see T192).
-- [ ] T209 [US-Dashboard] Follow-up grep —
+      M6.1 subpath-export remedy (`./dashboard` exports entry — see T225).
+- [ ] T242 [US-Dashboard] Follow-up grep —
       `git grep -nE "useEffect\\([^)]*fetch|date-fns" apps/web/src/features/dashboard/`
       returns ZERO matches (no inline fetch in components — must go through
       React Query; no inline date-fns imports in components — must go
@@ -1481,92 +1998,98 @@ recent-activity feed, every read scoped to the caller's `clinicId`, every
 widget cacheable and individually skeleton-able, and every byte of dashboard
 data served by the new `DashboardModule` with no N+1 queries.
 
-### Dependencies within Milestone 7
+### Dependencies within Milestone 8
 
-- T181–T183 (setup / verification) → first.
-- T184–T189 (tests) are written next and must FAIL before T190–T203.
-- T190 (date-range helper) and T191 (merge helper) block T194 (service),
+- T214–T216 (setup / verification) → first.
+- T217–T222 (tests) are written next and must FAIL before T223–T236.
+- T223 (date-range helper) and T224 (merge helper) block T227 (service),
   which must NOT inline either piece of logic.
-- T193 (Zod schemas) blocks T194 (service uses inferred types for return
-  shapes) AND T197 (hooks reference response types).
-- T194 (service) blocks T195 (controller delegates only).
-- T195 + T196 (controller + module) block T197 (React Query hooks need a
+- T226 (Zod schemas) blocks T227 (service uses inferred types for return
+  shapes) AND T230 (hooks reference response types).
+- T227 (service) blocks T228 (controller delegates only).
+- T228 + T229 (controller + module) block T230 (React Query hooks need a
   live endpoint).
-- T197 (hooks) blocks T199–T203 (widgets consume the hooks).
-- T199 (page client) is the integration point — it imports T200–T203 and
+- T230 (hooks) blocks T232–T236 (widgets consume the hooks).
+- T232 (page client) is the integration point — it imports T233–T236 and
   must compose them in the documented grid.
-- T198 (page shell rewrite) depends on T199 (the client component exists).
-- T204–T209 (verification) run after T203.
+- T231 (page shell rewrite) depends on T232 (the client component exists).
+- T237–T242 (verification) run after T236.
 
-### Parallel execution — Milestone 7
+### Parallel execution — Milestone 8
 
-#### After T183 (tests)
-
-```text
-T184  dateRanges.test.ts                — packages/utils/src/dashboard/
-T185  mergeActivityFeed.test.ts         — packages/utils/src/dashboard/
-T186  dashboard.e2e-spec.ts             — apps/api/test/e2e/dashboard/
-T187  dashboard.cy.ts                   — apps/web/cypress/e2e/
-T188  dashboard-quick-actions.cy.ts     — apps/web/cypress/e2e/
-T189  dashboard-tenant-isolation.cy.ts  — apps/web/cypress/e2e/
-```
-
-#### After T197 (hooks live)
+#### After T216 (tests)
 
 ```text
-T200  MetricsRow + Skeleton + MetricCard       — features/dashboard/components/MetricsRow/
-T201  QuickActionsPanel                        — features/dashboard/components/QuickActionsPanel/
-T202  AgendaWidget + Skeleton + AgendaItem     — features/dashboard/components/AgendaWidget/
-T203  ActivityFeed + Skeleton + FeedItem       — features/dashboard/components/ActivityFeed/
+T217  dateRanges.test.ts                — packages/utils/src/dashboard/
+T218  mergeActivityFeed.test.ts         — packages/utils/src/dashboard/
+T219  dashboard.e2e-spec.ts             — apps/api/test/e2e/dashboard/
+T220  dashboard.cy.ts                   — apps/web/cypress/e2e/
+T221  dashboard-quick-actions.cy.ts     — apps/web/cypress/e2e/
+T222  dashboard-tenant-isolation.cy.ts  — apps/web/cypress/e2e/
 ```
 
-## Roadmap: Milestones M8–M11 (dependency-ordered)
+#### After T230 (hooks live)
+
+```text
+T233  MetricsRow + Skeleton + MetricCard       — features/dashboard/components/MetricsRow/
+T234  QuickActionsPanel                        — features/dashboard/components/QuickActionsPanel/
+T235  AgendaWidget + Skeleton + AgendaItem     — features/dashboard/components/AgendaWidget/
+T236  ActivityFeed + Skeleton + FeedItem       — features/dashboard/components/ActivityFeed/
+```
+
+## Roadmap: Milestones M9–M12 (dependency-ordered)
 
 Each is summarized with its goal and independent test; run `/speckit-tasks`
 again (or expand this file) when a milestone becomes active to generate its
-detailed, executable checklist. M8's detailed tasks will begin at **T210**.
+detailed, executable checklist. M9's detailed tasks will begin at **T243**
+(the next free integer after M8 Dashboard's renumbered range T214–T242).
 Every milestone inherits the same Constitution enforcement block as M2, M5,
-M6, M6.1, and M7.
+M6, M6.1, M7 (i18n / RTL), and M8.
 
-### Phase 8: Milestone 8 — Notifications: Reminders (US3)
+### Phase 9: Milestone 9 — Notifications: Reminders (US3 — was M8 / originally M7)
 
 - **Goal**: Transport-agnostic `NotificationService` + `TwilioWhatsAppProvider`; daily
   reminder cron; inbound webhook with signature verification and idempotency; confirmation
   replies transition appointments to `CONFIRMED`. Covers FR-024–FR-029.
 - **Independent Test**: Run PRD Flow #4 — seed an appointment, run the reminder cycle, post
   a captured confirmation webhook, and confirm the calendar block flips to confirmed.
-- **Depends on**: M5 (appointments).
+- **Depends on**: M5 (appointments), M7 (the WhatsApp reminder template body is rendered
+  from the M7 translation dictionaries so the patient receives the message in the clinic's
+  chosen locale).
 - **Key tests**: unit (confirm-pattern matcher, signature verifier);
   `notifications.e2e-spec.ts`, `webhooks-twilio.e2e-spec.ts` (idempotency, signature
   failure → 403); `whatsapp-confirm.cy.ts`.
 
-### Phase 9: Milestone 9 — Invoicing Integration (US4)
+### Phase 10: Milestone 10 — Invoicing Integration (US4 — was M9 / originally M8)
 
 - **Goal**: `Invoice` + `InvoiceConfig` models; `IInvoiceProvider` adapter with
   `MorningInvoiceProvider`; Generate Receipt from appointment or patient profile; API keys
   encrypted at rest. Covers FR-030–FR-034, FR-037.
 - **Independent Test**: Run PRD Flow #2 — treat a patient, write a SOAP note, generate a
   receipt, and confirm the receipt link opens.
-- **Depends on**: M5 (appointments), M4 (treatment-type pricing).
+- **Depends on**: M5 (appointments), M4 (treatment-type pricing), M7 (the Generate-Receipt
+  UI, the success/error toasts, and the receipt-link affordance use translation keys; the
+  ILS formatter is consumed via `next-intl`'s `useFormatter`).
 - **Key tests**: unit (AES-256-GCM round-trip, `formatILS`); `invoices.e2e-spec.ts`
   (provider timeout → 502, 4xx → 422, tenant probe); `daily-routine.cy.ts`.
 
-### Phase 10: Milestone 10 — System Admin Surface (US6)
+### Phase 11: Milestone 11 — System Admin Surface (US6 — was M10 / originally M9)
 
 - **Goal**: Internal `/admin` area for `SYSTEM_ADMIN` — read-only clinics list, MAU, recent
   webhook errors, failed reminder jobs; role guard + IP allowlist. Covers FR-035, FR-036.
 - **Independent Test**: Log in as a System Admin and view the clinics list; confirm a
   `PRACTITIONER` token receives 403 on every `/admin/*` route.
-- **Depends on**: M1 (roles). **Best after**: M8 (webhook error data exists).
+- **Depends on**: M1 (roles), M7 (admin chrome uses translation keys). **Best after**: M9
+  (webhook error data exists).
 - **Key tests**: `admin.e2e-spec.ts` (role guard, IP allowlist); `admin-surface.cy.ts`.
 
-### Phase 11: Milestone 11 — Hardening & Launch Prep (cross-cutting)
+### Phase 12: Milestone 12 — Hardening & Launch Prep (cross-cutting — was M11 / originally M10)
 
 - **Goal**: Observability (pino, Sentry, `/healthz` + `/readyz`); rate limiting on auth +
   webhook routes; final CI coverage gates; backup + outage runbooks; production deploy.
 - **Independent Test**: The full pre-launch gate in `quickstart.md` passes; all four PRD
   Cypress specs green in CI on `main`.
-- **Depends on**: M3–M10.
+- **Depends on**: M3–M11.
 
 ---
 
@@ -1587,14 +2110,27 @@ M6, M6.1, and M7.
   attachments) and M5 (appointments, `AppointmentModal`). Blocks M9 (PRD Flow
   #2 sequences SOAP-note creation before invoice generation).
 - **Phase 7.1 (M6.1)** — ✅ complete; secure attachment viewer + `AuditLog`.
-- **Phase 7.2 (M7 — Clinic Dashboard)** — current; turns `/dashboard` from a
-  placeholder into the clinical control center. Depends on M3 + M5 + M6.
-  Blocks nothing.
-- **M7** (Clinic Dashboard, added 2026-05-25) depends on M3 + M5 + M6 (read-only
-  aggregation over patients, appointments, SOAP notes; no writes) — blocks
-  nothing; **M8** (Notifications, was M7) depends on M5; **M9** (Invoicing, was
-  M8) depends on M4 + M5; **M10** (Admin, was M9) depends on M1 (best after M8);
-  **M11** (Hardening, was M10) depends on M3–M10.
+- **Phase 7.2 (M7 — i18n & RTL Infrastructure)** — **current**; inserted
+  2026-05-25 late afternoon ahead of the Clinic Dashboard. Installs
+  `next-intl`, makes `<html dir>` locale-driven, refactors Login / Patient
+  List / Calendar / Patient Profile / global chrome / marketing into
+  translation keys, sweeps CSS Modules for logical properties, and ships a
+  language switcher. Depends on M0–M6.1 (the surfaces being refactored).
+  Blocks every subsequent milestone (M8–M12 all add translation keys and
+  logical CSS, never English literals or directional CSS).
+- **Phase 7.3 (M8 — Clinic Dashboard, was M7 before the 2026-05-25
+  late-afternoon renumbering)** — roadmap; turns `/dashboard` from a
+  placeholder into the clinical control center. Task IDs shifted from
+  T181..T209 to T214..T242 to make room for M7's T181..T213. Depends on
+  M3 + M5 + M6 + **M7** (every label is a translation key; every layout
+  uses logical CSS). Blocks nothing.
+- **M7** (i18n / RTL, inserted 2026-05-25 late afternoon) depends on M0–M6.1
+  (the surfaces it refactors). Blocks M8–M12; **M8** (Clinic Dashboard, was
+  M7) depends on M3 + M5 + M6 + M7; **M9** (Notifications, was M8 /
+  originally M7) depends on M5 + M7; **M10** (Invoicing, was M9 /
+  originally M8) depends on M4 + M5 + M7; **M11** (Admin, was M10 /
+  originally M9) depends on M1 + M7 (best after M9); **M12** (Hardening, was
+  M11 / originally M10) depends on M3–M11.
 
 ### Within Milestone 5
 
@@ -1634,7 +2170,7 @@ T087  AppointmentStatusControl component + module.css
 
 ## Implementation Strategy
 
-### Current focus — Milestone 7 (Clinic Dashboard, next increment)
+### Current focus — Milestone 7 (i18n & RTL Infrastructure, next increment)
 
 1. M0, M1, M3, M4, M5, M2, M6, and M6.1 are done — auth, tenancy, the
    tenant-scoped Prisma client, the patient mini-CRM (including the attachment
@@ -1643,33 +2179,51 @@ T087  AppointmentStatusControl component + module.css
    redesigned pastel homepage with the global auth-aware `SiteHeader`, and the
    M6 SOAP-notes + flattened routing all exist. User Stories 1, 2 (clinical
    notes), and 5 are delivered, with PHI viewing audited.
-2. Execute Phase 7.2 (T181–T209) following the dependency order documented in
-   the section above: setup (T181–T183) → tests-first (T184–T189) → pure
-   helpers `dateRanges` + `mergeActivityFeed` (T190–T192) → shared Zod schemas
-   (T193) → `DashboardService` (T194) using the helpers → `DashboardController`
-   (T195) routing only → `DashboardModule` registered in `AppModule` (T196) →
-   React Query hooks (T197) → page-shell rewrite (T198) → `DashboardPageClient`
-   (T199) → four widgets in parallel (T200–T203) → verification (T204–T209).
+2. Execute Phase 7.2 (T181–T213) following the dependency order documented in
+   the section above: setup + cross-package verification (T181–T183) →
+   tests-first (T184–T187) → pure helpers `getDirForLocale`,
+   `resolveLocaleFromHeader`, `isSupportedLocale` (T188) → shared `Locale`
+   constants + Zod enum (T189) → `next-intl` install + request/routing config +
+   `next.config.mjs` plugin wiring + middleware composition (T190–T194) →
+   message dictionaries he.json (authoritative) + en.json mirror + typed
+   `IntlMessages` augmentation (T195–T197) → App-Router `[locale]` segment +
+   `<html lang dir>` wiring (T198–T199) → CSS-logical-properties sweep (T200) →
+   `LanguageSwitcher` + header mount (T201–T202) → component refactor sweep
+   across Login / Patient List / Calendar / Patient Profile / global chrome /
+   marketing (T203–T208) → verification (T209–T213).
 3. **Stop and validate**: run the M7 Independent Test plus the verification
-   tasks (T204–T209); confirm `dateRanges.test.ts` + `mergeActivityFeed.test.ts`
-   are green and `packages/utils` coverage stays ≥ 80%; confirm
-   `dashboard.e2e-spec.ts` (five required assertions × three endpoints + the
-   dashboard-specific edges) is green; confirm `dashboard.cy.ts`,
-   `dashboard-quick-actions.cy.ts`, and `dashboard-tenant-isolation.cy.ts` are
-   green; `pnpm turbo run build` succeeds; the T209 grep returns zero matches.
-4. Demo: a practitioner signs in and lands on `/dashboard` populated with four
-   metric cards (live counts for their clinic), today's agenda showing only
-   their own appointments ordered by start time with treatment-type colors and
-   patient names, a recent-activity feed interleaving the last 10 patient and
-   SOAP-note creations, and four quick-action buttons that each route to the
-   correct page. Logging in as a second seeded clinic shows numbers and names
-   that share zero rows with the first clinic.
+   tasks (T209–T213); confirm `packages/utils/src/i18n/i18n.test.ts` is green
+   and `packages/utils` coverage stays ≥ 80%; confirm the three new Cypress
+   specs (`language-switch.cy.ts`, `rtl-layout.cy.ts`,
+   `locale-persistence.cy.ts`) and every updated existing spec are green;
+   `pnpm turbo run typecheck` is clean (typed message keys catch typos);
+   `pnpm turbo run build` succeeds (next-intl plugin emits its message
+   manifest); the T213 follow-up grep returns ZERO matches for both
+   directional CSS properties and English string literals in the refactored
+   components.
+4. Demo: a Hebrew-speaking practitioner signs in to the default URL (`/`),
+   sees the entire app in Hebrew with `<html dir="rtl">` (sidebar / header /
+   calendar / patient list all visually mirrored), clicks the
+   `LanguageSwitcher` in the header, picks English, lands on `/en` with
+   `<html dir="ltr">` and every label re-rendered in English; the cookie
+   persists the choice across reloads; the M5 calendar's appointment blocks
+   reflow correctly in both directions; the M6.1 attachment viewer's modal
+   × button mirrors correctly.
 
-### Incremental delivery after M7
+### Then — Milestone 8 (Clinic Dashboard) follows M7
 
-M7 → M8 → M9 → M10 → M11, each a shippable vertical slice continuing the
-authenticated product surface (the M7 dashboard surfaces the data; M8
-notifications, M9 invoicing, M10 admin, M11 hardening complete the platform).
+Once M7 ships, execute Phase 7.3 (T214–T242) for the Clinic Dashboard. Every
+dashboard widget label (Active Patients, Today's Agenda, Recent Activity,
+Quick Actions, the "No appointments today." empty state, the four quick-action
+button labels) is added as a translation key in `apps/web/messages/{he,en}.json`
+during the dashboard's component tasks (T232–T236), never as an English literal.
+
+### Incremental delivery after M8
+
+M7 → M8 → M9 → M10 → M11 → M12, each a shippable vertical slice continuing the
+authenticated product surface (M7 i18n unblocks translated UI; M8 dashboard
+surfaces the data; M9 notifications, M10 invoicing, M11 admin, M12 hardening
+complete the platform).
 
 ## Notes
 
@@ -1680,8 +2234,9 @@ notifications, M9 invoicing, M10 admin, M11 hardening complete the platform).
 - The status enum uses `SCHEDULED` (not `PENDING`) as the initial `AppointmentStatus`,
   consistent with `data-model.md`, `contracts/appointments.md`, and the already-shipped
   `packages/utils/src/appointment/statusTransitions.ts` reducer. `PENDING` is the initial
-  value of the separate `ReminderState` enum, introduced in M8 (was M7 before the
-  2026-05-25 renumbering).
+  value of the separate `ReminderState` enum, introduced in M9 (was M8, originally M7 —
+  shifted twice: once 2026-05-25 midday when Dashboard slotted in as M7, once 2026-05-25
+  late afternoon when i18n / RTL slotted in as the new M7).
 - A milestone is not "done" until typecheck, every test layer it touches, and the coverage
   gates (`packages/utils` ≥ 80%, `apps/api` controllers/services ≥ 75%) pass.
 - M2 (Homepage & Landing Experience) adds no API endpoints, so it has no Supertest API E2E

@@ -20,8 +20,8 @@
 .dropdown {
   position: absolute;
   top: calc(100% + var(--space-1));
-  left: 0;
-  right: 0;
+  left: 0; /* physical, intentional — stretches to fill parent width symmetrically */
+  right: 0; /* physical, intentional */
   background: var(--color-bg);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
@@ -51,7 +51,7 @@
   cursor: pointer;
   font-size: var(--font-size-sm);
   color: var(--color-primary-500);
-  text-align: left;
+  text-align: start;
 }
 
 .createNewBtn:hover {

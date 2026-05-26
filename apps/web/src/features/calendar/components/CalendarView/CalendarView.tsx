@@ -11,6 +11,7 @@ import type {
   EventDropArg,
   EventInput,
 } from '@fullcalendar/core';
+import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 
 import { CalendarEventBlock } from '../CalendarEventBlock/CalendarEventBlock';
@@ -18,6 +19,7 @@ import styles from './CalendarView.module.css';
 
 export interface CalendarViewProps {
   events: EventInput[];
+  locale?: string;
   timeZone?: string;
   onDateSelect?: (arg: DateSelectArg) => void;
   onEventClick?: (arg: EventClickArg) => void;
@@ -28,6 +30,7 @@ export interface CalendarViewProps {
 
 export function CalendarView({
   events,
+  locale = 'he',
   timeZone = 'local',
   onDateSelect,
   onEventClick,
@@ -35,19 +38,22 @@ export function CalendarView({
   onEventResize,
   onDatesSet,
 }: CalendarViewProps) {
+  const t = useTranslations('calendar');
   const calendarRef = useRef<FullCalendar>(null);
-  const [viewLabel, setViewLabel] = useState<string>('Week');
+  const [currentView, setCurrentView] = useState<'week' | 'day'>('week');
   // Pinned at mount so the calendar opens scrolled to the current time.
   const [scrollTime] = useState(currentScrollTime);
 
+  const viewLabel = currentView === 'week' ? t('weekView') : t('dayView');
+
   function handleDayView() {
     calendarRef.current?.getApi().changeView('timeGridDay');
-    setViewLabel('Day');
+    setCurrentView('day');
   }
 
   function handleWeekView() {
     calendarRef.current?.getApi().changeView('timeGridWeek');
-    setViewLabel('Week');
+    setCurrentView('week');
   }
 
   function handleToday() {
@@ -72,7 +78,7 @@ export function CalendarView({
             onClick={handleToday}
             data-cy="calendar-today"
           >
-            Today
+            {t('today')}
           </button>
           <button
             type="button"
@@ -101,7 +107,7 @@ export function CalendarView({
             onClick={handleWeekView}
             data-cy="calendar-view-week"
           >
-            Week
+            {t('weekView')}
           </button>
           <button
             type="button"
@@ -109,7 +115,7 @@ export function CalendarView({
             onClick={handleDayView}
             data-cy="calendar-view-day"
           >
-            Day
+            {t('dayView')}
           </button>
         </div>
       </div>
@@ -119,6 +125,8 @@ export function CalendarView({
           ref={calendarRef}
           plugins={[timeGridPlugin, interactionPlugin]}
           initialView="timeGridWeek"
+          locale={locale}
+          direction={locale === 'he' ? 'rtl' : 'ltr'}
           timeZone={timeZone}
           headerToolbar={false}
           events={events}

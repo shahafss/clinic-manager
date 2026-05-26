@@ -1,6 +1,7 @@
 'use client';
 
 import { type schemas } from '@clinic/shared';
+import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 
 import { useObjectUrlForBlob } from '@/lib/useObjectUrlForBlob';
@@ -54,6 +55,8 @@ export function AttachmentViewerModal({
   attachment,
   onClose,
 }: AttachmentViewerModalProps): JSX.Element {
+  const t = useTranslations('patients.profile.attachments');
+  const tCommon = useTranslations('common');
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [blob, setBlob] = useState<Blob | null>(null);
   const [fetchError, setFetchError] = useState<string | null>(null);
@@ -123,18 +126,21 @@ export function AttachmentViewerModal({
           type="button"
           className={styles.close}
           onClick={onClose}
-          aria-label="Close viewer"
+          aria-label={t('closeViewer')}
           data-cy="attachment-viewer-close"
         >
           ×
         </button>
       </header>
       <div className={styles.body}>
-        {(isPending || (!blob && !fetchError)) && <p className={styles.state}>Loading…</p>}
-        {fetchError && <p className={styles.error}>Could not load file: {fetchError}</p>}
+        {(isPending || (!blob && !fetchError)) && (
+          <p className={styles.state}>{tCommon('loading')}</p>
+        )}
+        {fetchError && <p className={styles.error}>{t('loadError', { error: fetchError })}</p>}
         {objectUrl && attachment.mimeType.startsWith('image/') && (
           // <img> can't execute scripts — security comes for free; better
           // sizing UX than an iframe wrapping the same bytes.
+          // eslint-disable-next-line @next/next/no-img-element
           <img
             src={objectUrl}
             alt={attachment.fileName}

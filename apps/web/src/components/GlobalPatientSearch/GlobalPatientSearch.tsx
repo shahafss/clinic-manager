@@ -2,16 +2,18 @@
 
 import { schemas } from '@clinic/shared';
 import { useQuery } from '@tanstack/react-query';
-import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { useId, useRef, useState } from 'react';
 
 import { fetchWithAuth } from '@/lib/dashboard-api';
 import { useDebouncedValue } from '@/lib/useDebouncedValue';
+import { useRouter } from '@/i18n/routing';
 import { GlobalPatientSearchResults } from '@/components/GlobalPatientSearchResults/GlobalPatientSearchResults';
 
 import styles from './GlobalPatientSearch.module.css';
 
 export function GlobalPatientSearch(): JSX.Element {
+  const t = useTranslations('header.search');
   const router = useRouter();
   const listboxId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -81,8 +83,8 @@ export function GlobalPatientSearch(): JSX.Element {
         aria-activedescendant={
           showListbox && activeIndex >= 0 ? `${listboxId}-option-${activeIndex}` : undefined
         }
-        aria-label="Search patients"
-        placeholder="Search patients…"
+        aria-label={t('ariaLabel')}
+        placeholder={t('placeholder')}
         className={styles.input}
         value={query}
         data-testid="global-patient-search"

@@ -1,25 +1,27 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { z } from 'zod';
 import clsx from 'clsx';
 
 import { auth } from '@clinic/shared';
-import { apiFetch, ApiError } from '../../../lib/api-client';
+import { apiFetch, ApiError } from '@/lib/api-client';
+import { translateSignupError, type AuthErrorKey } from '@/features/auth/lib/translateAuthError';
+import { useRouter } from '@/i18n/routing';
 import styles from '../auth.module.css';
 
-// Use the input type (pre-defaults) so the resolver generic matches
 type FormValues = z.input<typeof auth.SignupRequest>;
 
 export default function SignupPage(): JSX.Element {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const [globalError, setGlobalError] = useState<string | null>(null);
+  const t = useTranslations();
+  const [errorKey, setErrorKey] = useState<AuthErrorKey | null>(null);
 
   const {
     register,
@@ -31,25 +33,17 @@ export default function SignupPage(): JSX.Element {
   });
 
   async function onSubmit(values: FormValues): Promise<void> {
-    setGlobalError(null);
+    setErrorKey(null);
     try {
       await apiFetch<auth.AuthSuccess>('/auth/signup', {
         method: 'POST',
         body: JSON.stringify(values),
       });
-      // Invalidate the cached user query so useCurrentUser refetches the new
-      // session immediately — SiteHeader (a Client Component driven by React
-      // Query) flips from "Sign in" to the avatar with no server round-trip.
       await queryClient.invalidateQueries({ queryKey: ['auth', 'me'] });
       router.push('/dashboard');
     } catch (err) {
       if (err instanceof ApiError) {
-        const body = err.body as { message?: string };
-        const msg =
-          err.status === 409
-            ? 'An account with this email already exists.'
-            : (body?.message ?? 'Something went wrong. Please try again.');
-        setGlobalError(msg);
+        setErrorKey(translateSignupError(err.status));
       }
     }
   }
@@ -57,15 +51,15 @@ export default function SignupPage(): JSX.Element {
   return (
     <div className={styles.page}>
       <div className={styles.card}>
-        <h1 className={styles.heading}>Create your clinic</h1>
-        <p className={styles.subheading}>Set up your account in under a minute</p>
+        <h1 className={styles.heading}>{t('auth.signup.title')}</h1>
+        <p className={styles.subheading}>{t('auth.signup.subtitle')}</p>
 
         <form className={styles.form} onSubmit={handleSubmit(onSubmit)} noValidate>
-          {globalError && <p className={styles.globalError}>{globalError}</p>}
+          {errorKey && <p className={styles.globalError}>{t(errorKey)}</p>}
 
           <div className={styles.fieldGroup}>
             <label className={styles.label} htmlFor="clinicName">
-              Clinic name
+              {t('auth.signup.clinicName')}
             </label>
             <input
               id="clinicName"
@@ -81,7 +75,7 @@ export default function SignupPage(): JSX.Element {
 
           <div className={styles.fieldGroup}>
             <label className={styles.label} htmlFor="fullName">
-              Your full name
+              {t('auth.signup.fullName')}
             </label>
             <input
               id="fullName"
@@ -97,7 +91,7 @@ export default function SignupPage(): JSX.Element {
 
           <div className={styles.fieldGroup}>
             <label className={styles.label} htmlFor="email">
-              Email
+              {t('auth.signup.email')}
             </label>
             <input
               id="email"
@@ -111,7 +105,7 @@ export default function SignupPage(): JSX.Element {
 
           <div className={styles.fieldGroup}>
             <label className={styles.label} htmlFor="password">
-              Password
+              {t('auth.signup.password')}
             </label>
             <input
               id="password"
@@ -129,14 +123,14 @@ export default function SignupPage(): JSX.Element {
           <input type="hidden" {...register('locale')} />
 
           <button type="submit" className={styles.submitButton} disabled={isSubmitting}>
-            {isSubmitting ? 'Creating account…' : 'Create account'}
+            {isSubmitting ? t('auth.signup.submitting') : t('auth.signup.submit')}
           </button>
         </form>
 
         <div className={styles.footer}>
-          Already have an account?{' '}
+          {t('auth.signup.alreadyHaveAccount')}{' '}
           <Link href="/login" className={styles.link}>
-            Sign in
+            {t('auth.signup.signIn')}
           </Link>
         </div>
       </div>

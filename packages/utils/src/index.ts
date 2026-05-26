@@ -6,3 +6,4 @@ export * as soap from './soap';
 export * as storage from './storage';
 export * as avatar from './avatar';
 export * as attachment from './attachment';
+export * as i18n from './i18n';

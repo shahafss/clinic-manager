@@ -9,7 +9,7 @@
 .blob {
   position: absolute;
   top: var(--hero-blob-top);
-  left: 50%;
+  left: 50%; /* physical, intentional — centers decorative blob via translateX */
   transform: translateX(-50%);
   width: var(--hero-blob-size);
   height: var(--hero-blob-size);

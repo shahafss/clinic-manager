@@ -2,6 +2,7 @@
 
 import { schemas } from '@clinic/shared';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 
 import styles from './TreatmentTypeForm.module.css';
@@ -12,6 +13,7 @@ export interface TreatmentTypeFormProps {
 }
 
 export function TreatmentTypeForm({ onSubmit, isLoading = false }: TreatmentTypeFormProps) {
+  const t = useTranslations('treatmentTypes.form');
   const {
     register,
     handleSubmit,
@@ -38,13 +40,13 @@ export function TreatmentTypeForm({ onSubmit, isLoading = false }: TreatmentType
     >
       <div className={styles.field}>
         <label className={styles.label} htmlFor="tt-name">
-          Name
+          {t('name')}
         </label>
         <input
           id="tt-name"
           className={styles.input}
           {...register('name')}
-          placeholder="e.g. Deep Tissue Massage"
+          placeholder={t('namePlaceholder')}
         />
         {errors.name && <span className={styles.error}>{errors.name.message}</span>}
       </div>
@@ -52,7 +54,7 @@ export function TreatmentTypeForm({ onSubmit, isLoading = false }: TreatmentType
       <div className={styles.fieldRow}>
         <div className={styles.field}>
           <label className={styles.label} htmlFor="tt-duration">
-            Duration (min)
+            {t('duration')}
           </label>
           <input
             id="tt-duration"
@@ -68,7 +70,7 @@ export function TreatmentTypeForm({ onSubmit, isLoading = false }: TreatmentType
 
         <div className={styles.field}>
           <label className={styles.label} htmlFor="tt-color">
-            Color
+            {t('color')}
           </label>
           <input
             id="tt-color"
@@ -82,7 +84,7 @@ export function TreatmentTypeForm({ onSubmit, isLoading = false }: TreatmentType
 
       <div className={styles.field}>
         <label className={styles.label} htmlFor="tt-price">
-          Default price (₪) — optional
+          {t('price')}
         </label>
         <input
           id="tt-price"
@@ -90,7 +92,7 @@ export function TreatmentTypeForm({ onSubmit, isLoading = false }: TreatmentType
           type="number"
           min={0}
           step={1}
-          placeholder="e.g. 300 (enter in shekels, stored as agora)"
+          placeholder={t('pricePlaceholder')}
           {...register('defaultPriceCents', {
             setValueAs: (v: string) => (v === '' ? null : Math.round(Number(v) * 100)),
           })}
@@ -106,7 +108,7 @@ export function TreatmentTypeForm({ onSubmit, isLoading = false }: TreatmentType
         disabled={isLoading}
         data-cy="treatment-type-form-submit"
       >
-        {isLoading ? 'Saving…' : 'Add Treatment Type'}
+        {isLoading ? t('saving') : t('submit')}
       </button>
     </form>
   );

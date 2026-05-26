@@ -4,6 +4,7 @@ import { schemas } from '@clinic/shared';
 // Subpath import — the root `@clinic/utils` barrel pulls `node:crypto` via
 // the `storage/` module, which fails the Next.js client bundle build.
 import { isInlineViewableMime } from '@clinic/utils/attachment';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { fetchWithAuth } from '@/lib/dashboard-api';
@@ -44,6 +45,7 @@ async function triggerDownload(patientId: string, attachmentId: string): Promise
 }
 
 export function AttachmentList({ patientId }: AttachmentListProps): JSX.Element {
+  const t = useTranslations('patients.profile.attachments');
   const { data: attachments, isPending, isError } = usePatientAttachments(patientId);
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [viewingAttachment, setViewingAttachment] = useState<schemas.AttachmentResponse | null>(
@@ -59,10 +61,10 @@ export function AttachmentList({ patientId }: AttachmentListProps): JSX.Element 
     }
   }
 
-  if (isPending) return <p className={styles.state}>Loading attachments…</p>;
-  if (isError) return <p className={styles.state}>Failed to load attachments.</p>;
+  if (isPending) return <p className={styles.state}>{t('loading')}</p>;
+  if (isError) return <p className={styles.state}>{t('loadingError')}</p>;
   if (!attachments || attachments.length === 0) {
-    return <p className={styles.empty}>No attachments yet.</p>;
+    return <p className={styles.empty}>{t('empty')}</p>;
   }
 
   return (
@@ -82,7 +84,7 @@ export function AttachmentList({ patientId }: AttachmentListProps): JSX.Element 
                 data-cy="attachment-view"
                 onClick={() => setViewingAttachment(att)}
               >
-                View
+                {t('view')}
               </button>
             )}
             <button
@@ -92,7 +94,7 @@ export function AttachmentList({ patientId }: AttachmentListProps): JSX.Element 
               onClick={() => void handleDownload(att.id)}
               disabled={pendingId === att.id}
             >
-              {pendingId === att.id ? 'Preparing…' : 'Download'}
+              {pendingId === att.id ? t('preparing') : t('download')}
             </button>
           </li>
         ))}

@@ -2,6 +2,7 @@
 
 import { schemas } from '@clinic/shared';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 
 import { useCreateSoapNote, useUpdateSoapNote } from '../../api/useSoapNotes';
@@ -21,6 +22,7 @@ export function SoapNoteForm({
   existing,
   onDone,
 }: SoapNoteFormProps): JSX.Element {
+  const t = useTranslations('patients.profile.soap');
   const create = useCreateSoapNote(patientId);
   const update = useUpdateSoapNote(patientId);
 
@@ -51,7 +53,7 @@ export function SoapNoteForm({
     <form className={styles.form} onSubmit={handleSubmit(onValid)} data-testid="soap-note-form">
       <div className={styles.field}>
         <label className={styles.label} htmlFor="soap-subjective">
-          Subjective
+          {t('sections.subjective')}
         </label>
         <textarea
           id="soap-subjective"
@@ -69,7 +71,7 @@ export function SoapNoteForm({
 
       <div className={styles.field}>
         <label className={styles.label} htmlFor="soap-objective">
-          Objective
+          {t('sections.objective')}
         </label>
         <textarea
           id="soap-objective"
@@ -87,7 +89,7 @@ export function SoapNoteForm({
 
       <div className={styles.field}>
         <label className={styles.label} htmlFor="soap-assessment">
-          Assessment
+          {t('sections.assessment')}
         </label>
         <textarea
           id="soap-assessment"
@@ -105,7 +107,7 @@ export function SoapNoteForm({
 
       <div className={styles.field}>
         <label className={styles.label} htmlFor="soap-plan">
-          Plan
+          {t('sections.plan')}
         </label>
         <textarea
           id="soap-plan"
@@ -128,10 +130,10 @@ export function SoapNoteForm({
           disabled={isSubmitting}
           data-testid="soap-save"
         >
-          {isSubmitting ? 'Saving…' : 'Save'}
+          {isSubmitting ? t('saving') : t('save')}
         </button>
         <button type="button" className={styles.cancelButton} onClick={onDone}>
-          Cancel
+          {t('cancel')}
         </button>
       </div>
     </form>

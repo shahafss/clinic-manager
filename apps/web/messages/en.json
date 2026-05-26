@@ -1,0 +1,285 @@
+{
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "loading": "Loading…",
+    "retry": "Retry",
+    "confirm": "Confirm",
+    "back": "Back"
+  },
+  "auth": {
+    "login": {
+      "title": "Welcome back",
+      "subtitle": "Sign in to your clinic account",
+      "email": "Email",
+      "password": "Password",
+      "submit": "Sign in",
+      "submitting": "Signing in…",
+      "forgotPassword": "Forgot password?",
+      "createAccount": "Create account",
+      "errors": {
+        "invalidCredentials": "Invalid email or password",
+        "generic": "Something went wrong. Please try again."
+      }
+    },
+    "signup": {
+      "title": "Create your clinic",
+      "subtitle": "Set up your account in under a minute",
+      "clinicName": "Clinic name",
+      "fullName": "Full name",
+      "email": "Email",
+      "password": "Password",
+      "submit": "Create account",
+      "submitting": "Creating…",
+      "alreadyHaveAccount": "Already have an account?",
+      "signIn": "Sign in",
+      "errors": {
+        "emailExists": "An account with this email already exists.",
+        "generic": "Something went wrong. Please try again."
+      }
+    },
+    "forgotPassword": {
+      "title": "Reset password",
+      "subtitle": "Enter your email and we'll send a reset link.",
+      "email": "Email",
+      "submit": "Send reset link",
+      "submitting": "Sending…",
+      "backToSignIn": "Back to sign in",
+      "successTitle": "Check your email",
+      "successSubtitle": "If an account exists for that address, we sent a reset link."
+    }
+  },
+  "patients": {
+    "list": {
+      "title": "Patients",
+      "searchPlaceholder": "Search by name or phone…",
+      "add": "New patient",
+      "empty": "No patients found",
+      "loadingError": "Could not load patients.",
+      "loading": "Loading patients…",
+      "columns": {
+        "name": "Name",
+        "phone": "Phone",
+        "email": "Email",
+        "createdAt": "Added"
+      },
+      "pagination": {
+        "previous": "Previous",
+        "next": "Next"
+      }
+    },
+    "form": {
+      "fullName": "Full name",
+      "phone": "Phone",
+      "email": "Email (optional)",
+      "mainComplaint": "Main complaint (optional)",
+      "notes": "Notes (optional)",
+      "submitCreate": "Save patient",
+      "submitEdit": "Update patient",
+      "submitting": "Saving…",
+      "loading": "Loading patient…",
+      "back": "← Back to patients",
+      "errors": {
+        "generic": "Failed to save patient."
+      }
+    },
+    "profile": {
+      "title": "Patient profile",
+      "edit": "Edit",
+      "delete": "Delete",
+      "deleteConfirm": "Delete this patient? Their record will be removed from the directory.",
+      "loading": "Loading patient…",
+      "notFound": "Patient not found.",
+      "details": {
+        "phone": "Phone",
+        "email": "Email",
+        "mainComplaint": "Main complaint",
+        "notes": "Notes"
+      },
+      "history": {
+        "title": "Appointment history",
+        "empty": "No appointments yet.",
+        "loading": "Loading history…",
+        "addSoapNote": "Add SOAP Note"
+      },
+      "soap": {
+        "title": "SOAP notes",
+        "generalNotes": "General Notes",
+        "empty": "No SOAP notes.",
+        "addForAppointment": "Add note for appointment",
+        "addUnlinked": "Add note",
+        "loading": "Loading notes…",
+        "loadError": "Failed to load notes.",
+        "sections": {
+          "subjective": "Subjective",
+          "objective": "Objective",
+          "assessment": "Assessment",
+          "plan": "Plan"
+        },
+        "save": "Save note",
+        "saving": "Saving…",
+        "cancel": "Cancel",
+        "timestamps": {
+          "createdAt": "Created {date}",
+          "updatedAt": "Updated {date}"
+        }
+      },
+      "attachments": {
+        "title": "Attachments",
+        "empty": "No attachments.",
+        "upload": "Upload file",
+        "addFile": "Add a file",
+        "selectFile": "Select file",
+        "noFileSelected": "No file selected",
+        "view": "View",
+        "download": "Download",
+        "loading": "Loading attachments…",
+        "loadingError": "Could not load attachments.",
+        "uploading": "Uploading…",
+        "uploadError": "Upload failed. Please try again.",
+        "preparing": "Preparing…",
+        "closeViewer": "Close viewer",
+        "loadError": "Could not load file: {error}"
+      }
+    }
+  },
+  "calendar": {
+    "title": "Calendar",
+    "weekView": "Week",
+    "dayView": "Day",
+    "today": "Today",
+    "previous": "Previous",
+    "next": "Next"
+  },
+  "appointments": {
+    "modal": {
+      "title": {
+        "create": "New appointment",
+        "edit": "Edit appointment"
+      },
+      "close": "Close",
+      "delete": "Delete appointment",
+      "viewPatientProfile": "Open patient profile"
+    },
+    "field": {
+      "patient": "Patient",
+      "treatmentType": "Treatment type",
+      "startsAt": "Date & time",
+      "duration": "Duration (minutes)",
+      "notes": "Notes",
+      "status": "Status",
+      "treatmentTypePlaceholder": "Select a treatment type…",
+      "durationUnit": "min"
+    },
+    "status": {
+      "SCHEDULED": "Scheduled",
+      "CONFIRMED": "Confirmed",
+      "COMPLETED": "Completed",
+      "CANCELLED": "Cancelled",
+      "NO_SHOW": "No-show"
+    },
+    "recurrence": {
+      "toggle": "Repeat weekly"
+    },
+    "submit": {
+      "create": "Save appointment",
+      "edit": "Update appointment",
+      "submitting": "Saving…"
+    },
+    "errors": {
+      "doubleBooking": "There is an overlapping appointment at this time.",
+      "invalidTransition": "Invalid status transition."
+    },
+    "newPatient": "New patient",
+    "backToAppointment": "Back to appointment",
+    "patientPicker": {
+      "placeholder": "Search patients…",
+      "createNew": "+ Create new patient"
+    }
+  },
+  "treatmentTypes": {
+    "presets": {
+      "cosmetic": "Cosmetic",
+      "massage": "Massage",
+      "deep_tissue_massage": "Deep Tissue Massage",
+      "physiotherapy": "Physiotherapy",
+      "checkup": "Checkup",
+      "follow_up": "Follow-up",
+      "consultation": "Consultation",
+      "acupuncture": "Acupuncture",
+      "reflexology": "Reflexology",
+      "dental_cleaning": "Dental Cleaning",
+      "initial_assessment": "Initial Assessment"
+    },
+    "form": {
+      "name": "Name",
+      "namePlaceholder": "e.g. Deep Tissue Massage",
+      "duration": "Duration (min)",
+      "color": "Color",
+      "price": "Default price (₪) — optional",
+      "pricePlaceholder": "e.g. 300",
+      "saving": "Saving…",
+      "submit": "Add Treatment Type"
+    },
+    "list": {
+      "empty": "No treatment types yet.",
+      "minutesUnit": "min",
+      "inactive": "Inactive",
+      "deactivate": "Deactivate"
+    }
+  },
+  "marketing": {
+    "hero": {
+      "headline": "Run your clinic, not your spreadsheets.",
+      "subcopy": "Appointments, patient records, WhatsApp reminders, and invoicing — beautifully organised in one place for independent practitioners.",
+      "cta": "Get started free",
+      "dashboard": "Go to Dashboard"
+    },
+    "features": {
+      "title": "Everything your clinic needs",
+      "scheduling": {
+        "title": "Smart scheduling",
+        "description": "Drag-and-drop appointments, recurring series, and double-booking prevention — so your calendar always makes sense."
+      },
+      "crm": {
+        "title": "Patient mini-CRM",
+        "description": "Searchable patient directory, detailed profiles, SOAP notes, and secure file attachments — everything in one place."
+      },
+      "reminders": {
+        "title": "WhatsApp reminders",
+        "description": "Automated appointment reminders via WhatsApp that patients can confirm with a single reply — fewer no-shows, less chasing."
+      },
+      "invoicing": {
+        "title": "Instant invoicing",
+        "description": "Generate receipts with one click and send them directly to patients through your existing accounting software."
+      }
+    }
+  },
+  "header": {
+    "signIn": "Sign in",
+    "nav": {
+      "features": "Features",
+      "about": "About"
+    },
+    "search": {
+      "placeholder": "Search patient…",
+      "ariaLabel": "Search patients",
+      "resultsLabel": "Patient search results"
+    },
+    "menu": {
+      "openMenu": "Open user menu",
+      "profile": "Profile",
+      "settings": "Settings",
+      "signOut": "Sign out"
+    }
+  },
+  "languageSwitcher": {
+    "label": "Language",
+    "locales": {
+      "he": "עברית",
+      "en": "English"
+    }
+  }
+}
