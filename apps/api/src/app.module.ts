@@ -19,6 +19,8 @@ import { SoapNoteModule } from './soap-notes/soap-note.module';
 import { TestUtilitiesModule } from './test-utilities/test-utilities.module';
 import { TreatmentTypeModule } from './treatment-types/treatment-type.module';
 
+const isProduction = process.env.NODE_ENV === 'production';
+
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -31,9 +33,9 @@ import { TreatmentTypeModule } from './treatment-types/treatment-type.module';
     LoggerModule.forRoot({
       pinoHttp: {
         level: process.env.LOG_LEVEL ?? 'info',
-        ...(process.env.NODE_ENV === 'development'
-          ? { transport: { target: 'pino-pretty', options: { singleLine: true } } }
-          : {}),
+        ...(isProduction
+          ? {}
+          : { transport: { target: 'pino-pretty', options: { singleLine: true } } }),
       },
     }),
     DatabaseModule,
