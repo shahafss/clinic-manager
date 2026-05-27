@@ -11,6 +11,21 @@ const tokenStore: { value: string | null } = { value: null };
 // promise instead of firing its own /auth/refresh, preventing token-reuse errors.
 let refreshPromise: Promise<string> | null = null;
 
+const IS_LOGGED_IN_COOKIE = 'is_logged_in';
+
+// JS-readable (non-httpOnly) indicator set by the server alongside the httpOnly
+// refresh cookie. Lets the client skip the /auth/refresh probe entirely when
+// the user has never authenticated or has explicitly logged out.
+function isLoggedIn(): boolean {
+  if (typeof document === 'undefined') return false;
+  return document.cookie.split(';').some((c) => c.trim().startsWith(`${IS_LOGGED_IN_COOKIE}=`));
+}
+
+function clearLoggedInCookie(): void {
+  if (typeof document === 'undefined') return;
+  document.cookie = `${IS_LOGGED_IN_COOKIE}=; Max-Age=0; path=/; SameSite=Lax`;
+}
+
 /**
  * Thrown by `fetchWithAuth` when the session is provably dead — i.e. the
  * refresh-token cookie was rejected by the server. React Query's global
@@ -38,9 +53,44 @@ function refreshAccessToken(): Promise<string> {
   return refreshPromise;
 }
 
-/** Drops the cached access token — call on sign-out before redirecting. */
+/** Drops the cached access token and the JS-readable session indicator. */
 export function clearAccessToken(): void {
   tokenStore.value = null;
+  clearLoggedInCookie();
+}
+
+/**
+ * Fetches the current user without throwing `UnauthorizedError` when not
+ * authenticated. Used by `SiteHeader` (rendered on every page) so that a
+ * logged-out visitor never triggers the global 401 redirect handler.
+ *
+ * Behaviour:
+ * - No `is_logged_in` cookie → return null immediately (zero network requests).
+ * - Token in memory → try /auth/me; on 401 clear state and return null.
+ * - No token but indicator present → try refresh once; on 401 clear indicator
+ *   and return null.
+ * - Refresh succeeds → try /auth/me with the fresh token.
+ */
+export async function fetchCurrentUser<T>(): Promise<T | null> {
+  if (!isLoggedIn()) return null;
+
+  let token: string;
+  try {
+    token = tokenStore.value ?? (await refreshAccessToken());
+  } catch {
+    clearLoggedInCookie();
+    return null;
+  }
+
+  try {
+    return await apiFetchAuthed<T>('/auth/me', token);
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) {
+      tokenStore.value = null;
+      clearLoggedInCookie();
+    }
+    return null;
+  }
 }
 
 /**
@@ -68,16 +118,17 @@ function isOnProtectedRoute(pathname: string): boolean {
  */
 export async function clearSessionAndRedirect(): Promise<void> {
   tokenStore.value = null;
+  clearLoggedInCookie();
 
   if (typeof window === 'undefined') return;
-
-  // Clear the httpOnly cookie server-side so the middleware doesn't bounce
-  // /login back to /dashboard on the next request.
-  await serverLogout();
 
   const pathname = window.location.pathname;
   if (pathname === LOGIN_PATH) return;
   if (!isOnProtectedRoute(pathname)) return;
+
+  // Only call serverLogout when actually redirecting — avoids a spurious
+  // POST /auth/logout on every public-page load when the user is logged out.
+  await serverLogout();
 
   const next = pathname + window.location.search;
   window.location.href = `${LOGIN_PATH}?next=${encodeURIComponent(next)}`;

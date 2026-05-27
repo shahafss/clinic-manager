@@ -62,6 +62,10 @@ describe('Auth (e2e)', () => {
       const cookies = res.headers['set-cookie'] as string[] | undefined;
       expect(Array.isArray(cookies)).toBe(true);
       expect(cookies?.some((c) => c.startsWith('refresh_token='))).toBe(true);
+      expect(cookies?.some((c) => c.startsWith('is_logged_in=true'))).toBe(true);
+      expect(cookies?.find((c) => c.startsWith('is_logged_in='))?.toLowerCase()).not.toContain(
+        'httponly',
+      );
     });
 
     it('duplicate email returns 409', async () => {
@@ -113,6 +117,7 @@ describe('Auth (e2e)', () => {
 
       const cookies = res.headers['set-cookie'] as string[] | undefined;
       expect(cookies?.some((c) => c.startsWith('refresh_token='))).toBe(true);
+      expect(cookies?.some((c) => c.startsWith('is_logged_in=true'))).toBe(true);
     });
 
     it('wrong password returns 401', async () => {
@@ -170,6 +175,7 @@ describe('Auth (e2e)', () => {
 
       const newCookies = res.headers['set-cookie'] as unknown as string[];
       expect(newCookies?.some((c) => c.startsWith('refresh_token='))).toBe(true);
+      expect(newCookies?.some((c) => c.startsWith('is_logged_in=true'))).toBe(true);
     });
 
     it('reuse-detection: replaying the old cookie revokes all tokens', async () => {
@@ -199,8 +205,10 @@ describe('Auth (e2e)', () => {
         .expect(204);
 
       const logoutCookies = logoutRes.headers['set-cookie'] as string[] | undefined;
-      const cleared = logoutCookies?.find((c) => c.startsWith('refresh_token='));
-      expect(cleared).toMatch(/refresh_token=;/);
+      const clearedRefresh = logoutCookies?.find((c) => c.startsWith('refresh_token='));
+      expect(clearedRefresh).toMatch(/refresh_token=;/);
+      const clearedIndicator = logoutCookies?.find((c) => c.startsWith('is_logged_in='));
+      expect(clearedIndicator).toMatch(/is_logged_in=;/);
     });
   });
 

@@ -22,6 +22,7 @@ import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import type { Request, Response } from 'express';
 
 const REFRESH_COOKIE = 'refresh_token';
+const IS_LOGGED_IN_COOKIE = 'is_logged_in';
 const COOKIE_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 
 class SignupDto extends createZodDto(auth.SignupRequest) {}
@@ -30,6 +31,18 @@ class LoginDto extends createZodDto(auth.LoginRequest) {}
 function cookieOptions(secure: boolean) {
   return {
     httpOnly: true,
+    secure,
+    sameSite: 'lax' as const,
+    path: '/',
+    maxAge: COOKIE_MAX_AGE_MS,
+  };
+}
+
+// Non-httpOnly twin of the refresh cookie. JS-readable so the frontend can
+// skip the /auth/refresh probe entirely when the user is not logged in.
+function indicatorCookieOptions(secure: boolean) {
+  return {
+    httpOnly: false,
     secure,
     sameSite: 'lax' as const,
     path: '/',
@@ -49,8 +62,10 @@ export class AuthController {
     @Body() dto: SignupDto,
     @Res({ passthrough: true }) res: Response,
   ): Promise<auth.AuthSuccess> {
+    const secure = process.env.COOKIE_SECURE === 'true';
     const { authSuccess, refreshToken } = await this.authService.signup(dto);
-    res.cookie(REFRESH_COOKIE, refreshToken, cookieOptions(process.env.COOKIE_SECURE === 'true'));
+    res.cookie(REFRESH_COOKIE, refreshToken, cookieOptions(secure));
+    res.cookie(IS_LOGGED_IN_COOKIE, 'true', indicatorCookieOptions(secure));
     return authSuccess;
   }
 
@@ -61,8 +76,10 @@ export class AuthController {
     @Body() dto: LoginDto,
     @Res({ passthrough: true }) res: Response,
   ): Promise<auth.AuthSuccess> {
+    const secure = process.env.COOKIE_SECURE === 'true';
     const { authSuccess, refreshToken } = await this.authService.login(dto);
-    res.cookie(REFRESH_COOKIE, refreshToken, cookieOptions(process.env.COOKIE_SECURE === 'true'));
+    res.cookie(REFRESH_COOKIE, refreshToken, cookieOptions(secure));
+    res.cookie(IS_LOGGED_IN_COOKIE, 'true', indicatorCookieOptions(secure));
     return authSuccess;
   }
 
@@ -76,10 +93,13 @@ export class AuthController {
     const token = (req.cookies as Record<string, string>)[REFRESH_COOKIE];
     if (!token) {
       res.clearCookie(REFRESH_COOKIE);
+      res.clearCookie(IS_LOGGED_IN_COOKIE);
       throw new UnauthorizedException('No refresh token');
     }
+    const secure = process.env.COOKIE_SECURE === 'true';
     const { authSuccess, refreshToken } = await this.authService.refresh(token);
-    res.cookie(REFRESH_COOKIE, refreshToken, cookieOptions(process.env.COOKIE_SECURE === 'true'));
+    res.cookie(REFRESH_COOKIE, refreshToken, cookieOptions(secure));
+    res.cookie(IS_LOGGED_IN_COOKIE, 'true', indicatorCookieOptions(secure));
     return authSuccess;
   }
 
@@ -90,6 +110,7 @@ export class AuthController {
     const token = (req.cookies as Record<string, string>)[REFRESH_COOKIE];
     if (token) await this.authService.logout(token);
     res.clearCookie(REFRESH_COOKIE);
+    res.clearCookie(IS_LOGGED_IN_COOKIE);
   }
 
   @Get('me')
