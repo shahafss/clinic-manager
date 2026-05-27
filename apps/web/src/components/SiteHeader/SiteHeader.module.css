@@ -1,50 +1,184 @@
 .root {
   position: sticky;
-  top: 0;
+  inset-block-start: 0;
   z-index: var(--z-header);
-  height: var(--header-height);
-  background: var(--color-marketing-surface);
-  border-bottom: 1px solid var(--color-border);
-  backdrop-filter: blur(8px);
+  background: rgb(245 241 232 / 0.75); /* var(--color-bone) at 75% */
+  backdrop-filter: saturate(150%) blur(16px);
+  -webkit-backdrop-filter: saturate(150%) blur(16px);
+  border-block-end: 1px solid var(--color-line-soft);
 }
 
 .inner {
-  height: 100%;
-  padding: 0 var(--space-5);
-  display: flex;
+  max-width: 90rem;
+  margin: 0 auto;
+  padding-block: var(--space-3);
+  padding-inline: var(--space-6);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
   align-items: center;
   gap: var(--space-5);
 }
 
-.nav {
+.brand {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Slot for either the authenticated GlobalPatientSearch or the
+ * decorative search pill — shared center column. */
+.searchSlot {
   display: flex;
   align-items: center;
-  gap: var(--space-4);
-  margin-inline-start: var(--space-5);
+  justify-content: center;
+  min-width: 0;
+}
+
+.searchPill {
+  display: inline-flex;
+  align-items: center;
+  width: 100%;
+  max-width: 28rem;
+  height: 2.625rem; /* 42px */
+  background: var(--color-bone-soft);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  padding-inline-start: var(--space-4);
+  padding-inline-end: var(--space-2);
+  gap: var(--space-2);
+  transition:
+    border-color var(--motion-fast),
+    background var(--motion-fast),
+    box-shadow var(--motion-fast);
+}
+
+.searchPill:focus-within {
+  background: var(--color-bg);
+  border-color: var(--color-ink);
+  box-shadow: 0 0 0 4px rgb(31 42 51 / 0.06);
+}
+
+.searchIcon {
+  color: var(--color-slate-400);
+  flex: none;
+}
+
+.searchInput {
   flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  outline: none;
+  font: inherit;
+  font-size: var(--font-size-sm);
+  color: var(--color-ink);
+}
+
+.searchInput::placeholder {
+  color: var(--color-slate-400);
+}
+
+.searchKbd {
+  font:
+    500 0.6875rem / 1 var(--font-sans-display),
+    var(--font-sans);
+  color: var(--color-slate-500);
+  background: var(--color-bone-deep);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm);
+  padding-block: 0.3125rem;
+  padding-inline: 0.5rem;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  flex: none;
+}
+
+.nav {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-5);
 }
 
 .navLink {
+  position: relative;
   font-size: var(--font-size-sm);
-  color: var(--color-text-muted);
-  text-decoration: none;
   font-weight: 500;
+  color: var(--color-slate-700);
+  padding-block: var(--space-1);
   transition: color var(--motion-fast);
 }
 
+.navLink::after {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  inset-inline-end: 100%;
+  inset-block-end: 0;
+  block-size: 1px;
+  background: var(--color-clay);
+  transition: inset-inline-end 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
 .navLink:hover {
-  color: var(--color-text);
+  color: var(--color-ink);
+}
+
+.navLink:hover::after {
+  inset-inline-end: 0;
 }
 
 .navLink:focus-visible {
   outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
+  outline-offset: 4px;
   border-radius: var(--radius-sm);
 }
 
 .actions {
-  margin-inline-start: auto;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: var(--space-3);
+}
+
+.mobileMenuButton {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: background var(--motion-fast);
+}
+
+.mobileMenuButton:hover {
+  background: var(--color-bone-deep);
+}
+
+.mobileMenuButton:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* Mobile collapse — flex row with logo + menu icon only. */
+@media (width <= 768px) {
+  .inner {
+    display: flex;
+    justify-content: space-between;
+    padding-block: var(--space-3);
+    padding-inline: var(--space-4);
+    gap: var(--space-2);
+  }
+
+  .searchSlot,
+  .searchPill,
+  .nav,
+  .actions {
+    display: none;
+  }
+
+  .mobileMenuButton {
+    display: inline-flex;
+  }
 }

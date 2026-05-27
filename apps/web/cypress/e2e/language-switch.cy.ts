@@ -20,17 +20,15 @@ describe('M7 Language Switcher', () => {
     cy.get('[data-cy="language-switcher"]').should('be.visible');
   });
 
-  it('opens a dropdown with locale options when clicked', () => {
+  it('renders both locale chips inline (no dropdown)', () => {
     cy.visit('/');
-    cy.get('[data-cy="language-switcher"]').click();
-    cy.get('[data-cy="language-switcher-option-he"]').should('be.visible');
-    cy.get('[data-cy="language-switcher-option-en"]').should('be.visible');
+    cy.get('[data-cy="language-switcher-chip-he"]').should('be.visible');
+    cy.get('[data-cy="language-switcher-chip-en"]').should('be.visible');
   });
 
   it('switching to English navigates to /en and sets lang=en dir=ltr', () => {
     cy.visit('/');
-    cy.get('[data-cy="language-switcher"]').click();
-    cy.get('[data-cy="language-switcher-option-en"]').click();
+    cy.get('[data-cy="language-switcher-chip-en"]').click();
     cy.url().should('include', '/en');
     cy.get('html').should('have.attr', 'lang', 'en');
     cy.get('html').should('have.attr', 'dir', 'ltr');
@@ -38,8 +36,7 @@ describe('M7 Language Switcher', () => {
 
   it('switching back to Hebrew removes the /en prefix and sets dir=rtl', () => {
     cy.visit('/en');
-    cy.get('[data-cy="language-switcher"]').click();
-    cy.get('[data-cy="language-switcher-option-he"]').click();
+    cy.get('[data-cy="language-switcher-chip-he"]').click();
     cy.url().should('not.include', '/en');
     cy.get('html').should('have.attr', 'lang', 'he');
     cy.get('html').should('have.attr', 'dir', 'rtl');

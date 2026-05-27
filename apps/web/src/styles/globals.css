@@ -13,7 +13,9 @@ body {
 }
 
 html {
-  font-family: var(--font-sans);
+  /* M7.5 — Geist as the primary display family, system stack as the
+   * fallback (covers Hebrew + any character Geist's subset misses). */
+  font-family: var(--font-sans-display, ''), var(--font-sans);
   font-size: 16px;
   color: var(--color-text);
   background: var(--color-bg);

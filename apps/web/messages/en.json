@@ -7,7 +7,8 @@
     "loading": "Loading…",
     "retry": "Retry",
     "confirm": "Confirm",
-    "back": "Back"
+    "back": "Back",
+    "close": "Close"
   },
   "auth": {
     "login": {
@@ -232,26 +233,91 @@
   },
   "marketing": {
     "hero": {
+      "eyebrow": "For independent clinics",
       "headline": "Run your clinic, not your spreadsheets.",
+      "tagline": "Clinic life, <accent>quietly organised</accent>.",
       "subcopy": "Appointments, patient records, WhatsApp reminders, and invoicing — beautifully organised in one place for independent practitioners.",
       "cta": "Get started free",
-      "dashboard": "Go to Dashboard"
+      "dashboard": "Go to Dashboard",
+      "tour": "Take the 2-minute tour",
+      "proof": {
+        "rating": "4.9 · from 312 clinics",
+        "cities": "Therapists & GPs in <em>Tel Aviv, Berlin & London.</em>"
+      },
+      "composition": {
+        "today": "Today",
+        "todayLabel": "Tuesday · 26 May",
+        "countSuffix": "appointments",
+        "rows": {
+          "0": {
+            "time": "09:00",
+            "name": "Sara Mizrahi",
+            "subtitle": "Follow-up · 30 min",
+            "status": "held"
+          },
+          "1": {
+            "time": "10:30",
+            "name": "Daniel Katz",
+            "subtitle": "New patient · 45 min",
+            "status": "in room"
+          },
+          "2": {
+            "time": "12:00",
+            "name": "Rachel Adler",
+            "subtitle": "Consult · 30 min",
+            "status": "tent."
+          },
+          "3": {
+            "time": "14:00",
+            "name": "Yael Levi",
+            "subtitle": "Treatment · 60 min",
+            "status": "held"
+          }
+        },
+        "soap": {
+          "eyebrow": "SOAP · Sara M.",
+          "date": "26.05",
+          "subjective": "Lower back stiffness, mornings only.",
+          "objective": "ROM L4–L5 reduced 15°.",
+          "foot": "Encrypted · auto-saved"
+        },
+        "reminder": {
+          "title": "Reminder sent",
+          "subtitle": "24 patients · WhatsApp"
+        },
+        "seal": "CARE FIRST · CALM SOFTWARE · CARE FIRST · CALM SOFTWARE ·"
+      }
     },
     "features": {
       "title": "Everything your clinic needs",
+      "cardCta": "Read more",
       "scheduling": {
+        "tag": "Smart calendar",
         "title": "Smart scheduling",
         "description": "Drag-and-drop appointments, recurring series, and double-booking prevention — so your calendar always makes sense."
       },
       "crm": {
+        "tag": "CRM",
         "title": "Patient mini-CRM",
         "description": "Searchable patient directory, detailed profiles, SOAP notes, and secure file attachments — everything in one place."
       },
+      "soapNotes": {
+        "tag": "Clinical notes",
+        "title": "SOAP notes worth writing",
+        "description": "Templates per modality, body-region tagging, and one-click previous-visit context."
+      },
+      "vault": {
+        "tag": "Secure docs",
+        "title": "A vault, not a folder",
+        "description": "End-to-end encrypted files with patient-share links that expire and audit themselves."
+      },
       "reminders": {
+        "tag": "Comms",
         "title": "WhatsApp reminders",
         "description": "Automated appointment reminders via WhatsApp that patients can confirm with a single reply — fewer no-shows, less chasing."
       },
       "invoicing": {
+        "tag": "Finance",
         "title": "Instant invoicing",
         "description": "Generate receipts with one click and send them directly to patients through your existing accounting software."
       }
@@ -259,9 +325,16 @@
   },
   "header": {
     "signIn": "Sign in",
+    "searchPlaceholder": "Search patients, appointments, files…",
     "nav": {
+      "label": "Main navigation",
+      "labelMobile": "Mobile navigation",
       "features": "Features",
       "about": "About"
+    },
+    "cta": {
+      "openDashboard": "Open the dashboard",
+      "tour": "Take the 2-minute tour"
     },
     "search": {
       "placeholder": "Search patient…",
@@ -273,6 +346,10 @@
       "profile": "Profile",
       "settings": "Settings",
       "signOut": "Sign out"
+    },
+    "mobile": {
+      "openMenu": "Open menu",
+      "closeMenu": "Close menu"
     }
   },
   "languageSwitcher": {

@@ -136,6 +136,59 @@
   --calendar-event-padding: var(--space-1) var(--space-2);
   --calendar-event-font-size: var(--font-size-sm);
   --calendar-grid-line-color: var(--color-border);
+
+  /* ============================================================
+   * Phase 7.5 — Design System Foundation (2026-05-26)
+   * Extracted from apps/web/_temp_design/prototype.css. The existing
+   * M2 pastel tokens above remain for back-compat with the authenticated
+   * surfaces (Avatar / Calendar / Patient list); the marketing surface
+   * + global SiteHeader consume the new palette below.
+   * --font-serif and --font-sans-display are populated by next/font in
+   * apps/web/src/app/[locale]/layout.tsx — NOT declared here.
+   * ============================================================ */
+
+  /* Surfaces — warm bone palette */
+  --color-bone: #f5f1e8;
+  --color-bone-soft: #fbf8f1;
+  --color-bone-deep: #ece6d7;
+
+  /* Ink — cool slate, not warm brown */
+  --color-ink: #1f2a33;
+  --color-ink-2: #2d3a45;
+  --color-slate-700: #3d4750;
+  --color-slate-500: #6c757d;
+  --color-slate-400: #98a0a8;
+  --color-slate-300: #c7ccd1;
+
+  /* Warm borders */
+  --color-line: #e5dfcf;
+  --color-line-soft: #efe9d9;
+
+  /* Accents */
+  --color-clay: #b86f4f;
+  --color-clay-deep: #9d5a3f;
+  --color-clay-soft: #efdbcb;
+  --color-teal: #5e8f89;
+  --color-teal-deep: #487673;
+  --color-teal-soft: #d8e3e0;
+  --color-blush: #ecd4c2;
+
+  /* Geometry extension */
+  --radius-xl: 1.5rem;
+  --radius-pill: 999px;
+
+  /* Shadow upgrade */
+  --shadow-lg: 0 40px 96px -32px rgb(31 42 51 / 0.22), 0 12px 32px -16px rgb(31 42 51 / 0.1);
+
+  /* Motion extension */
+  --motion-slow: 260ms;
+
+  /* Remap marketing aliases to the new palette so Hero / FeatureGrid pick
+   * up the look without touching authenticated-app modules. */
+  --color-marketing-bg: var(--color-bone);
+  --color-marketing-surface: var(--color-bone-soft);
+  --color-marketing-text: var(--color-ink);
+  --color-marketing-text-muted: var(--color-slate-500);
 }
 
 [data-theme='dark'] {

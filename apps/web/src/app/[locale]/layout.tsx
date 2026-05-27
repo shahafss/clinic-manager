@@ -1,3 +1,4 @@
+import { Manrope, Newsreader } from 'next/font/google';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages } from 'next-intl/server';
 import type { ReactNode } from 'react';
@@ -5,6 +6,29 @@ import type { ReactNode } from 'react';
 import { LOCALE_TO_DIR, SUPPORTED_LOCALES } from '@clinic/shared';
 import { QueryProvider } from '@/components/QueryProvider/QueryProvider';
 import { SiteHeader } from '@/components/SiteHeader/SiteHeader';
+
+// next/font/google — Phase 7.5 typography. The two CSS variables are
+// consumed inside *.module.css via var(--font-sans-display) and
+// var(--font-serif). The prototype's first-choice display sans was
+// Geist; Manrope is the prototype's documented fallback and is the
+// closest available match in Next.js 14's next/font catalog (Geist
+// was added to next/font in Next.js 15). Hebrew glyphs fall back to
+// the system stack (var(--font-sans)) — neither Manrope nor Geist
+// ship Hebrew via Google Fonts as of 2026-05.
+const displaySans = Manrope({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  display: 'swap',
+  variable: '--font-sans-display',
+});
+
+const newsreader = Newsreader({
+  subsets: ['latin'],
+  weight: ['400', '500'],
+  style: ['normal', 'italic'],
+  display: 'swap',
+  variable: '--font-serif',
+});
 
 export function generateStaticParams() {
   return SUPPORTED_LOCALES.map((locale) => ({ locale }));
@@ -25,7 +49,7 @@ export default async function LocaleLayout({
 
   return (
     <html lang={locale} dir={dir}>
-      <body>
+      <body className={`${displaySans.variable} ${newsreader.variable}`}>
         <QueryProvider>
           <NextIntlClientProvider locale={locale} messages={messages}>
             <SiteHeader />

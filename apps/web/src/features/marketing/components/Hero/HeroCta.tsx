@@ -12,19 +12,23 @@ export function HeroCta(): JSX.Element {
   const { data: user, isLoading } = useCurrentUser();
 
   if (isLoading) {
-    return <Button disabled>{t('cta')}</Button>;
+    return (
+      <Button disabled data-testid="hero-cta-primary">
+        {t('cta')}
+      </Button>
+    );
   }
 
   if (user) {
     return (
-      <Link href="/dashboard">
+      <Link href="/dashboard" data-testid="hero-cta-primary">
         <Button>{t('dashboard')}</Button>
       </Link>
     );
   }
 
   return (
-    <Link href="/login">
+    <Link href="/login" data-testid="hero-cta-primary">
       <Button>{t('cta')}</Button>
     </Link>
   );

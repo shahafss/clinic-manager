@@ -1,30 +1,61 @@
 .root {
-  background: var(--color-marketing-bg);
-  padding: var(--section-padding-y) var(--space-5);
+  background: var(--color-bone);
+  padding-block: 7.5rem;
+  padding-inline: var(--space-6);
 }
 
 .inner {
-  max-width: var(--section-max-width);
+  max-width: 85rem;
   margin: 0 auto;
+}
+
+.headWrap {
+  max-width: 55rem;
+  margin: 0 auto var(--space-8);
+  padding-inline: 0;
 }
 
 .heading {
   text-align: center;
-  font-size: clamp(1.5rem, 3vw, 2.25rem);
-  font-weight: 800;
-  color: var(--color-marketing-text);
-  margin: 0 0 var(--space-8);
-  letter-spacing: -0.01em;
+  font-family: var(--font-sans-display), var(--font-sans);
+  font-size: clamp(2.25rem, 4.5vw, 3.5rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  color: var(--color-ink);
+  margin: 0;
+  line-height: 1.02;
+  text-wrap: balance;
 }
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
-  gap: var(--space-5);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.cell,
+.cellWide {
+  display: contents;
+}
+
+/* At desktop the first (wide) card spans two columns. The FadeInOnScroll
+ * wrapper is `display: contents` so the column-span lives on the child
+ * article via the .wide modifier in FeatureCard.module.css. */
+
+@media (width <= 1024px) {
+  .root {
+    padding-block: 4rem;
+    padding-inline: var(--space-4);
+  }
+
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
 }
 
 @media (width <= 640px) {
-  .root {
-    padding: var(--space-8) var(--space-4);
+  .grid {
+    grid-template-columns: 1fr;
   }
 }
