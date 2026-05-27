@@ -8,7 +8,13 @@ interface LogoProps {
 
 export function Logo({ size = 'md' }: LogoProps): JSX.Element {
   return (
-    <Link href="/" className={styles.root} aria-label="Clinic Manager — home" data-size={size}>
+    <Link
+      href="/"
+      className={styles.root}
+      aria-label="Clinic Manager — home"
+      data-size={size}
+      data-testid="logo"
+    >
       <svg
         className={styles.mark}
         width="28"

@@ -1,0 +1,22 @@
+.root {
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity var(--motion-default) ease,
+    transform var(--motion-default) ease;
+  will-change: opacity, transform;
+}
+
+.inView {
+  opacity: 1;
+  transform: none;
+}
+
+/* Defense-in-depth: globals.css already collapses transitions globally
+ * under prefers-reduced-motion, but we repeat it locally so the primitive
+ * is self-contained. */
+@media (prefers-reduced-motion: reduce) {
+  .root {
+    transition: none;
+  }
+}

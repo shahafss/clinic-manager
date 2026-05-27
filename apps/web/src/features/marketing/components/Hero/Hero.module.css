@@ -1,64 +1,193 @@
 .root {
   position: relative;
   overflow: hidden;
-  background: var(--color-marketing-bg);
-  padding: var(--section-padding-y) var(--space-5);
-  text-align: center;
+  background: var(--color-bone);
+  border-block-end: 1px solid var(--color-line-soft);
 }
 
-.blob {
+.bg {
   position: absolute;
-  top: var(--hero-blob-top);
-  left: 50%; /* physical, intentional — centers decorative blob via translateX */
-  transform: translateX(-50%);
-  width: var(--hero-blob-size);
-  height: var(--hero-blob-size);
-  border-radius: 50%;
-  background: radial-gradient(
-    circle at center,
-    var(--color-accent-lavender) 0%,
-    var(--color-accent-sky) 40%,
-    transparent 70%
-  );
-  opacity: 0.35;
+  inset: -20% -10%;
+  z-index: 0;
   pointer-events: none;
 }
 
-.content {
+.blobA,
+.blobB {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(40px);
+}
+
+.blobA {
+  inset-block-start: 4%;
+  inset-inline-end: -4%;
+  inline-size: 36rem;
+  block-size: 36rem;
+  background: radial-gradient(circle, rgb(184 111 79 / 0.16), transparent 65%);
+}
+
+.blobB {
+  inset-block-end: -10%;
+  inset-inline-start: -8%;
+  inline-size: 32rem;
+  block-size: 32rem;
+  background: radial-gradient(circle, rgb(94 143 137 / 0.18), transparent 65%);
+}
+
+.grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgb(31 42 51 / 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(31 42 51 / 0.035) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+  -webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+}
+
+.inner {
   position: relative;
-  max-width: var(--section-max-width);
+  z-index: 1;
+  max-width: 85rem;
   margin: 0 auto;
+  padding-block: 6rem;
+  padding-inline: var(--space-6);
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 4.5rem;
+  align-items: center;
+}
+
+.copy {
+  display: flex;
+  flex-direction: column;
+}
+
+.eyebrowWrap {
+  margin-block-end: var(--space-5);
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-slate-500);
+}
+
+.eyebrowLine {
+  inline-size: 1.75rem;
+  block-size: 1px;
+  background: var(--color-clay);
 }
 
 .headline {
-  font-size: clamp(2rem, 5vw, 3.5rem);
-  font-weight: 800;
-  color: var(--color-marketing-text);
-  line-height: 1.15;
+  margin: 0 0 var(--space-5);
+  font-family: var(--font-sans-display), var(--font-sans);
+  font-weight: 500;
+  font-size: clamp(3rem, 6vw, 5.5rem);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  color: var(--color-ink);
+  text-wrap: balance;
+}
+
+.serif {
+  font-family: var(--font-serif), Georgia, serif;
+  font-weight: 400;
+  font-style: italic;
+  color: var(--color-clay);
   letter-spacing: -0.02em;
-  margin: 0 0 var(--space-4);
+  font-size: 1.08em;
 }
 
 .subcopy {
-  font-size: var(--font-size-lg);
-  color: var(--color-marketing-text-muted);
-  max-width: var(--hero-subcopy-max-width);
-  margin: 0 auto var(--space-6);
-  line-height: 1.65;
+  margin: 0 0 var(--space-6);
+  font-size: 1.15rem;
+  line-height: 1.55;
+  color: var(--color-slate-700);
+  max-width: 32em;
+  text-wrap: pretty;
 }
 
-.cta {
+.ctas {
   display: flex;
-  justify-content: center;
+  flex-wrap: wrap;
   gap: var(--space-3);
+  margin-block-end: var(--space-6);
 }
 
-@media (width <= 640px) {
-  .root {
-    padding: var(--space-8) var(--space-4);
+.proof {
+  display: block;
+}
+
+.proofInner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  color: var(--color-slate-500);
+  font-size: var(--font-size-sm);
+  flex-wrap: wrap;
+}
+
+.proofRating {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--color-clay);
+  white-space: nowrap;
+}
+
+.proofRatingText {
+  font-weight: 500;
+  color: var(--color-ink);
+  margin-inline-start: var(--space-2);
+}
+
+.proofDiv {
+  inline-size: 1px;
+  block-size: 1.375rem;
+  background: var(--color-line);
+  flex: none;
+}
+
+.proofText {
+  max-width: 22em;
+  line-height: 1.45;
+}
+
+.proofText em {
+  color: var(--color-ink);
+  font-family: var(--font-serif), Georgia, serif;
+  font-style: italic;
+  font-size: 1.06em;
+}
+
+.visual {
+  position: relative;
+  min-block-size: 32rem;
+}
+
+@media (width <= 1024px) {
+  .inner {
+    grid-template-columns: 1fr;
+    padding-block: 3rem;
+    gap: 3rem;
+  }
+
+  .headline {
+    font-size: clamp(2.5rem, 8vw, 3.75rem);
   }
 
   .subcopy {
     font-size: var(--font-size-base);
+  }
+
+  .visual {
+    min-block-size: 28rem;
   }
 }

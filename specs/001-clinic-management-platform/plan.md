@@ -23,9 +23,11 @@ integrations (WhatsApp transport, invoicing) sit behind adapter interfaces so co
 providers are swappable per clinic. Pure logic lives in `packages/utils`; DTO contracts are
 Zod schemas in `packages/shared` shared by both API validation and frontend forms.
 
-**Delivery status** (as of 2026-05-25): M0, M1, M3, M4, M5, M2, M6, and M6.1 are
-COMPLETED. **Current milestone**: M7 — i18n & RTL Infrastructure (this
-addendum, 2026-05-25, late afternoon). Detailed M6 design lives in
+**Delivery status** (as of 2026-05-26): M0, M1, M3, M4, M5, M2, M6, M6.1,
+and **M7 (i18n & RTL Infrastructure)** are COMPLETED. **Current
+milestone**: M7.5 — Design System Foundation & UI Polish (inserted
+2026-05-26 between M7 and M8 to land the final visual language before the
+dashboard surfaces it; see "Addendum: Milestone 7.5" below). Detailed M6 design lives in
 [m6-design.md](./m6-design.md); M6.1 in [m6.1-design.md](./m6.1-design.md). The
 M6 scope expanded the original SOAP-only definition (see root `plan.md` §M6)
 to also cover three structural UX / routing improvements agreed 2026-05-24:
@@ -53,7 +55,7 @@ before the dashboard and every later milestone shifts one more slot:
 | M10 — System Admin Surface    | **M11** — System Admin Surface     |
 | M11 — Hardening & Launch Prep | **M12** — Hardening & Launch Prep  |
 
-Remaining roadmap after M6.1: **M7 (i18n/RTL) → M8 (Dashboard) → M9 → M10 → M11 → M12**.
+Remaining roadmap after M7: **M7.5 (Design System Foundation & UI Polish, NEW 2026-05-26) → M8 (Dashboard) → M9 → M10 → M11 → M12**.
 
 ## Technical Context
 
@@ -529,13 +531,384 @@ Constitution v1.2.0 — re-evaluated against the M7 design:
   M6 (`SoapNoteList` / `SoapNoteForm` / `AttachmentList`), M6.1
   (`AttachmentViewerModal`) — all the surfaces being refactored already exist.
 - **Blocks**: **M8 (Dashboard)** — every dashboard widget label is added as a
-  translation key, never an English literal; M8's verification task (T242 —
+  translation key, never an English literal; M8's verification task (T271 —
   follow-up grep) will assert this. **M9 (Notifications)**, **M10 (Invoicing)**,
   **M11 (Admin)**, **M12 (Hardening)** all inherit the same rule via the
   Constitution Principle V test-backed-delivery loop — any new component
   shipping with English literals fails its `i18n-strings.cy.ts` lock.
 - **Detailed dependency-ordered task list**: see [`tasks.md`](./tasks.md)
   Phase 7.2, starting at **T181**.
+
+---
+
+## Addendum: Milestone 7.5 — Design System Foundation & UI Polish (inserted 2026-05-26)
+
+**Added**: 2026-05-26 (after M7 i18n / RTL shipped on 2026-05-25 late
+afternoon) · **Status**: design ready · implementation pending
+
+**Spec deltas**: no new functional requirements. M7.5 is a
+design-system / polish milestone: it refreshes the marketing surface and
+global chrome (`SiteHeader`) to a final visual language derived from a
+designer-supplied reference prototype (`apps/web/_temp_design/prototype.jsx`
+
+- `apps/web/_temp_design/prototype.css`) and introduces a reusable
+  on-scroll reveal primitive that every subsequent UI milestone consumes. No
+  new entities, no new endpoints, no DB changes, no new npm dependencies.
+
+### Why M7.5 now (between M7 and M8)
+
+M7 just landed the i18n + RTL infrastructure (`next-intl`, CSS logical
+properties, language switcher, every M1–M6.1 surface refactored). M8 is
+about to populate the placeholder `/dashboard` with the practitioner's
+clinical control center. Doing M7.5 before M8 ensures every dashboard
+widget the team builds in M8 — `MetricCard`, `AgendaWidget`,
+`ActivityFeed`, `QuickActionsPanel` — consumes the final token set
+(`--color-bone`, `--color-ink`, `--color-clay`, `--color-teal`,
+`--font-serif`, `--font-sans-display`, `--radius-xl`, `--shadow-lg`,
+`--motion-slow`), the final typography (Newsreader serif accent, Geist
+body), and the final `FadeInOnScroll` primitive. Doing the dashboard
+against the existing pastel/blue M2 tokens and then retro-skinning it
+would double the styling work and risk a visual seam between the
+marketing surface and the authenticated product.
+
+The prototype in `apps/web/_temp_design/` is **reference only**. M7.5
+reverse-engineers it into our Next.js / next-intl / CSS Modules /
+one-component-per-file architecture — it is **NOT** a copy-paste of the
+prototype's JSX or CSS. Specifically: the prototype is a single-file
+`React.createElement`-style component with all CSS variables locally
+scoped under `.page { … }` and all motion / parallax / IntersectionObserver
+logic inlined; M7.5 hoists the variables into the global `:root`,
+extracts the IntersectionObserver into a one-component-per-file
+`FadeInOnScroll` wrapper, drops the parallax logic entirely (a later
+phase can revisit), and splits the prototype's monolithic
+`Header` / `Hero` / `Features` / `Marquee` / `Stats` / `HowItWorks` /
+`Quote` / `FooterCTA` components into discrete files — M7.5 ships only
+`SiteHeader` (refactor) + `Hero` (refactor) + `FeatureGrid` (refactor)
+this milestone; `Marquee` / `Stats` / `HowItWorks` / `Quote` /
+`FooterCTA` are explicit OUT-of-scope items captured in the next
+section. The `_temp_design/` directory is deleted at the end of M7.5
+(task T242).
+
+### Scope (single thin slice)
+
+| Area                     | Surface                                                                                                                                                                                                                                                                                                                                                                                                              | New API? |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| Design tokens            | `apps/web/src/styles/tokens.css` — extend `:root` with the prototype palette (`--color-bone`, `--color-ink`, `--color-clay`, `--color-teal`, `--color-blush`, `--color-line` + slate ramp), typography (`--font-serif`, `--font-sans-display`), radii (`--radius-xl`, `--radius-pill`), shadows (`--shadow-lg`), motion (`--motion-slow`); override the M2 `--color-marketing-*` aliases to point at the new palette | n/a      |
+| Fonts                    | `apps/web/src/app/layout.tsx` — load Newsreader (serif italic accent) + Geist (sans display) via `next/font/google`, expose CSS vars `--font-serif` + `--font-sans-display` on `<body>`                                                                                                                                                                                                                              | n/a      |
+| Reusable primitive       | `apps/web/src/components/FadeInOnScroll/{FadeInOnScroll.tsx, FadeInOnScroll.module.css}` — `IntersectionObserver` + CSS-transition reveal wrapper with a BCR loose-visibility fast path and a 2.4 s safety-net `setTimeout` (mirrors the prototype's robustness against transformed scroll containers)                                                                                                               | n/a      |
+| Header refactor          | `apps/web/src/components/SiteHeader/{SiteHeader.tsx, SiteHeader.module.css}` — grid layout (Logo · SearchPill · Nav · LanguageSwitcher · SignIn/UserMenu), sticky + backdrop-blur, all logical properties                                                                                                                                                                                                            | n/a      |
+| Header sub-component     | `apps/web/src/components/SiteHeader/{MobileNavDrawer.tsx, MobileNavDrawer.module.css}` — native `<dialog>` drawer mounted from `SiteHeader` at mobile width                                                                                                                                                                                                                                                          | n/a      |
+| LanguageSwitcher restyle | `apps/web/src/components/LanguageSwitcher/LanguageSwitcher.module.css` — chip-pair pattern; the existing `LanguageSwitcher.tsx` (M7 T201) API is unchanged                                                                                                                                                                                                                                                           | n/a      |
+| Hero refactor            | `apps/web/src/features/marketing/components/Hero/{Hero.tsx, Hero.module.css}` — Server Component, two-column layout, `<em>` Newsreader accent, FadeInOnScroll on each block                                                                                                                                                                                                                                          | n/a      |
+| Hero sub-component       | `apps/web/src/features/marketing/components/Hero/{HeroComposition.tsx, HeroComposition.module.css}` — Server Component, prototype's schedule card + SOAP card + reminder chip + rotating-seal SVG with all mocked content sourced via `getTranslations('marketing.hero.composition')`                                                                                                                                | n/a      |
+| FeatureGrid refactor     | `apps/web/src/features/marketing/components/FeatureGrid/{FeatureGrid.tsx, FeatureGrid.module.css}` — bento grid (6 cards at desktop, first card spans two columns)                                                                                                                                                                                                                                                   | n/a      |
+| FeatureCard refactor     | `apps/web/src/features/marketing/components/FeatureCard/{FeatureCard.tsx, FeatureCard.module.css}` — number eyebrow + tag pill + hover-lift + "Read more" link                                                                                                                                                                                                                                                       | n/a      |
+| Content map              | `apps/web/src/features/marketing/content.ts` — `FeatureKey` union grows from 4 to 6 (`soapNotes`, `vault` added); `FeatureEntry` gains `n` index + `wide?` flag                                                                                                                                                                                                                                                      | n/a      |
+| Translation keys         | `apps/web/messages/he.json` (authoritative per M7) + `apps/web/messages/en.json` (mirror) — extend `marketing.*` with `hero.eyebrow` / `hero.proof.*` / `hero.composition.*` / `features.cardCta` / `features.{soapNotes,vault}.{title,description,tag}` / `features.{scheduling,crm,reminders,invoicing}.tag`; add `common.close` + `header.searchPlaceholder` + `header.cta.openDashboard`                         | n/a      |
+| Marketing page shell     | `apps/web/src/app/[locale]/(marketing)/page.tsx` — composition unchanged (`<Hero />` + `<FeatureGrid />`); metadata refreshed                                                                                                                                                                                                                                                                                        | n/a      |
+| Prototype removal        | `apps/web/_temp_design/` — `git rm -r` at the end of the milestone                                                                                                                                                                                                                                                                                                                                                   | n/a      |
+
+**Out of scope (M7.5)** — explicitly deferred so the diff stays
+reviewable and one milestone covers one concept:
+
+- **The authenticated app surfaces** (calendar, patient list, SOAP forms,
+  appointment modal, attachment viewer) are NOT restyled in M7.5. They
+  keep the existing M2 pastel / blue palette. A later "M7.6 dashboard
+  visual extension" or follow-up cleanup migrates them.
+- **No animation library** (framer-motion, GSAP, lottie, react-spring).
+  Motion is CSS transitions + IntersectionObserver only.
+- **No new fonts** beyond the two the prototype uses (Newsreader,
+  Geist). No icon font.
+- **No additional marketing sections** beyond Hero + FeatureGrid.
+  The prototype's Marquee / Stats / HowItWorks / Quote / FooterCTA are
+  reference-only this milestone — they ship as M7.6+ if and when the
+  product asks. The marketing `(marketing)/page.tsx` composition
+  remains `<Hero />` + `<FeatureGrid />`.
+- **No parallax-on-scroll JS** for the hero blobs. The prototype's
+  `useParallax` hook is deliberately dropped; the blobs become CSS-only
+  static decoration this milestone.
+- **No dark theme**. The `[data-theme='dark']` block in `tokens.css`
+  remains untouched.
+- **No SVG icon set migration**. The existing emoji `ICON_MAP` in
+  `FeatureCard.tsx` is unchanged. (The prototype's inline SVG icons
+  inside `HeroComposition` are reproduced as inline JSX SVGs in that
+  one file — not lifted into a shared icon library.)
+- **No new npm dependency**. `next/font` is part of Next.js 14, already
+  installed.
+
+**No new DB tables. No new Prisma models. No new backend module. No new
+API endpoint. No new runtime npm dependency.** The single new file
+under `apps/web/src/components/` is `FadeInOnScroll/` (a reusable
+client primitive); the rest of M7.5 is rewrites of existing files.
+
+### Design-token extraction map
+
+The prototype's local CSS variables (defined inside the `.page { … }`
+block in `prototype.css`) are extracted into our global `:root` in
+`apps/web/src/styles/tokens.css`. The existing M2 pastel tokens
+(`--color-accent-mint`, `--color-marketing-bg`, the `--color-accent-*`
+ramp consumed by `Avatar`, the calendar event tokens) all REMAIN for
+back-compat — they are still consumed by the authenticated surfaces.
+M7.5 layers new tokens on top and overrides the `--color-marketing-*`
+aliases to point at the new palette so `Hero` + `FeatureGrid` + their
+modules pick up the new look without renaming variables across the
+authenticated app.
+
+| Prototype variable (in `prototype.css`'s `.page { ... }`)      | Project token added to `tokens.css :root`                                                                                                                                                          |
+| -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--bone` (`#F5F1E8`)                                           | `--color-bone`                                                                                                                                                                                     |
+| `--bone-soft` (`#FBF8F1`)                                      | `--color-bone-soft`                                                                                                                                                                                |
+| `--bone-deep` (`#ECE6D7`)                                      | `--color-bone-deep`                                                                                                                                                                                |
+| `--surface` (`#FFFFFF`)                                        | (already `--color-bg` — alias only)                                                                                                                                                                |
+| `--ink` (`#1F2A33`)                                            | `--color-ink`                                                                                                                                                                                      |
+| `--ink-2` (`#2D3A45`)                                          | `--color-ink-2`                                                                                                                                                                                    |
+| `--slate-7..3`                                                 | `--color-slate-700` / `--color-slate-500` / `--color-slate-400` / `--color-slate-300`                                                                                                              |
+| `--line` (`#E5DFCF`)                                           | `--color-line`                                                                                                                                                                                     |
+| `--line-soft` (`#EFE9D9`)                                      | `--color-line-soft`                                                                                                                                                                                |
+| `--clay` / `--clay-deep` / `--clay-soft`                       | `--color-clay` / `--color-clay-deep` / `--color-clay-soft`                                                                                                                                         |
+| `--teal` / `--teal-deep` / `--teal-soft`                       | `--color-teal` / `--color-teal-deep` / `--color-teal-soft`                                                                                                                                         |
+| `--blush` (`#ECD4C2`)                                          | `--color-blush`                                                                                                                                                                                    |
+| `--serif` (`'Newsreader', 'Instrument Serif', Georgia, serif`) | `--font-serif` (resolved by `next/font` in `app/layout.tsx` — see § Font-loading)                                                                                                                  |
+| `--sans` (`'Geist', 'Manrope', …`)                             | `--font-sans-display` (resolved by `next/font`); the existing `--font-sans` (system stack) is kept as the unbranded fallback for older surfaces                                                    |
+| `--r-sm`/`md`/`lg`                                             | reuses the existing `--radius-sm`/`md`/`lg`                                                                                                                                                        |
+| `--r-xl` (24 px) / `--r-pill` (999 px)                         | adds `--radius-xl` / `--radius-pill`                                                                                                                                                               |
+| `--sh-sm`/`md`                                                 | reuses the existing `--shadow-sm`/`md`                                                                                                                                                             |
+| `--sh-lg`                                                      | adds `--shadow-lg`                                                                                                                                                                                 |
+| (none — prototype hardcoded 260 ms)                            | adds `--motion-slow: 260ms`                                                                                                                                                                        |
+| (override)                                                     | `--color-marketing-bg: var(--color-bone)`, `--color-marketing-surface: var(--color-bone-soft)`, `--color-marketing-text: var(--color-ink)`, `--color-marketing-text-muted: var(--color-slate-500)` |
+
+### Font-loading strategy — `next/font/google`
+
+Newsreader + Geist load via `next/font/google` in
+`apps/web/src/app/layout.tsx` (or the locale layout at
+`apps/web/src/app/[locale]/layout.tsx` — whichever element survives
+`[locale]` segment switching; T222 picks the outermost stable element).
+Conceptually:
+
+```ts
+import { Geist, Newsreader } from 'next/font/google';
+
+const geist = Geist({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  display: 'swap',
+  variable: '--font-sans-display',
+});
+
+const newsreader = Newsreader({
+  subsets: ['latin'],
+  weight: ['400', '500'],
+  style: ['normal', 'italic'],
+  display: 'swap',
+  variable: '--font-serif',
+});
+```
+
+The two CSS variables (`--font-sans-display`, `--font-serif`) are
+populated by `next/font` onto the element that receives
+`${geist.variable} ${newsreader.variable}` in its `className`; CSS
+Modules then consume `font-family: var(--font-sans-display)` /
+`var(--font-serif)` as normal. This is the only place `next/font` is
+wired; CSS Modules continue to be the sole styling mechanism. No
+CSS-in-JS, no Tailwind, no inline visual styles.
+
+**Hebrew fallback**: Geist's Google Fonts subsets do NOT cover Hebrew
+as of 2026-05. CSS Modules that need Hebrew rendering combine the next/
+font variable with the existing system-stack fallback:
+`font-family: var(--font-sans-display), var(--font-sans);` so the
+browser picks Geist for Latin characters and the system Hebrew face
+for Hebrew. T215 documents the byte budget; T239 verifies no
+Lighthouse Performance regression.
+
+### Reusable scroll-motion primitive — `FadeInOnScroll`
+
+`apps/web/src/components/FadeInOnScroll/FadeInOnScroll.tsx` is a
+single-file client component that wraps children in a `<div>` (or any
+allowed `as` tag) whose initial state is
+`opacity: 0; transform: translateY(8px)` and whose `inView` class
+state transitions to `opacity: 1; transform: none` via CSS transition.
+The visibility detection mirrors the prototype's `useInView` hook:
+
+1. On mount, an immediate `getBoundingClientRect()` loose-visibility
+   check (`top < vh * 1.15 && bottom > -vh * 0.15`) — if the element is
+   already in view, schedule `setInView(true)` on the next
+   `requestAnimationFrame` and skip the observer.
+2. Otherwise instantiate a one-shot `IntersectionObserver` with
+   `{ rootMargin: '0px 0px -8% 0px', threshold: 0.12 }` that disconnects
+   on first intersection.
+3. In parallel arm a 2.4 s `setTimeout` safety net (the prototype's
+   defense against transformed scroll containers where IO mis-reports —
+   carried over because our marketing page does not have such
+   transforms, but the primitive is reusable).
+4. Cleanup in the effect's return path disconnects the observer and
+   clears the timer.
+
+The wrapper respects `@media (prefers-reduced-motion: reduce)` (already
+in `globals.css`) — the transition collapses to ~0 ms. A defense-in-
+depth local `@media (prefers-reduced-motion: reduce)` block in
+`FadeInOnScroll.module.css` repeats the rule for explicitness.
+
+Public surface:
+
+```ts
+export interface FadeInOnScrollProps {
+  readonly children: ReactNode;
+  readonly delayMs?: number;
+  readonly as?: 'div' | 'section' | 'article' | 'span';
+  readonly className?: string;
+}
+```
+
+The `delayMs` prop is the single allowed inline-style exception in the
+M7.5 diff — it is dynamic stagger derived from a prop value and cannot
+move into a `*.module.css` file (there is no key to hang it off). The
+component's file header documents the exception.
+
+No additional npm dependency. The observer wiring lives inside the
+component file (single consumer in M7.5); when a second consumer
+materializes post-M7.5 (e.g. a `useInView` consumed by both
+`FadeInOnScroll` and a future "lazy-load image" wrapper), it is
+extracted into `packages/utils/src/dom/useInView.ts` per Constitution
+Principle II. That extraction is a deliberate follow-up, not an M7.5
+task.
+
+### SiteHeader refactor — preserving every M7 invariant
+
+The new `SiteHeader` adopts the prototype's grid (Logo · SearchPill ·
+Nav · LanguageSwitcher · SignIn/UserMenu) but **must** preserve every
+invariant that M7 established:
+
+- The `Link` import from `@/i18n/routing` (locale-aware routing — never
+  `next/link` directly).
+- `LanguageSwitcher` as a separate component (its API is
+  `{ currentLocale: Locale; label: string }`) — visual restyle only via
+  its CSS module (T227), no API change.
+- `GlobalPatientSearch` mounting when an authenticated user is present
+  (preserved from M6).
+- `UserMenu` mounting when an authenticated user is present (preserved
+  from M6).
+- All directional CSS as logical properties (`padding-inline-start`,
+  `margin-inline-start`, `inset-inline-end`, `text-align: start`) —
+  NEVER `padding-left` / `margin-right`. The M7 rule is permanent and
+  the M8 T269 grep enforcement is broadened in T241 to cover the M7.5
+  surface as well.
+- All chrome strings via `useTranslations('header')` /
+  `useTranslations('languageSwitcher')` — never English literals.
+- The `useCurrentUser` hook drives the logged-in / logged-out branching
+  (already in M6) — M7.5 adds no new auth surface.
+
+New additions in M7.5:
+
+- A mobile-only `MobileNavDrawer` (one component per file) opened from
+  a menu icon button (`useState(menuOpen)` toggle inside `SiteHeader`).
+  The drawer uses the native `<dialog>` element for keyboard focus
+  trapping (same pattern as `AppointmentModal` /
+  `AttachmentViewerModal` — no `focus-trap-react` dep).
+- A presentational desktop search pill (`<form role='search'>` + the
+  prototype's search icon + a `<input>` + a `<kbd>` for `⌘ K`) shown
+  when the user is **unauthenticated** — purely decorative this
+  milestone; the existing `GlobalPatientSearch` remains the functional
+  search for authenticated users. A future phase can wire the pill to
+  open `GlobalPatientSearch` when the keyboard shortcut fires; that's a
+  follow-up, not an M7.5 task.
+
+### Constitution Check (re-evaluation for M7.5)
+
+Constitution v1.2.0 — re-evaluated against the M7.5 design:
+
+| Principle                                   | Status  | M7.5-specific notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| ------------------------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| I. Direct, Complete Code Output             | ✅ PASS | Process principle.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| II. Separation of Concerns (NON-NEGOTIABLE) | ✅ PASS | Pure design tokens live in `tokens.css`; the IntersectionObserver glue lives in `FadeInOnScroll.tsx` (single-file primitive — a `useInView` extraction into `packages/utils/src/dom/` happens when a second consumer materializes, per Principle II); feature content (`FEATURE_ENTRIES`) lives in `content.ts`; translation strings live in `messages/{he,en}.json`. No business logic in components beyond view orchestration; no formatting / date math inline.                                                                                                                                                                                                                                                    |
+| III. SOLID & Simplicity                     | ✅ PASS | One reveal primitive (no parallel animation library). The header grid is one component composed of one new sub-component (`MobileNavDrawer`). One typography family per role. No theming layer beyond CSS variables. No new dependencies. No premature `useInView` abstraction until a second consumer asks for it.                                                                                                                                                                                                                                                                                                                                                                                                   |
+| IV. Type Safety (NON-NEGOTIABLE)            | ✅ PASS | `FadeInOnScrollProps` is a readonly interface (no `any`, no casts). New translation keys flow through the `IntlMessages` augmentation introduced in M7 T197 — a typo fails `pnpm turbo run typecheck` rather than rendering the literal key string at runtime. The `next/font` CSS variables are typed `string` by the SDK and consumed only inside JSX `className` strings — no `as` casts. The `FeatureKey` union grows by named addition (`'soapNotes' \| 'vault'`); the `FeatureEntry` interface gains explicit `n` + optional `wide` flags.                                                                                                                                                                      |
+| V. Test-Backed Delivery (NON-NEGOTIABLE)    | ✅ PASS | Five Cypress specs (`design-tokens`, `site-header-v2`, `home-hero`, `feature-grid-bento`, `fade-in-on-scroll`) are written FIRST in T216–T220 and must FAIL before implementation begins. The two existing M2 / M7 marketing specs (`homepage.cy.ts`, `global-header.cy.ts`) are retargeted in T237 — no spec is deleted, only updated to match the new DOM. No new utils ship in M7.5 so no Jest unit layer; the `packages/utils` coverage gate is unaffected. The constitution's "API E2E" layer is N/A — no API endpoint added.                                                                                                                                                                                    |
+| VI. Multi-Tenant Isolation                  | ✅ PASS | Marketing surface + global chrome — no tenant boundary crossed. No backend write. No `clinicId` consumed. The cookie-based locale persistence from M7 is unchanged.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| VII. Component & Styling Discipline         | ✅ PASS | Marketing pages remain Server Components (`Hero`, `FeatureGrid`, `HeroComposition` use `getTranslations` — server-side); `FadeInOnScroll` is a `'use client'` boundary that the server components render as a child. `MobileNavDrawer` and `HeroComposition` are one-component-per-file with co-located `*.module.css` and (for `FadeInOnScroll`) a future co-located `*.cy.ts`. CSS Modules only — Newsreader + Geist are CSS variables consumed via `var(--font-…)` inside `*.module.css`. The single inline-style exception (`FadeInOnScroll`'s dynamic `transitionDelay` from the `delayMs` prop) is documented in the file header. All directional CSS uses logical properties (the M7 rule, broadened in T241). |
+| Technology Stack & Project Structure        | ✅ PASS | No new npm dependencies. `next/font` is part of Next.js 14, already installed. The two new components slot into the existing `apps/web/src/components/` (`FadeInOnScroll/`, `SiteHeader/MobileNavDrawer.tsx`) and `apps/web/src/features/marketing/components/Hero/` (`HeroComposition.tsx`) trees. No package-boundary changes.                                                                                                                                                                                                                                                                                                                                                                                      |
+| Development Workflow & Build Commands       | ✅ PASS | The constitution v1.1.0 final `pnpm turbo run build` gate applies (T240) — `next/font` emits its font CSS at build time, and `next build` validates the route segment / metadata changes. A missing translation key would surface as a typecheck failure (T236) ahead of the build gate.                                                                                                                                                                                                                                                                                                                                                                                                                              |
+
+**Result**: No violations. Complexity Tracking remains empty for M7.5.
+
+### Test plan (summary)
+
+- **Cypress (`apps/web/cypress/e2e/`)**:
+  - `design-tokens.cy.ts` (T216) — `getComputedStyle(documentElement)`
+    reads every new token name and asserts a non-empty resolved value.
+    Guards against tokens-file deletion + `next/font` mis-wire.
+  - `site-header-v2.cy.ts` (T217) — desktop + mobile, LTR + RTL: logo
+    position, search pill focus + `⌘ K` hint, nav links, chip-pair
+    `LanguageSwitcher`, sign-in / `UserMenu` slot, `MobileNavDrawer`
+    open / close + localized labels.
+  - `home-hero.cy.ts` (T218) — `[data-testid='hero-composition']`
+    renders, headline `<em>` resolves to a Newsreader font-family,
+    primary CTA navigates correctly under both auth states, proof block
+    reads from `marketing.hero.proof.*`.
+  - `feature-grid-bento.cy.ts` (T219) — six feature cards render
+    (M7's count of 4 grew to 6), first card has the wide modifier
+    (`grid-column` spans 2 at desktop), every card receives the
+    `inView` class on scroll, hover lift applies.
+  - `fade-in-on-scroll.cy.ts` (T220) — fixture page with three
+    stacked wrappers asserts initial invisibility, scroll-triggered
+    visibility, reduced-motion collapse to ≤ 1 ms, 2.4 s safety net
+    fallback.
+- **Existing Cypress specs**, retargeted in T237:
+  - `apps/web/cypress/e2e/homepage.cy.ts` — selector + visible-text
+    updates for the new Hero + FeatureGrid DOM.
+  - `apps/web/cypress/e2e/global-header.cy.ts` — selector + position
+    updates for the new grid header + the search pill + the chip-pair
+    LanguageSwitcher.
+- **No Jest unit layer in M7.5** — no new pure helpers in
+  `packages/utils`. (When `useInView` is extracted post-M7.5, a Jest
+  unit spec lands at that time.)
+- **Lighthouse** (T239) — `/` (he) and `/en`: Performance ≥ 90,
+  Accessibility ≥ 90, Best Practices ≥ 90, SEO ≥ 90. The M2 baseline
+  was 99 / 100 / 100; M7.5 may not regress any axis by more than one
+  point.
+- **Build gate** (T240) — `pnpm turbo run build` must succeed with
+  zero errors and zero NEW warnings; the constitution v1.1.0 final
+  gate. Catches `next/font` mis-config, missing translation keys, and
+  any client-bundle drift.
+
+### Dependencies & roadmap position
+
+- **Depends on**: M0 (Next.js App Router scaffold), M2 (existing
+  `Hero` / `FeatureGrid` / `FeatureCard` to refactor — Hero's
+  `<HeroCta />` client component is kept as-is), M6 (the
+  `GlobalPatientSearch` + `UserMenu` chrome that the new `SiteHeader`
+  composes), **M7 (i18n / RTL — every new label is added as a
+  translation key in `he.json` + `en.json` and every new style uses
+  logical properties)**.
+- **Blocks**: **M8 (Clinic Dashboard)** — every dashboard widget in
+  M8 consumes the new tokens (`--color-ink`, `--color-clay`,
+  `--color-bone-soft`, `--font-serif`, `--font-sans-display`,
+  `--radius-xl`, `--shadow-lg`, `--motion-slow`) and the
+  `FadeInOnScroll` primitive; doing M8 before M7.5 would mean a
+  retro re-skin pass.
+- **Out-of-scope follow-ups** (NOT in M7.5, tracked for later
+  phases): the authenticated-app re-skin (calendar / patient list /
+  SOAP / modal surfaces); the additional marketing sections
+  (`Marquee`, `Stats`, `HowItWorks`, `Quote`, `FooterCTA`); the
+  parallax-on-scroll JS for hero blobs; the SVG icon library
+  consolidation; the dark-theme refresh; a `useInView` extraction
+  to `packages/utils/src/dom/`.
+- **Detailed dependency-ordered task list**: see [`tasks.md`](./tasks.md)
+  Phase 7.3, starting at **T214** (M7.5's range T214–T242
+  immediately precedes M8's renumbered range T243–T271).
+
+### Roadmap insertion
+
+M0 → M1 → M3 → M4 → M5 → M2 → M6 → M6.1 → M7 (i18n/RTL, DONE
+2026-05-25) → **M7.5 (Design System Foundation & UI Polish, NEW —
+inserted 2026-05-26)** → M8 (Clinic Dashboard) → M9 → M10 → M11 → M12.
+
+The integer milestone numbers M8 through M12 are unchanged — M7.5 is a
+half-step polish phase inserted between M7 and M8 (mirroring how M6.1
+slotted between M6 and M7). Task IDs in `tasks.md` Phase 7.4 (the M8
+Dashboard block) shifted +29 from their previous T214–T242 range to
+T243–T271, making room for M7.5's T214–T242 design-system range; the
+M9 roadmap stub's "M9 detailed tasks begin at T243" reference is
+updated to T272 in the same edit pass.
 
 ---
 
@@ -562,12 +935,20 @@ clinical writes (new patients, new SOAP notes). It is the smallest possible
 slice that makes the landing page useful — no new entities, no new writes,
 no integrations, no cron.
 
-**M7 dependency note**: M8 ships AFTER M7 (i18n / RTL). Every M8 widget label —
-"Active Patients", "Today's Agenda", "Recent Activity", "No appointments
-today.", the four Quick Action button labels — is added as a translation key
-in `apps/web/messages/{he,en}.json` rather than as an English string literal.
-This is the reason M7 ships first: doing the dashboard in English literals
-and then retro-translating doubles the work and risks missed strings.
+**M7 + M7.5 dependency note**: M8 ships AFTER both M7 (i18n / RTL) AND M7.5
+(Design System Foundation & UI Polish). Every M8 widget label — "Active
+Patients", "Today's Agenda", "Recent Activity", "No appointments today.",
+the four Quick Action button labels — is added as a translation key in
+`apps/web/messages/{he,en}.json` rather than as an English string literal
+(M7 rule). Every M8 widget consumes the M7.5 token set
+(`--color-ink`, `--color-clay`, `--color-bone-soft`, `--font-serif`,
+`--font-sans-display`, `--radius-xl`, `--shadow-lg`, `--motion-slow`)
+and the M7.5 `FadeInOnScroll` primitive — no widget hardcodes a hex
+color, a px radius, or a font-family. This is the reason M7 and M7.5
+ship first: doing the dashboard in English literals + M2 pastel tokens
+and then retro-translating + retro-skinning would double the work and
+risk both missed strings and visual seams between the marketing surface
+and the authenticated product.
 
 ### Scope (single thin slice)
 
@@ -718,16 +1099,22 @@ Constitution v1.2.0 — re-evaluated against the M8 design:
 
 - **Depends on**: M3 (Patient, soft-delete), M5 (Appointment, status enum,
   startsAt indexing), M6 (SoapNote model + tenant extension already covers
-  it), M2 (pastel tokens / dashboard typography), M1 (`TenantContext`,
-  `JwtAuthGuard`), **M7 (i18n / RTL infrastructure — every dashboard label,
-  date, and number is rendered through `useTranslations` / `useFormatter` and
-  every widget uses CSS logical properties so the grid mirrors correctly in
-  `dir="rtl"`)**.
+  it), M2 (the original pastel typography baseline — superseded for the
+  marketing surface in M7.5 but retained for authenticated-app surfaces),
+  M1 (`TenantContext`, `JwtAuthGuard`), **M7 (i18n / RTL infrastructure —
+  every dashboard label, date, and number is rendered through
+  `useTranslations` / `useFormatter` and every widget uses CSS logical
+  properties so the grid mirrors correctly in `dir="rtl"`)**, **M7.5
+  (Design System Foundation — every widget consumes the new token set
+  (`--color-ink` / `--color-clay` / `--color-bone-soft` /
+  `--font-serif` / `--font-sans-display` / `--radius-xl` /
+  `--shadow-lg`) and the `FadeInOnScroll` primitive)**.
 - **Blocks**: nothing. M9 (Notifications) and M10 (Invoicing) are independent
   of dashboard read-aggregation. M11 (Admin) may later reuse the same
   aggregation patterns at the platform level but does not depend on this
   module's code.
 - **Detailed dependency-ordered task list**: see
-  [`tasks.md`](./tasks.md) Phase 7.3, starting at **T214** (the previously-
-  planned T181..T209 dashboard range shifted by +33 to make room for M7's
-  T181..T213 i18n / RTL task block).
+  [`tasks.md`](./tasks.md) Phase 7.4, starting at **T243** (the previously-
+  planned T181..T209 dashboard range shifted twice — first +33 to make
+  room for M7's T181..T213 i18n / RTL block, then a further +29 to make
+  room for M7.5's T214..T242 design-system block — inserted 2026-05-26).
