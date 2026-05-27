@@ -14,7 +14,10 @@ async function bootstrap(): Promise<void> {
   app.useLogger(app.get(Logger));
   app.use(helmet());
   app.use(cookieParser());
-  app.enableCors({ origin: true, credentials: true });
+  app.enableCors({
+    origin: process.env.WEB_URL ?? 'http://localhost:3000',
+    credentials: true,
+  });
   app.useGlobalPipes(new ZodValidationPipe());
 
   const swaggerConfig = new DocumentBuilder()
