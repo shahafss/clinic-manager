@@ -1,4 +1,7 @@
-const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:4000';
+// Relative, same-origin base. Browser calls hit the web origin and are proxied
+// to the API by the Next.js rewrite (see next.config.mjs / docs/adr/0001), which
+// keeps auth cookies first-party. Dashboard fetching is client-only per CLAUDE.md.
+const BASE_URL = '/api';
 
 export class ApiError extends Error {
   constructor(

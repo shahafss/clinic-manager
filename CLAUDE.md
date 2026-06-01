@@ -75,3 +75,20 @@ shell commands, and other important information, read the implementation plan at
 specs/001-clinic-management-platform/plan.md
 
 <!-- SPECKIT END -->
+
+## 8. Deployment & Cross-Origin Sessions
+
+- **Topology:** `apps/web` deploys to Vercel, `apps/api` to Railway — different
+  registrable domains. Auth uses cookies (`refresh_token` httpOnly,
+  `is_logged_in` indicator), so the browser must treat the API as **first-party**.
+- **Same-origin API proxy (REQUIRED):** the browser never calls Railway directly.
+  `apps/web` rewrites `/api/:path*` → `${API_PROXY_TARGET}/:path*` (server-side
+  env, not `NEXT_PUBLIC_*`), and the web API client uses the relative `/api`
+  base URL. This makes auth cookies first-party.
+- **Cookies:** `sameSite: 'lax'`, `secure` in production. Do NOT use
+  `sameSite: 'none'` — it does not bypass third-party-cookie blocking and is
+  being deprecated. Never set a `domain`.
+- **CORS:** not needed for the browser path (same-origin via the proxy).
+  `corsOptions` / `FRONTEND_URL` exist only for direct, non-proxied API access.
+- Full rationale and root-cause analysis:
+  [docs/adr/0001-cross-origin-session-architecture.md](docs/adr/0001-cross-origin-session-architecture.md).
