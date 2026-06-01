@@ -19,6 +19,18 @@ const nextConfig = {
   experimental: {
     typedRoutes: true,
   },
+  // Same-origin API proxy: the browser only ever talks to the web origin, so
+  // auth cookies stay first-party (see docs/adr/0001). API_PROXY_TARGET is a
+  // server-side env var (the Railway URL in prod), never exposed to the client.
+  async rewrites() {
+    const apiTarget = process.env.API_PROXY_TARGET ?? 'http://localhost:4000';
+    return [
+      {
+        source: '/api/:path*',
+        destination: `${apiTarget}/:path*`,
+      },
+    ];
+  },
 };
 
 export default withNextIntl(nextConfig);

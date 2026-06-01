@@ -28,13 +28,14 @@ const COOKIE_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 class SignupDto extends createZodDto(auth.SignupRequest) {}
 class LoginDto extends createZodDto(auth.LoginRequest) {}
 
+// Cookies are first-party: the browser talks only to the web origin, which
+// proxies to this API via a Next.js rewrite (see docs/adr/0001). So 'lax' is
+// sufficient and avoids third-party-cookie blocking that 'none' is subject to.
 function cookieOptions(secure: boolean): CookieOptions {
   return {
     httpOnly: true,
     secure,
-    // 'none' is required for cross-origin (Vercel ↔ Railway) cookies, and the
-    // browser only honours it alongside secure, so the two stay linked.
-    sameSite: secure ? 'none' : 'lax',
+    sameSite: 'lax',
     path: '/',
     maxAge: COOKIE_MAX_AGE_MS,
   };
@@ -46,7 +47,7 @@ function indicatorCookieOptions(secure: boolean): CookieOptions {
   return {
     httpOnly: false,
     secure,
-    sameSite: secure ? 'none' : 'lax',
+    sameSite: 'lax',
     path: '/',
     maxAge: COOKIE_MAX_AGE_MS,
   };

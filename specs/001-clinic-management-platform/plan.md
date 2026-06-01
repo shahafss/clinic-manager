@@ -8,6 +8,10 @@
 implementation plan. This document restructures it into the Spec Kit plan format and
 references it for full architectural detail.
 
+**Architecture decisions**: Cross-domain (Vercel ↔ Railway) session-cookie
+persistence is resolved via a same-origin API proxy — see
+[ADR 0001](../../docs/adr/0001-cross-origin-session-architecture.md).
+
 ## Summary
 
 ClinicManager is a multi-tenant SaaS web application for independent clinic practitioners.

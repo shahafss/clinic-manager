@@ -9,6 +9,10 @@
  * the global scope and collide across files (TS2451 "Cannot redeclare").
  */
 
-export const API_URL = (Cypress.env('API_URL') as string) ?? 'http://localhost:4000';
+// Default routes through the web app's same-origin /api proxy (baseUrl :3000 →
+// Next.js rewrite → API), so cookies set during setup are first-party on the
+// app origin, matching the production architecture (docs/adr/0001). Override
+// with CYPRESS_API_URL to hit the API directly (e.g. cross-origin debugging).
+export const API_URL = (Cypress.env('API_URL') as string) ?? '/api';
 
 export const VALID_PASSWORD = 'Str0ng!Pass99';
