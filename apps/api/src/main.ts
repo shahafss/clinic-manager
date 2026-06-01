@@ -8,13 +8,14 @@ import { Logger } from 'nestjs-pino';
 import { ZodValidationPipe } from 'nestjs-zod';
 
 import { AppModule } from './app.module';
+import { corsOptions } from './config/cors.config';
 
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule, { bufferLogs: true });
   app.useLogger(app.get(Logger));
   app.use(helmet());
   app.use(cookieParser());
-  app.enableCors({ origin: true, credentials: true });
+  app.enableCors(corsOptions());
   app.useGlobalPipes(new ZodValidationPipe());
 
   const swaggerConfig = new DocumentBuilder()

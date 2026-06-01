@@ -41,6 +41,5 @@ export function setTestEnv(): void {
   process.env.JWT_REFRESH_SECRET ??= 'test-refresh-secret-min-32-bytes-2222222';
   process.env.JWT_ACCESS_TTL_SECONDS ??= '900';
   process.env.JWT_REFRESH_TTL_SECONDS ??= '2592000';
-  process.env.COOKIE_SECURE ??= 'false';
   process.env.LOG_LEVEL ??= 'silent';
 }
