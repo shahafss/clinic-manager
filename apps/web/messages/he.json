@@ -358,5 +358,94 @@
       "he": "עברית",
       "en": "English"
     }
+  },
+  "dashboard": {
+    "brand": "קליניקה",
+    "role": {
+      "PRACTITIONER": "מטפל/ת",
+      "SYSTEM_ADMIN": "מנהל/ת מערכת"
+    },
+    "nav": {
+      "dashboard": "לוח בקרה",
+      "calendar": "לוח שנה",
+      "patients": "מטופלים",
+      "treatmentTypes": "סוגי טיפול"
+    },
+    "hero": {
+      "greetingMorning": "בוקר טוב, {name}",
+      "greetingAfternoon": "צהריים טובים, {name}",
+      "greetingEvening": "ערב טוב, {name}",
+      "greetingNight": "לילה טוב, {name}",
+      "todaySummary": "יש לך {count} פגישות היום"
+    },
+    "agenda": {
+      "title": "תמונת מצב היום",
+      "subtitle": "פגישות קרובות",
+      "viewCalendar": "פתח לוח שנה",
+      "empty": "אין פגישות מתוכננות להיום.",
+      "errorRetry": "לא ניתן לטעון פגישות היום.",
+      "status": {
+        "scheduled": "מתוכנן",
+        "confirmed": "מאושר",
+        "completed": "הושלם",
+        "cancelled": "בוטל",
+        "noShow": "לא הגיע"
+      }
+    },
+    "activePatients": {
+      "title": "מטופלים פעילים"
+    },
+    "treatments": {
+      "title": "טיפולים השבוע",
+      "secondary": "החודש"
+    },
+    "loading": "טוען…",
+    "errorRetry": "לא ניתן לטעון נתונים.",
+    "retry": "נסה שנית",
+    "treatmentMix": {
+      "title": "מיקס טיפולים",
+      "sub": "החודש",
+      "centerLabel": "טיפולים",
+      "samples": {
+        "acupuncture": "דיקור",
+        "massage": "עיסוי וגוף",
+        "chiropractic": "כירופרקטיקה",
+        "naturopathy": "נטורופתיה",
+        "cupping": "כוסות רוח ואחר"
+      }
+    },
+    "revenue": {
+      "title": "הכנסות",
+      "monthly": "הכנסה חודשית",
+      "toGoal": "מהיעד",
+      "ofExpected": "מתוך {amount} צפוי"
+    },
+    "actionItems": {
+      "title": "פריטים לטיפול",
+      "sub": "דורש תשומת לב",
+      "soapGapLabel": "רשומות SOAP חסרות",
+      "scheduleGapLabel": "פערים בלוח",
+      "ctaLabel": "סקירה",
+      "add": "הוסף",
+      "book": "קבע"
+    },
+    "birthdays": {
+      "title": "ימי הולדת",
+      "sub": "השבוע",
+      "turning": "מלאו {age}",
+      "empty": "אין ימי הולדת קרובים."
+    },
+    "followups": {
+      "title": "מעקבים",
+      "sub": "ללא ביקור 3+ חודשים",
+      "empty": "אין מעקבים ממתינים."
+    },
+    "search": "חיפוש מטופלים…",
+    "bell": "התראות",
+    "comingSoon": "בקרוב",
+    "quickActions": {
+      "newAppointment": "פגישה חדשה",
+      "addPatient": "הוסף מטופל"
+    }
   }
 }

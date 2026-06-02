@@ -74,6 +74,8 @@ For additional context about technologies to be used, project structure,
 shell commands, and other important information, read the implementation plan at
 specs/001-clinic-management-platform/plan.md
 
+Active feature plan (Dashboard UI): specs/003-dashboard-ui/plan.md
+
 <!-- SPECKIT END -->
 
 ## 8. Deployment & Cross-Origin Sessions

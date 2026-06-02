@@ -1,0 +1,148 @@
+.hero {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(120deg, var(--sand-soft) 0%, var(--terra-soft) 55%, #f6e9df 100%);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-xl);
+  padding: 26px 30px;
+}
+
+/* Two-column layout when the revenue feature panel is present */
+.heroSplit {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 24px;
+  align-items: center;
+}
+
+/* Decorative radial blob in the trailing-top corner */
+.blob {
+  position: absolute;
+  inset-block-start: -60px;
+  inset-inline-end: -40px;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(201, 123, 90, 0.16), transparent 70%);
+  pointer-events: none;
+}
+
+.content {
+  position: relative;
+  z-index: 1;
+  max-width: 540px;
+}
+
+.date {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--clay);
+  margin: 0;
+}
+
+.greeting {
+  font-size: 34px;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 7px 0 0;
+  line-height: 1.05;
+}
+
+.summary {
+  font-size: 14.5px;
+  color: var(--ink-2);
+  margin: 8px 0 0;
+  line-height: 1.5;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 11px;
+  margin-block-start: 18px;
+}
+
+/* ── Revenue feature panel ─────────────────────────────────── */
+.revenuePanel {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  flex-wrap: wrap;
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: var(--r-lg);
+  padding: 20px 24px;
+  backdrop-filter: blur(4px);
+}
+
+.revPct {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1;
+}
+
+.revPctSub {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.revDetail {
+  flex: 1;
+  min-width: 150px;
+}
+
+.revHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.revKicker {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.revAmount {
+  font-size: 34px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.05;
+  margin-block-start: 8px;
+}
+
+.revExpected {
+  font-size: 13px;
+  color: var(--ink-2);
+  margin: 5px 0 0;
+}
+
+.revSpark {
+  margin-block-start: 10px;
+}
+
+/* ── Responsive ────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .hero {
+    padding: 22px 20px;
+  }
+
+  .heroSplit {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .greeting {
+    font-size: 27px;
+  }
+}

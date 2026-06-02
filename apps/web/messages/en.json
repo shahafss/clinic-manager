@@ -358,5 +358,94 @@
       "he": "עברית",
       "en": "English"
     }
+  },
+  "dashboard": {
+    "brand": "Clinic Manager",
+    "role": {
+      "PRACTITIONER": "Practitioner",
+      "SYSTEM_ADMIN": "Administrator"
+    },
+    "nav": {
+      "dashboard": "Dashboard",
+      "calendar": "Calendar",
+      "patients": "Patients",
+      "treatmentTypes": "Treatment Types"
+    },
+    "hero": {
+      "greetingMorning": "Good morning, {name}",
+      "greetingAfternoon": "Good afternoon, {name}",
+      "greetingEvening": "Good evening, {name}",
+      "greetingNight": "Good night, {name}",
+      "todaySummary": "You have {count} appointments today"
+    },
+    "agenda": {
+      "title": "Today's Snapshot",
+      "subtitle": "Upcoming appointments",
+      "viewCalendar": "View calendar",
+      "empty": "No appointments scheduled for today.",
+      "errorRetry": "Could not load today's appointments.",
+      "status": {
+        "scheduled": "Scheduled",
+        "confirmed": "Confirmed",
+        "completed": "Completed",
+        "cancelled": "Cancelled",
+        "noShow": "No-show"
+      }
+    },
+    "activePatients": {
+      "title": "Active Patients"
+    },
+    "treatments": {
+      "title": "Treatments This Week",
+      "secondary": "This month"
+    },
+    "loading": "Loading…",
+    "errorRetry": "Could not load data.",
+    "retry": "Retry",
+    "treatmentMix": {
+      "title": "Treatment Mix",
+      "sub": "This month",
+      "centerLabel": "sessions",
+      "samples": {
+        "acupuncture": "Acupuncture",
+        "massage": "Massage & Bodywork",
+        "chiropractic": "Chiropractic",
+        "naturopathy": "Naturopathy",
+        "cupping": "Cupping & Other"
+      }
+    },
+    "revenue": {
+      "title": "Revenue",
+      "monthly": "Monthly Revenue",
+      "toGoal": "to goal",
+      "ofExpected": "of {amount} expected"
+    },
+    "actionItems": {
+      "title": "Action Items",
+      "sub": "Needs attention",
+      "soapGapLabel": "Missing SOAP notes",
+      "scheduleGapLabel": "Schedule gaps",
+      "ctaLabel": "Review",
+      "add": "Add",
+      "book": "Book"
+    },
+    "birthdays": {
+      "title": "Birthdays",
+      "sub": "This week",
+      "turning": "turning {age}",
+      "empty": "No upcoming birthdays."
+    },
+    "followups": {
+      "title": "Follow-ups",
+      "sub": "No visit in 3+ months",
+      "empty": "No follow-ups pending."
+    },
+    "search": "Search patients…",
+    "bell": "Notifications",
+    "comingSoon": "Coming soon",
+    "quickActions": {
+      "newAppointment": "New Appointment",
+      "addPatient": "Add Patient"
+    }
   }
 }
