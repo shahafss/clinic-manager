@@ -27,6 +27,7 @@ export function MobileNavDrawer({
   isAuthenticated,
 }: MobileNavDrawerProps): JSX.Element {
   const tHeader = useTranslations('header');
+  const tDash = useTranslations('dashboard');
   const tLang = useTranslations('languageSwitcher');
   const tCommon = useTranslations('common');
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -52,10 +53,17 @@ export function MobileNavDrawer({
     };
   }, [open, onClose]);
 
-  const navLinks = [
-    { href: '/#features', label: tHeader('nav.features') },
-    { href: '/#about', label: tHeader('nav.about') },
-  ] as const;
+  const navLinks = isAuthenticated
+    ? ([
+        { href: '/dashboard', label: tDash('nav.dashboard') },
+        { href: '/calendar', label: tDash('nav.calendar') },
+        { href: '/patients', label: tDash('nav.patients') },
+        { href: '/treatment-types', label: tDash('nav.treatmentTypes') },
+      ] as const)
+    : ([
+        { href: '/#features', label: tHeader('nav.features') },
+        { href: '/#about', label: tHeader('nav.about') },
+      ] as const);
 
   return (
     <dialog

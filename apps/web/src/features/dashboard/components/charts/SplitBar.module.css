@@ -1,0 +1,24 @@
+.bar {
+  display: flex;
+  gap: 3px;
+  width: 100%;
+}
+
+.segment {
+  background: var(--bar-color);
+  border-radius: var(--r-pill);
+  /* Width animates from 0 → --bar-width once data-animated="true" */
+  width: 0%;
+  transition: width 1s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+.segment[data-animated='true'] {
+  width: var(--bar-width, 0%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .segment {
+    transition: none !important;
+    width: var(--bar-width, 0%) !important;
+  }
+}
