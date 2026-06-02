@@ -1,0 +1,63 @@
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-block-end: 1px solid var(--line);
+  list-style: none;
+  transition: background 0.15s ease;
+  border-radius: var(--r-sm);
+}
+
+.row:last-child {
+  border-block-end: none;
+}
+
+.row:hover {
+  background: var(--surface-2);
+}
+
+/* Time column — fixed width, tabular numerals */
+.time {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+  width: 48px;
+  flex-shrink: 0;
+  text-align: end; /* RTL-aware: aligns right in LTR, left in RTL */
+}
+
+/* Vertical accent stripe — colour via --accent-color CSS var */
+.stripe {
+  width: 3px;
+  height: 36px;
+  border-radius: var(--r-pill);
+  background: var(--accent-color, var(--terra));
+  flex-shrink: 0;
+}
+
+/* Patient info block */
+.info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.treatment {
+  font-size: 12px;
+  color: var(--ink-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

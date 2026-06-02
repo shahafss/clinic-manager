@@ -1122,3 +1122,58 @@ Constitution v1.2.0 — re-evaluated against the M8 design:
   planned T181..T209 dashboard range shifted twice — first +33 to make
   room for M7's T181..T213 i18n / RTL block, then a further +29 to make
   room for M7.5's T214..T242 design-system block — inserted 2026-05-26).
+
+## Addendum: Feature 003 — Dashboard UI (Heartwood "Bento" redesign)
+
+**Added**: 2026-06-02 · **Status**: planned (`/speckit-plan` complete; `/speckit-tasks`
+pending) · **Owned by**: a dedicated feature directory, `specs/003-dashboard-ui/`
+(spec + plan + research + data-model + contracts + verbatim design handoff). This
+addendum links that feature into the master plan; it does **not** duplicate it.
+
+### What it is and how it relates to M8
+
+The design team delivered a new visual direction for the authenticated landing page —
+"Heartwood Holistic / Direction B (Bento)": a warm, earthy control center with a top
+nav, a greeting hero band, and a varied tile grid. **Feature 003 is the frontend
+implementation of that design.** It sits on top of the **M8** read-aggregation backend
+(see the "Milestone 8 — Clinic Dashboard" addendum above and
+[`contracts/dashboard.md`](./contracts/dashboard.md)); 003 introduces **no new backend,
+no new entities, no migrations, and no new runtime dependencies.**
+
+This supersedes the **frontend-layout sketch** in the M8 addendum (the four-widget
+pastel grid using the M2/M7.5 token set). The M8 _endpoint contracts are unchanged_;
+only the M8 _UI mock_ is replaced by the richer Heartwood layout. The M8 token-set
+note ("uses the existing pastel palette") is superseded for the dashboard by the new
+Heartwood token layer, scoped under the dashboard root so the marketing surface is
+untouched (see `specs/003-dashboard-ui/research.md` D3).
+
+### Design-vs-data gap (the one decision worth flagging here)
+
+The new design shows more than M8 serves. Backed by M8 today: the **agenda** tile and
+the **metrics-driven KPIs** (active patients, appointments week/month), plus the
+optional activity feed. **Not** served by M8: monthly **revenue** (needs M10
+invoicing), **treatment-mix** %, week-over-week **deltas/sparklines**, **new/returning**
+split, **birthdays**, **follow-ups**, and **action items** (missing-SOAP / needs-
+scheduling). Feature 003 ships the backed tiles live and renders every gap tile as an
+**honest placeholder behind a capability flag — never fabricated data** — deferring the
+data to a future **M8.1 dashboard-analytics** milestone (to be specified separately).
+Full mapping: `specs/003-dashboard-ui/contracts/data-bindings.md`.
+
+### Constitution & gates
+
+Re-evaluated against v1.2.0 in `specs/003-dashboard-ui/plan.md` — no violations. The
+port resolves the prototype's constitutional tensions (inline styles → CSS Modules;
+multi-component file → one-per-file; `window.*` globals → ES modules; `window.CLINIC`
+mock → React Query against M8; `Math.random()` ids → `useId`; DOM reads guarded to the
+client) and keeps the three Definition-of-Done gates (typecheck, tests, production
+build).
+
+### Roadmap position
+
+- **Depends on**: M8 (dashboard endpoints + shared schemas), M7 (i18n/RTL), M7.5
+  (design-system foundation + `next/font` pattern), M3 (React Query), M5 (appointment
+  status enum), M1 (`JwtAuthGuard`/`TenantContext`).
+- **Blocks**: nothing. A later **M8.1 dashboard-analytics** backend would light up the
+  currently-placeholdered gap tiles.
+- **Tasks**: generated into `specs/003-dashboard-ui/tasks.md` by `/speckit-tasks`
+  (not created by `/speckit-plan`).

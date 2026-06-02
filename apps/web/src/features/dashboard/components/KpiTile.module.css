@@ -1,0 +1,72 @@
+.tile {
+  background: var(--surface);
+  border-radius: var(--r-lg);
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* Large animated count */
+.count {
+  font-size: 42px;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  margin-block: 4px 8px;
+}
+
+/* Secondary line: "N this month" */
+.secondary {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  margin: 0;
+}
+
+.secondaryValue {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.secondaryLabel {
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+
+/* Inline error state */
+.errorState {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.errorMsg {
+  font-size: 13.5px;
+  color: var(--ink-2);
+  margin: 0 0 10px;
+}
+
+.retryBtn {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--terra);
+  background: var(--terra-soft);
+  border: none;
+  border-radius: var(--r-pill);
+  padding: 6px 16px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.retryBtn:hover {
+  background: color-mix(in srgb, var(--terra) 18%, white);
+}
+
+.retryBtn:focus-visible {
+  outline: 2px solid var(--terra);
+  outline-offset: 2px;
+}

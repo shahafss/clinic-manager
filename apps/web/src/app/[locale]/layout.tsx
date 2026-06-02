@@ -1,11 +1,12 @@
-import { Manrope, Newsreader } from 'next/font/google';
+import { Bricolage_Grotesque, Hanken_Grotesk, Manrope, Newsreader } from 'next/font/google';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages } from 'next-intl/server';
 import type { ReactNode } from 'react';
 
 import { LOCALE_TO_DIR, SUPPORTED_LOCALES } from '@clinic/shared';
+import '@/styles/dashboard.css';
 import { QueryProvider } from '@/components/QueryProvider/QueryProvider';
-import { SiteHeader } from '@/components/SiteHeader/SiteHeader';
+import { AppHeader } from '@/components/AppHeader/AppHeader';
 
 // next/font/google — Phase 7.5 typography. The two CSS variables are
 // consumed inside *.module.css via var(--font-sans-display) and
@@ -30,6 +31,20 @@ const newsreader = Newsreader({
   variable: '--font-serif',
 });
 
+// Heartwood dashboard fonts (Phase 003). Variables are consumed by
+// dashboard.css via var(--font-bricolage) and var(--font-hanken).
+const bricolage = Bricolage_Grotesque({
+  subsets: ['latin', 'latin-ext'],
+  display: 'swap',
+  variable: '--font-bricolage',
+});
+
+const hanken = Hanken_Grotesk({
+  subsets: ['latin', 'latin-ext'],
+  display: 'swap',
+  variable: '--font-hanken',
+});
+
 export function generateStaticParams() {
   return SUPPORTED_LOCALES.map((locale) => ({ locale }));
 }
@@ -49,10 +64,12 @@ export default async function LocaleLayout({
 
   return (
     <html lang={locale} dir={dir}>
-      <body className={`${displaySans.variable} ${newsreader.variable}`}>
+      <body
+        className={`${displaySans.variable} ${newsreader.variable} ${bricolage.variable} ${hanken.variable}`}
+      >
         <QueryProvider>
           <NextIntlClientProvider locale={locale} messages={messages}>
-            <SiteHeader />
+            <AppHeader />
             {children}
           </NextIntlClientProvider>
         </QueryProvider>
