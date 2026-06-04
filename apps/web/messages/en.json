@@ -154,7 +154,8 @@
     "previous": "Previous",
     "next": "Next",
     "moreLink": "+{count} more",
-    "statusDotLabel": "Status: {status}"
+    "statusDotLabel": "Status: {status}",
+    "newAppointment": "New appointment"
   },
   "appointments": {
     "modal": {

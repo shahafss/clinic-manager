@@ -8,7 +8,7 @@ import type {
   EventInput,
 } from '@fullcalendar/core';
 import type { EventResizeDoneArg } from '@fullcalendar/interaction';
-import { useLocale, useTranslations } from 'next-intl';
+import { useLocale } from 'next-intl';
 import { useState } from 'react';
 
 import { schemas } from '@clinic/shared';
@@ -57,8 +57,6 @@ function appointmentsToEvents(
 }
 
 export function CalendarPageClient() {
-  const tCal = useTranslations('calendar');
-  const tAppt = useTranslations('appointments.modal');
   const locale = useLocale();
 
   // Empty until FullCalendar reports its visible range via `datesSet` on mount;
@@ -143,20 +141,6 @@ export function CalendarPageClient() {
 
   return (
     <section className={styles.page}>
-      <header className={styles.header}>
-        <h1 className={styles.title}>{tCal('title')}</h1>
-        <button
-          type="button"
-          className={styles.newAppointmentBtn}
-          data-cy="open-create-appointment"
-          onClick={() =>
-            setModal({ open: true, mode: 'create', startsAt: nowDatetimeLocalValue() })
-          }
-        >
-          + {tAppt('title.create')}
-        </button>
-      </header>
-
       <CalendarView
         events={events}
         locale={locale}
@@ -166,6 +150,9 @@ export function CalendarPageClient() {
         onEventClick={handleEventClick}
         onEventDrop={handleEventDrop}
         onEventResize={handleEventResize}
+        onNewAppointment={() =>
+          setModal({ open: true, mode: 'create', startsAt: nowDatetimeLocalValue() })
+        }
       />
 
       {modal.open && modal.mode === 'create' && (

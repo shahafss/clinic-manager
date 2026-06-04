@@ -28,6 +28,17 @@ export interface CalendarViewProps {
   onEventDrop?: (arg: EventDropArg) => void;
   onEventResize?: (arg: EventResizeDoneArg) => void;
   onDatesSet?: (arg: DatesSetArg) => void;
+  onNewAppointment?: () => void;
+}
+
+/**
+ * Resolves the "week"/"day" toggle intent to a concrete FullCalendar view.
+ * On mobile, "week" becomes a 3-day grid — seven columns are mathematically too
+ * narrow for readable text on a phone, so we never render them (Phase 4.2).
+ */
+function resolveConcreteView(intent: 'week' | 'day', mobile: boolean): string {
+  if (intent === 'day') return 'timeGridDay';
+  return mobile ? 'timeGridThreeDay' : 'timeGridWeek';
 }
 
 export function CalendarView({
@@ -39,44 +50,48 @@ export function CalendarView({
   onEventDrop,
   onEventResize,
   onDatesSet,
+  onNewAppointment,
 }: CalendarViewProps) {
   const t = useTranslations('calendar');
   const calendarRef = useRef<FullCalendar>(null);
   const [currentView, setCurrentView] = useState<'week' | 'day'>('week');
+  // Ref mirror so the breakpoint effect reads the latest intent without
+  // re-subscribing on every toggle.
+  const currentViewRef = useRef<'week' | 'day'>('week');
+  // Once the user picks a view explicitly, stop auto-switching the default.
+  const userChoseView = useRef(false);
   // Pinned at mount so the calendar opens scrolled to the current time.
   const [scrollTime] = useState(currentScrollTime);
   const isMobile = useIsMobile();
-  // Once the user picks a view explicitly, stop auto-switching on breakpoint changes.
-  const userChoseView = useRef(false);
 
   const viewLabel = currentView === 'week' ? t('weekView') : t('dayView');
 
-  // Default to Day view on phones, Week on desktop. `initialView` is read once at
-  // mount (SSR default = week); this applies the responsive default after the
-  // matchMedia subscription resolves. Feature 004 research D2.
+  function applyView(intent: 'week' | 'day') {
+    currentViewRef.current = intent;
+    setCurrentView(intent);
+    calendarRef.current?.getApi().changeView(resolveConcreteView(intent, isMobile));
+  }
+
+  // Apply the responsive default on mount and whenever the breakpoint flips.
+  // `initialView` (week) is only read once; this corrects to Day on phones and
+  // remaps a "week" intent to the 3-day grid / 7-day grid for the breakpoint.
   useEffect(() => {
-    if (userChoseView.current) return;
     const api = calendarRef.current?.getApi();
     if (!api) return;
-    if (isMobile) {
-      api.changeView('timeGridDay');
-      setCurrentView('day');
-    } else {
-      api.changeView('timeGridWeek');
-      setCurrentView('week');
-    }
+    const intent = userChoseView.current ? currentViewRef.current : isMobile ? 'day' : 'week';
+    currentViewRef.current = intent;
+    setCurrentView(intent);
+    api.changeView(resolveConcreteView(intent, isMobile));
   }, [isMobile]);
 
   function handleDayView() {
     userChoseView.current = true;
-    calendarRef.current?.getApi().changeView('timeGridDay');
-    setCurrentView('day');
+    applyView('day');
   }
 
   function handleWeekView() {
     userChoseView.current = true;
-    calendarRef.current?.getApi().changeView('timeGridWeek');
-    setCurrentView('week');
+    applyView('week');
   }
 
   function handleToday() {
@@ -101,6 +116,7 @@ export function CalendarView({
         onNext={handleNext}
         onWeekView={handleWeekView}
         onDayView={handleDayView}
+        {...(onNewAppointment && { onNewAppointment })}
       />
 
       <div className={styles.calendarBody}>
@@ -108,6 +124,9 @@ export function CalendarView({
           ref={calendarRef}
           plugins={[timeGridPlugin, interactionPlugin]}
           initialView="timeGridWeek"
+          views={{
+            timeGridThreeDay: { type: 'timeGrid', duration: { days: 3 } },
+          }}
           locale={locale}
           direction={locale === 'he' ? 'rtl' : 'ltr'}
           timeZone={timeZone}

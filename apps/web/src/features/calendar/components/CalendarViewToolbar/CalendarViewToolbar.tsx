@@ -12,6 +12,7 @@ export interface CalendarViewToolbarProps {
   onNext: () => void;
   onWeekView: () => void;
   onDayView: () => void;
+  onNewAppointment?: () => void;
 }
 
 export function CalendarViewToolbar({
@@ -22,6 +23,7 @@ export function CalendarViewToolbar({
   onNext,
   onWeekView,
   onDayView,
+  onNewAppointment,
 }: CalendarViewToolbarProps) {
   const t = useTranslations('calendar');
 
@@ -56,27 +58,41 @@ export function CalendarViewToolbar({
       <span className={styles.viewLabel} data-cy="calendar-view-label">
         {viewLabel}
       </span>
-      <div className={styles.viewGroup}>
-        <button
-          type="button"
-          className={
-            currentView === 'week' ? `${styles.viewBtn} ${styles.viewBtnActive}` : styles.viewBtn
-          }
-          onClick={onWeekView}
-          data-cy="calendar-view-week"
-        >
-          {t('weekView')}
-        </button>
-        <button
-          type="button"
-          className={
-            currentView === 'day' ? `${styles.viewBtn} ${styles.viewBtnActive}` : styles.viewBtn
-          }
-          onClick={onDayView}
-          data-cy="calendar-view-day"
-        >
-          {t('dayView')}
-        </button>
+      <div className={styles.endGroup}>
+        <div className={styles.viewGroup}>
+          <button
+            type="button"
+            className={
+              currentView === 'week' ? `${styles.viewBtn} ${styles.viewBtnActive}` : styles.viewBtn
+            }
+            onClick={onWeekView}
+            data-cy="calendar-view-week"
+          >
+            {t('weekView')}
+          </button>
+          <button
+            type="button"
+            className={
+              currentView === 'day' ? `${styles.viewBtn} ${styles.viewBtnActive}` : styles.viewBtn
+            }
+            onClick={onDayView}
+            data-cy="calendar-view-day"
+          >
+            {t('dayView')}
+          </button>
+        </div>
+        {onNewAppointment && (
+          <button
+            type="button"
+            className={styles.newBtn}
+            onClick={onNewAppointment}
+            aria-label={t('newAppointment')}
+            title={t('newAppointment')}
+            data-cy="open-create-appointment"
+          >
+            +
+          </button>
+        )}
       </div>
     </div>
   );

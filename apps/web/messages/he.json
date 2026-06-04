@@ -154,7 +154,8 @@
     "previous": "הקודם",
     "next": "הבא",
     "moreLink": "+{count} נוספים",
-    "statusDotLabel": "סטטוס: {status}"
+    "statusDotLabel": "סטטוס: {status}",
+    "newAppointment": "פגישה חדשה"
   },
   "appointments": {
     "modal": {

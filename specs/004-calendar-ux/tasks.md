@@ -114,6 +114,31 @@ overlapping appointments produce a tappable "+N more" popover.
 
 ---
 
+## Phase 4.2: Geometry, Views & Layout Hotfix (added after browser review)
+
+**Purpose**: The fixed grid was geometrically too cramped for the "always readable" goal.
+Mimic Google Calendar's geometry — much taller hour rows, no 7-column week on phones — and
+streamline the top-level layout.
+
+- [x] T012a [US2] Drastically increase hour-row height in `apps/web/src/styles/tokens.css`: `--calendar-hour-height: 13rem` (208px) / `--calendar-hour-height-mobile: 14rem` (224px) so a 15-min appointment (¼ row) fits 3 lines; the existing `.fc-timegrid-slot` override + mobile `@media` apply it on both breakpoints.
+- [x] T012b [US2] Replace the 7-day mobile week with a 3-day grid in `apps/web/src/features/calendar/components/CalendarView/CalendarView.tsx`: register `views={{ timeGridThreeDay: { type: 'timeGrid', duration: { days: 3 } } }}` and a `resolveConcreteView(intent, isMobile)` so "week" → `timeGridThreeDay` on mobile / `timeGridWeek` on desktop, "day" → `timeGridDay`; never render 7 narrow columns on a phone.
+- [x] T012c [US2] Refine `CalendarEventBlock` typography/padding via tokens in `apps/web/src/styles/tokens.css`: `--calendar-event-title-size: var(--font-size-base)`, `--calendar-event-subtitle-size: var(--font-size-sm)`, `--calendar-event-padding: var(--space-2)`, `--calendar-event-gap: var(--space-1)` — maximises the now-larger blocks.
+- [x] T012d Refactor the page header/toolbar: remove the standalone `<h1>` title + page button from `apps/web/src/app/[locale]/(app)/calendar/CalendarPageClient.tsx` (drop dead `.header`/`.title`/`.newAppointmentBtn` CSS), add a `+` button (data-cy `open-create-appointment`, localized `calendar.newAppointment` aria-label) to the end group of `CalendarViewToolbar`, threaded via a new optional `onNewAppointment` prop on `CalendarView`/`CalendarViewToolbar`. Functionality (opens create modal) unchanged.
+
+---
+
+## Phase 4.3: Layout & Scroll Fix (added after browser review)
+
+**Purpose**: The full-bleed calendar used `height: 100vh`, which — stacked under the sticky
+`AppHeader` — pushed the document past the viewport so the **window** scrolled instead of the
+grid. Fix with a reusable header-height/page-height token pair.
+
+- [x] T012e Add layout tokens to `apps/web/src/styles/tokens.css`: reuse the existing `--header-height: 4rem` and add `--page-height: calc(100dvh - var(--header-height))` (dvh for mobile-chrome awareness).
+- [x] T012f Pin the header in `apps/web/src/components/AppHeader/AppHeader.module.css`: `height: var(--header-height)` + `box-sizing: border-box`, vertical padding dropped (`padding: 0 40px` / mobile `0 20px`) so `align-items: center` handles vertical centering at a deterministic height.
+- [x] T012g Fix the scroll container in `apps/web/src/app/[locale]/(app)/calendar/CalendarPageClient.module.css`: replace `height: 100vh` with `height: var(--page-height)` (vh fallback line first), keep `overflow: hidden` so the window cannot scroll — only FullCalendar's internal `.fc-scroller` scrolls. Toolbar + AppHeader stay fixed; `.wrapper`/`.calendarBody` (`flex: 1; min-height: 0`) feed FC's liquid `height="100%"`.
+
+---
+
 ## Phase 5: Testing & Polish (Cross-cutting — last per requested progression)
 
 **Purpose**: Lock the behaviour with Cypress (desktop + mobile + RTL), run the manual
