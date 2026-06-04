@@ -152,7 +152,9 @@
     "dayView": "יום",
     "today": "היום",
     "previous": "הקודם",
-    "next": "הבא"
+    "next": "הבא",
+    "moreLink": "+{count} נוספים",
+    "statusDotLabel": "סטטוס: {status}"
   },
   "appointments": {
     "modal": {

@@ -74,7 +74,7 @@ For additional context about technologies to be used, project structure,
 shell commands, and other important information, read the implementation plan at
 specs/001-clinic-management-platform/plan.md
 
-Active feature plan (Dashboard UI): specs/003-dashboard-ui/plan.md
+Active feature plan (Calendar UX): specs/004-calendar-ux/plan.md
 
 <!-- SPECKIT END -->
 

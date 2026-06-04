@@ -1,7 +1,13 @@
 .block {
+  /* Establish a query container so the status indicator reacts to the event's
+     own column width, not the viewport (Feature 004 research D3). */
+  container-type: inline-size;
+  /* border-box so padding stays INSIDE the FullCalendar harness width/height —
+     without this, padding pushes content past the edges (horizontal cut-off). */
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--calendar-event-gap);
   padding: var(--calendar-event-padding);
   border-radius: var(--calendar-event-radius);
   height: 100%;
@@ -9,37 +15,80 @@
   cursor: pointer;
 }
 
-.title {
-  font-size: var(--calendar-event-font-size);
-  font-weight: 600;
-  color: var(--color-button-fg);
-  white-space: nowrap;
+/* Text group — shrinks and clips before the status footer does, so the patient
+   name is always prioritised and the footer can never overlap it. */
+.content {
+  flex: 0 1 auto;
+  min-width: 0;
+  min-height: 0;
   overflow: hidden;
-  text-overflow: ellipsis;
+}
+
+.title {
+  /* Patient name: up to two lines so long (Hebrew) names stay readable instead
+     of truncating to nothing. Honours inline-start for RTL. */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: var(--calendar-event-title-size);
+  font-weight: 600;
   line-height: 1.3;
+  color: var(--color-button-fg);
+  text-align: start;
+  overflow-wrap: anywhere;
 }
 
 .subtitle {
-  font-size: calc(var(--calendar-event-font-size) * 0.85);
-  color: var(--color-button-fg);
-  opacity: 0.85;
-  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--calendar-event-subtitle-size);
   line-height: 1.2;
+  color: var(--color-button-fg);
+  opacity: 0.85;
+  text-align: start;
+}
+
+/* Status footer — its own row, never overlapping the text above it. */
+.footer {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  min-width: 0;
 }
 
 .badge {
-  display: inline-block;
-  margin-top: 2px;
-  padding: 1px 5px;
-  border-radius: 99px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
   font-size: 0.65rem;
   font-weight: 600;
-  color: #fff;
+  line-height: 1.5;
+  color: var(--color-button-fg);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 100%;
-  line-height: 1.5;
+}
+
+.badgeDot {
+  /* Hidden by default; the container query below swaps it in on narrow columns. */
+  display: none;
+  width: var(--calendar-badge-dot-size);
+  height: var(--calendar-badge-dot-size);
+  border-radius: var(--radius-pill);
+  flex-shrink: 0;
+}
+
+/* Narrow columns (mobile rows / week-view columns): the text pill would not fit,
+   so show the dot and hide the pill. */
+@container (max-width: 8rem) {
+  .badge {
+    display: none;
+  }
+
+  .badgeDot {
+    display: inline-block;
+  }
 }

@@ -1177,3 +1177,64 @@ build).
   currently-placeholdered gap tiles.
 - **Tasks**: generated into `specs/003-dashboard-ui/tasks.md` by `/speckit-tasks`
   (not created by `/speckit-plan`).
+
+## Addendum: Feature 004 — Calendar UX (Mobile-First, Fixed Hour Grid)
+
+**Added**: 2026-06-04 · **Status**: planned (`/speckit-plan` complete; `/speckit-tasks`
+pending) · **Owned by**: a dedicated feature directory, `specs/004-calendar-ux/`
+(plan + research + data-model + contracts + quickstart). This addendum links that
+feature into the master plan; it does **not** duplicate it. Full detail:
+[`specs/004-calendar-ux/plan.md`](../004-calendar-ux/plan.md).
+
+### What it is
+
+The primary user runs her clinic almost entirely from a phone, and the M5 Calendar is
+unusable on small screens. Feature 004 refactors the calendar to a Google-Calendar-class
+standard with three guarantees: **(1)** one visible row per hour (the current
+FullCalendar default `slotDuration` of 30 min renders a labelled hour row plus an
+unlabelled half-hour "dead row"); **(2)** readable mobile appointment blocks (today the
+patient name + treatment truncate to nothing in narrow week columns); and **(3)** an
+identical fixed grid structure across desktop and mobile.
+
+### How it relates to M5
+
+Feature 004 is a **frontend-only UX refactor** of the M5 calendar surface
+(`apps/web/src/features/calendar/*`). It introduces **no new backend, no new entities,
+no migrations, no new runtime dependencies, and no API contract changes** — events come
+from the existing M5 `useAppointmentList` window query unchanged, and drag/resize keep
+calling `useUpdateAppointment`. It builds on the M7 RTL infrastructure (the calendar runs
+`direction="rtl"` for `he`) and the Heartwood token layer.
+
+### Architectural headline
+
+- **Grid**: configure FullCalendar `slotDuration="01:00:00"` + `slotLabelInterval="01:00:00"`
+  to collapse the visible grid to one row per hour, while `snapDuration="00:15:00"`
+  preserves 15-minute drag/resize/select precision without reintroducing a second visible
+  row. `expandRows` removes dangling empty space. Desktop and mobile share the identical
+  props and the `--calendar-hour-height` token (only the height value flips at the
+  breakpoint).
+- **Mobile readability**: default to **Day view** on phones (a new `useIsMobile` hook),
+  2-line patient-name clamp, a `--calendar-event-min-height` floor so short appointments
+  stay legible, a container-query-driven **status dot** (replacing the text pill on narrow
+  columns), and `eventMaxStack` + a "+N more" popover for graceful overlap handling.
+- **Components**: refactor `CalendarView` + `CalendarEventBlock`; extract a new
+  `CalendarViewToolbar` (one-component-per-file / SRP); add a small `useIsMobile` hook;
+  add ~8 Heartwood tokens (deprecated `--calendar-slot-height` / `--calendar-event-font-size`
+  kept as aliases one release).
+
+### Constraint compliance & gates
+
+Strictly Heartwood design tokens + CSS Modules; one component per file; React-Query-only
+data; i18n he/en + RTL via logical properties. Constitution re-evaluated in the 004 plan —
+**PASS**, no violations. The three Definition-of-Done gates (typecheck, Cypress
+desktop + new mobile-viewport spec, production build) apply.
+
+### Roadmap position
+
+- **Depends on**: M5 (calendar + `AppointmentModal` + drag/resize handlers), M7 (i18n /
+  RTL — the calendar already runs `direction` from the locale), M7.5 (Heartwood tokens),
+  M3 (React Query), M1 (`JwtAuthGuard` / `TenantContext` behind the appointment query).
+- **Blocks**: nothing. An authenticated-app re-skin / further calendar features (month
+  view, multi-practitioner lanes) remain future work.
+- **Tasks**: to be generated into `specs/004-calendar-ux/tasks.md` by `/speckit-tasks`
+  (not created by `/speckit-plan`).
