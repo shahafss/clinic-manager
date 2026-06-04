@@ -32,6 +32,7 @@ export interface CalendarEventBlockProps {
 export function CalendarEventBlock({ eventContent }: CalendarEventBlockProps) {
   const { event } = eventContent;
   const tStatus = useTranslations('appointments.status');
+  const tCal = useTranslations('calendar');
   const messages = useMessages();
   // Preset map: keys are normalised treatment names, values are localised strings.
   const presets = messages.treatmentTypes.presets as Record<string, string>;
@@ -49,16 +50,32 @@ export function CalendarEventBlock({ eventContent }: CalendarEventBlockProps) {
       style={{ backgroundColor: colorHex }}
       data-cy="calendar-event-block"
     >
-      <span className={styles.title}>{patientName ?? '—'}</span>
-      {treatmentName && <span className={styles.subtitle}>{treatmentName}</span>}
+      {/* Text group: takes available space and clips name-first so the status
+          indicator below it can never overlap the text. */}
+      <div className={styles.content}>
+        <span className={styles.title}>{patientName ?? '—'}</span>
+        {treatmentName && <span className={styles.subtitle}>{treatmentName}</span>}
+      </div>
       {status && (
-        <span
-          className={styles.badge}
-          style={{ backgroundColor: STATUS_BG[status] }}
-          data-cy="calendar-event-status"
-        >
-          {tStatus(status)}
-        </span>
+        <div className={styles.footer}>
+          {/* Wide columns: textual status pill. */}
+          <span
+            className={styles.badge}
+            style={{ backgroundColor: STATUS_BG[status] }}
+            data-cy="calendar-event-status"
+          >
+            {tStatus(status)}
+          </span>
+          {/* Narrow columns (container query): a colored dot keeps the name's line
+              free while staying screen-reader accessible via aria-label. */}
+          <span
+            className={styles.badgeDot}
+            style={{ backgroundColor: STATUS_BG[status] }}
+            role="img"
+            aria-label={tCal('statusDotLabel', { status: tStatus(status) })}
+            data-cy="calendar-event-status-dot"
+          />
+        </div>
       )}
     </div>
   );

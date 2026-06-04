@@ -152,7 +152,9 @@
     "dayView": "Day",
     "today": "Today",
     "previous": "Previous",
-    "next": "Next"
+    "next": "Next",
+    "moreLink": "+{count} more",
+    "statusDotLabel": "Status: {status}"
   },
   "appointments": {
     "modal": {
