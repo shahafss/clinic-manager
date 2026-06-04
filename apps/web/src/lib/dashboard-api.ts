@@ -86,8 +86,16 @@ export async function fetchCurrentUser<T>(): Promise<T | null> {
     return await apiFetchAuthed<T>('/auth/me', token);
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) {
+      // Stale access token still in memory — null it and attempt one refresh
+      // before giving up. Without this retry the header shows "guest" even
+      // though the refresh-token cookie is still valid (Zombie Auth state).
       tokenStore.value = null;
-      clearLoggedInCookie();
+      try {
+        const fresh = await refreshAccessToken();
+        return await apiFetchAuthed<T>('/auth/me', fresh);
+      } catch {
+        clearLoggedInCookie();
+      }
     }
     return null;
   }

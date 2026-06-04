@@ -272,3 +272,93 @@ Task: T015 — countUpValue.ts
 - Every dynamic, data-driven value (SVG path `d`, gradient stop color, accent color, animation delay, bar width) is passed as a CSS custom property via `style={{ '--var': value }}` and consumed in the module CSS — this is the only permitted use of inline `style` (D2 from research.md)
 - `useId()` is the only permitted way to generate SVG element IDs (Sparkline gradient, Donut segment titles); `Math.random()` is forbidden (D6)
 - Run `pnpm turbo run build` as the final gate — it is the only gate that catches server/client boundary and bundling errors (CLAUDE.md §7 Definition of Done)
+
+---
+
+## Phase 5.1 — Auth & Security Audit (Zombie Auth Fix)
+
+**Trigger**: Mobile browsers suspend tabs; in-memory `access_token` becomes stale while `is_logged_in` + `refresh_token` cookies remain. UI loads the dashboard but the header shows "guest" because the stale token is never refreshed before `/auth/me` is called.
+
+### Findings
+
+| Area                              | Finding                                                                                                                                                                | Status           |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
+| Frontend `fetchCurrentUser`       | Bug: on `/auth/me` 401 with stale in-memory token, clears state but does **not** retry with a fresh token — root cause of the guest-header zombie state                | **Fixed**        |
+| Frontend `fetchWithAuth`          | Already correct: nulls token → calls `refreshAccessToken()` → retries → throws `UnauthorizedError` on double-401                                                       | No change needed |
+| React Query `QueryProvider`       | `onError` handler correctly catches `UnauthorizedError` → `clearSessionAndRedirect()`                                                                                  | No change needed |
+| Next.js middleware locale regex   | Hardcoded `/en` regex; brittle if a third locale is added                                                                                                              | **Fixed**        |
+| Next.js middleware route coverage | Correctly guards all `APP_ROUTE_SEGMENTS` (`dashboard`, `calendar`, `patients`, `treatment-types`) via `refresh_token` cookie (more authoritative than `is_logged_in`) | No change needed |
+| NestJS global guard               | `JwtAuthGuard` registered via `APP_GUARD` — covers every controller globally                                                                                           | No change needed |
+| NestJS public endpoints           | `signup`, `login`, `refresh`, `logout`, `healthz`, `readyz`, `test/reset-and-seed` carry `@Public()`                                                                   | No change needed |
+| NestJS protected controllers      | `PatientController`, `AppointmentController`, `SoapNoteController`, `TreatmentTypeController` — no `@Public()`, all protected by global guard                          | No change needed |
+
+### Tasks
+
+- [x] **T5.1-1** Fix `fetchCurrentUser` retry: after `/auth/me` → 401 with stale token, null `tokenStore.value` and attempt `refreshAccessToken()` once before giving up; only call `clearLoggedInCookie()` if the refresh also fails. File: `apps/web/src/lib/dashboard-api.ts`.
+- [x] **T5.1-2** Harden middleware locale regex: replace hardcoded `/en` regex with one derived from `SUPPORTED_LOCALES` filtered by `DEFAULT_LOCALE`. File: `apps/web/src/middleware-auth.ts`.
+- [x] **T5.1-3** Backend guard audit: confirmed `JwtAuthGuard` is global (`APP_GUARD`); all sensitive routes covered; all public exceptions are intentional and decorated. No code changes required.
+
+---
+
+## Phase 4.3 — UX Polish: Immediate Loading States
+
+**Trigger**: First-load or incognito navigation (e.g. `/dashboard` → `/calendar`) produced a ~1-second "dead click" — nothing moved visually until the route's JS chunk finished downloading, because no `<Suspense>` fallback was wired to any route segment.
+
+**Fix**: `loading.tsx` files beside each primary route's `page.tsx` instruct Next.js to automatically wrap the page in a `<Suspense>` boundary and show the fallback while the JS chunk loads.
+
+### New files
+
+| File                                                                | Description                                                                            |
+| ------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `src/components/RouteLoadingSpinner/RouteLoadingSpinner.tsx`        | Shared centered spinner using Heartwood `--terra` / `--canvas` / `--line` tokens       |
+| `src/components/RouteLoadingSpinner/RouteLoadingSpinner.module.css` | `spin` keyframe + `prefers-reduced-motion` guard                                       |
+| `app/[locale]/(app)/dashboard/loading.tsx`                          | Bento-grid skeleton: hero shimmer + `AgendaTileSkeleton` + six `KpiTileSkeleton` tiles |
+| `app/[locale]/(app)/dashboard/loading.module.css`                   | Hero gradient + bento grid layout (kept in sync with `DashboardPageClient.module.css`) |
+| `app/[locale]/(app)/calendar/loading.tsx`                           | `RouteLoadingSpinner`                                                                  |
+| `app/[locale]/(app)/patients/loading.tsx`                           | `RouteLoadingSpinner`                                                                  |
+| `app/[locale]/(app)/treatment-types/loading.tsx`                    | `RouteLoadingSpinner`                                                                  |
+
+### Tasks
+
+- [x] **T4.3-1** Create `RouteLoadingSpinner` component + CSS module with Heartwood terracotta spinner and `prefers-reduced-motion` fallback.
+- [x] **T4.3-2** Create `dashboard/loading.tsx` + `loading.module.css`: hero shimmer banner (matching `DashboardHero` gradient), bento grid with `AgendaTileSkeleton` (snap area) and `KpiTileSkeleton` for all remaining tiles (mix / act / trt / pat / bday / foll). Responsive collapse at 1024px mirrors live grid.
+- [x] **T4.3-3** Create `calendar/loading.tsx` → `RouteLoadingSpinner`.
+- [x] **T4.3-4** Create `patients/loading.tsx` → `RouteLoadingSpinner`.
+- [x] **T4.3-5** Create `treatment-types/loading.tsx` → `RouteLoadingSpinner`.
+- [x] **Gate** `pnpm turbo run typecheck` — 10/10 tasks successful, zero errors.
+
+---
+
+## Phase 4.4 — Global Navigation Progress Bar
+
+**Trigger**: Despite Phase 4.3 `loading.tsx` boundaries, a ~1-second "dead click" persisted on first load or incognito because Next.js App Router blocks the visual transition while it fetches the RSC payload and JS chunks — the Suspense boundary only activates _after_ the page segment JS has landed.
+
+**Fix**: `nextjs-toploader` hooks into `window.history.pushState`/`replaceState` and fires immediately on link click, displaying a terracotta progress bar at the very top of the viewport before any RSC or bundle fetch begins.
+
+### New files
+
+| File                                                       | Description                                                                                                                             |
+| ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/components/NavigationProgress/NavigationProgress.tsx` | `'use client'` wrapper around `NextTopLoader`; pins Heartwood `--terra` (`#c97b5a`), 3 px height, no spinner, no shadow, `zIndex: 9999` |
+
+### Changed files
+
+| File                      | Change                                                                                                                                            |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `app/[locale]/layout.tsx` | Import + render `<NavigationProgress />` directly inside `<body>`, above all other children, so it covers every route (marketing + authenticated) |
+| `apps/web/package.json`   | Added `nextjs-toploader` dependency                                                                                                               |
+
+### Design decisions
+
+- **`showSpinner: false`** — the corner spinner from NProgress is redundant alongside the loading boundaries and the AppHeader.
+- **`shadow: false`** — Heartwood's aesthetic is flat; a glowing shadow on a terracotta bar would clash.
+- **`zIndex: 9999`** — above `--z-header: 900` and `--z-modal: 1100`, ensuring the bar is always visible.
+- **Hex literal `#c97b5a`** — `nextjs-toploader` uses the color value to compute a CSS shadow string at runtime; passing `var(--terra)` would produce a broken shadow expression. The literal is documented with the source token in the component.
+
+### Tasks
+
+- [x] **T4.4-1** Install `nextjs-toploader@3.9.17` via `pnpm --filter web add`.
+- [x] **T4.4-2** Create `NavigationProgress` client component with Heartwood terracotta config.
+- [x] **T4.4-3** Mount `<NavigationProgress />` inside `<body>` in `[locale]/layout.tsx` (covers all locales and route groups).
+- [x] **Gate 1** `pnpm turbo run typecheck` — 10/10 successful, zero errors.
+- [x] **Gate 2** `pnpm turbo run build` — 6/6 successful, zero errors; `nextjs-toploader` chunk correctly included in shared JS bundle (`87.5 kB` first-load JS).

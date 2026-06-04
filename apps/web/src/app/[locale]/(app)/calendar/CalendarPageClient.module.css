@@ -35,3 +35,12 @@
 .newAppointmentBtn:hover {
   background: var(--color-button-bg-hover);
 }
+
+/* Phones: trim the page padding so the fixed-height grid gets more width.
+   `.page` keeps height:100vh + overflow:hidden — FullCalendar's internal
+   scroller (pinned by scrollTime) handles the taller hour rows. */
+@media (max-width: 640px) {
+  .page {
+    padding: var(--space-2);
+  }
+}

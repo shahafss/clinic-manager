@@ -124,8 +124,7 @@
   --modal-max-width: 36rem;
   --modal-padding: var(--space-6);
 
-  /* ─── Calendar (M4) ─── */
-  --calendar-slot-height: 3rem;
+  /* ─── Calendar (M4 → refined in Feature 004) ─── */
   --calendar-header-height: 2.5rem;
   --calendar-border-color: var(--color-border);
   --calendar-bg: var(--color-bg);
@@ -134,8 +133,21 @@
   --calendar-now-indicator: var(--color-primary-500);
   --calendar-event-radius: var(--radius-sm);
   --calendar-event-padding: var(--space-1) var(--space-2);
-  --calendar-event-font-size: var(--font-size-sm);
   --calendar-grid-line-color: var(--color-border);
+
+  /* Feature 004 — fixed 1-row-per-hour grid + readable mobile blocks */
+  --calendar-hour-height: 3.5rem; /* desktop: one visible row per hour */
+  --calendar-hour-height-mobile: 4.5rem; /* phones: taller rows for readability */
+  --calendar-event-min-height: 2.5rem; /* keep short appointments legible */
+  --calendar-event-title-size: var(--font-size-sm);
+  --calendar-event-subtitle-size: 0.78rem; /* ~0.85× title */
+  --calendar-event-gap: 2px;
+  --calendar-badge-dot-size: 0.5rem; /* mobile status dot */
+  --calendar-more-link-fg: var(--color-primary-600);
+
+  /* deprecated — remove after one release (Feature 004 research D5) */
+  --calendar-slot-height: var(--calendar-hour-height);
+  --calendar-event-font-size: var(--calendar-event-title-size);
 
   /* ============================================================
    * Phase 7.5 — Design System Foundation (2026-05-26)

@@ -12,9 +12,11 @@ import type {
   EventInput,
 } from '@fullcalendar/core';
 import { useTranslations } from 'next-intl';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { CalendarEventBlock } from '../CalendarEventBlock/CalendarEventBlock';
+import { CalendarViewToolbar } from '../CalendarViewToolbar/CalendarViewToolbar';
+import { useIsMobile } from '../../hooks/useIsMobile';
 import styles from './CalendarView.module.css';
 
 export interface CalendarViewProps {
@@ -43,15 +45,36 @@ export function CalendarView({
   const [currentView, setCurrentView] = useState<'week' | 'day'>('week');
   // Pinned at mount so the calendar opens scrolled to the current time.
   const [scrollTime] = useState(currentScrollTime);
+  const isMobile = useIsMobile();
+  // Once the user picks a view explicitly, stop auto-switching on breakpoint changes.
+  const userChoseView = useRef(false);
 
   const viewLabel = currentView === 'week' ? t('weekView') : t('dayView');
 
+  // Default to Day view on phones, Week on desktop. `initialView` is read once at
+  // mount (SSR default = week); this applies the responsive default after the
+  // matchMedia subscription resolves. Feature 004 research D2.
+  useEffect(() => {
+    if (userChoseView.current) return;
+    const api = calendarRef.current?.getApi();
+    if (!api) return;
+    if (isMobile) {
+      api.changeView('timeGridDay');
+      setCurrentView('day');
+    } else {
+      api.changeView('timeGridWeek');
+      setCurrentView('week');
+    }
+  }, [isMobile]);
+
   function handleDayView() {
+    userChoseView.current = true;
     calendarRef.current?.getApi().changeView('timeGridDay');
     setCurrentView('day');
   }
 
   function handleWeekView() {
+    userChoseView.current = true;
     calendarRef.current?.getApi().changeView('timeGridWeek');
     setCurrentView('week');
   }
@@ -70,55 +93,15 @@ export function CalendarView({
 
   return (
     <div className={styles.wrapper} data-cy="calendar-container">
-      <div className={styles.toolbar}>
-        <div className={styles.navGroup}>
-          <button
-            type="button"
-            className={styles.todayBtn}
-            onClick={handleToday}
-            data-cy="calendar-today"
-          >
-            {t('today')}
-          </button>
-          <button
-            type="button"
-            className={styles.navBtn}
-            onClick={handlePrev}
-            data-cy="calendar-nav-prev"
-          >
-            ‹
-          </button>
-          <button
-            type="button"
-            className={styles.navBtn}
-            onClick={handleNext}
-            data-cy="calendar-nav-next"
-          >
-            ›
-          </button>
-        </div>
-        <span className={styles.viewLabel} data-cy="calendar-view-label">
-          {viewLabel}
-        </span>
-        <div className={styles.viewGroup}>
-          <button
-            type="button"
-            className={styles.viewBtn}
-            onClick={handleWeekView}
-            data-cy="calendar-view-week"
-          >
-            {t('weekView')}
-          </button>
-          <button
-            type="button"
-            className={styles.viewBtn}
-            onClick={handleDayView}
-            data-cy="calendar-view-day"
-          >
-            {t('dayView')}
-          </button>
-        </div>
-      </div>
+      <CalendarViewToolbar
+        currentView={currentView}
+        viewLabel={viewLabel}
+        onToday={handleToday}
+        onPrev={handlePrev}
+        onNext={handleNext}
+        onWeekView={handleWeekView}
+        onDayView={handleDayView}
+      />
 
       <div className={styles.calendarBody}>
         <FullCalendar
@@ -135,6 +118,14 @@ export function CalendarView({
           scrollTime={scrollTime}
           height="100%"
           stickyHeaderDates
+          slotDuration="01:00:00"
+          slotLabelInterval="01:00:00"
+          snapDuration="00:15:00"
+          expandRows
+          slotEventOverlap={false}
+          moreLinkClick="popover"
+          moreLinkContent={(arg) => t('moreLink', { count: arg.num })}
+          {...(isMobile && { eventMaxStack: 2 })}
           selectable={Boolean(onDateSelect)}
           editable={Boolean(onEventDrop ?? onEventResize)}
           eventStartEditable={Boolean(onEventDrop)}

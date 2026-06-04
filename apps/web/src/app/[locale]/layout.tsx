@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 
 import { LOCALE_TO_DIR, SUPPORTED_LOCALES } from '@clinic/shared';
 import '@/styles/dashboard.css';
+import { NavigationProgress } from '@/components/NavigationProgress/NavigationProgress';
 import { QueryProvider } from '@/components/QueryProvider/QueryProvider';
 import { AppHeader } from '@/components/AppHeader/AppHeader';
 
@@ -67,6 +68,7 @@ export default async function LocaleLayout({
       <body
         className={`${displaySans.variable} ${newsreader.variable} ${bricolage.variable} ${hanken.variable}`}
       >
+        <NavigationProgress />
         <QueryProvider>
           <NextIntlClientProvider locale={locale} messages={messages}>
             <AppHeader />
