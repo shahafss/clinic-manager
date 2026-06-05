@@ -75,7 +75,10 @@ export function DashboardHero(): JSX.Element {
 
   return (
     <>
-      <section className={`${styles.hero} cm-rise ${showRevenue ? styles.heroSplit : ''}`}>
+      <section
+        className={`${styles.hero} cm-rise ${showRevenue ? styles.heroSplit : ''}`}
+        data-testid="dashboard-hero"
+      >
         {/* Decorative radial blob (CSS background, not inline) */}
         <span className={styles.blob} aria-hidden="true" />
 
@@ -95,11 +98,13 @@ export function DashboardHero(): JSX.Element {
               labelKey="quickActions.newAppointment"
               onClick={() => setApptModalOpen(true)}
               primary
+              testId="qa-new-appointment"
             />
             <QuickActionButton
               icon="userplus"
               labelKey="quickActions.addPatient"
               href="/patients/new"
+              testId="qa-add-patient"
             />
           </div>
         </div>

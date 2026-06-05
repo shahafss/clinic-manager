@@ -89,6 +89,7 @@ export function AppHeader(): JSX.Element {
                     href={item.href}
                     className={`${styles.navLink} ${active ? styles.navLinkActive : ''}`}
                     aria-current={active ? 'page' : undefined}
+                    data-testid={`appnav-${item.href.slice(1)}`}
                   >
                     <Icon name={item.icon} size={17} stroke={active ? 2 : 1.7} aria-hidden />
                     <span>{tDash(item.labelKey)}</span>

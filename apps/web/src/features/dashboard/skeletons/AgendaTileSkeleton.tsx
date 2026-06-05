@@ -7,7 +7,12 @@ export function AgendaTileSkeleton(): JSX.Element {
   const rows = [0, 1, 2, 3, 4];
 
   return (
-    <div className={styles.tile} aria-busy="true" aria-label="Loading agenda">
+    <div
+      className={styles.tile}
+      aria-busy="true"
+      aria-label="Loading agenda"
+      data-testid="agenda-skeleton"
+    >
       {/* Section header skeleton */}
       <div className={styles.header}>
         <div className={styles.headerIcon} />

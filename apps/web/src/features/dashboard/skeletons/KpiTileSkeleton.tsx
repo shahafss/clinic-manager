@@ -4,7 +4,12 @@ import styles from './KpiTileSkeleton.module.css';
 
 export function KpiTileSkeleton(): JSX.Element {
   return (
-    <div className={styles.tile} aria-busy="true" aria-label="Loading KPI data">
+    <div
+      className={styles.tile}
+      aria-busy="true"
+      aria-label="Loading KPI data"
+      data-testid="kpi-skeleton"
+    >
       {/* Kicker label bar */}
       <div className={styles.kicker} />
       {/* Large number block */}

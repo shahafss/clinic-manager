@@ -3,29 +3,30 @@
 export {};
 
 /**
- * T217 — SiteHeader v2 layout assertions across desktop + mobile,
- * LTR + RTL. Asserts the grid composition, search pill, chip-pair
- * LanguageSwitcher, and the MobileNavDrawer.
+ * AppHeader (global, auth-aware) — layout assertions across desktop + mobile,
+ * LTR + RTL. Replaces the former M7.5 "SiteHeader v2" spec after the Phase-4.1
+ * header consolidation: SiteHeader + DashboardTopNav → a single AppHeader.
+ *
+ * Guest view: brand mark, marketing nav (Features/About), chip-pair
+ * LanguageSwitcher, and a Sign-in CTA. (The decorative guest search pill was
+ * removed; patient search is an authenticated-only affordance.)
  */
-describe('M7.5 SiteHeader v2 — desktop LTR', () => {
+describe('AppHeader — guest, desktop LTR', () => {
   beforeEach(() => {
     cy.viewport(1280, 800);
     cy.visit('/en');
   });
 
-  it('renders the redesigned grid header with all five slots', () => {
+  it('renders the consolidated header with brand, nav, language switcher, and sign-in', () => {
     cy.get('[data-testid="site-header"]').should('be.visible');
     cy.get('[data-testid="site-header"]').find('a[data-testid="logo"]').should('be.visible');
-    cy.get('[data-testid="site-header-search-pill"]').should('be.visible');
     cy.get('[data-testid="site-header"]').find('nav').should('be.visible');
     cy.get('[data-cy="language-switcher"]').should('be.visible');
     cy.get('[data-testid="site-header"]').contains('Sign in').should('be.visible');
   });
 
-  it('search pill shows the ⌘K kbd hint and focuses input on click', () => {
-    cy.get('[data-testid="site-header-search-pill"]').find('kbd').should('contain.text', '⌘');
-    cy.get('[data-testid="site-header-search-pill"]').find('input').click();
-    cy.focused().should('match', 'input');
+  it('does NOT render a guest search pill (search is authenticated-only)', () => {
+    cy.get('[data-testid="site-header-search-pill"]').should('not.exist');
   });
 
   it('LanguageSwitcher renders as a chip pair with one active chip', () => {
@@ -36,26 +37,26 @@ describe('M7.5 SiteHeader v2 — desktop LTR', () => {
   });
 });
 
-describe('M7.5 SiteHeader v2 — desktop RTL', () => {
+describe('AppHeader — guest, desktop RTL', () => {
   beforeEach(() => {
     cy.viewport(1280, 800);
     cy.visit('/');
   });
 
-  it('mirrors logo to the visual right under dir=rtl', () => {
+  it('mirrors the brand to the visual right under dir=rtl', () => {
     cy.get('html').should('have.attr', 'dir', 'rtl');
     cy.get('[data-testid="site-header"]')
       .find('a[data-testid="logo"]')
       .then(($logo) => {
         const logoRect = $logo[0]!.getBoundingClientRect();
         const viewportWidth = Cypress.config('viewportWidth');
-        expect(logoRect.left, 'logo sits in the right half under RTL').to.be.greaterThan(
+        expect(logoRect.left, 'brand sits in the right half under RTL').to.be.greaterThan(
           viewportWidth / 2,
         );
       });
   });
 
-  it('sign-in CTA mirrors to the visual left under dir=rtl', () => {
+  it('mirrors the sign-in CTA to the visual left under dir=rtl', () => {
     cy.get('[data-testid="site-header"]')
       .find('[data-testid="signin-cta"]')
       .then(($cta) => {
@@ -68,17 +69,17 @@ describe('M7.5 SiteHeader v2 — desktop RTL', () => {
   });
 });
 
-describe('M7.5 SiteHeader v2 — mobile', () => {
+describe('AppHeader — mobile', () => {
   beforeEach(() => {
     cy.viewport(375, 812);
     cy.visit('/');
   });
 
-  it('collapses to logo + menu icon at mobile width', () => {
+  it('collapses the desktop nav and shows the hamburger at mobile width', () => {
     cy.get('[data-testid="site-header"]').should('be.visible');
     cy.get('[data-testid="site-header"]').find('a[data-testid="logo"]').should('be.visible');
     cy.get('[data-testid="mobile-menu-button"]').should('be.visible');
-    cy.get('[data-testid="site-header-search-pill"]').should('not.be.visible');
+    cy.get('[data-testid="site-header"]').find('nav').should('not.be.visible');
   });
 
   it('opens the MobileNavDrawer when the menu icon is tapped', () => {
