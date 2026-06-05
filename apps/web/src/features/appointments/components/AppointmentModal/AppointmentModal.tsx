@@ -180,17 +180,6 @@ export function AppointmentModal({
                 onRequestNewPatient={() => setView('new-patient')}
               />
               {errors.patientId && <p className={styles.error}>{errors.patientId.message}</p>}
-              {mode === 'edit' && appointment?.patientId && currentPatient && (
-                <Link
-                  href={`/patients/${appointment.patientId}`}
-                  className={styles.patientLink}
-                  aria-label={t('modal.viewPatientProfile')}
-                  data-testid="appointment-patient-link"
-                  onClick={onClose}
-                >
-                  <ExternalLinkIcon size={16} />
-                </Link>
-              )}
             </div>
 
             <div className={styles.field}>

@@ -7,6 +7,8 @@ import { useTranslations } from 'next-intl';
 import { PencilIcon } from '@/components/ui/icons/PencilIcon';
 
 import styles from './AppointmentDetailsModal.module.css';
+import { ExternalLinkIcon } from '@/components/ui/icons/ExternalLinkIcon';
+import Link from 'next/link';
 
 export interface AppointmentDetailsModalProps {
   appointment: schemas.AppointmentResponse;
@@ -63,7 +65,19 @@ export function AppointmentDetailsModal({
         <dl className={styles.list}>
           <div className={styles.row}>
             <dt className={styles.term}>{t('field.patient')}</dt>
-            <dd className={styles.value}>{appointment.patientName ?? '—'}</dd>
+            <dd className={styles.value}>
+              {appointment.patientName ?? '—'}
+              {appointment.patientId && (
+                <Link
+                  href={`/patients/${appointment.patientId}`}
+                  className={styles.patientLink}
+                  data-testid="appointment-patient-link"
+                  onClick={onClose}
+                >
+                  <ExternalLinkIcon size={16} />
+                </Link>
+              )}
+            </dd>
           </div>
 
           <div className={styles.row}>

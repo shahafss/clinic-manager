@@ -27,3 +27,26 @@
   font-size: 11px;
   color: var(--ink-3);
 }
+
+.empty {
+  font-size: 13px;
+  color: var(--ink-3);
+  margin: 0;
+}
+
+.errorMsg {
+  font-size: 13px;
+  color: var(--ink-3);
+  margin: 0 0 8px;
+}
+
+.retryBtn {
+  align-self: flex-start;
+  background: transparent;
+  border: 1px solid var(--clay);
+  border-radius: var(--r-sm);
+  color: var(--clay);
+  cursor: pointer;
+  font-size: 13px;
+  padding: 4px 12px;
+}

@@ -423,7 +423,8 @@
         "chiropractic": "Chiropractic",
         "naturopathy": "Naturopathy",
         "cupping": "Cupping & Other"
-      }
+      },
+      "empty": "No treatments this month"
     },
     "revenue": {
       "title": "Revenue",
