@@ -27,3 +27,14 @@ export function isoToDate(iso: string): Date {
 export function todayIsoDate(): string {
   return new Date().toISOString().slice(0, 10);
 }
+
+/** Localized long-form date (e.g. "Thursday, 4 June 2026") for a given ISO instant. */
+export function formatDateLong(iso: string, locale: string): string {
+  return new Intl.DateTimeFormat(locale, { dateStyle: 'full' }).format(new Date(iso));
+}
+
+/** Localized start–end clock range (e.g. "10:00 – 11:00") for two ISO instants. */
+export function formatTimeRange(startIso: string, endIso: string, locale: string): string {
+  const formatter = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' });
+  return `${formatter.format(new Date(startIso))} – ${formatter.format(new Date(endIso))}`;
+}

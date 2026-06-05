@@ -26,6 +26,19 @@
   align-items: start;
 }
 
+/* Stack the list above the form on phones — the two-column grid is unusably
+   narrow below the mobile breakpoint (matches useIsMobile / --bp-mobile-max). */
+@media (max-width: 640px) {
+  .page {
+    padding: var(--space-4);
+  }
+
+  .layout {
+    grid-template-columns: 1fr;
+    gap: var(--space-5);
+  }
+}
+
 .listSection {
   min-width: 0;
 }

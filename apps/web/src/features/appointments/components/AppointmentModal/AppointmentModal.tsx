@@ -33,6 +33,8 @@ type ModalFormValues = z.infer<typeof modalFormSchema>;
 export interface AppointmentModalProps {
   mode: 'create' | 'edit';
   initialStartsAt?: string;
+  /** Duration (minutes) seeded from a calendar grid selection in create mode. */
+  initialDurationMin?: number;
   appointment?: schemas.AppointmentResponse;
   onSubmit: (values: {
     patientId: string;
@@ -49,6 +51,7 @@ export interface AppointmentModalProps {
 export function AppointmentModal({
   mode,
   initialStartsAt,
+  initialDurationMin,
   appointment,
   onSubmit,
   onClose,
@@ -79,7 +82,7 @@ export function AppointmentModal({
 
   const defaultDurationMin = appointment
     ? minutesBetween(appointment.startsAt, appointment.endsAt)
-    : (treatmentTypes[0]?.defaultDurationMin ?? 60);
+    : (initialDurationMin ?? treatmentTypes[0]?.defaultDurationMin ?? 60);
 
   const {
     register,
@@ -177,17 +180,6 @@ export function AppointmentModal({
                 onRequestNewPatient={() => setView('new-patient')}
               />
               {errors.patientId && <p className={styles.error}>{errors.patientId.message}</p>}
-              {mode === 'edit' && appointment?.patientId && currentPatient && (
-                <Link
-                  href={`/patients/${appointment.patientId}`}
-                  className={styles.patientLink}
-                  aria-label={t('modal.viewPatientProfile')}
-                  data-testid="appointment-patient-link"
-                  onClick={onClose}
-                >
-                  <ExternalLinkIcon size={16} />
-                </Link>
-              )}
             </div>
 
             <div className={styles.field}>

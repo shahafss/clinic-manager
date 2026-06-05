@@ -16,6 +16,8 @@ interface QuickActionButtonProps {
   /** Click handler for in-page actions (renders a <button>). Takes precedence over href. */
   onClick?: () => void;
   primary?: boolean;
+  /** Optional test hook. */
+  testId?: string;
 }
 
 export function QuickActionButton({
@@ -24,6 +26,7 @@ export function QuickActionButton({
   href,
   onClick,
   primary = false,
+  testId,
 }: QuickActionButtonProps): JSX.Element {
   const t = useTranslations('dashboard') as unknown as (key: string) => string;
   const className = `${styles.button} ${primary ? styles.primary : styles.secondary} cm-lift`;
@@ -38,14 +41,14 @@ export function QuickActionButton({
   // In-page action → real <button>; navigation action → <Link>.
   if (onClick) {
     return (
-      <button type="button" className={className} onClick={onClick}>
+      <button type="button" className={className} onClick={onClick} data-testid={testId}>
         {inner}
       </button>
     );
   }
 
   return (
-    <Link href={href ?? '#'} className={className}>
+    <Link href={href ?? '#'} className={className} data-testid={testId}>
       {inner}
     </Link>
   );

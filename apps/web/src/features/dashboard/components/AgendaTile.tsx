@@ -47,7 +47,11 @@ export function AgendaTile(): JSX.Element {
   }
 
   return (
-    <section className={`${styles.tile} cm-rise`} aria-label={t('agenda.title')}>
+    <section
+      className={`${styles.tile} cm-rise`}
+      aria-label={t('agenda.title')}
+      data-testid="agenda-tile"
+    >
       <SectionHead
         titleKey="agenda.title"
         subKey="agenda.subtitle"
@@ -57,15 +61,24 @@ export function AgendaTile(): JSX.Element {
       />
 
       {isError && (
-        <div className={styles.error} role="alert">
+        <div className={styles.error} role="alert" data-testid="agenda-error">
           <p>{t('agenda.errorRetry')}</p>
-          <button type="button" className={styles.retryBtn} onClick={() => refetch()}>
+          <button
+            type="button"
+            className={styles.retryBtn}
+            data-testid="agenda-retry"
+            onClick={() => refetch()}
+          >
             {t('retry')}
           </button>
         </div>
       )}
 
-      {!isError && rows.length === 0 && <p className={styles.empty}>{t('agenda.empty')}</p>}
+      {!isError && rows.length === 0 && (
+        <p className={styles.empty} data-testid="agenda-empty">
+          {t('agenda.empty')}
+        </p>
+      )}
 
       {!isError && rows.length > 0 && (
         <ul className={`${styles.list} cm-scroll`} aria-label={t('agenda.title')}>

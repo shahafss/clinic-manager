@@ -8,7 +8,7 @@ import type {
   EventInput,
 } from '@fullcalendar/core';
 import type { EventResizeDoneArg } from '@fullcalendar/interaction';
-import { useLocale, useTranslations } from 'next-intl';
+import { useLocale } from 'next-intl';
 import { useState } from 'react';
 
 import { schemas } from '@clinic/shared';
@@ -21,13 +21,15 @@ import {
 } from '@/features/appointments/api/useAppointments';
 import { useTreatmentTypeList } from '@/features/calendar/api/useTreatmentTypes';
 import { AppointmentModal } from '@/features/appointments/components/AppointmentModal/AppointmentModal';
+import { AppointmentDetailsModal } from '@/features/appointments/components/AppointmentDetailsModal/AppointmentDetailsModal';
 import { CalendarView } from '@/features/calendar/components/CalendarView/CalendarView';
 
 import styles from './CalendarPageClient.module.css';
 
 type ModalState =
   | { open: false }
-  | { open: true; mode: 'create'; startsAt: string }
+  | { open: true; mode: 'create'; startsAt: string; durationMin?: number }
+  | { open: true; mode: 'view'; appointment: schemas.AppointmentResponse }
   | { open: true; mode: 'edit'; appointment: schemas.AppointmentResponse };
 
 function appointmentsToEvents(
@@ -57,8 +59,6 @@ function appointmentsToEvents(
 }
 
 export function CalendarPageClient() {
-  const tCal = useTranslations('calendar');
-  const tAppt = useTranslations('appointments.modal');
   const locale = useLocale();
 
   // Empty until FullCalendar reports its visible range via `datesSet` on mount;
@@ -85,12 +85,17 @@ export function CalendarPageClient() {
   }
 
   function handleDateSelect(arg: DateSelectArg) {
-    setModal({ open: true, mode: 'create', startsAt: toDatetimeLocalValue(arg.startStr) });
+    setModal({
+      open: true,
+      mode: 'create',
+      startsAt: toDatetimeLocalValue(arg.startStr),
+      durationMin: minutesBetween(arg.startStr, arg.endStr),
+    });
   }
 
   function handleEventClick(arg: EventClickArg) {
     const appointment = arg.event.extendedProps.appointment as schemas.AppointmentResponse;
-    setModal({ open: true, mode: 'edit', appointment });
+    setModal({ open: true, mode: 'view', appointment });
   }
 
   function handleEventDrop(arg: EventDropArg) {
@@ -143,20 +148,6 @@ export function CalendarPageClient() {
 
   return (
     <section className={styles.page}>
-      <header className={styles.header}>
-        <h1 className={styles.title}>{tCal('title')}</h1>
-        <button
-          type="button"
-          className={styles.newAppointmentBtn}
-          data-cy="open-create-appointment"
-          onClick={() =>
-            setModal({ open: true, mode: 'create', startsAt: nowDatetimeLocalValue() })
-          }
-        >
-          + {tAppt('title.create')}
-        </button>
-      </header>
-
       <CalendarView
         events={events}
         locale={locale}
@@ -166,13 +157,27 @@ export function CalendarPageClient() {
         onEventClick={handleEventClick}
         onEventDrop={handleEventDrop}
         onEventResize={handleEventResize}
+        onNewAppointment={() =>
+          setModal({ open: true, mode: 'create', startsAt: nowDatetimeLocalValue() })
+        }
       />
 
       {modal.open && modal.mode === 'create' && (
         <AppointmentModal
           mode="create"
           initialStartsAt={modal.startsAt}
+          {...(modal.durationMin && { initialDurationMin: modal.durationMin })}
           onSubmit={handleModalSubmit}
+          onClose={() => setModal({ open: false })}
+        />
+      )}
+      {modal.open && modal.mode === 'view' && (
+        <AppointmentDetailsModal
+          appointment={modal.appointment}
+          locale={locale}
+          treatmentTypeName={nameByTreatmentType.get(modal.appointment.treatmentTypeId)}
+          treatmentTypeColor={colorByTreatmentType.get(modal.appointment.treatmentTypeId)}
+          onEdit={() => setModal({ open: true, mode: 'edit', appointment: modal.appointment })}
           onClose={() => setModal({ open: false })}
         />
       )}

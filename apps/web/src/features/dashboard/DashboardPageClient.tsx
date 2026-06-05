@@ -12,11 +12,11 @@ import styles from './DashboardPageClient.module.css';
 
 export function DashboardPageClient(): JSX.Element {
   return (
-    <div className={`${styles.root} cm-root`}>
+    <div className={`${styles.root} cm-root`} data-testid="dashboard-page">
       <div className={styles.body}>
         <DashboardHero />
 
-        <div className={styles.grid}>
+        <div className={styles.grid} data-testid="dashboard-grid">
           {/* Backed tiles — always rendered */}
           <div className={styles.areaSnap}>
             <AgendaTile />

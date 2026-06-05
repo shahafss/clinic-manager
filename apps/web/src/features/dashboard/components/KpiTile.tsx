@@ -1,6 +1,6 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useTranslations, useFormatter } from 'next-intl';
 
 import { useDashboardMetrics } from '../hooks/useDashboardMetrics';
 import { useCountUp } from '../hooks/useCountUp';
@@ -54,6 +54,7 @@ function KpiCount({ target }: { target: number }): JSX.Element {
 
 export function KpiTile({ widget }: KpiTileProps): JSX.Element {
   const t = useTranslations('dashboard') as unknown as (key: string) => string;
+  const format = useFormatter();
   const { data, isPending, isError, refetch } = useDashboardMetrics();
 
   if (isPending) {
@@ -62,9 +63,18 @@ export function KpiTile({ widget }: KpiTileProps): JSX.Element {
 
   if (isError || !data) {
     return (
-      <div className={`${styles.tile} ${styles.errorState}`} role="alert">
+      <div
+        className={`${styles.tile} ${styles.errorState}`}
+        role="alert"
+        data-testid={`kpi-error-${widget}`}
+      >
         <p className={styles.errorMsg}>{t('errorRetry')}</p>
-        <button type="button" className={styles.retryBtn} onClick={() => refetch()}>
+        <button
+          type="button"
+          className={styles.retryBtn}
+          data-testid={`kpi-retry-${widget}`}
+          onClick={() => refetch()}
+        >
           {t('retry')}
         </button>
       </div>
@@ -79,7 +89,7 @@ export function KpiTile({ widget }: KpiTileProps): JSX.Element {
   );
 
   return (
-    <section className={`${styles.tile} cm-rise`}>
+    <section className={`${styles.tile} cm-rise`} data-testid={`kpi-tile-${widget}`}>
       <SectionHead titleKey={vm.valueLabelKey} icon={vm.iconKey} />
 
       <div className={`${styles.count} cm-num`}>
@@ -89,7 +99,7 @@ export function KpiTile({ widget }: KpiTileProps): JSX.Element {
       {vm.secondary && (
         <p className={styles.secondary}>
           <span className={`${styles.secondaryValue} cm-num`}>
-            {vm.secondary.value.toLocaleString()}
+            {format.number(vm.secondary.value)}
           </span>{' '}
           <span className={styles.secondaryLabel}>{t(vm.secondary.labelKey)}</span>
         </p>

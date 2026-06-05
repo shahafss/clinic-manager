@@ -83,6 +83,11 @@
 
   /* Header / layout tokens */
   --header-height: 4rem;
+  /* Usable height below the sticky AppHeader — for full-bleed app pages
+     (e.g. the calendar) that must fill the viewport without scrolling the
+     window. dvh tracks mobile browser chrome; see CalendarPageClient for the
+     vh fallback. */
+  --page-height: calc(100dvh - var(--header-height));
   --section-max-width: 72rem;
   --section-padding-y: 5rem;
 
@@ -132,16 +137,19 @@
   --calendar-header-fg: var(--color-text-muted);
   --calendar-now-indicator: var(--color-primary-500);
   --calendar-event-radius: var(--radius-sm);
-  --calendar-event-padding: var(--space-1) var(--space-2);
+  --calendar-event-padding: var(--space-2);
   --calendar-grid-line-color: var(--color-border);
 
-  /* Feature 004 — fixed 1-row-per-hour grid + readable mobile blocks */
-  --calendar-hour-height: 3.5rem; /* desktop: one visible row per hour */
-  --calendar-hour-height-mobile: 4.5rem; /* phones: taller rows for readability */
-  --calendar-event-min-height: 2.5rem; /* keep short appointments legible */
-  --calendar-event-title-size: var(--font-size-sm);
-  --calendar-event-subtitle-size: 0.78rem; /* ~0.85× title */
-  --calendar-event-gap: 2px;
+  /* Feature 004 — fixed 1-row-per-hour grid + readable mobile blocks.
+     Hour rows are deliberately tall (~200–225px) so even a 15-min appointment
+     (¼ of a row) has room for name + treatment + status without truncating —
+     mirrors Google Calendar's generous vertical rhythm (Phase 4.2). */
+  --calendar-hour-height: 13rem; /* desktop: 208px per hour */
+  --calendar-hour-height-mobile: 14rem; /* phones: 224px per hour */
+  --calendar-event-min-height: 2.5rem; /* floor for very short appointments */
+  --calendar-event-title-size: var(--font-size-base);
+  --calendar-event-subtitle-size: var(--font-size-sm);
+  --calendar-event-gap: var(--space-1);
   --calendar-badge-dot-size: 0.5rem; /* mobile status dot */
   --calendar-more-link-fg: var(--color-primary-600);
 

@@ -12,6 +12,7 @@ import { RolesGuard } from './auth/guards/roles.guard';
 import { TenantInterceptor } from './common/tenant/tenant.interceptor';
 import { TenantModule } from './common/tenant/tenant.module';
 import { validateEnv } from './config/env.validation';
+import { DashboardModule } from './dashboard/dashboard.module';
 import { DatabaseModule } from './database/database.module';
 import { HealthModule } from './health/health.module';
 import { PatientModule } from './patients/patient.module';
@@ -45,6 +46,7 @@ const isProduction = process.env.NODE_ENV === 'production';
     PatientModule,
     TreatmentTypeModule,
     AppointmentModule,
+    DashboardModule,
     SoapNoteModule,
     ...(process.env.NODE_ENV === 'test' ? [TestUtilitiesModule] : []),
   ],
