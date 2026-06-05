@@ -210,7 +210,57 @@ verification script, and pass the three Definition-of-Done gates in order.
 
 ---
 
-## Total: 25 tasks
+---
+
+## Phase 4.4 (Functional Polish)
+
+Post-MVP functional fixes raised during UI/UX review of the Calendar and Treatment Types
+surfaces. Each ships with the same gates as the rest of the feature (typecheck → tests → build)
+and follows the project rules: one component per file, CSS Modules only, all new strings keyed in
+both `he.json` and `en.json`.
+
+### Fix 1 — Sync calendar selection with modal duration
+
+- [x] T026 Add a pure `minutesBetween` selection-duration calculation to the calendar `select`
+      flow: `CalendarPageClient.handleDateSelect` computes `minutesBetween(arg.startStr, arg.endStr)`
+      and stores it on the create-modal state.
+- [x] T027 Thread the selected duration into `AppointmentModal` via a new optional
+      `initialDurationMin` prop so a dragged selection seeds the duration field instead of the
+      hard-coded fallback.
+
+### Fix 2 — Read-only appointment details modal
+
+- [x] T028 Add a `PencilIcon` to `apps/web/src/components/ui/icons/` (matches `ExternalLinkIcon`
+      pattern) for the Edit affordance.
+- [x] T029 Add `formatDateLong` / `formatTimeRange` presentation helpers to
+      `packages/utils/src/date/display.ts` (no date math inline in the component) with Jest coverage.
+- [x] T030 Create `AppointmentDetailsModal` component + co-located `.module.css` rendering the
+      appointment read-only (patient, treatment type, date, time range, duration, status, notes) with
+      an Edit icon button.
+- [x] T031 Add a `view` mode to `CalendarPageClient`'s modal state; `eventClick` opens the details
+      modal, and its Edit button transitions to the existing `AppointmentModal` in edit mode.
+- [x] T032 Add `appointments.details.*` i18n keys to `en.json` + `he.json`.
+
+### Fix 3 — Treatment Types mobile responsiveness
+
+- [x] T033 Make `TreatmentTypesPage.module.css` collapse the two-column grid to a single column
+      below the mobile breakpoint (form stacks under the list).
+- [x] T034 Refactor `TreatmentTypeList.module.css` so each row reflows into a tappable card layout
+      on small screens (swatch + details wrap, action button gets a comfortable tap target).
+
+### Gates
+
+- [x] T035 Gate 1 — `pnpm turbo run typecheck` zero errors.
+- [~] T036 Gate 2 — `pnpm --filter @clinic/utils test` green (220 passed, incl. new
+  `display.test.ts`). The affected Cypress spec (`appointment-lifecycle.cy.ts`) was updated to the
+  new details→edit flow and `cypress/tsconfig.json` typechecks clean, but the live
+  `pnpm --filter web test:e2e` run was NOT executed here — it needs the full running stack
+  (web:3000 + api + seeded Postgres). Run it locally against the known 22/8 baseline.
+- [x] T037 Gate 3 — `pnpm turbo run build` succeeds.
+
+---
+
+## Total: 25 tasks (+12 in Phase 4.4)
 
 - Setup (T001–T004): 4 · Foundational (T005–T007): 3 · US1 (T008–T011): 4 · US2 (T012–T016): 5 ·
   Testing & Polish (T017–T025): 9.

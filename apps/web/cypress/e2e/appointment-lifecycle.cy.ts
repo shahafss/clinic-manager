@@ -74,7 +74,10 @@ describe('M5 Appointment Lifecycle — create, drag, resize, confirm, persist on
     cy.get('[data-cy="calendar-event-block"]').first().should('contain.text', 'SCHEDULED');
 
     // ── Open the event to change status to CONFIRMED ──
+    // Clicking an event opens the read-only details modal; the pencil enters edit mode.
     cy.get('[data-cy="calendar-event-block"]').first().click();
+    cy.get('[data-cy="appointment-details-modal"]').should('be.visible');
+    cy.get('[data-cy="appointment-details-edit"]').click();
     cy.get('[data-cy="appointment-modal"]').should('be.visible');
     // The status control marks the current status (SCHEDULED) as the selected one
     cy.get('[data-cy="status-btn-SCHEDULED"]').should('be.disabled');
@@ -94,6 +97,8 @@ describe('M5 Appointment Lifecycle — create, drag, resize, confirm, persist on
 
     // ── Re-open the appointment: patient, start time, and status are correctly populated ──
     cy.get('[data-cy="calendar-event-block"]').first().click();
+    cy.get('[data-cy="appointment-details-modal"]').should('be.visible');
+    cy.get('[data-cy="appointment-details-edit"]').click();
     cy.get('[data-cy="appointment-modal"]').should('be.visible');
     cy.get('[data-cy="patient-picker-input"]').should('have.value', 'Lifecycle Patient');
     // Start time shows the appointment's actual local time, not a UTC-shifted one
@@ -123,6 +128,8 @@ describe('M5 Appointment Lifecycle — create, drag, resize, confirm, persist on
 
     // Or click an existing event — re-seed so an event is present
     cy.get('[data-cy="calendar-event-block"]').first().click();
+    cy.get('[data-cy="appointment-details-modal"]', { timeout: 5_000 }).should('be.visible');
+    cy.get('[data-cy="appointment-details-edit"]').click();
     cy.get('[data-cy="appointment-modal"]', { timeout: 5_000 }).should('be.visible');
 
     // In edit mode the patient name should be a link

@@ -77,3 +77,23 @@
   font-size: var(--font-size-base);
   color: var(--color-text-muted);
 }
+
+/* On phones each row reflows into a card: the swatch + details stay on the
+   first line and the action button drops to a full-width, comfortably tappable
+   row beneath them. */
+@media (max-width: 640px) {
+  .item {
+    flex-wrap: wrap;
+    padding: var(--space-4);
+  }
+
+  .badge {
+    margin-inline-start: auto;
+  }
+
+  .deactivateBtn {
+    flex-basis: 100%;
+    min-height: 2.75rem;
+    font-size: var(--font-size-base);
+  }
+}

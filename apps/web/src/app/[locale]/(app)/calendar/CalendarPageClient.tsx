@@ -21,13 +21,15 @@ import {
 } from '@/features/appointments/api/useAppointments';
 import { useTreatmentTypeList } from '@/features/calendar/api/useTreatmentTypes';
 import { AppointmentModal } from '@/features/appointments/components/AppointmentModal/AppointmentModal';
+import { AppointmentDetailsModal } from '@/features/appointments/components/AppointmentDetailsModal/AppointmentDetailsModal';
 import { CalendarView } from '@/features/calendar/components/CalendarView/CalendarView';
 
 import styles from './CalendarPageClient.module.css';
 
 type ModalState =
   | { open: false }
-  | { open: true; mode: 'create'; startsAt: string }
+  | { open: true; mode: 'create'; startsAt: string; durationMin?: number }
+  | { open: true; mode: 'view'; appointment: schemas.AppointmentResponse }
   | { open: true; mode: 'edit'; appointment: schemas.AppointmentResponse };
 
 function appointmentsToEvents(
@@ -83,12 +85,17 @@ export function CalendarPageClient() {
   }
 
   function handleDateSelect(arg: DateSelectArg) {
-    setModal({ open: true, mode: 'create', startsAt: toDatetimeLocalValue(arg.startStr) });
+    setModal({
+      open: true,
+      mode: 'create',
+      startsAt: toDatetimeLocalValue(arg.startStr),
+      durationMin: minutesBetween(arg.startStr, arg.endStr),
+    });
   }
 
   function handleEventClick(arg: EventClickArg) {
     const appointment = arg.event.extendedProps.appointment as schemas.AppointmentResponse;
-    setModal({ open: true, mode: 'edit', appointment });
+    setModal({ open: true, mode: 'view', appointment });
   }
 
   function handleEventDrop(arg: EventDropArg) {
@@ -159,7 +166,18 @@ export function CalendarPageClient() {
         <AppointmentModal
           mode="create"
           initialStartsAt={modal.startsAt}
+          {...(modal.durationMin && { initialDurationMin: modal.durationMin })}
           onSubmit={handleModalSubmit}
+          onClose={() => setModal({ open: false })}
+        />
+      )}
+      {modal.open && modal.mode === 'view' && (
+        <AppointmentDetailsModal
+          appointment={modal.appointment}
+          locale={locale}
+          treatmentTypeName={nameByTreatmentType.get(modal.appointment.treatmentTypeId)}
+          treatmentTypeColor={colorByTreatmentType.get(modal.appointment.treatmentTypeId)}
+          onEdit={() => setModal({ open: true, mode: 'edit', appointment: modal.appointment })}
           onClose={() => setModal({ open: false })}
         />
       )}

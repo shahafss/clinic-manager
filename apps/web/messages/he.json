@@ -167,6 +167,14 @@
       "delete": "מחק פגישה",
       "viewPatientProfile": "פתח פרופיל מטופל"
     },
+    "details": {
+      "title": "פרטי פגישה",
+      "edit": "עריכת פגישה",
+      "time": "שעה",
+      "duration": "משך",
+      "durationValue": "{minutes} דק׳",
+      "noNotes": "אין הערות"
+    },
     "field": {
       "patient": "מטופל",
       "treatmentType": "סוג טיפול",

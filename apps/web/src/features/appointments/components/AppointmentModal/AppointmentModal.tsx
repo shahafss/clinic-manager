@@ -33,6 +33,8 @@ type ModalFormValues = z.infer<typeof modalFormSchema>;
 export interface AppointmentModalProps {
   mode: 'create' | 'edit';
   initialStartsAt?: string;
+  /** Duration (minutes) seeded from a calendar grid selection in create mode. */
+  initialDurationMin?: number;
   appointment?: schemas.AppointmentResponse;
   onSubmit: (values: {
     patientId: string;
@@ -49,6 +51,7 @@ export interface AppointmentModalProps {
 export function AppointmentModal({
   mode,
   initialStartsAt,
+  initialDurationMin,
   appointment,
   onSubmit,
   onClose,
@@ -79,7 +82,7 @@ export function AppointmentModal({
 
   const defaultDurationMin = appointment
     ? minutesBetween(appointment.startsAt, appointment.endsAt)
-    : (treatmentTypes[0]?.defaultDurationMin ?? 60);
+    : (initialDurationMin ?? treatmentTypes[0]?.defaultDurationMin ?? 60);
 
   const {
     register,

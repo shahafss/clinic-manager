@@ -167,6 +167,14 @@
       "delete": "Delete appointment",
       "viewPatientProfile": "Open patient profile"
     },
+    "details": {
+      "title": "Appointment details",
+      "edit": "Edit appointment",
+      "time": "Time",
+      "duration": "Duration",
+      "durationValue": "{minutes} min",
+      "noNotes": "No notes"
+    },
     "field": {
       "patient": "Patient",
       "treatmentType": "Treatment type",
