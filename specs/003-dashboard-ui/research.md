@@ -80,8 +80,7 @@ module CSS, keeping the style attribute limited to data, not design.
 colors are inherently runtime values. Tokens live in one place; the modules reference
 `var(--terra)` etc.
 
-**Alternatives**: keep inline styles (rejected — constitutional violation); Tailwind
-(rejected — forbidden).
+**Alternatives**: keep inline styles (rejected — constitutional violation);
 
 ---
 

@@ -394,8 +394,7 @@ relative to the calendar, CRM, i18n, dashboard, and notification milestones.
   Server Components by default — `"use client"` ONLY where state/DOM events are strictly
   required: `SiteHeader` (auth-state query) and `UserMenu` (popover toggle) qualify; `Avatar`,
   `Logo`, `Hero`, `FeatureCard`, `FeatureGrid`, and `SiteFooter` stay Server Components.
-  Exactly ONE component per `.tsx` file with a co-located `[Name].module.css`; **CSS Modules
-  exclusively** — no Tailwind, no CSS-in-JS, no inline `style` attributes (the avatar's
+  Exactly ONE component per `.tsx` file with a co-located `[Name].module.css`; no CSS-in-JS, no inline `style` attributes (the avatar's
   per-user pastel colour is applied via a CSS-Module modifier class chosen from the util's
   variant, NEVER an inline style); every colour/spacing/radius references a `var(--…)` token
   in `tokens.css` — raw hex/px in any `*.module.css` is forbidden and stylelint-enforced.
@@ -1227,7 +1226,7 @@ Same enforcement block as M6 / M6.1 (see Constitution v1.2.0). Highlights for M7
   Modules ONLY** — the layout adapts via CSS logical properties INSIDE the
   existing CSS Modules; the user-brief mention of "Tailwind logical
   properties" is interpreted as "CSS logical properties" and Tailwind is
-  NOT introduced (the constitution forbids it). `LanguageSwitcher` is one
+  NOT introduced. `LanguageSwitcher` is one
   component / one file with co-located `LanguageSwitcher.module.css`.
 
 ### Story setup
@@ -1235,7 +1234,7 @@ Same enforcement block as M6 / M6.1 (see Constitution v1.2.0). Highlights for M7
 - [x] T181 [US-i18n] Confirm the new dependency surface — **only**
       `next-intl` is added (in `apps/web/package.json`). No `@formatjs/*`
       add-ons (next-intl ships its own locale matcher), no `react-intl`,
-      no `i18next` family, no Tailwind. The backend (`apps/api`) and the
+      no `i18next` family. The backend (`apps/api`) and the
       shared packages (`packages/{db,shared,utils,ui,config}`) gain no new
       runtime deps in M7; `packages/shared` gains pure constants only.
 - [x] T182 [US-i18n] Document the locale model in
@@ -1260,9 +1259,9 @@ Same enforcement block as M6 / M6.1 (see Constitution v1.2.0). Highlights for M7
 
 - [x] T184 [P] [US-i18n] Jest unit tests for the pure i18n helpers in
       `packages/utils/src/i18n/i18n.test.ts` — cover `getDirForLocale('he')
-  === 'rtl'`, `getDirForLocale('en') === 'ltr'`, an unrecognized locale
+=== 'rtl'`, `getDirForLocale('en') === 'ltr'`, an unrecognized locale
       falls back to the default's direction; `isSupportedLocale('he' |
-  'en')` returns `true`, any other input (including empty string, an
+'en')` returns `true`, any other input (including empty string, an
       unknown ISO code like `'fr'`, and a non-string `unknown` narrowed in)
       returns `false`; `resolveLocaleFromHeader('he, en;q=0.9')` returns
       `'he'`, `resolveLocaleFromHeader('fr-FR, en;q=0.9, he;q=0.5')` returns
@@ -1272,12 +1271,12 @@ Same enforcement block as M6 / M6.1 (see Constitution v1.2.0). Highlights for M7
 - [x] T185 [P] [US-i18n] Cypress spec
       `apps/web/cypress/e2e/language-switch.cy.ts` — visit `/`, assert
       `cy.document().its('documentElement').should('have.attr', 'lang',
-  'he').and('have.attr', 'dir', 'rtl')`; assert the visible
+'he').and('have.attr', 'dir', 'rtl')`; assert the visible
       `SiteHeader` "Sign in" label reads the Hebrew translation
       (sourced from `he.json` via `cy.fixture` so the assertion is
       key-driven, not literal-driven); click the `LanguageSwitcher`,
       pick English; assert the URL is now `/en`, `<html lang="en"
-  dir="ltr">`, and the "Sign in" label reads the English value from
+dir="ltr">`, and the "Sign in" label reads the English value from
       `en.json`. Switch back — URL becomes `/`. Reload — locale persists
       via cookie
 - [x] T186 [P] [US-i18n] Cypress spec
@@ -1287,7 +1286,7 @@ Same enforcement block as M6 / M6.1 (see Constitution v1.2.0). Highlights for M7
       `AppointmentModal`, and the open `AttachmentViewerModal`, assert in
       RTL: (a) no horizontal page scroll exists
       (`cy.window().its('document.body.scrollWidth').should('eq',
-  <window.innerWidth>)`), (b) the `SiteHeader` logo lands on the visual
+<window.innerWidth>)`), (b) the `SiteHeader` logo lands on the visual
       right and the avatar on the visual left (assert via
       `getBoundingClientRect().x` thresholds), (c) the `GlobalPatientSearch`
       listbox opens beneath the input within the viewport (no overflow),
@@ -1321,9 +1320,9 @@ Same enforcement block as M6 / M6.1 (see Constitution v1.2.0). Highlights for M7
       `packages/utils/src/i18n/index.ts` plus the package barrel —
       `getDirForLocale(locale: Locale): 'rtl' | 'ltr'` (a literal-union
       return, NOT `string`), `isSupportedLocale(value: unknown): value is
-  Locale` (typeguard via `LocaleSchema.safeParse`),
+Locale` (typeguard via `LocaleSchema.safeParse`),
       `resolveLocaleFromHeader(accept: string | null | undefined,
-  supported = SUPPORTED_LOCALES, fallback = DEFAULT_LOCALE): Locale`
+supported = SUPPORTED_LOCALES, fallback = DEFAULT_LOCALE): Locale`
       (parses an `Accept-Language` value and picks the highest-q match in
       `supported`; an empty/unparseable header returns `fallback`); pure
       functions, no side effects; makes T184 pass. Imports `Locale`,
@@ -1340,7 +1339,7 @@ Same enforcement block as M6 / M6.1 (see Constitution v1.2.0). Highlights for M7
       `LOCALE_TO_DIR = { he: 'rtl', en: 'ltr' } as const`,
       `type Dir = (typeof LOCALE_TO_DIR)[Locale]`,
       `LOCALE_LABELS: Record<Locale, string> = { he: 'עברית', en:
-  'English' }`; update `packages/shared/src/index.ts` barrel to
+'English' }`; update `packages/shared/src/index.ts` barrel to
       re-export `./i18n/locales` so consumers do
       `import { Locale, LOCALE_TO_DIR } from '@clinic/shared'`. No
       `any`, no casts — `LocaleSchema` is the single source of truth
@@ -1363,17 +1362,17 @@ Same enforcement block as M6 / M6.1 (see Constitution v1.2.0). Highlights for M7
       `{ locale, messages }`. One file, no inline parsing logic — schema
       validation is via `LocaleSchema`
 - [x] T192 [US-i18n] `apps/web/src/i18n/routing.ts` — `defineRouting({
-  locales: SUPPORTED_LOCALES, defaultLocale: DEFAULT_LOCALE,
-  localePrefix: 'as-needed' })`; export the `routing` object PLUS the
+locales: SUPPORTED_LOCALES, defaultLocale: DEFAULT_LOCALE,
+localePrefix: 'as-needed' })`; export the `routing` object PLUS the
       typed locale-aware navigation helpers `({ Link, redirect, usePathname,
-  useRouter, getPathname } = createNavigation(routing))` for use by
+useRouter, getPathname } = createNavigation(routing))` for use by
       every client component; do NOT export the raw `string`-typed
       `next/link` from this module. Constants are pulled from `@clinic/shared`
 - [x] T193 [US-i18n] Update `apps/web/next.config.mjs` to register the
       next-intl plugin —
       `import createNextIntlPlugin from 'next-intl/plugin'; const withNextIntl =
-  createNextIntlPlugin('./src/i18n/request.ts'); export default
-  withNextIntl(<existing config>)`; verify the existing
+createNextIntlPlugin('./src/i18n/request.ts'); export default
+withNextIntl(<existing config>)`; verify the existing
       `experimental` / `images` / etc. config remains intact (no other
       config field changes)
 - [x] T194 [US-i18n] Update `apps/web/src/middleware.ts` to compose
@@ -1425,7 +1424,7 @@ Same enforcement block as M6 / M6.1 (see Constitution v1.2.0). Highlights for M7
       true) AND a grep-time failure (T213)
 - [x] T197 [US-i18n] Add the typed `IntlMessages` augmentation in
       `apps/web/src/global.d.ts` — `type Messages = typeof import('../messages/he.json'); declare
-  global { interface IntlMessages extends Messages {} } export {};` —
+global { interface IntlMessages extends Messages {} } export {};` —
       so `useTranslations('patients.list')` typechecks every key argument
       against the `he.json` schema and a typo (e.g. `t('titel')`) fails
       `pnpm turbo run typecheck`. Verify `apps/web/tsconfig.json` already
@@ -1463,17 +1462,17 @@ Same enforcement block as M6 / M6.1 (see Constitution v1.2.0). Highlights for M7
       enumerated in T183 and replace directional values with logical
       equivalents per the substitution table in
       [`plan.md`](./plan.md) §M7 Substitution Map — `margin-left/right →
-  margin-inline-start/end`, `padding-left/right →
-  padding-inline-start/end`, `border-left/right →
-  border-inline-start/end`, `border-top-left-radius →
-  border-start-start-radius` (and three more corners),
+margin-inline-start/end`, `padding-left/right →
+padding-inline-start/end`, `border-left/right →
+border-inline-start/end`, `border-top-left-radius →
+border-start-start-radius` (and three more corners),
       `left:/right: → inset-inline-start/end`, `text-align: left/right →
-  text-align: start/end`, `float: left/right → float:
-  inline-start/inline-end`. Vertical / block-axis properties are
+text-align: start/end`, `float: left/right → float:
+inline-start/inline-end`. Vertical / block-axis properties are
       untouched. Any property that MUST stay physical (decorative
       `box-shadow` offset, animation pivot, marketing-hero
       `linear-gradient(to right, …)`) carries a `/* physical, intentional
-  */` comment — the T213 grep allowlists comments. No new `*.module.css`
+*/` comment — the T213 grep allowlists comments. No new `*.module.css`
       file is introduced
 
 ### Frontend — `LanguageSwitcher` component (Principle VII)
@@ -1486,7 +1485,7 @@ Same enforcement block as M6 / M6.1 (see Constitution v1.2.0). Highlights for M7
       listing `SUPPORTED_LOCALES.map(...)`; on selection, calls
       `next-intl`'s typed `useRouter().replace(pathname, { locale })` so
       the URL prefix flips, the `NEXT_LOCALE` cookie is set, and `<html
-  lang dir>` updates on the next render via T199. Closes on Escape, on
+lang dir>` updates on the next render via T199. Closes on Escape, on
       outside click, and on selection; tracks `activeIndex` with
       ArrowUp / ArrowDown / Enter. `data-cy="language-switcher"` /
       `data-cy="language-switcher-option-he"` / `…-en`. One component per
@@ -1506,8 +1505,8 @@ Same enforcement block as M6 / M6.1 (see Constitution v1.2.0). Highlights for M7
       and their co-located `*PageClient` + form components — every visible
       label, placeholder, button caption, and inline validation error is
       sourced from `useTranslations('auth.login' | 'auth.signup' |
-  'auth.forgotPassword')`. The error-message mapping `errorCode →
-  translationKey` lives in a small pure helper in
+'auth.forgotPassword')`. The error-message mapping `errorCode →
+translationKey` lives in a small pure helper in
       `apps/web/src/features/auth/lib/translateAuthError.ts` (NOT inline
       in the page) — error codes already exist in the API contract
 - [x] T204 [P] [US-i18n] Refactor the Patient List feature —
@@ -1852,11 +1851,11 @@ implementation work begins until T214–T220 land.
         `font-family: var(--font-sans-display)`, which next/font
         populates onto whichever element carries the
         `${geist.variable}`className. So`tokens.css`simply documents
-      that`--font-sans-display`and`--font-serif`ARE set by
-     `next/font`at the body level; no`--font-sans-display: ...`      assignment goes inside`:root`. Add a `/_ set by next/font in
+  that`--font-sans-display`and`--font-serif`ARE set by
+ `next/font`at the body level; no`--font-sans-display: ...`      assignment goes inside`:root`. Add a `/_ set by next/font in
       app/layout.tsx _/`comment so the absence of an assignment
-      reads as intentional.
-    T216's`--font-serif`/`--font-sans-display` assertions go green.
+  reads as intentional.
+T216's`--font-serif`/`--font-sans-display` assertions go green.
 
 ### Reusable primitive — `apps/web/src/components/FadeInOnScroll/` (Principle II / VII)
 
@@ -1882,13 +1881,13 @@ implementation work begins until T214–T220 land.
       `globals.css` collapses the transition globally — but add an
       explicit local `@media (prefers-reduced-motion: reduce)` block
       as defense-in-depth that sets `transition: none;`. - The `delayMs` prop becomes `style={{ transitionDelay: \`\${delayMs}ms\` }}`
-      on the wrapper. This is the ONE place in the M7.5 diff that
-      sets an inline style — it is dynamic stagger derived from a
-      prop and cannot live in a CSS Module; document the exception
-      in the file header (`/_ inline style: dynamic transition-delay
+  on the wrapper. This is the ONE place in the M7.5 diff that
+  sets an inline style — it is dynamic stagger derived from a
+  prop and cannot live in a CSS Module; document the exception
+  in the file header (`/_ inline style: dynamic transition-delay
       from prop; cannot move to _.module.css \*/`). All static styling
-      stays in the module file.
-    T220 (`fade-in-on-scroll.cy.ts`) goes green.
+  stays in the module file.
+T220 (`fade-in-on-scroll.cy.ts`) goes green.
 
 ### Header refactor — `apps/web/src/components/SiteHeader/` (Principle VII — preserves next-intl + LanguageSwitcher + RTL logical props)
 
@@ -1952,7 +1951,7 @@ implementation work begins until T214–T220 land.
       and `box-shadow: var(--shadow-sm)`; the inactive chip is muted
       `color: var(--color-slate-500)`. **No API change** — the existing
       `LanguageSwitcher.tsx` (T201 in M7) keeps its `{ currentLocale,
-    label }` props, its children rendering, and its `onChange`
+label }` props, its children rendering, and its `onChange`
       handler. T217's "language switcher chip pair" assertion goes
       green.
 
@@ -1964,7 +1963,7 @@ implementation work begins until T214–T220 land.
       translation entry point. - Renders a two-column grid: copy column (eyebrow +
       `<h1>` headline with an `<em className={styles.serif}>` accent
       word wrapped through `t.rich('headline', { accent: (c) => <em
-      className={styles.serif}>{c}</em> })` so Hebrew / English can
+  className={styles.serif}>{c}</em> })` so Hebrew / English can
       position the accent independently + `<p>` subcopy + CTA row
       embedding the existing `<HeroCta />` client component + proof
       block reading `marketing.hero.proof.*` keys) and a visual
@@ -1983,14 +1982,14 @@ implementation work begins until T214–T220 land.
 - [x] **T230** [US-DesignSystem] Rewrite
       `apps/web/src/features/marketing/components/Hero/Hero.module.css`
       and the new `HeroComposition.module.css`: - `.root` keeps the existing `position: relative; overflow:
-      hidden; background: var(--color-marketing-bg);` shape but
+  hidden; background: var(--color-marketing-bg);` shape but
       increases `padding-block: var(--section-padding-y);` and tunes
       `padding-inline` via `clamp()` for desktop / tablet. - The decorative blob (already in M2) gains a sibling clay-tinted
       blob via `background: radial-gradient(circle, color-mix(in srgb, var(--color-clay) 16%, transparent), transparent 65%)`. - `.headline` uses `font-family: var(--font-sans-display)`,
       `font-weight: 500`, `font-size: clamp(3.4rem, 6.4vw, 5.75rem)`,
       `letter-spacing: -0.035em`. The `.serif` accent inside the
       headline uses `font-family: var(--font-serif); font-style:
-      italic; color: var(--color-clay); font-size: 1.08em;`. - All directional values logical (`padding-inline-{start,end}`,
+  italic; color: var(--color-clay); font-size: 1.08em;`. - All directional values logical (`padding-inline-{start,end}`,
       `inset-inline-{start,end}`, `text-align: start`).
 
 ### Marketing — FeatureGrid bento refactor (Principle VII)
@@ -2052,19 +2051,19 @@ implementation work begins until T214–T220 land.
       `apps/web/src/features/marketing/components/FeatureGrid/FeatureGrid.module.css`
       and
       `apps/web/src/features/marketing/components/FeatureCard/FeatureCard.module.css`: - `FeatureGrid` grid: `display: grid; grid-template-columns:
-      repeat(3, minmax(0, 1fr)); gap: var(--space-5);` at desktop
+  repeat(3, minmax(0, 1fr)); gap: var(--space-5);` at desktop
       (≥ 1024 px), collapses to `repeat(2, ...)` between 640 px and
       1024 px, single column below 640 px. - `FeatureCard.root` uses `border-radius: var(--radius-xl);
-      background: var(--color-bone-soft); border: 1px solid
-      var(--color-line); padding: var(--space-6); min-block-size:
-      22rem; display: flex; flex-direction: column;`. Hover lift:
+  background: var(--color-bone-soft); border: 1px solid
+  var(--color-line); padding: var(--space-6); min-block-size:
+  22rem; display: flex; flex-direction: column;`. Hover lift:
       `transform: translateY(-4px); background: var(--color-bg);
-      box-shadow: var(--shadow-md);` with a `transition` covering
+  box-shadow: var(--shadow-md);` with a `transition` covering
       `transform`, `background`, `box-shadow`, `border-color` over
       `var(--motion-slow) ease`. - `.wide` modifier: `grid-column: span 2;` at the desktop
       breakpoint only (use a `@media (width >= 1024px)` query —
       single column views show all six cards equally). - `.fcardNum` (number eyebrow): `font-family: var(--font-serif);
-      font-style: italic; color: var(--color-clay);` at ~1.75rem. - All directional spacing logical.
+  font-style: italic; color: var(--color-clay);` at ~1.75rem. - All directional spacing logical.
       T219 (feature-grid-bento.cy.ts) goes green.
 
 ### Verification (Constitution V — milestone Definition of Done)
@@ -2114,7 +2113,7 @@ implementation work begins until T214–T220 land.
       is wrapped in `<text>` with `aria-hidden="true"` and
       documented in `phase-7.5-deltas.md` as an exception).
 - [x] **T242** [US-DesignSystem] Remove the reference prototype: `git
-    rm -r apps/web/_temp_design/`. Confirm via `pnpm turbo run build`
+rm -r apps/web/_temp_design/`. Confirm via `pnpm turbo run build`
       that no file under `apps/web/src/` still imports from
       `_temp_design/`. The reference is preserved in git history (the
       commit hash is recorded in `phase-7.5-deltas.md`); the working

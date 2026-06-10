@@ -1,6 +1,41 @@
 <!--
 SYNC IMPACT REPORT
 ==================
+Version change: 1.2.0 → 1.3.0
+Bump rationale: MINOR — Principle VII (Component & Styling Discipline) and the
+  Technology Stack "Styling" line are materially changed to adopt Tailwind CSS
+  as the mandated styling architecture and to DEPRECATE CSS Modules. New UI MUST
+  use Tailwind utilities mapped to the Heartwood design-system tokens
+  (apps/web/tailwind.config.ts + apps/web/src/styles/design-system/*). Existing
+  CSS-Modules code and apps/web/src/styles/tokens.css remain in place and are
+  migrated opportunistically, not rewritten. Treated as MINOR — a material change
+  to the styling rule within retained, existing principles/sections; consistent
+  with the 1.1.0 → 1.2.0 precedent. Not a principle removal or governance
+  redefinition (which would be MAJOR).
+
+Changed sections:
+  - Principle VII — Component & Styling Discipline: the co-location rule and the
+    "CSS Modules ONLY … Tailwind forbidden" rule are replaced with a Tailwind
+    mandate + CSS-Modules deprecation; rationale updated.
+  - Technology Stack & Project Structure: the "Styling: CSS Modules exclusively"
+    line is replaced with "Styling: Tailwind CSS (CSS Modules deprecated)".
+
+Templates reviewed for consistency:
+  ✅ .specify/templates/plan-template.md   — generic "Constitution Check" gate; no change required.
+  ✅ .specify/templates/tasks-template.md  — generic; no change required.
+  ✅ .specify/templates/spec-template.md   — no constitution-coupled sections.
+  ✅ .specify/templates/checklist-template.md — generic; no change required.
+
+Runtime guidance file: CLAUDE.md (project root) — already UPDATED in lockstep (§2/§3).
+Dependent artifact: specs/001-clinic-management-platform/plan.md — Styling Architecture
+  note + Technical Context UPDATED. Infrastructure: specs/006-tailwind-setup/.
+
+Previous version: 1.2.0 (2026-05-22 → amended 2026-06-10).
+-->
+
+<!--
+SYNC IMPACT REPORT
+==================
 Version change: 1.1.0 → 1.2.0
 Bump rationale: MINOR — Principle VII (Component & Styling Discipline) is
   materially expanded to adopt the "SPA inside Next.js" rendering model. The
@@ -199,16 +234,23 @@ Frontend code MUST follow these rules:
     place and avoids Next.js App Router caching complexity.
 - Exactly ONE React component is defined per `.tsx` file. Declaring multiple
   components in the same file is forbidden.
-- CSS Modules (`[Name].module.css`) and tests (`[Name].cy.ts` or
-  `[Name].test.tsx`) MUST be co-located with their component file.
-- Styling uses **CSS Modules ONLY**. Emotion, styled-components, Tailwind, and
-  inline styles are forbidden.
+- Tests (`[Name].cy.ts` or `[Name].test.tsx`) MUST be co-located with their
+  component file.
+- Styling uses **Tailwind CSS** — the mandated styling architecture. New UI MUST
+  be built with Tailwind utility classes mapped to the Heartwood design-system
+  tokens (`apps/web/tailwind.config.ts` + `apps/web/src/styles/design-system/*`).
+  **CSS Modules are DEPRECATED**: new `*.module.css` files MUST NOT be created.
+  Existing CSS-Modules code and `apps/web/src/styles/tokens.css` remain in place
+  and are migrated to Tailwind opportunistically, not rewritten wholesale.
+  Emotion, styled-components, and inline styles remain forbidden.
 
 **Rationale**: The "SPA inside Next.js" split keeps the public surface fast and
 indexable while making the authenticated app a predictable client-side SPA —
 one data layer (React Query), no App Router cache reasoning. One component per
-file and co-located styles/tests keep the unit of change small and reviewable;
-a single styling system prevents inconsistent, hard-to-audit UI code.
+file keeps the unit of change small and reviewable. A single styling system
+prevents inconsistent, hard-to-audit UI code; Tailwind (with design tokens as
+the source of truth) replaces CSS Modules to standardize new UI on the Heartwood
+design system and a utility-driven workflow.
 
 ## Technology Stack & Project Structure
 
@@ -222,7 +264,8 @@ The following stack is mandated and MUST be used as the default for all work:
   reused by both the API validation pipe and the web app's form resolvers.
 - **Utils (`packages/utils`)**: pure TypeScript functions for dates, money, and
   other pure logic.
-- **Styling**: CSS Modules exclusively (see Principle VII).
+- **Styling**: Tailwind CSS — the mandated styling architecture (CSS Modules
+  deprecated; see Principle VII).
 
 Deviations from this stack require a constitution amendment (see Governance).
 
@@ -271,4 +314,4 @@ document, habit, or convenience conflicts with it, this constitution wins.
   unjustified violations block merge. The NON-NEGOTIABLE principles (II, IV, V)
   admit no exceptions.
 
-**Version**: 1.2.0 | **Ratified**: 2026-05-18 | **Last Amended**: 2026-05-22
+**Version**: 1.3.0 | **Ratified**: 2026-05-18 | **Last Amended**: 2026-06-10

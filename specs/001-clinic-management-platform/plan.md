@@ -61,6 +61,9 @@ before the dashboard and every later milestone shifts one more slot:
 
 Remaining roadmap after M7: **M7.5 (Design System Foundation & UI Polish, NEW 2026-05-26) → M8 (Dashboard) → M9 → M10 → M11 → M12**.
 
+> **Styling Architecture (updated 2026-06-10 — supersedes all earlier styling guidance in this plan):**
+> **Tailwind CSS is the official, mandated styling architecture for ClinicManager's frontend.** New UI MUST be built with Tailwind utility classes mapped to the Heartwood design-system tokens (`apps/web/tailwind.config.ts` + `apps/web/src/styles/design-system/*`). **CSS Modules are DEPRECATED**: do not create new `*.module.css` files. Existing CSS-Modules pages and `apps/web/src/styles/tokens.css` remain in place and are migrated opportunistically — they are NOT rewritten wholesale. Any "CSS Modules only" wording in the historical milestone records below (M1–M7) reflects the policy at that time and is retained for provenance only. Infrastructure plan: `specs/006-tailwind-setup/plan.md`.
+
 ## Technical Context
 
 **Language/Version**: TypeScript (strict mode) on Node 20 LTS
@@ -68,7 +71,8 @@ Remaining roadmap after M7: **M7.5 (Design System Foundation & UI Polish, NEW 20
 **Primary Dependencies**:
 
 - Frontend: Next.js 14+ (App Router), React 18, React Query, React Hook Form, FullCalendar
-  (`@fullcalendar/react`, `timegrid`, `interaction`), `clsx`, CSS Modules
+  (`@fullcalendar/react`, `timegrid`, `interaction`), `clsx`, **Tailwind CSS** (+ PostCSS,
+  Autoprefixer; design tokens in `tailwind.config.ts`). CSS Modules deprecated — legacy only.
 - Backend: NestJS 10 (Express adapter), `@nestjs/jwt`, `@nestjs/passport`, `@nestjs/schedule`,
   `@nestjs/swagger`, `@nestjs/throttler`, `nestjs-zod`, `helmet`, `nestjs-pino`
 - Shared/pure: Zod (contracts), `date-fns-tz` (timezone math), `rrule` (recurrence)
@@ -90,7 +94,8 @@ frontend (`apps/web`), a NestJS backend (`apps/api`), and shared packages
 homepage; patient confirmation reflected on the calendar within 1 minute; ≥ 95% of reminders
 delivered within the targeted hour ~24 h before the appointment
 
-**Constraints**: CSS Modules only (no CSS-in-JS, no Tailwind, no inline styles); no `any`
+**Constraints**: Tailwind CSS for all new UI (CSS Modules deprecated — see the Styling
+Architecture note above; no CSS-in-JS, no inline styles); no `any`
 type and minimal type casting; strict separation of concerns (pure logic in `packages/utils`,
 never inline in components/controllers); row-level multi-tenant isolation by `clinicId`;
 test coverage gates — `packages/utils` ≥ 80%, `apps/api` controllers/services ≥ 75%
@@ -376,7 +381,7 @@ untouched.
 
 ### CSS logical-properties substitution map
 
-The constitution forbids Tailwind, so the layout adapts via **CSS logical
+The layout adapts via **CSS logical
 properties inside the existing CSS Modules**. Every directional value used
 today is replaced by its logical equivalent — same selectors, same files,
 just different property names:
@@ -714,7 +719,7 @@ populated by `next/font` onto the element that receives
 Modules then consume `font-family: var(--font-sans-display)` /
 `var(--font-serif)` as normal. This is the only place `next/font` is
 wired; CSS Modules continue to be the sole styling mechanism. No
-CSS-in-JS, no Tailwind, no inline visual styles.
+CSS-in-JS, no inline visual styles.
 
 **Hebrew fallback**: Geist's Google Fonts subsets do NOT cover Hebrew
 as of 2026-05. CSS Modules that need Hebrew rendering combine the next/

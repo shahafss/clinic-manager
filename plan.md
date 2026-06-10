@@ -125,7 +125,7 @@ ClinicManager/
    `turbo.json`.
 2. Add `packages/config` first (tsconfig + eslint + prettier + jest base) — every
    downstream package imports from here.
-3. `pnpm create next-app apps/web --ts --app --no-tailwind --src-dir`. Strip the
+3. `pnpm create next-app apps/web --ts --app --src-dir`. Strip the
    default global styles down to a minimal `globals.css` (CSS reset + design
    tokens as CSS custom properties — see §5.3). CSS Modules require zero
    additional setup in Next.js; do **not** install any CSS-in-JS library.
@@ -826,7 +826,7 @@ packages/utils/src/
   `Button/Button.tsx`, `Button/Button.module.css`, `Button/Button.test.tsx`.
 - **Styling: CSS Modules exclusively.** No CSS-in-JS library is permitted
   anywhere in `apps/web` or `packages/ui` — no Emotion, no styled-components,
-  no Tailwind, no inline `style={...}` for anything beyond truly dynamic
+  no inline `style={...}` for anything beyond truly dynamic
   values that can't be expressed via a class (e.g., a computed pixel offset
   from drag-and-drop).
 - Each component owns one `*.module.css` sibling file. Class names are

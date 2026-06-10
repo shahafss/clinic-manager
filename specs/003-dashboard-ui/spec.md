@@ -124,7 +124,6 @@ all labels/numbers/dates are localized; run an axe pass with no serious violatio
 - **FR-108**: All entrance and chart animations MUST be disabled under `prefers-reduced-motion: reduce`, with content shown in its final state.
 - **FR-109**: Charts (sparkline, donut, progress ring, split bar) MUST convey their values with an accessible text alternative and MUST render deterministically on the server and client (no hydration mismatch).
 - **FR-110**: Widgets whose data is not provided by the M8 backend MUST render a defined non-deceptive state per `contracts/data-bindings.md`; the dashboard MUST NOT display fabricated/mock values in production.
-- **FR-111**: All styling MUST use CSS Modules with the Heartwood design tokens; inline styles, Tailwind, and CSS-in-JS are forbidden. Each component MUST live in its own file with co-located `*.module.css`.
 
 ### Key Entities
 

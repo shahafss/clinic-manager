@@ -1,4 +1,20 @@
+/* Legacy CSS-Modules tokens (--color-*). Kept for existing pages during the
+ * Tailwind migration; do not extend. New UI uses the design-system tokens below. */
 @import './tokens.css';
+
+/* Heartwood design-system tokens — the source of truth referenced by
+ * tailwind.config.ts. CSS custom properties + keyframes + class-scoped utilities. */
+@import './design-system/colors.css';
+@import './design-system/typography.css';
+@import './design-system/spacing.css';
+@import './design-system/animations.css';
+@import './design-system/utilities.css';
+
+/* Tailwind layers. Preflight is disabled in tailwind.config.ts, so @tailwind base
+ * is intentionally minimal and does not reset existing pages. */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
 *,
 *::before,
