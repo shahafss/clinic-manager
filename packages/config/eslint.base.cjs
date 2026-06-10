@@ -90,21 +90,20 @@ module.exports = {
       },
     ],
 
-    // ─── Forbid CSS-in-JS (CSS Modules only, §5.3) ───
+    // ─── Forbid CSS-in-JS (Tailwind mandated for new UI, §5.3) ───
     'no-restricted-imports': [
       'error',
       {
         paths: [
-          { name: '@emotion/react', message: 'CSS-in-JS forbidden. Use CSS Modules.' },
-          { name: '@emotion/styled', message: 'CSS-in-JS forbidden. Use CSS Modules.' },
-          { name: '@emotion/css', message: 'CSS-in-JS forbidden. Use CSS Modules.' },
-          { name: '@emotion/server', message: 'CSS-in-JS forbidden. Use CSS Modules.' },
-          { name: 'styled-components', message: 'CSS-in-JS forbidden. Use CSS Modules.' },
-          { name: '@stitches/react', message: 'CSS-in-JS forbidden. Use CSS Modules.' },
-          { name: 'tailwindcss', message: 'Tailwind not used in this project. Use CSS Modules.' },
+          { name: '@emotion/react', message: 'CSS-in-JS forbidden. Use Tailwind CSS.' },
+          { name: '@emotion/styled', message: 'CSS-in-JS forbidden. Use Tailwind CSS.' },
+          { name: '@emotion/css', message: 'CSS-in-JS forbidden. Use Tailwind CSS.' },
+          { name: '@emotion/server', message: 'CSS-in-JS forbidden. Use Tailwind CSS.' },
+          { name: 'styled-components', message: 'CSS-in-JS forbidden. Use Tailwind CSS.' },
+          { name: '@stitches/react', message: 'CSS-in-JS forbidden. Use Tailwind CSS.' },
         ],
         patterns: [
-          { group: ['@emotion/*'], message: 'CSS-in-JS forbidden. Use CSS Modules.' },
+          { group: ['@emotion/*'], message: 'CSS-in-JS forbidden. Use Tailwind CSS.' },
         ],
       },
     ],
