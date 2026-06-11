@@ -48,10 +48,6 @@ NestJS API on Railway (CLAUDE.md §8).
 independent fetch so first meaningful paint is the hero + skeletons; animations
 disabled under reduced motion.
 
-**Constraints**: CSS Modules only (no inline styles / Tailwind); one component per file;
-dashboard data via React Query only (no RSC/Server-Actions fetching); i18n he/en + RTL;
-SSR/hydration-safe charts; the production build gate must pass.
-
 **Scale/Scope**: ~24 component/atom/hook files + ~6 pure util modules; one route shell;
 2 backed data tiles (agenda, KPIs) + activity (optional) live, 7 gap tiles as
 flagged placeholders.

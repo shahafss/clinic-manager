@@ -16,7 +16,7 @@
 - **Database (`packages/db`):** PostgreSQL 16 + Prisma 5.
 - **Shared (`packages/shared`):** Zod schemas and inferred TS types.
 - **Utils (`packages/utils`):** Pure TS functions for dates, money, pure logic.
-- **Styling:** **CSS Modules ONLY.** No Emotion, no Tailwind, no inline styles.
+- **Styling:** **Tailwind CSS** is the mandated styling system for all NEW UI (design tokens live in `tailwind.config.ts` + `apps/web/src/styles/design-system/*`, sourced from the Heartwood design system). **CSS Modules are DEPRECATED** — do not create new `*.module.css` files. Existing CSS-Modules code remains in place and is migrated opportunistically, not rewritten wholesale. No Emotion, no styled-components, no inline styles.
 
 ## 3. Strict Coding Standards & Architecture (CRITICAL)
 
@@ -29,7 +29,7 @@
   - **The authenticated dashboard** — every route, layout, and component under `/dashboard` and in authenticated `features/*` — defaults to Client Components (`"use client"`). Each dashboard `page.tsx` is a thin Server Component shell that owns only `metadata`/route segment config and renders one `*PageClient` Client Component holding the route UI.
   - **Dashboard data fetching is React Query ONLY** — client-side calls to the NestJS API. Do NOT fetch dashboard data in Server Components and do NOT use Server Actions; this sidesteps Next.js App Router caching complexity.
   - **One Component Per File:** Strictly define only ONE React component per `.tsx` file. Do not declare multiple components in the same file.
-  - Co-locate CSS modules (`[Name].module.css`) and tests (`[Name].cy.ts` or `[Name].test.tsx`) with the component file.
+  - Co-locate tests (`[Name].cy.ts` or `[Name].test.tsx`) with the component file. **Styling for new components uses Tailwind utility classes**, not co-located CSS Modules (deprecated — see §2). When migrating an existing component, replace its `*.module.css` with Tailwind classes mapped to the design-system tokens.
 - **NestJS:** \* Controllers must only handle routing and DTO binding. All business logic goes into Services.
   - Services must use the request-scoped `TenantContext` to ensure multi-tenancy isolation (`clinicId`).
 
@@ -74,7 +74,7 @@ For additional context about technologies to be used, project structure,
 shell commands, and other important information, read the implementation plan at
 specs/001-clinic-management-platform/plan.md
 
-Active feature plan (Calendar UX): specs/004-calendar-ux/plan.md
+Active feature plan (Tailwind setup): specs/006-tailwind-setup/plan.md
 
 <!-- SPECKIT END -->
 
