@@ -8,3 +8,4 @@ export * as avatar from './avatar';
 export * as attachment from './attachment';
 export * as i18n from './i18n';
 export * from './dashboard';
+export * as calendar from './calendar';

@@ -155,7 +155,14 @@
     "next": "הבא",
     "moreLink": "+{count} נוספים",
     "statusDotLabel": "סטטוס: {status}",
-    "newAppointment": "פגישה חדשה"
+    "newAppointment": "פגישה חדשה",
+    "subtitleToday": "היום",
+    "subtitleThisWeek": "השבוע",
+    "agendaMode": "רשימה",
+    "columnsMode": "עמודות",
+    "agendaNoEvents": "אין פגישות",
+    "agendaVisits": "ביקורים",
+    "dayAtAGlance": "סקירת היום"
   },
   "appointments": {
     "modal": {

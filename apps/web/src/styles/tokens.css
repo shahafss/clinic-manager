@@ -140,12 +140,12 @@
   --calendar-event-padding: var(--space-2);
   --calendar-grid-line-color: var(--color-border);
 
-  /* Feature 004 — fixed 1-row-per-hour grid + readable mobile blocks.
-     Hour rows are deliberately tall (~200–225px) so even a 15-min appointment
-     (¼ of a row) has room for name + treatment + status without truncating —
-     mirrors Google Calendar's generous vertical rhythm (Phase 4.2). */
-  --calendar-hour-height: 13rem; /* desktop: 208px per hour */
-  --calendar-hour-height-mobile: 14rem; /* phones: 224px per hour */
+  /* Feature 008 — fixed 1-row-per-hour grid, sized to the Heartwood prototype
+     (~7rem/112px per hour on desktop). The grid scrolls vertically inside its
+     card (FullCalendar `expandRows` is OFF so these heights are respected). */
+  --calendar-hour-height: 7rem; /* desktop: 112px per hour */
+  --calendar-hour-height-mobile: 8rem; /* phones: 128px per hour */
+  --calendar-rail-width: 18rem; /* desktop Day-view "Day at a glance" rail */
   --calendar-event-min-height: 2.5rem; /* floor for very short appointments */
   --calendar-event-title-size: var(--font-size-base);
   --calendar-event-subtitle-size: var(--font-size-sm);

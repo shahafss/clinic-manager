@@ -1,8 +1,8 @@
+import { mergeActivityFeed } from './mergeActivityFeed';
+
 import type { schemas } from '@clinic/shared';
 
 type ActivityItem = schemas.ActivityItem;
-
-import { mergeActivityFeed } from './mergeActivityFeed';
 
 const patientItem = (id: string, occurredAt: string): ActivityItem => ({
   type: 'patient_added',
