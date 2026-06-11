@@ -8,25 +8,27 @@ import { ActionItemsTile } from './components/ActionItemsTile';
 import { BirthdaysTile } from './components/BirthdaysTile';
 import { FollowupsTile } from './components/FollowupsTile';
 import { enabledDashboardWidgets } from './widgetConfig';
-import styles from './DashboardPageClient.module.css';
 
 export function DashboardPageClient(): JSX.Element {
   return (
-    <div className={`${styles.root} cm-root`} data-testid="dashboard-page">
-      <div className={styles.body}>
+    <div className="cm-root w-full min-h-[calc(100vh-71px)] bg-canvas" data-testid="dashboard-page">
+      <div className="pt-[26px] px-10 pb-9 flex flex-col gap-6 max-lg:pt-6 max-lg:px-6 max-lg:pb-8">
         <DashboardHero />
 
-        <div className={styles.grid} data-testid="dashboard-grid">
+        <div
+          className="grid gap-[18px] [grid-template-columns:repeat(12,1fr)] [grid-template-rows:auto_auto] [grid-template-areas:'snap_snap_snap_snap_snap_snap_mix_mix_mix_act_act_act'_'trt_trt_trt_pat_pat_pat_bday_bday_bday_foll_foll_foll'] max-lg:[grid-template-columns:1fr] max-lg:[grid-template-areas:'snap'_'trt'_'pat'_'mix'_'act'_'bday'_'foll']"
+          data-testid="dashboard-grid"
+        >
           {/* Backed tiles — always rendered */}
-          <div className={styles.areaSnap}>
+          <div className="[grid-area:snap] min-w-0">
             <AgendaTile />
           </div>
 
-          <div className={styles.areaTrt}>
+          <div className="[grid-area:trt] min-w-0">
             <KpiTile widget="treatments" />
           </div>
 
-          <div className={styles.areaPat}>
+          <div className="[grid-area:pat] min-w-0">
             <KpiTile widget="activePatients" />
           </div>
 
@@ -34,25 +36,25 @@ export function DashboardPageClient(): JSX.Element {
               The single source of truth is `enabledDashboardWidgets`; no
               per-tile conditional logic lives inside the tile components. */}
           {enabledDashboardWidgets.has('treatmentMix') && (
-            <div className={styles.areaMix}>
+            <div className="[grid-area:mix] min-w-0">
               <TreatmentMixTile />
             </div>
           )}
 
           {enabledDashboardWidgets.has('actionItems') && (
-            <div className={styles.areaAct}>
+            <div className="[grid-area:act] min-w-0">
               <ActionItemsTile />
             </div>
           )}
 
           {enabledDashboardWidgets.has('birthdays') && (
-            <div className={styles.areaBday}>
+            <div className="[grid-area:bday] min-w-0">
               <BirthdaysTile />
             </div>
           )}
 
           {enabledDashboardWidgets.has('followups') && (
-            <div className={styles.areaFoll}>
+            <div className="[grid-area:foll] min-w-0">
               <FollowupsTile />
             </div>
           )}

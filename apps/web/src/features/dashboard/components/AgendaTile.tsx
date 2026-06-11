@@ -12,7 +12,6 @@ import { AgendaTileSkeleton } from '../skeletons/AgendaTileSkeleton';
 import { SectionHead } from './SectionHead';
 import { AgendaRow } from './AgendaRow';
 import type { AgendaRowVM } from './AgendaRow';
-import styles from './AgendaTile.module.css';
 
 export function AgendaTile(): JSX.Element {
   const t = useTranslations('dashboard');
@@ -48,7 +47,7 @@ export function AgendaTile(): JSX.Element {
 
   return (
     <section
-      className={`${styles.tile} cm-rise`}
+      className="cm-rise bg-surface rounded-lg p-7 shadow-sm flex flex-col min-h-0"
       aria-label={t('agenda.title')}
       data-testid="agenda-tile"
     >
@@ -61,11 +60,15 @@ export function AgendaTile(): JSX.Element {
       />
 
       {isError && (
-        <div className={styles.error} role="alert" data-testid="agenda-error">
-          <p>{t('agenda.errorRetry')}</p>
+        <div
+          className="flex flex-col items-center gap-[10px] py-6 text-center"
+          role="alert"
+          data-testid="agenda-error"
+        >
+          <p className="m-0 text-ink-2 text-base">{t('agenda.errorRetry')}</p>
           <button
             type="button"
-            className={styles.retryBtn}
+            className="text-sm font-semibold text-terra bg-terra-soft border-none rounded-pill py-[6px] px-4 cursor-pointer transition-colors duration-[150ms] ease-linear hover:bg-[color-mix(in_srgb,var(--terra)_18%,white)] focus-visible:outline-2 focus-visible:outline focus-visible:outline-terra focus-visible:outline-offset-2"
             data-testid="agenda-retry"
             onClick={() => refetch()}
           >
@@ -75,13 +78,16 @@ export function AgendaTile(): JSX.Element {
       )}
 
       {!isError && rows.length === 0 && (
-        <p className={styles.empty} data-testid="agenda-empty">
+        <p className="text-ink-3 text-base text-center py-8 m-0" data-testid="agenda-empty">
           {t('agenda.empty')}
         </p>
       )}
 
       {!isError && rows.length > 0 && (
-        <ul className={`${styles.list} cm-scroll`} aria-label={t('agenda.title')}>
+        <ul
+          className="cm-scroll flex-1 overflow-y-auto max-h-[420px] p-0 m-0 list-none"
+          aria-label={t('agenda.title')}
+        >
           {rows.map((vm) => (
             <AgendaRow key={vm.id} vm={vm} />
           ))}

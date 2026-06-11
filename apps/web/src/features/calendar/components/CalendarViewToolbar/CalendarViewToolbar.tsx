@@ -1,8 +1,7 @@
 'use client';
 
+import clsx from 'clsx';
 import { useTranslations } from 'next-intl';
-
-import styles from './CalendarViewToolbar.module.css';
 
 export interface CalendarViewToolbarProps {
   currentView: 'week' | 'day';
@@ -14,6 +13,9 @@ export interface CalendarViewToolbarProps {
   onDayView: () => void;
   onNewAppointment?: () => void;
 }
+
+const navBtnCls =
+  'py-1 px-3 border border-line rounded-sm bg-surface text-ink text-sm cursor-pointer transition-colors duration-fast hover:bg-surface-2';
 
 export function CalendarViewToolbar({
   currentView,
@@ -28,43 +30,31 @@ export function CalendarViewToolbar({
   const t = useTranslations('calendar');
 
   return (
-    <div className={styles.toolbar}>
-      <div className={styles.navGroup}>
+    <div className="flex flex-wrap items-center justify-between gap-2 py-3 px-4 bg-surface border-b border-line">
+      <div className="flex gap-1">
         <button
           type="button"
-          className={styles.todayBtn}
+          className={clsx(navBtnCls, 'font-semibold')}
           onClick={onToday}
           data-cy="calendar-today"
         >
           {t('today')}
         </button>
-        <button
-          type="button"
-          className={styles.navBtn}
-          onClick={onPrev}
-          data-cy="calendar-nav-prev"
-        >
+        <button type="button" className={navBtnCls} onClick={onPrev} data-cy="calendar-nav-prev">
           ‹
         </button>
-        <button
-          type="button"
-          className={styles.navBtn}
-          onClick={onNext}
-          data-cy="calendar-nav-next"
-        >
+        <button type="button" className={navBtnCls} onClick={onNext} data-cy="calendar-nav-next">
           ›
         </button>
       </div>
-      <span className={styles.viewLabel} data-cy="calendar-view-label">
+      <span className="text-base font-semibold text-ink text-center" data-cy="calendar-view-label">
         {viewLabel}
       </span>
-      <div className={styles.endGroup}>
-        <div className={styles.viewGroup}>
+      <div className="flex items-center gap-2">
+        <div className="flex gap-1">
           <button
             type="button"
-            className={
-              currentView === 'week' ? `${styles.viewBtn} ${styles.viewBtnActive}` : styles.viewBtn
-            }
+            className={clsx(navBtnCls, { 'bg-surface-2 font-semibold': currentView === 'week' })}
             onClick={onWeekView}
             data-cy="calendar-view-week"
           >
@@ -72,9 +62,7 @@ export function CalendarViewToolbar({
           </button>
           <button
             type="button"
-            className={
-              currentView === 'day' ? `${styles.viewBtn} ${styles.viewBtnActive}` : styles.viewBtn
-            }
+            className={clsx(navBtnCls, { 'bg-surface-2 font-semibold': currentView === 'day' })}
             onClick={onDayView}
             data-cy="calendar-view-day"
           >
@@ -84,7 +72,7 @@ export function CalendarViewToolbar({
         {onNewAppointment && (
           <button
             type="button"
-            className={styles.newBtn}
+            className="inline-flex items-center justify-center min-w-8 h-8 px-2 border-none rounded-sm bg-terra text-white text-lg font-semibold leading-none cursor-pointer transition-colors duration-fast hover:bg-terra-700"
             onClick={onNewAppointment}
             aria-label={t('newAppointment')}
             title={t('newAppointment')}

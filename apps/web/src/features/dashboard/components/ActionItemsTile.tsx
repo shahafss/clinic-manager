@@ -7,12 +7,7 @@ import { ActionGroup } from './ActionGroup';
 import type { ActionGroupItem } from './ActionGroup';
 import { ComingSoonOverlay } from './ComingSoonOverlay';
 import { PLACEHOLDER_SOAP_MISSING, PLACEHOLDER_NEEDS_SCHEDULE } from '../placeholderData';
-import styles from './ActionItemsTile.module.css';
 
-/**
- * Gap tile: SOAP-note + scheduling action items. Illustrative placeholder data
- * behind a "Coming Soon" overlay until the M8.1 endpoint exists (FR-110, D1).
- */
 export function ActionItemsTile(): JSX.Element {
   const t = useTranslations('dashboard');
 
@@ -27,12 +22,15 @@ export function ActionItemsTile(): JSX.Element {
   }));
 
   return (
-    <section className={`${styles.tile} cm-rise`} aria-label={t('actionItems.title')}>
+    <section
+      className="cm-rise relative bg-surface rounded-lg p-7 shadow-sm flex flex-col gap-5"
+      aria-label={t('actionItems.title')}
+    >
       <ComingSoonOverlay />
 
       <SectionHead titleKey="actionItems.title" subKey="actionItems.sub" icon="note" />
 
-      <div className={styles.groups}>
+      <div className="flex flex-col gap-5">
         <ActionGroup
           labelKey="actionItems.soapGapLabel"
           tone="var(--terra)"

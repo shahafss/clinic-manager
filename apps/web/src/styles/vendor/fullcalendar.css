@@ -1,0 +1,70 @@
+/* FullCalendar vendor overrides — themed to Heartwood tokens.
+ * FullCalendar renders its own DOM; utility classes cannot reach these internals.
+ * Imported once from globals.css. Do NOT import per-component.             */
+
+.fc-timegrid-slot {
+  height: var(--calendar-hour-height);
+  border-color: var(--line);
+}
+
+.fc-col-header-cell {
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+}
+
+.fc-timegrid-now-indicator-line {
+  border-color: var(--terra);
+}
+
+.fc-event {
+  border: none;
+  background: transparent;
+}
+
+.fc-more-link {
+  color: var(--terra-700);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.fc-popover {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-md);
+}
+
+.fc-popover-header {
+  padding: var(--space-2);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+}
+
+.fc-popover-body {
+  padding: var(--space-2);
+}
+
+/* Taller hour rows on small screens for readability (matches Feature 004 G8). */
+@media (max-width: 640px) {
+  .fc-timegrid-slot {
+    height: var(--calendar-hour-height-mobile);
+  }
+}
+
+/* CalendarEventBlock — narrow-column container query (badge pill ↔ status dot).
+   The block sets container-type:inline-size; at ≤8 rem the dot replaces the pill. */
+.cal-event-badge-dot {
+  display: none;
+}
+
+@container (max-width: 8rem) {
+  .cal-event-badge {
+    display: none;
+  }
+
+  .cal-event-badge-dot {
+    display: inline-block;
+  }
+}

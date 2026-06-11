@@ -6,8 +6,6 @@ import type { ChangeEvent } from 'react';
 
 import { useRouter } from '@/i18n/routing';
 
-import styles from './PatientSearch.module.css';
-
 /** Search box for the patient directory — keeps the query term in the URL. */
 export function PatientSearch(): JSX.Element {
   const router = useRouter();
@@ -29,10 +27,10 @@ export function PatientSearch(): JSX.Element {
   }
 
   return (
-    <div className={styles.search}>
+    <div className="my-4">
       <input
         type="search"
-        className={styles.input}
+        className="w-full py-3 px-4 text-base text-ink bg-surface border border-line rounded-md transition-colors duration-fast focus:outline-none focus:border-terra"
         placeholder={t('searchPlaceholder')}
         aria-label={t('searchPlaceholder')}
         data-cy="patient-search"

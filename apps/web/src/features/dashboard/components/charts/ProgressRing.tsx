@@ -4,8 +4,6 @@ import { useState, useEffect, type ReactNode } from 'react';
 
 import { progressFraction } from '@clinic/utils/dashboard';
 
-import styles from './ProgressRing.module.css';
-
 interface ProgressRingProps {
   value: number;
   max: number;
@@ -46,25 +44,17 @@ export function ProgressRing({
   const dashOffset = animated ? circumference * (1 - frac) : circumference;
 
   return (
-    <div className={styles.container} style={{ width: size, height: size }}>
+    <div className="relative" style={{ width: size, height: size }}>
       <svg
+        className="-rotate-90 block"
         width={size}
         height={size}
         viewBox={`0 0 ${size} ${size}`}
-        className={styles.svg}
         aria-label={`${Math.round(frac * 100)}%`}
         role="img"
       >
         {/* Track */}
-        <circle
-          cx={cx}
-          cy={cx}
-          r={r}
-          fill="none"
-          stroke={trackColor}
-          strokeWidth={thickness}
-          className={styles.track}
-        />
+        <circle cx={cx} cy={cx} r={r} fill="none" stroke={trackColor} strokeWidth={thickness} />
         {/* Filled arc */}
         <circle
           cx={cx}
@@ -76,11 +66,15 @@ export function ProgressRing({
           strokeLinecap="round"
           strokeDasharray={circumference}
           strokeDashoffset={dashOffset}
-          className={`${styles.arc} cm-ring-circle`}
+          className="cm-ring-circle transition-[stroke-dashoffset] duration-[1.2s] delay-[200ms] [transition-timing-function:cubic-bezier(0.3,0.7,0.2,1)] motion-reduce:!transition-none"
         />
       </svg>
 
-      {children && <div className={styles.center}>{children}</div>}
+      {children && (
+        <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+          {children}
+        </div>
+      )}
     </div>
   );
 }

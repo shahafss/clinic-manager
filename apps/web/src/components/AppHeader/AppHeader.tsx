@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 
+import clsx from 'clsx';
 import { useLocale, useTranslations } from 'next-intl';
 
 import { type Locale } from '@clinic/shared';
@@ -15,8 +16,6 @@ import { UserMenu } from '@/components/UserMenu/UserMenu';
 import { MobileNavDrawer } from '@/components/AppHeader/MobileNavDrawer';
 import type { IconName } from '@/features/dashboard/atoms/Icon';
 import { Icon } from '@/features/dashboard/atoms/Icon';
-
-import styles from './AppHeader.module.css';
 
 interface AppNavItem {
   href: string;
@@ -61,33 +60,46 @@ export function AppHeader(): JSX.Element {
   ] as const;
 
   return (
-    <header className={styles.header} data-testid="site-header">
+    <header
+      className="sticky top-0 z-50 flex items-center gap-7 h-[var(--header-height)] box-border px-10 bg-[color-mix(in_srgb,var(--surface)_88%,transparent)] backdrop-saturate-150 backdrop-blur-[14px] [-webkit-backdrop-filter:saturate(150%)_blur(14px)] border-b border-line max-[900px]:px-5 max-[900px]:gap-[14px]"
+      data-testid="site-header"
+    >
       {/* Brand — Heartwood dashboard mark (terra leaf + wordmark) */}
-      <div className={styles.brand} data-testid="logo-slot">
+      <div className="inline-flex items-center shrink-0" data-testid="logo-slot">
         <Link
           href="/"
-          className={styles.brandLink}
+          className="inline-flex items-center gap-[11px] no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-terra focus-visible:outline-offset-2 focus-visible:rounded-[12px]"
           data-testid="logo"
           aria-label={`${tDash('brand')} — home`}
         >
-          <span className={styles.brandMark} aria-hidden="true">
+          <span
+            className="w-[36px] h-[36px] rounded-[11px] bg-terra text-white flex items-center justify-center shrink-0"
+            aria-hidden="true"
+          >
             <Icon name="leaf" size={20} stroke={1.8} aria-hidden />
           </span>
-          <span className={`${styles.brandName} display`}>{tDash('brand')}</span>
+          <span className="text-[19px] font-bold text-ink whitespace-nowrap font-display">
+            {tDash('brand')}
+          </span>
         </Link>
       </div>
 
-      {/* Primary nav (desktop) */}
+      {/* Primary nav (desktop) — hidden at ≤900px */}
       {isAuthenticated ? (
-        <nav className={styles.navList} aria-label={tDash('nav.dashboard')}>
-          <ul className={styles.navUl}>
+        <nav className="min-w-0 max-[900px]:hidden" aria-label={tDash('nav.dashboard')}>
+          <ul className="flex gap-1 list-none m-0 p-0">
             {APP_NAV_ITEMS.map((item) => {
               const active = isActive(item.href);
               return (
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    className={`${styles.navLink} ${active ? styles.navLinkActive : ''}`}
+                    className={clsx(
+                      'flex items-center gap-2 py-[9px] px-[14px] border-0 rounded-pill text-base font-medium no-underline whitespace-nowrap transition-[background,color] duration-[180ms] ease-in-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-terra focus-visible:outline-offset-2',
+                      active
+                        ? 'bg-ink text-white font-bold hover:bg-ink'
+                        : 'bg-transparent text-ink-2 hover:bg-surface-2',
+                    )}
                     aria-current={active ? 'page' : undefined}
                     data-testid={`appnav-${item.href.slice(1)}`}
                   >
@@ -100,11 +112,14 @@ export function AppHeader(): JSX.Element {
           </ul>
         </nav>
       ) : (
-        <nav className={styles.navList} aria-label={tHeader('nav.label')}>
-          <ul className={styles.navUl}>
+        <nav className="min-w-0 max-[900px]:hidden" aria-label={tHeader('nav.label')}>
+          <ul className="flex gap-1 list-none m-0 p-0">
             {marketingLinks.map(({ href, label }) => (
               <li key={href}>
-                <Link href={href} className={styles.navLink}>
+                <Link
+                  href={href}
+                  className="flex items-center gap-2 py-[9px] px-[14px] border-0 rounded-pill text-base font-medium bg-transparent text-ink-2 no-underline whitespace-nowrap hover:bg-surface-2 transition-[background,color] duration-[180ms] ease-in-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-terra focus-visible:outline-offset-2"
+                >
                   <span>{label}</span>
                 </Link>
               </li>
@@ -113,26 +128,34 @@ export function AppHeader(): JSX.Element {
         </nav>
       )}
 
-      {/* Right cluster */}
-      <div className={styles.cluster}>
+      {/* Right cluster — RTL-safe trailing alignment via ms-auto */}
+      <div className="ms-auto flex items-center gap-4 min-w-0">
         {isAuthenticated && (
           <>
-            <div className={styles.search}>
+            <div className="flex items-center min-w-0 max-[900px]:hidden">
               <GlobalPatientSearch />
             </div>
-            <button type="button" className={`${styles.bell} cm-lift`} aria-label={tDash('bell')}>
+            <button
+              type="button"
+              className="relative w-[42px] h-[42px] rounded-full border border-line bg-surface text-ink-2 flex items-center justify-center shrink-0 cm-lift focus-visible:outline focus-visible:outline-2 focus-visible:outline-terra focus-visible:outline-offset-2 max-[900px]:hidden"
+              aria-label={tDash('bell')}
+            >
               <Icon name="bell" size={18} aria-hidden />
-              <span className={styles.bellDot} aria-hidden="true" />
+              {/* RTL-safe indicator dot: top-[9px] end-[10px] */}
+              <span
+                className="absolute top-[9px] end-[10px] w-2 h-2 rounded-full bg-terra border-2 border-surface"
+                aria-hidden="true"
+              />
             </button>
           </>
         )}
 
-        <div className={styles.langSlot}>
+        <div className="flex items-center max-[900px]:hidden">
           <LanguageSwitcher currentLocale={currentLocale} label={tLang('label')} />
         </div>
 
         {!isLoading && !isAuthenticated && (
-          <Link href="/login" data-testid="signin-cta" className={styles.signin}>
+          <Link href="/login" data-testid="signin-cta" className="no-underline max-[900px]:hidden">
             <Button variant="secondary">{tHeader('signIn')}</Button>
           </Link>
         )}
@@ -140,10 +163,10 @@ export function AppHeader(): JSX.Element {
         {isAuthenticated && user && <UserMenu email={user.email} />}
       </div>
 
-      {/* Mobile hamburger */}
+      {/* Mobile hamburger — hidden on desktop, visible at ≤900px */}
       <button
         type="button"
-        className={styles.mobileMenuButton}
+        className="hidden w-[42px] h-[42px] rounded-full border border-line bg-surface text-ink items-center justify-center shrink-0 max-[900px]:flex focus-visible:outline focus-visible:outline-2 focus-visible:outline-terra focus-visible:outline-offset-2"
         data-testid="mobile-menu-button"
         aria-label={tHeader('mobile.openMenu')}
         aria-expanded={drawerOpen}

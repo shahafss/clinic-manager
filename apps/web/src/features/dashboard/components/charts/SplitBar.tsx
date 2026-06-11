@@ -4,8 +4,6 @@ import { useState, useEffect, type CSSProperties } from 'react';
 
 import { splitBarPercents } from '@clinic/utils/dashboard';
 
-import styles from './SplitBar.module.css';
-
 export interface SplitBarPart {
   value: number;
   /** Literal CSS color token string. */
@@ -34,7 +32,7 @@ export function SplitBar({ parts, height = 12 }: SplitBarProps): JSX.Element {
   const percents = splitBarPercents(parts.map((p) => p.value));
 
   return (
-    <div className={styles.bar} style={{ height }} role="img" aria-label="split bar">
+    <div className="flex gap-[3px] w-full" style={{ height }} role="img" aria-label="split bar">
       {parts.map((part, i) => {
         const pct = percents[i] ?? 0;
         const segStyle: CSSProperties & Record<string, string | number> = {
@@ -46,7 +44,7 @@ export function SplitBar({ parts, height = 12 }: SplitBarProps): JSX.Element {
         return (
           <div
             key={part.labelKey}
-            className={`${styles.segment} cm-bar-segment`}
+            className="cm-bar-segment rounded-pill [background:var(--bar-color)] w-0 transition-[width] duration-[1s] [transition-timing-function:cubic-bezier(0.3,0.7,0.2,1)] data-[animated=true]:[width:var(--bar-width,0%)] motion-reduce:![width:var(--bar-width,0%)] motion-reduce:!transition-none"
             style={segStyle}
             title={part.labelKey}
             aria-label={`${part.labelKey} ${pct.toFixed(1)}%`}

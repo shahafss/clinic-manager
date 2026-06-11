@@ -8,12 +8,13 @@ import { useTranslations } from 'next-intl';
 import { z } from 'zod';
 import clsx from 'clsx';
 
-import styles from '../auth.module.css';
-
 const ForgotPasswordForm = z.object({
   email: z.string().email('Invalid email').max(254).toLowerCase(),
 });
 type FormValues = z.infer<typeof ForgotPasswordForm>;
+
+const inputBase =
+  'w-full py-2 px-3 border rounded-md text-base text-ink bg-surface transition-[border-color] duration-fast focus:outline-none focus:border-terra focus:shadow-focus';
 
 export default function ForgotPasswordPage(): JSX.Element {
   const t = useTranslations('auth.forgotPassword');
@@ -35,12 +36,12 @@ export default function ForgotPasswordPage(): JSX.Element {
 
   if (submitted) {
     return (
-      <div className={styles.page}>
-        <div className={styles.card}>
-          <h1 className={styles.heading}>{t('successTitle')}</h1>
-          <p className={styles.subheading}>{t('successSubtitle')}</p>
-          <div className={styles.footer}>
-            <Link href="/login" className={styles.link}>
+      <div className="flex min-h-screen items-center justify-center bg-canvas">
+        <div className="w-full max-w-[26rem] bg-surface border border-line rounded-lg py-8 px-6 shadow-md">
+          <h1 className="text-xl font-bold text-ink mb-1">{t('successTitle')}</h1>
+          <p className="text-sm text-ink-2 mb-6">{t('successSubtitle')}</p>
+          <div className="mt-5 text-center text-sm text-ink-2">
+            <Link href="/login" className="text-terra font-medium hover:underline">
               {t('backToSignIn')}
             </Link>
           </div>
@@ -50,33 +51,39 @@ export default function ForgotPasswordPage(): JSX.Element {
   }
 
   return (
-    <div className={styles.page}>
-      <div className={styles.card}>
-        <h1 className={styles.heading}>{t('title')}</h1>
-        <p className={styles.subheading}>{t('subtitle')}</p>
+    <div className="flex min-h-screen items-center justify-center bg-canvas">
+      <div className="w-full max-w-[26rem] bg-surface border border-line rounded-lg py-8 px-6 shadow-md">
+        <h1 className="text-xl font-bold text-ink mb-1">{t('title')}</h1>
+        <p className="text-sm text-ink-2 mb-6">{t('subtitle')}</p>
 
-        <form className={styles.form} onSubmit={handleSubmit(onSubmit)} noValidate>
-          <div className={styles.fieldGroup}>
-            <label className={styles.label} htmlFor="email">
+        <form className="flex flex-col gap-4" onSubmit={handleSubmit(onSubmit)} noValidate>
+          <div className="flex flex-col gap-1">
+            <label className="text-sm font-medium text-ink" htmlFor="email">
               {t('email')}
             </label>
             <input
               id="email"
               type="email"
               autoComplete="email"
-              className={clsx(styles.input, errors.email && styles.inputError)}
+              className={clsx(inputBase, errors.email ? 'border-status-alert' : 'border-line')}
               {...register('email')}
             />
-            {errors.email && <span className={styles.errorMessage}>{errors.email.message}</span>}
+            {errors.email && (
+              <span className="text-sm text-status-alert">{errors.email.message}</span>
+            )}
           </div>
 
-          <button type="submit" className={styles.submitButton} disabled={isSubmitting}>
+          <button
+            type="submit"
+            className="w-full py-3 px-4 bg-terra text-surface border-0 rounded-md text-base font-semibold cursor-pointer transition-[background-color] duration-fast hover:[&:not(:disabled)]:bg-terra-700 disabled:opacity-60 disabled:cursor-not-allowed"
+            disabled={isSubmitting}
+          >
             {isSubmitting ? t('submitting') : t('submit')}
           </button>
         </form>
 
-        <div className={styles.footer}>
-          <Link href="/login" className={styles.link}>
+        <div className="mt-5 text-center text-sm text-ink-2">
+          <Link href="/login" className="text-terra font-medium hover:underline">
             {t('backToSignIn')}
           </Link>
         </div>

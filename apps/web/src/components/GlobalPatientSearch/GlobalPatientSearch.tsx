@@ -10,8 +10,6 @@ import { useDebouncedValue } from '@/lib/useDebouncedValue';
 import { useRouter } from '@/i18n/routing';
 import { GlobalPatientSearchResults } from '@/components/GlobalPatientSearchResults/GlobalPatientSearchResults';
 
-import styles from './GlobalPatientSearch.module.css';
-
 export function GlobalPatientSearch(): JSX.Element {
   const t = useTranslations('header.search');
   const router = useRouter();
@@ -72,7 +70,7 @@ export function GlobalPatientSearch(): JSX.Element {
   }
 
   return (
-    <div className={styles.wrapper}>
+    <div className="relative flex-[0_1_240px]">
       <input
         ref={inputRef}
         type="search"
@@ -85,7 +83,7 @@ export function GlobalPatientSearch(): JSX.Element {
         }
         aria-label={t('ariaLabel')}
         placeholder={t('placeholder')}
-        className={styles.input}
+        className="w-full py-1 px-3 border border-line rounded-pill text-sm text-ink bg-surface outline-none focus:border-terra focus:shadow-focus placeholder:text-ink-2"
         value={query}
         data-testid="global-patient-search"
         onChange={(e) => {

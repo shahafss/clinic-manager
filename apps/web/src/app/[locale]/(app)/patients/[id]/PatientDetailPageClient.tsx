@@ -12,8 +12,6 @@ import { SoapNoteForm } from '@/features/soap-notes/components/SoapNoteForm/Soap
 import { SoapNoteList } from '@/features/soap-notes/components/SoapNoteList/SoapNoteList';
 import { Link } from '@/i18n/routing';
 
-import styles from './PatientDetailPageClient.module.css';
-
 interface PatientDetailPageClientProps {
   readonly patientId: string;
   readonly editing: boolean;
@@ -27,8 +25,8 @@ export function PatientDetailPageClient({
   const [addingUnlinkedNote, setAddingUnlinkedNote] = useState(false);
 
   return (
-    <main className={styles.page}>
-      <Link href="/patients" className={styles.back}>
+    <main className="flex flex-col gap-4 max-w-[48rem] mx-auto p-6">
+      <Link href="/patients" className="text-sm font-medium text-terra hover:underline">
         {t('form.back')}
       </Link>
       {editing ? (
@@ -37,21 +35,21 @@ export function PatientDetailPageClient({
         <>
           <PatientProfile patientId={patientId} />
 
-          <section className={styles.section} data-testid="attachments-section">
-            <h2 className={styles.sectionTitle}>{t('profile.attachments.title')}</h2>
+          <section className="flex flex-col gap-3" data-testid="attachments-section">
+            <h2 className="text-lg font-semibold text-ink">{t('profile.attachments.title')}</h2>
             <AttachmentUploader patientId={patientId} />
             <AttachmentList patientId={patientId} />
           </section>
 
           <PatientAppointmentHistory patientId={patientId} />
 
-          <section className={styles.section} data-testid="unlinked-notes-section">
-            <div className={styles.sectionHeader}>
-              <h2 className={styles.sectionTitle}>{t('profile.soap.generalNotes')}</h2>
+          <section className="flex flex-col gap-3" data-testid="unlinked-notes-section">
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-semibold text-ink">{t('profile.soap.generalNotes')}</h2>
               {!addingUnlinkedNote && (
                 <button
                   type="button"
-                  className={styles.addButton}
+                  className="py-1 px-3 bg-terra text-surface border-0 rounded-sm text-sm cursor-pointer"
                   data-testid="add-unlinked-soap-note"
                   onClick={() => setAddingUnlinkedNote(true)}
                 >

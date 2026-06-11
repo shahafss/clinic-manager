@@ -5,8 +5,6 @@ import { useMessages, useTranslations } from 'next-intl';
 
 import type { schemas } from '@clinic/shared';
 
-import styles from './CalendarEventBlock.module.css';
-
 /** Solid badge background keyed by appointment status. */
 const STATUS_BG: Record<schemas.AppointmentStatus, string> = {
   SCHEDULED: '#6B7280',
@@ -46,21 +44,27 @@ export function CalendarEventBlock({ eventContent }: CalendarEventBlockProps) {
 
   return (
     <div
-      className={styles.block}
+      className="[container-type:inline-size] box-border flex flex-col gap-1 p-2 rounded-sm h-full overflow-hidden cursor-pointer"
       style={{ backgroundColor: colorHex }}
       data-cy="calendar-event-block"
     >
       {/* Text group: takes available space and clips name-first so the status
           indicator below it can never overlap the text. */}
-      <div className={styles.content}>
-        <span className={styles.title}>{patientName ?? '—'}</span>
-        {treatmentName && <span className={styles.subtitle}>{treatmentName}</span>}
+      <div className="flex-[0_1_auto] min-w-0 min-h-0 overflow-hidden">
+        <span className="[display:-webkit-box] [-webkit-line-clamp:2] [-webkit-box-orient:vertical] overflow-hidden text-base font-semibold leading-snug text-white text-start [overflow-wrap:anywhere]">
+          {patientName ?? '—'}
+        </span>
+        {treatmentName && (
+          <span className="block truncate text-sm leading-[1.2] text-white opacity-85 text-start">
+            {treatmentName}
+          </span>
+        )}
       </div>
       {status && (
-        <div className={styles.footer}>
+        <div className="flex-none flex items-center min-w-0">
           {/* Wide columns: textual status pill. */}
           <span
-            className={styles.badge}
+            className="cal-event-badge min-w-0 max-w-full px-[6px] py-px rounded-pill text-[0.65rem] font-semibold leading-[1.5] text-white whitespace-nowrap overflow-hidden text-ellipsis"
             style={{ backgroundColor: STATUS_BG[status] }}
             data-cy="calendar-event-status"
           >
@@ -69,7 +73,7 @@ export function CalendarEventBlock({ eventContent }: CalendarEventBlockProps) {
           {/* Narrow columns (container query): a colored dot keeps the name's line
               free while staying screen-reader accessible via aria-label. */}
           <span
-            className={styles.badgeDot}
+            className="cal-event-badge-dot w-2 h-2 rounded-pill flex-shrink-0"
             style={{ backgroundColor: STATUS_BG[status] }}
             role="img"
             aria-label={tCal('statusDotLabel', { status: tStatus(status) })}

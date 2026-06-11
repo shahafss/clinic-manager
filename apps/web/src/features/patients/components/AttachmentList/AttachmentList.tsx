@@ -12,8 +12,6 @@ import { fetchWithAuth } from '@/lib/dashboard-api';
 import { usePatientAttachments } from '../../api/usePatientAttachments';
 import { AttachmentViewerModal } from '../AttachmentViewerModal/AttachmentViewerModal';
 
-import styles from './AttachmentList.module.css';
-
 interface AttachmentListProps {
   patientId: string;
 }
@@ -61,26 +59,34 @@ export function AttachmentList({ patientId }: AttachmentListProps): JSX.Element 
     }
   }
 
-  if (isPending) return <p className={styles.state}>{t('loading')}</p>;
-  if (isError) return <p className={styles.state}>{t('loadingError')}</p>;
+  if (isPending) return <p className="text-sm text-ink-2">{t('loading')}</p>;
+  if (isError) return <p className="text-sm text-ink-2">{t('loadingError')}</p>;
   if (!attachments || attachments.length === 0) {
-    return <p className={styles.empty}>{t('empty')}</p>;
+    return <p className="text-sm text-ink-2">{t('empty')}</p>;
   }
 
   return (
     <>
-      <ul className={styles.list}>
+      <ul className="list-none p-0 m-0 flex flex-col gap-2">
         {attachments.map((att) => (
-          <li key={att.id} className={styles.item} data-cy="attachment-item">
-            <span className={styles.icon} aria-hidden="true">
+          <li
+            key={att.id}
+            className="flex items-center gap-3 py-2 px-3 border border-line rounded-sm bg-surface-2"
+            data-cy="attachment-item"
+          >
+            <span className="text-[1.1rem] leading-none" aria-hidden="true">
               {mimeIcon(att.mimeType)}
             </span>
-            <span className={styles.name}>{att.fileName}</span>
-            <span className={styles.size}>{formatBytes(att.sizeBytes)}</span>
+            <span className="flex-1 text-sm text-ink whitespace-nowrap overflow-hidden text-ellipsis">
+              {att.fileName}
+            </span>
+            <span className="text-xs text-ink-2 whitespace-nowrap">
+              {formatBytes(att.sizeBytes)}
+            </span>
             {isInlineViewableMime(att.mimeType) && (
               <button
                 type="button"
-                className={styles.view}
+                className="text-xs text-terra bg-transparent border-0 p-0 cursor-pointer no-underline whitespace-nowrap hover:underline"
                 data-cy="attachment-view"
                 onClick={() => setViewingAttachment(att)}
               >
@@ -89,7 +95,7 @@ export function AttachmentList({ patientId }: AttachmentListProps): JSX.Element 
             )}
             <button
               type="button"
-              className={styles.download}
+              className="text-xs text-terra bg-transparent border-0 p-0 cursor-pointer no-underline whitespace-nowrap enabled:hover:underline disabled:opacity-60 disabled:cursor-progress"
               data-cy="attachment-download"
               onClick={() => void handleDownload(att.id)}
               disabled={pendingId === att.id}

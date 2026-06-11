@@ -8,19 +8,17 @@ import {
   useTreatmentTypeList,
 } from '@/features/calendar/api/useTreatmentTypes';
 
-import styles from './TreatmentTypesPage.module.css';
-
 export default function TreatmentTypesPage() {
   const { data: treatmentTypes = [], isLoading } = useTreatmentTypeList();
   const createMutation = useCreateTreatmentType();
   const deactivateMutation = useDeactivateTreatmentType();
 
   return (
-    <section className={styles.page}>
-      <h1 className={styles.heading}>Treatment Types</h1>
+    <section className="flex flex-col gap-6 p-6 max-sm:p-4">
+      <h1 className="text-xl font-bold text-ink m-0">Treatment Types</h1>
 
-      <div className={styles.layout}>
-        <div className={styles.listSection}>
+      <div className="grid [grid-template-columns:1fr_var(--sidebar-width)] gap-6 items-start max-sm:[grid-template-columns:1fr] max-sm:gap-5">
+        <div className="min-w-0">
           {isLoading ? (
             <p>Loading…</p>
           ) : (
@@ -31,14 +29,14 @@ export default function TreatmentTypesPage() {
           )}
         </div>
 
-        <div className={styles.formSection}>
-          <h2 className={styles.subheading}>Add Treatment Type</h2>
+        <div className="p-5 bg-surface-2 border border-line rounded-lg">
+          <h2 className="text-lg font-semibold text-ink m-0 mb-4">Add Treatment Type</h2>
           <TreatmentTypeForm
             onSubmit={(data) => createMutation.mutate(data)}
             isLoading={createMutation.isPending}
           />
           {createMutation.isError && (
-            <p className={styles.errorMsg}>{createMutation.error.message}</p>
+            <p className="mt-3 text-sm text-status-alert">{createMutation.error.message}</p>
           )}
         </div>
       </div>
