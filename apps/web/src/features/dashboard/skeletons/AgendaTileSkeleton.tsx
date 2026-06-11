@@ -1,41 +1,42 @@
 'use client';
 
-import styles from './AgendaTileSkeleton.module.css';
+import type { CSSProperties } from 'react';
 
-/** Renders ~5 agenda-row-shaped shimmer placeholders. */
+const ROWS = [0, 1, 2, 3, 4];
+
 export function AgendaTileSkeleton(): JSX.Element {
-  const rows = [0, 1, 2, 3, 4];
-
   return (
     <div
-      className={styles.tile}
+      className="bg-surface rounded-lg p-7 flex flex-col gap-5"
       aria-busy="true"
       aria-label="Loading agenda"
       data-testid="agenda-skeleton"
     >
       {/* Section header skeleton */}
-      <div className={styles.header}>
-        <div className={styles.headerIcon} />
-        <div className={styles.headerTitle} />
+      <div className="flex items-center gap-[10px]">
+        <div className="cm-shimmer w-5 h-5 rounded-full" />
+        <div className="cm-shimmer rounded-sm w-[130px] h-4" />
       </div>
 
       {/* Row skeletons */}
-      <ul className={styles.list} aria-hidden="true">
-        {rows.map((i) => (
-          <li key={i} className={styles.row}>
-            {/* Time column */}
-            <div className={styles.time} />
-            {/* Avatar circle */}
-            <div className={styles.avatar} />
-            {/* Name + type bars */}
-            <div className={styles.textGroup}>
-              <div className={styles.name} />
-              <div className={styles.type} />
-            </div>
-            {/* Status pill */}
-            <div className={styles.pill} />
-          </li>
-        ))}
+      <ul className="list-none m-0 p-0 flex flex-col gap-[14px]" aria-hidden="true">
+        {ROWS.map((i) => {
+          const delay: CSSProperties = { animationDelay: `${i * 80}ms` };
+          return (
+            <li key={i} className="flex items-center gap-4">
+              <div className="cm-shimmer rounded-sm w-11 h-[14px] flex-shrink-0" style={delay} />
+              <div className="cm-shimmer w-9 h-9 rounded-full flex-shrink-0" style={delay} />
+              <div className="flex-1 flex flex-col gap-[5px]">
+                <div className="cm-shimmer rounded-sm w-[60%] h-[13px]" style={delay} />
+                <div className="cm-shimmer rounded-sm w-[40%] h-[11px]" style={delay} />
+              </div>
+              <div
+                className="cm-shimmer rounded-pill w-[66px] h-[22px] flex-shrink-0"
+                style={delay}
+              />
+            </li>
+          );
+        })}
       </ul>
     </div>
   );

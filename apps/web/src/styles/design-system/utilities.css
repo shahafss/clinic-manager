@@ -1,0 +1,119 @@
+/* ============================================================
+   ClinicManager — Design-system utility classes (class-scoped ONLY)
+   Sourced from _design_system/tokens/base.css + animations.css.
+
+   ⛔ Deliberately OMITS the design system's global element selectors
+      (bare `*`, `button {}`, `:focus-visible {}`). Those would restyle
+      every existing CSS-Modules page (cursors, focus-ring color, resets)
+      and break the strict no-regression boundary for this phase.
+      See specs/006-tailwind-setup/research.md Decision 4.
+   ============================================================ */
+
+/* Root container — apply to a NEW design-system app shell only. */
+.cm-root {
+  font-family: var(--font-ui);
+  font-size: var(--text-base);
+  color: var(--ink);
+  background: var(--canvas);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  letter-spacing: var(--tracking-normal);
+}
+
+/* Headings inside cm-root get the display font (scoped — no global leak). */
+.cm-root h1,
+.cm-root h2,
+.cm-root h3,
+.cm-root h4,
+.cm-root .display {
+  font-family: var(--font-display);
+  letter-spacing: var(--tracking-tight);
+  margin: 0;
+}
+
+/* Numeric / data display — tabular, tighter tracking */
+.cm-num {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tracking-tighter);
+}
+
+/* ── Custom scrollbars (warm, thin) ── */
+.cm-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-2) transparent;
+}
+.cm-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.cm-scroll::-webkit-scrollbar-thumb {
+  background: var(--line-2);
+  border-radius: var(--r-pill);
+}
+.cm-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ── Kicker label ── */
+.cm-kicker {
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-widest);
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+/* ── Motion utility classes ── */
+.cm-rise {
+  animation: cm-rise var(--dur-entrance) var(--ease-out-expo) both;
+}
+
+.cm-fade {
+  animation: cm-fade 0.8s ease both;
+}
+
+/* Hover lift — apply to interactive tiles/cards */
+.cm-lift {
+  transition:
+    transform var(--dur-base) var(--ease-out-expo),
+    box-shadow var(--dur-base) ease,
+    background var(--dur-fast) ease;
+}
+.cm-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+.cm-lift:active {
+  transform: translateY(0);
+  box-shadow: var(--shadow-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cm-rise,
+  .cm-fade,
+  .cm-lift,
+  .cm-lift:hover {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+/* ── Skeleton shimmer (loading placeholders) ── */
+.cm-shimmer {
+  background: linear-gradient(
+      90deg,
+      var(--surface-3) 25%,
+      var(--surface-2) 50%,
+      var(--surface-3) 75%
+    )
+    200% center / 200% 100%;
+  animation: cm-shimmer 1.6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cm-shimmer {
+    animation: none !important;
+  }
+}

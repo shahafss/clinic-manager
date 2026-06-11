@@ -1,0 +1,48 @@
+/* ============================================================
+   ClinicManager — Heartwood Holistic
+   Color tokens — warm, earthy, calming palette
+   Sourced from _design_system/tokens/colors.css (do not edit by hand;
+   re-sync from the design system if the source changes).
+   ============================================================ */
+
+:root {
+  /* ── Surfaces & ink (warm neutrals) ── */
+  --canvas: #f4ede4; /* page background */
+  --surface: #fffdfa; /* card / panel */
+  --surface-2: #faf4ec; /* subtle inset / hover tint */
+  --surface-3: #f3ebe0; /* deeper inset / pressed */
+  --ink: #2f2a23; /* primary text */
+  --ink-2: #6d6256; /* secondary text */
+  --ink-3: #a59a8c; /* muted / captions */
+  --line: #ebe1d4; /* hairline borders */
+  --line-2: #e1d5c5; /* slightly stronger border */
+
+  /* ── Earthy accents (shared warm chroma family) ── */
+  --terra: #c97b5a; /* primary — terracotta */
+  --terra-700: #b0654a; /* terra hover / pressed */
+  --terra-soft: #f3ddd0; /* terra tint background */
+
+  --sage: #7e8a6f; /* secondary — sage green */
+  --sage-soft: #dde2d2; /* sage tint background */
+
+  --sand: #d9af86; /* tertiary — warm sand */
+  --sand-soft: #f3e4d1; /* sand tint background */
+
+  --clay: #a9745c; /* mid-brown utility accent */
+
+  --gold: #c6a24f; /* warm gold — warnings / highlights */
+  --gold-soft: #efe3c4; /* gold tint background */
+
+  --mist: #8aa0a6; /* cool blue-grey — balancing accent */
+  --mist-soft: #dde7e8; /* mist tint background */
+
+  /* ── Semantic status ── */
+  --status-ok: #7e8a6f; /* success / confirmed → sage */
+  --status-warn: #c6a24f; /* warning / pending → gold */
+  --status-alert: #c97b5a; /* alert / checked-in → terra */
+
+  /* Legacy aliases (keep for backward compat) */
+  --ok: var(--status-ok);
+  --warn: var(--status-warn);
+  --alert: var(--status-alert);
+}

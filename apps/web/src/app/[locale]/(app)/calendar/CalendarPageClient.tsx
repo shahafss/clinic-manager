@@ -24,8 +24,6 @@ import { AppointmentModal } from '@/features/appointments/components/Appointment
 import { AppointmentDetailsModal } from '@/features/appointments/components/AppointmentDetailsModal/AppointmentDetailsModal';
 import { CalendarView } from '@/features/calendar/components/CalendarView/CalendarView';
 
-import styles from './CalendarPageClient.module.css';
-
 type ModalState =
   | { open: false }
   | { open: true; mode: 'create'; startsAt: string; durationMin?: number }
@@ -147,7 +145,7 @@ export function CalendarPageClient() {
   }
 
   return (
-    <section className={styles.page}>
+    <section className="flex flex-col [height:calc(100vh-var(--header-height))] [height:var(--page-height)] p-4 overflow-hidden max-sm:p-2">
       <CalendarView
         events={events}
         locale={locale}

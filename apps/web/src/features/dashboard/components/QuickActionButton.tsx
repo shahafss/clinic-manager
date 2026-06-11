@@ -1,11 +1,11 @@
 'use client';
 
+import clsx from 'clsx';
 import { useTranslations } from 'next-intl';
 
 import { Link } from '@/i18n/routing';
 import type { IconName } from '../atoms/Icon';
 import { Icon } from '../atoms/Icon';
-import styles from './QuickActionButton.module.css';
 
 interface QuickActionButtonProps {
   icon: IconName;
@@ -29,7 +29,13 @@ export function QuickActionButton({
   testId,
 }: QuickActionButtonProps): JSX.Element {
   const t = useTranslations('dashboard') as unknown as (key: string) => string;
-  const className = `${styles.button} ${primary ? styles.primary : styles.secondary} cm-lift`;
+
+  const className = clsx(
+    'cm-lift inline-flex items-center gap-2 text-sm font-semibold rounded-pill py-3 px-5 no-underline whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline focus-visible:outline-terra focus-visible:outline-offset-2',
+    primary
+      ? 'bg-terra text-white border-none [box-shadow:0_6px_18px_color-mix(in_srgb,var(--terra)_34%,transparent)]'
+      : 'bg-white/70 text-clay border border-clay/30 py-3 px-[18px]',
+  );
 
   const inner = (
     <>

@@ -7,7 +7,10 @@ import { useForm } from 'react-hook-form';
 
 import { useCreateSoapNote, useUpdateSoapNote } from '../../api/useSoapNotes';
 
-import styles from './SoapNoteForm.module.css';
+const LABEL_CLASS = 'text-sm font-semibold text-ink';
+const TEXTAREA_CLASS =
+  'w-full py-2 px-3 border border-line rounded-sm text-sm font-[inherit] text-ink bg-surface resize-y focus:outline focus:outline-2 focus:outline-terra focus:outline-offset-0 focus:border-terra';
+const ERROR_CLASS = 'text-xs text-status-alert';
 
 interface SoapNoteFormProps {
   patientId: string;
@@ -50,89 +53,97 @@ export function SoapNoteForm({
   }
 
   return (
-    <form className={styles.form} onSubmit={handleSubmit(onValid)} data-testid="soap-note-form">
-      <div className={styles.field}>
-        <label className={styles.label} htmlFor="soap-subjective">
+    <form
+      className="flex flex-col gap-4 p-4 bg-surface-2 border border-line rounded-md"
+      onSubmit={handleSubmit(onValid)}
+      data-testid="soap-note-form"
+    >
+      <div className="flex flex-col gap-1">
+        <label className={LABEL_CLASS} htmlFor="soap-subjective">
           {t('sections.subjective')}
         </label>
         <textarea
           id="soap-subjective"
-          className={styles.textarea}
+          className={TEXTAREA_CLASS}
           rows={3}
           data-testid="soap-subjective"
           {...register('subjective')}
         />
         {errors.subjective && (
-          <p className={styles.error} data-testid="soap-error-subjective">
+          <p className={ERROR_CLASS} data-testid="soap-error-subjective">
             {errors.subjective.message}
           </p>
         )}
       </div>
 
-      <div className={styles.field}>
-        <label className={styles.label} htmlFor="soap-objective">
+      <div className="flex flex-col gap-1">
+        <label className={LABEL_CLASS} htmlFor="soap-objective">
           {t('sections.objective')}
         </label>
         <textarea
           id="soap-objective"
-          className={styles.textarea}
+          className={TEXTAREA_CLASS}
           rows={3}
           data-testid="soap-objective"
           {...register('objective')}
         />
         {errors.objective && (
-          <p className={styles.error} data-testid="soap-error-objective">
+          <p className={ERROR_CLASS} data-testid="soap-error-objective">
             {errors.objective.message}
           </p>
         )}
       </div>
 
-      <div className={styles.field}>
-        <label className={styles.label} htmlFor="soap-assessment">
+      <div className="flex flex-col gap-1">
+        <label className={LABEL_CLASS} htmlFor="soap-assessment">
           {t('sections.assessment')}
         </label>
         <textarea
           id="soap-assessment"
-          className={styles.textarea}
+          className={TEXTAREA_CLASS}
           rows={3}
           data-testid="soap-assessment"
           {...register('assessment')}
         />
         {errors.assessment && (
-          <p className={styles.error} data-testid="soap-error-assessment">
+          <p className={ERROR_CLASS} data-testid="soap-error-assessment">
             {errors.assessment.message}
           </p>
         )}
       </div>
 
-      <div className={styles.field}>
-        <label className={styles.label} htmlFor="soap-plan">
+      <div className="flex flex-col gap-1">
+        <label className={LABEL_CLASS} htmlFor="soap-plan">
           {t('sections.plan')}
         </label>
         <textarea
           id="soap-plan"
-          className={styles.textarea}
+          className={TEXTAREA_CLASS}
           rows={3}
           data-testid="soap-plan"
           {...register('plan')}
         />
         {errors.plan && (
-          <p className={styles.error} data-testid="soap-error-plan">
+          <p className={ERROR_CLASS} data-testid="soap-error-plan">
             {errors.plan.message}
           </p>
         )}
       </div>
 
-      <div className={styles.actions}>
+      <div className="flex gap-2">
         <button
           type="submit"
-          className={styles.saveButton}
+          className="py-2 px-4 bg-terra text-white border-none rounded-sm text-sm font-semibold cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
           disabled={isSubmitting}
           data-testid="soap-save"
         >
           {isSubmitting ? t('saving') : t('save')}
         </button>
-        <button type="button" className={styles.cancelButton} onClick={onDone}>
+        <button
+          type="button"
+          className="py-2 px-4 bg-transparent text-ink-2 border border-line rounded-sm text-sm cursor-pointer"
+          onClick={onDone}
+        >
           {t('cancel')}
         </button>
       </div>

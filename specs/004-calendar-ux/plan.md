@@ -56,7 +56,7 @@ Mobile target: iOS/Android Safari + Chrome at 360–430px CSS width.
 **Performance Goals**: No layout thrash on view switch; scroll pinned to current hour at
 mount (existing `currentScrollTime`); animations respect `prefers-reduced-motion`.
 
-**Constraints**: CSS Modules only (no inline styles / Tailwind / Emotion); **all** new
+**Constraints**: CSS Modules only (no inline styles / Emotion); **all** new
 constants are Heartwood design tokens in `tokens.css` (raw hex/px forbidden, stylelint-enforced);
 one component per `.tsx` file; React-Query-only data; i18n he/en + **RTL** (the calendar
 runs `direction="rtl"` for `he`); the production build gate must pass.

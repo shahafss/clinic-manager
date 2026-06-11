@@ -57,6 +57,7 @@ export function Icon({
 
   return (
     <svg
+      className="block flex-shrink-0"
       width={size}
       height={size}
       viewBox="0 0 24 24"

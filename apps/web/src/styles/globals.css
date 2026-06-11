@@ -1,4 +1,23 @@
+/* Legacy CSS-Modules tokens (--color-*). Kept for existing pages during the
+ * Tailwind migration; do not extend. New UI uses the design-system tokens below. */
 @import './tokens.css';
+
+/* Heartwood design-system tokens — the source of truth referenced by
+ * tailwind.config.ts. CSS custom properties + keyframes + class-scoped utilities. */
+@import './design-system/colors.css';
+@import './design-system/typography.css';
+@import './design-system/spacing.css';
+@import './design-system/animations.css';
+@import './design-system/utilities.css';
+
+/* FullCalendar vendor overrides — must be global (FullCalendar owns its DOM). */
+@import './vendor/fullcalendar.css';
+
+/* Tailwind layers. Preflight is disabled in tailwind.config.ts, so @tailwind base
+ * is intentionally minimal and does not reset existing pages. */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
 *,
 *::before,
@@ -17,8 +36,8 @@ html {
    * fallback (covers Hebrew + any character Geist's subset misses). */
   font-family: var(--font-sans-display, ''), var(--font-sans);
   font-size: 16px;
-  color: var(--color-text);
-  background: var(--color-bg);
+  color: var(--ink);
+  background: var(--canvas);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -44,7 +63,7 @@ svg {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-focus);
+  outline: 2px solid var(--terra);
   outline-offset: 2px;
 }
 

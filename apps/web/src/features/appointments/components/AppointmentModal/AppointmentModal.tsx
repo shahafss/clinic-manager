@@ -17,7 +17,12 @@ import { Link } from '@/i18n/routing';
 
 import { PatientPicker } from '../PatientPicker/PatientPicker';
 import { AppointmentStatusControl } from '../AppointmentStatusControl/AppointmentStatusControl';
-import styles from './AppointmentModal.module.css';
+
+const FIELD_CLASS = 'flex flex-col gap-1 mb-4';
+const LABEL_CLASS = 'text-sm font-medium text-ink';
+const CONTROL_CLASS =
+  'w-full py-2 px-3 border border-line rounded-md text-base text-ink bg-surface focus:outline focus:outline-2 focus:outline-terra focus:outline-offset-1';
+const ERROR_CLASS = 'text-status-alert text-sm';
 
 const modalFormSchema = z.object({
   patientId: z.string().min(1, 'Patient is required'),
@@ -144,13 +149,18 @@ export function AppointmentModal({
         : t('modal.title.edit');
 
   return (
-    <div className={styles.backdrop} role="dialog" aria-modal="true" data-cy="appointment-modal">
-      <div className={styles.surface}>
-        <div className={styles.header}>
-          <h2 className={styles.title}>{modalTitle}</h2>
+    <div
+      className="fixed inset-0 bg-black/45 z-modal flex items-center justify-center p-4"
+      role="dialog"
+      aria-modal="true"
+      data-cy="appointment-modal"
+    >
+      <div className="bg-surface rounded-lg shadow-lg w-full max-w-[36rem] max-h-[90vh] overflow-y-auto p-6">
+        <div className="flex items-center justify-between mb-5">
+          <h2 className="text-lg font-semibold text-ink m-0">{modalTitle}</h2>
           <button
             type="button"
-            className={styles.closeBtn}
+            className="bg-transparent border-none cursor-pointer text-ink-2 text-xl p-1 leading-none hover:text-ink"
             onClick={onClose}
             aria-label={t('modal.close')}
             data-cy="appointment-modal-close"
@@ -170,8 +180,8 @@ export function AppointmentModal({
           </div>
         ) : (
           <form onSubmit={handleSubmit(onValid)} noValidate>
-            <div className={styles.field}>
-              <label className={styles.label} htmlFor="patientId">
+            <div className={FIELD_CLASS}>
+              <label className={LABEL_CLASS} htmlFor="patientId">
                 {t('field.patient')}
               </label>
               <PatientPicker
@@ -179,16 +189,16 @@ export function AppointmentModal({
                 onChange={(id) => setValue('patientId', id)}
                 onRequestNewPatient={() => setView('new-patient')}
               />
-              {errors.patientId && <p className={styles.error}>{errors.patientId.message}</p>}
+              {errors.patientId && <p className={ERROR_CLASS}>{errors.patientId.message}</p>}
             </div>
 
-            <div className={styles.field}>
-              <label className={styles.label} htmlFor="treatmentTypeId">
+            <div className={FIELD_CLASS}>
+              <label className={LABEL_CLASS} htmlFor="treatmentTypeId">
                 {t('field.treatmentType')}
               </label>
               <select
                 id="treatmentTypeId"
-                className={styles.select}
+                className={CONTROL_CLASS}
                 data-cy="treatment-type-select"
                 {...register('treatmentTypeId')}
               >
@@ -201,60 +211,61 @@ export function AppointmentModal({
                 ))}
               </select>
               {errors.treatmentTypeId && (
-                <p className={styles.error}>{errors.treatmentTypeId.message}</p>
+                <p className={ERROR_CLASS}>{errors.treatmentTypeId.message}</p>
               )}
             </div>
 
-            <div className={styles.field}>
-              <label className={styles.label} htmlFor="startsAt">
+            <div className={FIELD_CLASS}>
+              <label className={LABEL_CLASS} htmlFor="startsAt">
                 {t('field.startsAt')}
               </label>
               <input
                 id="startsAt"
                 type="datetime-local"
-                className={styles.input}
+                className={CONTROL_CLASS}
                 data-cy="appointment-starts-at"
                 {...register('startsAt')}
               />
-              {errors.startsAt && <p className={styles.error}>{errors.startsAt.message}</p>}
+              {errors.startsAt && <p className={ERROR_CLASS}>{errors.startsAt.message}</p>}
             </div>
 
-            <div className={styles.field}>
-              <label className={styles.label} htmlFor="durationMin">
+            <div className={FIELD_CLASS}>
+              <label className={LABEL_CLASS} htmlFor="durationMin">
                 {t('field.duration')}
               </label>
               <input
                 id="durationMin"
                 type="number"
                 min={1}
-                className={styles.input}
+                className={CONTROL_CLASS}
                 data-cy="appointment-duration"
                 {...register('durationMin', { valueAsNumber: true })}
               />
-              {errors.durationMin && <p className={styles.error}>{errors.durationMin.message}</p>}
+              {errors.durationMin && <p className={ERROR_CLASS}>{errors.durationMin.message}</p>}
             </div>
 
-            <div className={styles.field}>
-              <label className={styles.label} htmlFor="notes">
+            <div className={FIELD_CLASS}>
+              <label className={LABEL_CLASS} htmlFor="notes">
                 {t('field.notes')}
               </label>
               <textarea
                 id="notes"
-                className={styles.textarea}
+                className={`${CONTROL_CLASS} min-h-[5rem] resize-y`}
                 data-cy="appointment-notes"
                 {...register('notes')}
               />
             </div>
 
             {mode === 'create' && (
-              <div className={styles.recurrenceToggle}>
+              <div className="flex items-center gap-2 mb-4">
                 <input
                   id="recurring"
                   type="checkbox"
+                  className="w-[1rem] h-[1rem]"
                   data-cy="appointment-recurring"
                   {...register('recurring')}
                 />
-                <label className={styles.label} htmlFor="recurring">
+                <label className={LABEL_CLASS} htmlFor="recurring">
                   {t('recurrence.toggle')}
                 </label>
               </div>
@@ -267,11 +278,11 @@ export function AppointmentModal({
               />
             )}
 
-            <div className={styles.actions}>
+            <div className="flex justify-end gap-3 mt-5">
               {mode === 'edit' && onDelete && (
                 <button
                   type="button"
-                  className={styles.deleteBtn}
+                  className="me-auto bg-transparent border border-status-alert rounded-md py-2 px-5 text-base cursor-pointer text-terra-700 hover:bg-status-alert hover:text-surface"
                   onClick={onDelete}
                   data-cy="appointment-modal-delete"
                 >
@@ -280,13 +291,17 @@ export function AppointmentModal({
               )}
               <button
                 type="button"
-                className={styles.cancelBtn}
+                className="bg-transparent border border-line rounded-md py-2 px-5 text-base cursor-pointer text-ink hover:bg-surface-3"
                 onClick={onClose}
                 data-cy="appointment-modal-cancel"
               >
                 {tCommon('cancel')}
               </button>
-              <button type="submit" className={styles.submitBtn} data-cy="appointment-modal-submit">
+              <button
+                type="submit"
+                className="bg-terra text-surface border-none rounded-md py-2 px-5 text-base cursor-pointer hover:bg-terra-700"
+                data-cy="appointment-modal-submit"
+              >
                 {mode === 'create' ? t('submit.create') : t('submit.edit')}
               </button>
             </div>

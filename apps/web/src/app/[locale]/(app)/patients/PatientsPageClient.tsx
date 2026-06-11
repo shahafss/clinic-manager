@@ -6,16 +6,18 @@ import { PatientSearch } from '@/features/patients/components/PatientSearch/Pati
 import { PatientTable } from '@/features/patients/components/PatientTable/PatientTable';
 import { Link } from '@/i18n/routing';
 
-import styles from './PatientsPageClient.module.css';
-
 export function PatientsPageClient(): JSX.Element {
   const t = useTranslations('patients.list');
 
   return (
-    <main className={styles.page}>
-      <header className={styles.header}>
-        <h1 className={styles.title}>{t('title')}</h1>
-        <Link href="/patients/new" className={styles.newButton} data-cy="new-patient">
+    <main className="max-w-[64rem] mx-auto p-6">
+      <header className="flex items-center justify-between gap-4">
+        <h1 className="m-0 text-2xl font-bold text-ink">{t('title')}</h1>
+        <Link
+          href="/patients/new"
+          className="py-2 px-4 text-sm font-semibold text-surface bg-terra rounded-md transition-[background-color] duration-fast hover:bg-terra-700"
+          data-cy="new-patient"
+        >
           {t('add')}
         </Link>
       </header>

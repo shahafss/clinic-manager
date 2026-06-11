@@ -1,21 +1,16 @@
 'use client';
 
-import styles from './KpiTileSkeleton.module.css';
-
 export function KpiTileSkeleton(): JSX.Element {
   return (
     <div
-      className={styles.tile}
+      className="bg-surface rounded-lg p-7 flex flex-col gap-4"
       aria-busy="true"
       aria-label="Loading KPI data"
       data-testid="kpi-skeleton"
     >
-      {/* Kicker label bar */}
-      <div className={styles.kicker} />
-      {/* Large number block */}
-      <div className={styles.number} />
-      {/* Optional secondary / subtitle line */}
-      <div className={styles.secondary} />
+      <div className="cm-shimmer rounded-sm h-[13px] w-[60%]" />
+      <div className="cm-shimmer rounded-sm h-[42px] w-[45%]" />
+      <div className="cm-shimmer rounded-sm h-[12px] w-1/2" />
     </div>
   );
 }

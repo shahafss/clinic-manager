@@ -155,7 +155,14 @@
     "next": "Next",
     "moreLink": "+{count} more",
     "statusDotLabel": "Status: {status}",
-    "newAppointment": "New appointment"
+    "newAppointment": "New appointment",
+    "subtitleToday": "Today",
+    "subtitleThisWeek": "This week",
+    "agendaMode": "Agenda",
+    "columnsMode": "Columns",
+    "agendaNoEvents": "No appointments",
+    "agendaVisits": "visits",
+    "dayAtAGlance": "Day at a glance"
   },
   "appointments": {
     "modal": {

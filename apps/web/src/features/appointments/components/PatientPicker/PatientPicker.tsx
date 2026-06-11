@@ -6,8 +6,6 @@ import { useRef, useState } from 'react';
 
 import { usePatient, usePatientList } from '@/features/patients/api/usePatients';
 
-import styles from './PatientPicker.module.css';
-
 export interface PatientPickerProps {
   value: string;
   onChange: (patientId: string) => void;
@@ -51,11 +49,11 @@ export function PatientPicker({ value, onChange, onRequestNewPatient }: PatientP
   const displayValue = value ? internalSelectedName || selectedPatient?.fullName || query : query;
 
   return (
-    <div className={styles.wrapper}>
+    <div className="relative">
       <input
         ref={inputRef}
         type="text"
-        className={styles.input}
+        className="w-full py-2 px-3 border border-line rounded-md text-base text-ink bg-surface focus:outline focus:outline-2 focus:outline-terra focus:outline-offset-1"
         placeholder={t('placeholder')}
         value={displayValue}
         data-cy="patient-picker-input"
@@ -68,11 +66,11 @@ export function PatientPicker({ value, onChange, onRequestNewPatient }: PatientP
       />
 
       {showDropdown && (
-        <div className={styles.dropdown}>
+        <div className="absolute top-[calc(100%+4px)] inset-x-0 bg-surface border border-line rounded-md shadow-md z-overlay max-h-48 overflow-y-auto">
           {patients.map((patient) => (
             <div
               key={patient.id}
-              className={styles.option}
+              className="py-2 px-3 cursor-pointer text-sm text-ink hover:bg-surface-3"
               data-cy="patient-picker-option"
               onMouseDown={() => handleSelect(patient)}
             >
@@ -82,7 +80,7 @@ export function PatientPicker({ value, onChange, onRequestNewPatient }: PatientP
           {onRequestNewPatient && (
             <button
               type="button"
-              className={styles.createNewBtn}
+              className="block w-full py-2 px-3 border-none bg-transparent cursor-pointer text-sm text-terra text-start hover:bg-surface-2"
               data-cy="create-new-patient-btn"
               onMouseDown={(e) => {
                 e.preventDefault();

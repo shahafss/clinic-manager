@@ -4,8 +4,6 @@ import { useState, useEffect, type ReactNode } from 'react';
 
 import { donutSegments } from '@clinic/utils/dashboard';
 
-import styles from './Donut.module.css';
-
 export interface DonutSegment {
   value: number;
   /** Literal CSS color token string, e.g. 'var(--terra)' or '#c97b5a'. */
@@ -51,12 +49,12 @@ export function Donut({
   );
 
   return (
-    <div className={styles.container} style={{ width: size, height: size }}>
+    <div className="relative" style={{ width: size, height: size }}>
       <svg
+        className="-rotate-90 block"
         width={size}
         height={size}
         viewBox={`0 0 ${size} ${size}`}
-        className={styles.svg}
         aria-label={segments.map((s) => s.labelKey).join(', ')}
         role="img"
       >
@@ -75,7 +73,7 @@ export function Donut({
               strokeLinecap="round"
               strokeDasharray={`${geo.dash} ${circumference - geo.dash}`}
               strokeDashoffset={animated ? geo.offset : circumference}
-              className={`${styles.segment} cm-ring-circle`}
+              className="cm-ring-circle transition-[stroke-dashoffset] duration-[1.1s] [transition-timing-function:cubic-bezier(0.3,0.7,0.2,1)] motion-reduce:!transition-none"
               style={{ transitionDelay: `${i * 90}ms` }}
             >
               <title>{seg.labelKey}</title>
@@ -84,7 +82,11 @@ export function Donut({
         })}
       </svg>
 
-      {children && <div className={styles.center}>{children}</div>}
+      {children && (
+        <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+          {children}
+        </div>
+      )}
     </div>
   );
 }

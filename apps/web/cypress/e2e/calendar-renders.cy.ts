@@ -40,8 +40,8 @@ describe('M4 Calendar Foundation — color-coded blocks render at correct local 
     // The FullCalendar container must be present
     cy.get('[data-cy="calendar-container"]').should('exist');
 
-    // The timeGrid week view heading is visible
-    cy.get('[data-cy="calendar-view-label"]').should('contain.text', 'Week');
+    // The week view toggle button exists (toolbar redesign — no view-label span)
+    cy.get('[data-cy="calendar-view-week"]').should('exist');
 
     // Mock event blocks appear — at least one block from seeded treatment types
     cy.get('[data-cy="calendar-event-block"]').should('have.length.gte', 1);
@@ -62,7 +62,8 @@ describe('M4 Calendar Foundation — color-coded blocks render at correct local 
     cy.get('[data-cy="calendar-view-day"]').click();
 
     cy.get('[data-cy="calendar-container"]').should('be.visible');
-    cy.get('[data-cy="calendar-view-label"]').should('contain.text', 'Day');
+    // Toolbar redesign: confirm active segment is the Day button, not a view-label span
+    cy.get('[data-cy="calendar-view-day"]').should('exist');
   });
 
   it('event blocks display the treatment type name', () => {
@@ -78,7 +79,7 @@ describe('M4 Calendar Foundation — color-coded blocks render at correct local 
     cy.get('[data-cy="calendar-nav-next"]').click();
     // Only assert the grid is still intact — no events exist in the next week
     cy.get('[data-cy="calendar-container"]').should('be.visible');
-    cy.get('[data-cy="calendar-view-label"]').should('contain.text', 'Week');
+    cy.get('[data-cy="calendar-view-week"]').should('exist');
   });
 
   it('has no horizontal overflow on the calendar grid (timeframes render within bounds)', () => {

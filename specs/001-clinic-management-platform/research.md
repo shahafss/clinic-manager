@@ -30,7 +30,7 @@ Decision / Rationale / Alternatives format.
   `tokens.css` and a single `globals.css` reset. `clsx` for conditional classes.
 - **Rationale**: Mandated by the constitution (Principle VII). Zero runtime cost, no
   CSS-in-JS bundle, token-driven theming for future dark mode / per-clinic colors.
-- **Alternatives considered**: Tailwind, Emotion, styled-components — all forbidden by the
+- **Alternatives considered**: Emotion, styled-components — all forbidden by the
   constitution and enforced against via ESLint `no-restricted-imports` + Stylelint.
 
 ## 4. Backend framework & layering

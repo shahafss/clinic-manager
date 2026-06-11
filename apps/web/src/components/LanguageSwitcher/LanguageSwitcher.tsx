@@ -2,10 +2,9 @@
 
 import { useCallback } from 'react';
 
+import clsx from 'clsx';
 import { LOCALE_LABELS, SUPPORTED_LOCALES, type Locale } from '@clinic/shared';
 import { usePathname, useRouter } from '@/i18n/routing';
-
-import styles from './LanguageSwitcher.module.css';
 
 interface LanguageSwitcherProps {
   readonly currentLocale: Locale;
@@ -35,7 +34,7 @@ export function LanguageSwitcher({ currentLocale, label }: LanguageSwitcherProps
 
   return (
     <div
-      className={styles.root}
+      className="inline-flex items-center bg-surface-3 rounded-pill p-[3px] gap-[2px]"
       role="group"
       aria-label={label}
       data-cy="language-switcher"
@@ -47,7 +46,10 @@ export function LanguageSwitcher({ currentLocale, label }: LanguageSwitcherProps
           <button
             key={locale}
             type="button"
-            className={`${styles.chip} ${active ? styles.chipActive : ''}`}
+            className={clsx(
+              'border-0 text-xs leading-none font-medium py-[7px] px-3 rounded-pill cursor-pointer transition-all duration-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-terra focus-visible:outline-offset-2',
+              active ? 'bg-surface text-ink shadow-sm' : 'bg-transparent text-ink-2 hover:text-ink',
+            )}
             aria-pressed={active}
             data-cy={`language-switcher-chip-${locale}`}
             onClick={() => switchLocale(locale)}

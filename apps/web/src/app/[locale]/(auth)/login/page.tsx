@@ -12,9 +12,11 @@ import { auth } from '@clinic/shared';
 import { apiFetch, ApiError } from '@/lib/api-client';
 import { translateLoginError, type AuthErrorKey } from '@/features/auth/lib/translateAuthError';
 import { useRouter } from '@/i18n/routing';
-import styles from '../auth.module.css';
 
 type FormValues = auth.LoginRequest;
+
+const inputBase =
+  'w-full py-2 px-3 border rounded-md text-base text-ink bg-surface transition-[border-color] duration-fast focus:outline-none focus:border-terra focus:shadow-focus';
 
 export default function LoginPage(): JSX.Element {
   const router = useRouter();
@@ -47,55 +49,65 @@ export default function LoginPage(): JSX.Element {
   }
 
   return (
-    <div className={styles.page}>
-      <div className={styles.card}>
-        <h1 className={styles.heading}>{t('auth.login.title')}</h1>
-        <p className={styles.subheading}>{t('auth.login.subtitle')}</p>
+    <div className="flex min-h-screen items-center justify-center bg-canvas">
+      <div className="w-full max-w-[26rem] bg-surface border border-line rounded-lg py-8 px-6 shadow-md">
+        <h1 className="text-xl font-bold text-ink mb-1">{t('auth.login.title')}</h1>
+        <p className="text-sm text-ink-2 mb-6">{t('auth.login.subtitle')}</p>
 
-        <form className={styles.form} onSubmit={handleSubmit(onSubmit)} noValidate>
-          {errorKey && <p className={styles.globalError}>{t(errorKey)}</p>}
+        <form className="flex flex-col gap-4" onSubmit={handleSubmit(onSubmit)} noValidate>
+          {errorKey && (
+            <p className="p-3 bg-[#fef2f2] border border-[#fecaca] rounded-md text-sm text-[#b91c1c]">
+              {t(errorKey)}
+            </p>
+          )}
 
-          <div className={styles.fieldGroup}>
-            <label className={styles.label} htmlFor="email">
+          <div className="flex flex-col gap-1">
+            <label className="text-sm font-medium text-ink" htmlFor="email">
               {t('auth.login.email')}
             </label>
             <input
               id="email"
               type="email"
               autoComplete="email"
-              className={clsx(styles.input, errors.email && styles.inputError)}
+              className={clsx(inputBase, errors.email ? 'border-status-alert' : 'border-line')}
               {...register('email')}
             />
-            {errors.email && <span className={styles.errorMessage}>{errors.email.message}</span>}
+            {errors.email && (
+              <span className="text-sm text-status-alert">{errors.email.message}</span>
+            )}
           </div>
 
-          <div className={styles.fieldGroup}>
-            <label className={styles.label} htmlFor="password">
+          <div className="flex flex-col gap-1">
+            <label className="text-sm font-medium text-ink" htmlFor="password">
               {t('auth.login.password')}
             </label>
             <input
               id="password"
               type="password"
               autoComplete="current-password"
-              className={clsx(styles.input, errors.password && styles.inputError)}
+              className={clsx(inputBase, errors.password ? 'border-status-alert' : 'border-line')}
               {...register('password')}
             />
             {errors.password && (
-              <span className={styles.errorMessage}>{errors.password.message}</span>
+              <span className="text-sm text-status-alert">{errors.password.message}</span>
             )}
           </div>
 
-          <button type="submit" className={styles.submitButton} disabled={isSubmitting}>
+          <button
+            type="submit"
+            className="w-full py-3 px-4 bg-terra text-surface border-0 rounded-md text-base font-semibold cursor-pointer transition-[background-color] duration-fast hover:[&:not(:disabled)]:bg-terra-700 disabled:opacity-60 disabled:cursor-not-allowed"
+            disabled={isSubmitting}
+          >
             {isSubmitting ? t('auth.login.submitting') : t('auth.login.submit')}
           </button>
         </form>
 
-        <div className={styles.footer}>
-          <Link href="/forgot-password" className={styles.link}>
+        <div className="mt-5 text-center text-sm text-ink-2">
+          <Link href="/forgot-password" className="text-terra font-medium hover:underline">
             {t('auth.login.forgotPassword')}
           </Link>
           &nbsp;·&nbsp;
-          <Link href="/signup" className={styles.link}>
+          <Link href="/signup" className="text-terra font-medium hover:underline">
             {t('auth.login.createAccount')}
           </Link>
         </div>

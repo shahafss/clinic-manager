@@ -61,6 +61,9 @@ before the dashboard and every later milestone shifts one more slot:
 
 Remaining roadmap after M7: **M7.5 (Design System Foundation & UI Polish, NEW 2026-05-26) → M8 (Dashboard) → M9 → M10 → M11 → M12**.
 
+> **Styling Architecture (updated 2026-06-10 — supersedes all earlier styling guidance in this plan):**
+> **Tailwind CSS is the official, mandated styling architecture for ClinicManager's frontend.** New UI MUST be built with Tailwind utility classes mapped to the Heartwood design-system tokens (`apps/web/tailwind.config.ts` + `apps/web/src/styles/design-system/*`). **CSS Modules are DEPRECATED**: do not create new `*.module.css` files. Existing CSS-Modules pages and `apps/web/src/styles/tokens.css` remain in place and are migrated opportunistically — they are NOT rewritten wholesale. Any "CSS Modules only" wording in the historical milestone records below (M1–M7) reflects the policy at that time and is retained for provenance only. Infrastructure plan: `specs/006-tailwind-setup/plan.md`.
+
 ## Technical Context
 
 **Language/Version**: TypeScript (strict mode) on Node 20 LTS
@@ -68,7 +71,8 @@ Remaining roadmap after M7: **M7.5 (Design System Foundation & UI Polish, NEW 20
 **Primary Dependencies**:
 
 - Frontend: Next.js 14+ (App Router), React 18, React Query, React Hook Form, FullCalendar
-  (`@fullcalendar/react`, `timegrid`, `interaction`), `clsx`, CSS Modules
+  (`@fullcalendar/react`, `timegrid`, `interaction`), `clsx`, **Tailwind CSS** (+ PostCSS,
+  Autoprefixer; design tokens in `tailwind.config.ts`). CSS Modules deprecated — legacy only.
 - Backend: NestJS 10 (Express adapter), `@nestjs/jwt`, `@nestjs/passport`, `@nestjs/schedule`,
   `@nestjs/swagger`, `@nestjs/throttler`, `nestjs-zod`, `helmet`, `nestjs-pino`
 - Shared/pure: Zod (contracts), `date-fns-tz` (timezone math), `rrule` (recurrence)
@@ -90,7 +94,8 @@ frontend (`apps/web`), a NestJS backend (`apps/api`), and shared packages
 homepage; patient confirmation reflected on the calendar within 1 minute; ≥ 95% of reminders
 delivered within the targeted hour ~24 h before the appointment
 
-**Constraints**: CSS Modules only (no CSS-in-JS, no Tailwind, no inline styles); no `any`
+**Constraints**: Tailwind CSS for all new UI (CSS Modules deprecated — see the Styling
+Architecture note above; no CSS-in-JS, no inline styles); no `any`
 type and minimal type casting; strict separation of concerns (pure logic in `packages/utils`,
 never inline in components/controllers); row-level multi-tenant isolation by `clinicId`;
 test coverage gates — `packages/utils` ≥ 80%, `apps/api` controllers/services ≥ 75%
@@ -376,7 +381,7 @@ untouched.
 
 ### CSS logical-properties substitution map
 
-The constitution forbids Tailwind, so the layout adapts via **CSS logical
+The layout adapts via **CSS logical
 properties inside the existing CSS Modules**. Every directional value used
 today is replaced by its logical equivalent — same selectors, same files,
 just different property names:
@@ -714,7 +719,7 @@ populated by `next/font` onto the element that receives
 Modules then consume `font-family: var(--font-sans-display)` /
 `var(--font-serif)` as normal. This is the only place `next/font` is
 wired; CSS Modules continue to be the sole styling mechanism. No
-CSS-in-JS, no Tailwind, no inline visual styles.
+CSS-in-JS, no inline visual styles.
 
 **Hebrew fallback**: Geist's Google Fonts subsets do NOT cover Hebrew
 as of 2026-05. CSS Modules that need Hebrew rendering combine the next/
@@ -1238,3 +1243,101 @@ desktop + new mobile-viewport spec, production build) apply.
   view, multi-practitioner lanes) remain future work.
 - **Tasks**: to be generated into `specs/004-calendar-ux/tasks.md` by `/speckit-tasks`
   (not created by `/speckit-plan`).
+
+---
+
+## Addendum: Styling Architecture Transition — Tailwind CSS (branch `refactor-to-tailwind`, 2026-06-10)
+
+### Decision
+
+**Tailwind CSS is now the mandated styling system for all new UI.** CSS Modules are
+deprecated. This was adopted after M7.5 shipped the Heartwood token layer and a full
+design-system audit confirmed the tokens already map directly to Tailwind's theme
+extension API. The ESLint config was updated to enforce the rule (no new `*.module.css`).
+
+### What changed
+
+- **`apps/web/tailwind.config.ts`** — theme `extend` maps every Heartwood token
+  (`--surface`, `--terra`, `--ink-*`, `--line`, `--r-*`, `--shadow-*`, `--space-*`, font
+  stacks, type scale, etc.) to Tailwind utilities. Preflight disabled (the project has its
+  own reset and existing CSS-Modules pages would regress).
+- **`apps/web/src/styles/design-system/*.css`** remains the single source of truth for CSS
+  custom properties; `tailwind.config.ts` references, not duplicates, them.
+- **Existing CSS-Modules** files are migrated opportunistically, never wholesale.
+  No Emotion, no styled-components, no inline styles (except the one permitted exception:
+  dynamic per-event treatment color in `CalendarEventBlock`).
+
+### Constraint (from CLAUDE.md §2, locked)
+
+> All NEW UI uses Tailwind utility classes mapped to Heartwood tokens. CSS Modules are
+> DEPRECATED — do not create new `*.module.css` files. Inline styles are forbidden.
+
+### Roadmap position
+
+- **Completed**: infrastructure PR (specs/007-tailwind-migration, branch `refactor-to-tailwind`).
+- **Unblocks**: Feature 008 (Calendar redesign) and all future dashboard features.
+- **Migration debt**: existing CSS-Modules components remain; migrate on contact (no big-bang rewrite).
+
+---
+
+## Addendum: Feature 008 — Calendar Page UI/UX Overhaul (Heartwood prototype, 2026-06-11)
+
+### What it is
+
+A **visual redesign** of the authenticated Calendar page
+(`apps/web/src/app/[locale]/(app)/calendar/`), extracting styles from a Claude Design
+high-fidelity prototype (`specs/008-calendar-redesign/reference-design/`) and re-expressing
+them entirely in Heartwood tokens via Tailwind utilities. **FullCalendar stays the rendering
+and navigation engine** — the prototype's hand-rolled grids are reference only, never
+imported.
+
+### Architecture boundary (NON-NEGOTIABLE)
+
+The prototype builds independent React grids (`WeekView`, `DayView`, `MobileWeekCombo`).
+We do **not** copy them. We keep `FullCalendar` (`@fullcalendar/react` + `timegrid` +
+`interaction`) for everything: grid rendering, navigation, drag/resize, event window.
+All data-fetching logic, React Query hooks, and modal state in `CalendarPageClient.tsx`
+are **untouched**.
+
+### What is redesigned
+
+| Area | File | Change |
+|---|---|---|
+| Toolbar | `CalendarViewToolbar.tsx` | Rebuild: title/subtitle block · pill prev/next · Today pill · segmented Day/Week toggle · circular terra `+` |
+| Event block | `CalendarEventBlock.tsx` | Re-skin: tinted fill + accent stripe + ink text + time/status row; container-query density |
+| Grid chrome | `styles/vendor/fullcalendar.css` | Hairline borders, today/weekend tints, slot lines, now-indicator dot |
+| View shell | `CalendarView.tsx` | Surface FC `view.title` to toolbar; add `weekMode` state for mobile |
+| Agenda mode | `CalendarAgendaView.tsx` _(new)_ | Custom week list for mobile Agenda mode |
+| Icons | `components/ui/icons/*` _(new)_ | `ChevronLeftIcon`, `ChevronRightIcon`, `PlusIcon`, `PinIcon` |
+
+### Mobile Agenda ↔ Columns toggle
+
+New interaction: on `≤640px` + Week view, a segmented Agenda↔Columns toggle appears.
+FullCalendar stays mounted in **both** modes (so `datesSet → useAppointmentList` is
+untouched). Columns shows FC `timeGridThreeDay`; Agenda hides FC and renders
+`CalendarAgendaView` from the same already-fetched `events`.
+
+### Token/styling contract
+
+Every extracted style maps to a Heartwood token — the exhaustive reference-value → token
+table is in `specs/008-calendar-redesign/research.md §1`. The only permitted inline `style`
+is the dynamic per-event treatment color (runtime data, not a design token).
+
+### How it relates to Feature 004
+
+Feature 004 introduced the mobile-first FullCalendar layout, the `useIsMobile` hook,
+`CalendarEventBlock`, and `CalendarViewToolbar`. Feature 008 is a **visual overhaul of those
+same components** — it does not change behavior or contracts, only appearance. The
+Feature 004 architectural decisions (FC engine, React-Query-only data, RTL logical props)
+are all preserved and extended.
+
+### Roadmap position
+
+- **Depends on**: Feature 004 (FC components exist), M7 (RTL logical props), Tailwind
+  migration (token utilities available).
+- **Blocks**: nothing. Future work (month view, multi-practitioner lanes, day summary rail)
+  remains deferred.
+- **Spec artifacts**: `specs/008-calendar-redesign/` (plan.md, research.md, data-model.md,
+  contracts/, quickstart.md, tasks.md).
+- **Tasks**: 28 tasks in `specs/008-calendar-redesign/tasks.md` (US1 Toolbar → US2 Event
+  block → US3 Grid chrome → US4 Mobile Agenda↔Columns).

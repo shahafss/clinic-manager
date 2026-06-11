@@ -1,0 +1,70 @@
+/* ============================================================
+   ClinicManager — Animation tokens & keyframes
+   Sourced from _design_system/tokens/animations.css.
+   NOTE: the design system's `.cm-rise` / `.cm-fade` / `.cm-lift` utility
+   classes live in ./utilities.css. This file holds only tokens + keyframes.
+   ============================================================ */
+
+:root {
+  /* Easing curves */
+  --ease-out-expo: cubic-bezier(0.22, 0.7, 0.25, 1);
+  --ease-out-cubic: cubic-bezier(0.33, 1, 0.68, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Durations */
+  --dur-fast: 150ms;
+  --dur-base: 220ms;
+  --dur-slow: 400ms;
+  --dur-entrance: 620ms;
+  --dur-long: 1100ms;
+}
+
+/* ── Keyframes ── */
+
+@keyframes cm-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cm-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Used internally by Sparkline */
+@keyframes cm-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Subtle pulse for notification dots */
+@keyframes cm-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* Skeleton shimmer — animates background-position */
+@keyframes cm-shimmer {
+  0% {
+    background-position: -200% center;
+  }
+  100% {
+    background-position: 200% center;
+  }
+}

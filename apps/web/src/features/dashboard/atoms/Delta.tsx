@@ -1,6 +1,7 @@
 'use client';
 
-import styles from './Delta.module.css';
+import clsx from 'clsx';
+
 import { Icon } from './Icon';
 
 interface DeltaProps {
@@ -14,7 +15,12 @@ export function Delta({ value, suffix = '%' }: DeltaProps): JSX.Element | null {
   const isUp = value >= 0;
 
   return (
-    <span className={`${styles.pill} ${isUp ? styles.up : styles.down}`}>
+    <span
+      className={clsx(
+        'inline-flex items-center gap-[3px] text-[12.5px] font-bold py-[2px] pe-2 ps-[6px] rounded-pill whitespace-nowrap',
+        isUp ? 'text-sage bg-sage-soft' : 'text-terra bg-terra-soft',
+      )}
+    >
       <Icon name={isUp ? 'arrowUp' : 'arrowDown'} size={12} stroke={2.6} aria-hidden />
       {isUp ? '+' : ''}
       {value}

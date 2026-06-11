@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClinicManager — Calendar</title>
+
+<!-- Design system tokens + global styles -->
+<link rel="stylesheet" href="_ds/clinicmanager-design-system-new-e0e9f98b-a727-4d89-bb65-993121af99be/tokens/colors.css">
+<link rel="stylesheet" href="_ds/clinicmanager-design-system-new-e0e9f98b-a727-4d89-bb65-993121af99be/tokens/typography.css">
+<link rel="stylesheet" href="_ds/clinicmanager-design-system-new-e0e9f98b-a727-4d89-bb65-993121af99be/tokens/spacing.css">
+<link rel="stylesheet" href="_ds/clinicmanager-design-system-new-e0e9f98b-a727-4d89-bb65-993121af99be/tokens/animations.css">
+<link rel="stylesheet" href="_ds/clinicmanager-design-system-new-e0e9f98b-a727-4d89-bb65-993121af99be/tokens/base.css">
+<link rel="stylesheet" href="_ds/clinicmanager-design-system-new-e0e9f98b-a727-4d89-bb65-993121af99be/styles.css">
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<!-- DS component bundle -->
+<script src="_ds/clinicmanager-design-system-new-e0e9f98b-a727-4d89-bb65-993121af99be/_ds_bundle.js"></script>
+
+<!-- Calendar data (plain JS) -->
+<script src="calendar/cal-data.js"></script>
+
+<style>
+  html, body { margin: 0; height: 100%; background: #f0eee9; }
+  #root { height: 100%; }
+  /* keep entrance visible on first paint for screenshots */
+  @keyframes cm-rise { from { opacity: 1; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<template id="__bundler_thumbnail">
+  <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <rect width="100" height="100" fill="#c97b5a"/>
+    <rect x="30" y="28" width="40" height="44" rx="6" fill="#fffdfa"/>
+    <rect x="30" y="28" width="40" height="11" rx="6" fill="#b0654a"/>
+    <rect x="36" y="46" width="12" height="8" rx="2" fill="#7e8a6f"/>
+    <rect x="52" y="46" width="12" height="8" rx="2" fill="#d9af86"/>
+    <rect x="36" y="58" width="28" height="8" rx="2" fill="#8aa0a6"/>
+  </svg>
+</template>
+
+<!-- Frames (React/Babel) -->
+<script type="text/babel" src="frames/design-canvas.jsx"></script>
+<script type="text/babel" src="frames/ios-frame.jsx"></script>
+
+<!-- Calendar UI -->
+<script type="text/babel" src="calendar/cal-core.jsx"></script>
+<script type="text/babel" src="calendar/cal-views.jsx"></script>
+
+<script type="text/babel">
+const { DesignCanvas, DCSection, DCArtboard, DCPostIt } = window;
+const { IOSDevice } = window;
+const { Calendar } = window.CalUI;
+const DS_DENSITY = 1.16; /* comfy — locked */
+const DS_SHADE = true;   /* shade weekends — locked */
+
+/* iOS device wrapper for mobile screens (no nav bar, account for status bar) */
+function Phone({ children }) {
+  return (
+    <IOSDevice>
+      <div style={{ height: "100%", display: "flex", flexDirection: "column", background: "var(--surface)" }}>
+        <div style={{ height: 50, flexShrink: 0, background: "var(--surface)" }} />
+        <div style={{ flex: 1, minHeight: 0, paddingBottom: 18 }}>{children}</div>
+      </div>
+    </IOSDevice>
+  );
+}
+
+function App() {
+  const ds = DS_DENSITY;
+  const t = { weekendShade: DS_SHADE };
+
+  return (
+    <React.Fragment>
+      <DesignCanvas>
+        {/* ── Intro / rationale ── */}
+        <DCSection id="intro" title="Calendar — Design Rationale" subtitle="Heartwood Holistic · how these screens use the design system">
+          <DCArtboard id="readme" label="Read me" width={760} height={430}>
+            <div className="cm-root" style={{ height: "100%", background: "var(--surface)", padding: "34px 38px", overflow: "hidden" }}>
+              <div className="cm-kicker">ClinicManager · Calendar</div>
+              <h1 className="display" style={{ fontSize: 30, fontWeight: 700, color: "var(--ink)", margin: "8px 0 14px", letterSpacing: "-0.02em" }}>One calendar, every surface.</h1>
+              <p style={{ fontSize: 14.5, lineHeight: 1.6, color: "var(--ink-2)", margin: "0 0 18px", maxWidth: 620 }}>
+                A week &amp; day scheduler built only from Heartwood tokens — terracotta primary, warm
+                neutrals, Bricolage display + Hanken UI. Every screen shares one toolbar grammar
+                (<strong>prev / next · Today · Day–Week toggle · +</strong>) and a live "now" indicator that
+                tracks the current moment. The grid runs 08:00–18:00; today is <strong>Thu Jun 11</strong>.
+              </p>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 14 }}>
+                {[
+                  ["Desktop", "Full 7-day grid + day view with a summary rail."],
+                  ["Tablet", "Condensed grid, same interactions, no side rail."],
+                  ["Mobile", "Combined Agenda + Columns toggle — day strip always visible."],
+                ].map(([h, b]) => (
+                  <div key={h} style={{ background: "var(--surface-2)", border: "1px solid var(--line)", borderRadius: "var(--r-md)", padding: "14px 16px" }}>
+                    <div style={{ fontSize: 13.5, fontWeight: 700, color: "var(--ink)", marginBottom: 4 }}>{h}</div>
+                    <div style={{ fontSize: 12, lineHeight: 1.5, color: "var(--ink-3)" }}>{b}</div>
+                  </div>
+                ))}
+              </div>
+              <div style={{ display: "flex", gap: 14, marginTop: 20, flexWrap: "wrap" }}>
+                {Object.entries(window.CAL.TYPES).map(([name, m]) => (
+                  <div key={name} style={{ display: "flex", alignItems: "center", gap: 7, fontSize: 12, fontWeight: 600, color: "var(--ink-2)" }}>
+                    <span style={{ width: 11, height: 11, borderRadius: 4, background: m.color }} />{name}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </DCArtboard>
+          <DCPostIt id="note1">Each frame is live — toggle Day / Week, use &lt; &gt; to page, hit Today. Mobile/Tablet week: toggle Agenda ↔ Columns in the grid.</DCPostIt>
+        </DCSection>
+
+        {/* ── Desktop ── */}
+        <DCSection id="desktop" title="Desktop" subtitle="1440 px · primary workspace">
+          <DCArtboard id="d-week" label="Weekly view" width={1440} height={760}>
+            <Calendar size="lg" initialView="week" density={ds} shadeWeekend={t.weekendShade} />
+          </DCArtboard>
+          <DCArtboard id="d-day" label="Daily view · with summary rail" width={1440} height={760}>
+            <Calendar size="lg" initialView="day" density={ds} shadeWeekend={t.weekendShade} />
+          </DCArtboard>
+        </DCSection>
+
+        {/* ── Tablet ── */}
+        <DCSection id="tablet" title="Tablet" subtitle="834 px · condensed, touch-friendly">
+          <DCArtboard id="t-week" label="Weekly view — Agenda mode" width={834} height={720}>
+            <Calendar size="md" initialView="week" mobileWeek="combo" density={ds} shadeWeekend={t.weekendShade} initialWeekMode="agenda" />
+          </DCArtboard>
+          <DCArtboard id="t-week-cols" label="Weekly view — Columns mode" width={834} height={720}>
+            <Calendar size="md" initialView="week" mobileWeek="combo" density={ds} shadeWeekend={t.weekendShade} initialWeekMode="columns" />
+          </DCArtboard>
+          <DCArtboard id="t-day" label="Daily view" width={834} height={720}>
+            <Calendar size="md" initialView="day" density={ds} shadeWeekend={t.weekendShade} />
+          </DCArtboard>
+        </DCSection>
+
+        {/* ── Mobile week (combo: strip + columns toggle) ── */}
+        <DCSection id="mobile-week" title="Mobile · Weekly view" subtitle="Day-strip + Agenda ↔ Columns toggle">
+          <DCArtboard id="m-combo" label="Week view — Agenda mode" width={402} height={874}>
+            <Phone><Calendar size="sm" initialView="week" mobileWeek="combo" density={ds} shadeWeekend={t.weekendShade} initialWeekMode="agenda" /></Phone>
+          </DCArtboard>
+          <DCArtboard id="m-combo-cols" label="Week view — Columns mode" width={402} height={874}>
+            <Phone><Calendar size="sm" initialView="week" mobileWeek="combo" density={ds} shadeWeekend={t.weekendShade} initialWeekMode="columns" /></Phone>
+          </DCArtboard>
+        </DCSection>
+
+        {/* ── Mobile day ── */}
+        <DCSection id="mobile-day" title="Mobile · Daily view" subtitle="402 px · single-day focus">
+          <DCArtboard id="m-day" label="Daily view" width={402} height={874}>
+            <Phone><Calendar size="sm" initialView="day" density={ds} shadeWeekend={t.weekendShade} /></Phone>
+          </DCArtboard>
+        </DCSection>
+      </DesignCanvas>
+
+
+    </React.Fragment>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
