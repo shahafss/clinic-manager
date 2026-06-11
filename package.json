@@ -31,11 +31,11 @@
     "typescript": "^5.7.2"
   },
   "lint-staged": {
-    "*.{ts,tsx,js,jsx}": [
+    "{apps,packages}/**/*.{ts,tsx,js,jsx}": [
       "prettier --write",
       "eslint --fix"
     ],
-    "*.{json,md,css}": [
+    "{apps,packages}/**/*.{json,md,css}": [
       "prettier --write"
     ]
   }

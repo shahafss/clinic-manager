@@ -74,7 +74,7 @@ For additional context about technologies to be used, project structure,
 shell commands, and other important information, read the implementation plan at
 specs/001-clinic-management-platform/plan.md
 
-Active feature plan (Tailwind migration): specs/007-tailwind-migration/plan.md
+Active feature plan (Calendar redesign): specs/008-calendar-redesign/plan.md
 
 <!-- SPECKIT END -->
 
