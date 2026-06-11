@@ -6,32 +6,37 @@ import { SectionHead } from './SectionHead';
 import { Avatar } from '../atoms/Avatar';
 import { ComingSoonOverlay } from './ComingSoonOverlay';
 import { PLACEHOLDER_BIRTHDAYS } from '../placeholderData';
-import styles from './BirthdaysTile.module.css';
 
-/**
- * Gap tile: upcoming patient birthdays. Illustrative placeholder data behind a
- * "Coming Soon" overlay until the M8.1 endpoint exists (FR-110, D1).
- */
 export function BirthdaysTile(): JSX.Element {
   const t = useTranslations('dashboard');
 
   return (
-    <section className={`${styles.tile} cm-rise`} aria-label={t('birthdays.title')}>
+    <section
+      className="cm-rise relative bg-surface rounded-lg p-7 shadow-sm flex flex-col gap-4"
+      aria-label={t('birthdays.title')}
+    >
       <ComingSoonOverlay />
 
       <SectionHead titleKey="birthdays.title" subKey="birthdays.sub" icon="cake" />
 
-      <ul className={styles.list}>
+      <ul className="list-none m-0 p-0 flex flex-col gap-1">
         {PLACEHOLDER_BIRTHDAYS.map((b) => (
-          <li key={b.id} className={styles.row}>
+          <li
+            key={b.id}
+            className="flex items-center gap-[11px] py-[7px] px-2 rounded-sm transition-colors duration-[180ms] ease hover:bg-surface-2"
+          >
             <Avatar initials={b.initials} color="var(--gold)" size={34} />
-            <div className={styles.info}>
-              <span className={styles.name}>{b.name}</span>
-              <span className={styles.meta}>
+            <div className="flex-1 min-w-0 flex flex-col">
+              <span className="text-[13.5px] font-bold text-ink whitespace-nowrap overflow-hidden text-ellipsis">
+                {b.name}
+              </span>
+              <span className="text-[11.5px] text-ink-3">
                 {b.date} · {t('birthdays.turning', { age: b.turning })}
               </span>
             </div>
-            <span className={styles.badge}>{b.rel}</span>
+            <span className="text-[10.5px] font-bold text-gold bg-gold-soft py-[3px] px-[9px] rounded-pill whitespace-nowrap flex-shrink-0">
+              {b.rel}
+            </span>
           </li>
         ))}
       </ul>

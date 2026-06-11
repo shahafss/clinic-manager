@@ -1,6 +1,13 @@
 import { getEmailInitial, pickAvatarColorVariant } from '@clinic/utils/avatar';
 
-import styles from './Avatar.module.css';
+const COLOR_CLASSES: Record<string, string> = {
+  mint: 'bg-sage-soft',
+  lavender: 'bg-mist-soft',
+  peach: 'bg-terra-soft',
+  blush: 'bg-sand-soft',
+  sky: 'bg-mist-soft',
+  sage: 'bg-sage-soft',
+};
 
 interface AvatarProps {
   readonly email: string;
@@ -12,7 +19,7 @@ export function Avatar({ email }: AvatarProps): JSX.Element {
 
   return (
     <span
-      className={`${styles.root} ${styles[`color-${variant}`]}`}
+      className={`inline-flex items-center justify-center w-[2.25rem] h-[2.25rem] rounded-full text-sm font-bold text-ink select-none shrink-0 ${COLOR_CLASSES[variant] ?? 'bg-surface-2'}`}
       data-testid="user-avatar"
       aria-label={`Avatar for ${email}`}
     >

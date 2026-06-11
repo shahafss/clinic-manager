@@ -5,12 +5,13 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 
-import styles from './TreatmentTypeForm.module.css';
-
 export interface TreatmentTypeFormProps {
   onSubmit: (data: schemas.CreateTreatmentTypeInput) => void;
   isLoading?: boolean;
 }
+
+const inputCls =
+  'w-full py-2 px-3 border border-line rounded-md text-base text-ink bg-canvas focus:outline-none focus:ring-2 focus:ring-terra focus:ring-offset-0';
 
 export function TreatmentTypeForm({ onSubmit, isLoading = false }: TreatmentTypeFormProps) {
   const t = useTranslations('treatmentTypes.form');
@@ -34,61 +35,63 @@ export function TreatmentTypeForm({ onSubmit, isLoading = false }: TreatmentType
 
   return (
     <form
-      className={styles.form}
+      className="flex flex-col gap-4 max-w-[28rem]"
       onSubmit={handleSubmit(handleValid)}
       data-cy="treatment-type-form"
     >
-      <div className={styles.field}>
-        <label className={styles.label} htmlFor="tt-name">
+      <div className="flex flex-col gap-1">
+        <label className="text-sm font-medium text-ink" htmlFor="tt-name">
           {t('name')}
         </label>
         <input
           id="tt-name"
-          className={styles.input}
+          className={inputCls}
           {...register('name')}
           placeholder={t('namePlaceholder')}
         />
-        {errors.name && <span className={styles.error}>{errors.name.message}</span>}
+        {errors.name && <span className="text-sm text-[#dc2626]">{errors.name.message}</span>}
       </div>
 
-      <div className={styles.fieldRow}>
-        <div className={styles.field}>
-          <label className={styles.label} htmlFor="tt-duration">
+      <div className="flex gap-4">
+        <div className="flex flex-col gap-1 flex-1">
+          <label className="text-sm font-medium text-ink" htmlFor="tt-duration">
             {t('duration')}
           </label>
           <input
             id="tt-duration"
-            className={styles.input}
+            className={inputCls}
             type="number"
             min={1}
             {...register('defaultDurationMin', { valueAsNumber: true })}
           />
           {errors.defaultDurationMin && (
-            <span className={styles.error}>{errors.defaultDurationMin.message}</span>
+            <span className="text-sm text-[#dc2626]">{errors.defaultDurationMin.message}</span>
           )}
         </div>
 
-        <div className={styles.field}>
-          <label className={styles.label} htmlFor="tt-color">
+        <div className="flex flex-col gap-1 flex-1">
+          <label className="text-sm font-medium text-ink" htmlFor="tt-color">
             {t('color')}
           </label>
           <input
             id="tt-color"
-            className={styles.colorInput}
+            className="h-10 w-12 p-1 border border-line rounded-md bg-canvas cursor-pointer"
             type="color"
             {...register('colorHex')}
           />
-          {errors.colorHex && <span className={styles.error}>{errors.colorHex.message}</span>}
+          {errors.colorHex && (
+            <span className="text-sm text-[#dc2626]">{errors.colorHex.message}</span>
+          )}
         </div>
       </div>
 
-      <div className={styles.field}>
-        <label className={styles.label} htmlFor="tt-price">
+      <div className="flex flex-col gap-1">
+        <label className="text-sm font-medium text-ink" htmlFor="tt-price">
           {t('price')}
         </label>
         <input
           id="tt-price"
-          className={styles.input}
+          className={inputCls}
           type="number"
           min={0}
           step={1}
@@ -98,13 +101,13 @@ export function TreatmentTypeForm({ onSubmit, isLoading = false }: TreatmentType
           })}
         />
         {errors.defaultPriceCents && (
-          <span className={styles.error}>{errors.defaultPriceCents.message}</span>
+          <span className="text-sm text-[#dc2626]">{errors.defaultPriceCents.message}</span>
         )}
       </div>
 
       <button
         type="submit"
-        className={styles.submitBtn}
+        className="self-start py-2 px-4 bg-terra text-white border-none rounded-md text-base font-medium cursor-pointer transition-colors duration-fast hover:bg-terra-700 disabled:opacity-60 disabled:cursor-not-allowed"
         disabled={isLoading}
         data-cy="treatment-type-form-submit"
       >

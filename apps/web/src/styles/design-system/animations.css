@@ -58,3 +58,13 @@
     opacity: 0.45;
   }
 }
+
+/* Skeleton shimmer — animates background-position */
+@keyframes cm-shimmer {
+  0% {
+    background-position: -200% center;
+  }
+  100% {
+    background-position: 200% center;
+  }
+}

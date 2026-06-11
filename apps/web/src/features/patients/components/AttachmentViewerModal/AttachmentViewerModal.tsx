@@ -8,8 +8,6 @@ import { useObjectUrlForBlob } from '@/lib/useObjectUrlForBlob';
 
 import { useAttachmentViewUrl } from '../../api/useAttachmentViewUrl';
 
-import styles from './AttachmentViewerModal.module.css';
-
 interface AttachmentViewerModalProps {
   patientId: string;
   attachment: schemas.AttachmentResponse;
@@ -116,15 +114,17 @@ export function AttachmentViewerModal({
   return (
     <dialog
       ref={dialogRef}
-      className={styles.dialog}
+      className="w-[min(960px,92vw)] h-[min(80vh,720px)] p-0 border-none rounded-md bg-surface-2 shadow-lg text-ink overflow-hidden backdrop:bg-[rgba(15,23,42,0.55)] backdrop:backdrop-blur-[2px]"
       onClick={handleDialogClick}
       data-cy="attachment-viewer-modal"
     >
-      <header className={styles.header}>
-        <h2 className={styles.title}>{attachment.fileName}</h2>
+      <header className="flex items-center justify-between gap-3 py-3 px-4 border-b border-line">
+        <h2 className="text-base font-semibold m-0 whitespace-nowrap overflow-hidden text-ellipsis">
+          {attachment.fileName}
+        </h2>
         <button
           type="button"
-          className={styles.close}
+          className="text-xl leading-none bg-transparent border-none text-ink-2 cursor-pointer py-1 px-2 rounded-sm hover:text-ink hover:bg-surface-3 focus-visible:text-ink focus-visible:bg-surface-3"
           onClick={onClose}
           aria-label={t('closeViewer')}
           data-cy="attachment-viewer-close"
@@ -132,11 +132,15 @@ export function AttachmentViewerModal({
           ×
         </button>
       </header>
-      <div className={styles.body}>
+      <div className="h-[calc(100%-56px)] flex items-stretch justify-stretch bg-surface-3">
         {(isPending || (!blob && !fetchError)) && (
-          <p className={styles.state}>{tCommon('loading')}</p>
+          <p className="m-auto text-sm text-ink-2">{tCommon('loading')}</p>
         )}
-        {fetchError && <p className={styles.error}>{t('loadError', { error: fetchError })}</p>}
+        {fetchError && (
+          <p className="m-auto text-sm text-status-alert">
+            {t('loadError', { error: fetchError })}
+          </p>
+        )}
         {objectUrl && attachment.mimeType.startsWith('image/') && (
           // <img> can't execute scripts — security comes for free; better
           // sizing UX than an iframe wrapping the same bytes.
@@ -144,7 +148,7 @@ export function AttachmentViewerModal({
           <img
             src={objectUrl}
             alt={attachment.fileName}
-            className={styles.image}
+            className="max-w-full max-h-full w-auto h-auto object-contain m-auto bg-surface-2"
             data-cy="attachment-viewer-image"
           />
         )}
@@ -155,7 +159,7 @@ export function AttachmentViewerModal({
           <iframe
             src={objectUrl}
             title={attachment.fileName}
-            className={styles.iframe}
+            className="w-full h-full border-none bg-surface-2"
             referrerPolicy="no-referrer"
             data-cy="attachment-viewer-iframe"
           />

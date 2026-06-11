@@ -14,9 +14,10 @@ import {
 } from '@/features/patients/api/usePatients';
 import { useRouter } from '@/i18n/routing';
 
-import styles from './PatientForm.module.css';
-
 type PatientFormValues = schemas.CreatePatientInput;
+
+const INPUT_CLASS =
+  'w-full py-2 px-3 font-[inherit] text-base text-ink bg-surface border border-line rounded-md transition-colors duration-fast focus:outline-none focus:border-terra';
 
 const EMPTY_FORM: PatientFormValues = {
   fullName: '',
@@ -73,7 +74,7 @@ export function PatientForm({
   });
 
   if (mode === 'edit' && existing.isPending) {
-    return <p className={styles.state}>{t('loading')}</p>;
+    return <p className="p-6 text-ink-2">{t('loading')}</p>;
   }
 
   async function onSubmit(values: PatientFormValues): Promise<void> {
@@ -97,86 +98,99 @@ export function PatientForm({
 
   return (
     <form
-      className={clsx(styles.form, compact && styles.formCompact)}
+      className={clsx(
+        'flex flex-col gap-4',
+        !compact && 'max-w-[32rem] p-6 bg-surface border border-line rounded-lg shadow-sm',
+      )}
       onSubmit={handleSubmit(onSubmit)}
       noValidate
     >
-      {globalError && <p className={styles.globalError}>{globalError}</p>}
+      {globalError && (
+        <p className="p-3 text-sm text-status-alert bg-surface-2 border border-status-alert rounded-md">
+          {globalError}
+        </p>
+      )}
 
-      <div className={styles.field}>
-        <label className={styles.label} htmlFor="fullName">
+      <div className="flex flex-col gap-1">
+        <label className="text-sm font-medium text-ink" htmlFor="fullName">
           {t('fullName')}
         </label>
         <input
           id="fullName"
-          className={clsx(styles.input, errors.fullName && styles.inputError)}
+          className={clsx(INPUT_CLASS, errors.fullName && 'border-status-alert')}
           {...register('fullName')}
         />
-        {errors.fullName && <span className={styles.error}>{errors.fullName.message}</span>}
+        {errors.fullName && (
+          <span className="text-sm text-status-alert">{errors.fullName.message}</span>
+        )}
       </div>
 
-      <div className={styles.field}>
-        <label className={styles.label} htmlFor="phone">
+      <div className="flex flex-col gap-1">
+        <label className="text-sm font-medium text-ink" htmlFor="phone">
           {t('phone')}
         </label>
         <input
           id="phone"
-          className={clsx(styles.input, errors.phone && styles.inputError)}
+          className={clsx(INPUT_CLASS, errors.phone && 'border-status-alert')}
           {...register('phone')}
         />
-        {errors.phone && <span className={styles.error}>{errors.phone.message}</span>}
+        {errors.phone && <span className="text-sm text-status-alert">{errors.phone.message}</span>}
       </div>
 
-      <div className={styles.field}>
-        <label className={styles.label} htmlFor="email">
+      <div className="flex flex-col gap-1">
+        <label className="text-sm font-medium text-ink" htmlFor="email">
           {t('email')}
         </label>
         <input
           id="email"
           type="email"
-          className={clsx(styles.input, errors.email && styles.inputError)}
+          className={clsx(INPUT_CLASS, errors.email && 'border-status-alert')}
           {...register('email')}
         />
-        {errors.email && <span className={styles.error}>{errors.email.message}</span>}
+        {errors.email && <span className="text-sm text-status-alert">{errors.email.message}</span>}
       </div>
 
-      <div className={styles.field}>
-        <label className={styles.label} htmlFor="mainComplaint">
+      <div className="flex flex-col gap-1">
+        <label className="text-sm font-medium text-ink" htmlFor="mainComplaint">
           {t('mainComplaint')}
         </label>
         <textarea
           id="mainComplaint"
           rows={2}
-          className={clsx(styles.input, errors.mainComplaint && styles.inputError)}
+          className={clsx(INPUT_CLASS, errors.mainComplaint && 'border-status-alert')}
           {...register('mainComplaint')}
         />
         {errors.mainComplaint && (
-          <span className={styles.error}>{errors.mainComplaint.message}</span>
+          <span className="text-sm text-status-alert">{errors.mainComplaint.message}</span>
         )}
       </div>
 
-      <div className={styles.field}>
-        <label className={styles.label} htmlFor="notes">
+      <div className="flex flex-col gap-1">
+        <label className="text-sm font-medium text-ink" htmlFor="notes">
           {t('notes')}
         </label>
         <textarea
           id="notes"
           rows={4}
-          className={clsx(styles.input, errors.notes && styles.inputError)}
+          className={clsx(INPUT_CLASS, errors.notes && 'border-status-alert')}
           {...register('notes')}
         />
-        {errors.notes && <span className={styles.error}>{errors.notes.message}</span>}
+        {errors.notes && <span className="text-sm text-status-alert">{errors.notes.message}</span>}
       </div>
 
-      <div className={styles.actions}>
+      <div className="flex gap-3 justify-end">
         {onCancel && (
-          <button type="button" className={styles.cancel} onClick={onCancel}>
+          <button
+            type="button"
+            className="py-3 px-4 text-base text-ink bg-transparent border border-line rounded-md cursor-pointer transition-colors duration-fast hover:bg-surface-3"
+            onClick={onCancel}
+          >
             {tCommon('cancel')}
           </button>
         )}
         <button
           type="submit"
-          className={styles.submit}
+          className="py-3 px-4 text-base font-semibold text-surface bg-terra border border-transparent rounded-md cursor-pointer transition-colors duration-fast enabled:hover:bg-terra-700 disabled:opacity-60 disabled:cursor-not-allowed"
           disabled={isSubmitting}
           data-cy="patient-form-submit"
         >

@@ -17,7 +17,6 @@ import { useEffect, useRef, useState } from 'react';
 import { CalendarEventBlock } from '../CalendarEventBlock/CalendarEventBlock';
 import { CalendarViewToolbar } from '../CalendarViewToolbar/CalendarViewToolbar';
 import { useIsMobile } from '../../hooks/useIsMobile';
-import styles from './CalendarView.module.css';
 
 export interface CalendarViewProps {
   events: EventInput[];
@@ -107,7 +106,10 @@ export function CalendarView({
   }
 
   return (
-    <div className={styles.wrapper} data-cy="calendar-container">
+    <div
+      className="flex flex-col flex-1 min-h-0 bg-surface border border-line rounded-md overflow-hidden"
+      data-cy="calendar-container"
+    >
       <CalendarViewToolbar
         currentView={currentView}
         viewLabel={viewLabel}
@@ -119,7 +121,7 @@ export function CalendarView({
         {...(onNewAppointment && { onNewAppointment })}
       />
 
-      <div className={styles.calendarBody}>
+      <div className="flex-1 min-h-0">
         <FullCalendar
           ref={calendarRef}
           plugins={[timeGridPlugin, interactionPlugin]}

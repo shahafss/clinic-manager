@@ -1,11 +1,10 @@
 'use client';
 
+import clsx from 'clsx';
 import { schemas } from '@clinic/shared';
 import { useTranslations } from 'next-intl';
 
 import { useRouter } from '@/i18n/routing';
-
-import styles from './GlobalPatientSearchResults.module.css';
 
 interface GlobalPatientSearchResultsProps {
   results: schemas.PatientResponse[];
@@ -29,21 +28,29 @@ export function GlobalPatientSearchResults({
   }
 
   return (
-    <ul role="listbox" id={listboxId} className={styles.listbox} aria-label={t('resultsLabel')}>
+    <ul
+      role="listbox"
+      id={listboxId}
+      className="absolute top-[calc(100%+4px)] inset-x-0 z-overlay list-none py-1 m-0 bg-surface border border-line rounded-md shadow-md max-h-80 overflow-y-auto"
+      aria-label={t('resultsLabel')}
+    >
       {results.map((patient, i) => (
         <li
           key={patient.id}
           role="option"
           aria-selected={i === activeIndex}
-          className={`${styles.option} ${i === activeIndex ? styles.active : ''}`}
+          className={clsx(
+            'flex items-center gap-3 py-2 px-3 cursor-pointer',
+            i === activeIndex ? 'bg-surface-3' : 'hover:bg-surface-3',
+          )}
           data-testid="global-patient-search-result"
           onMouseDown={(e) => {
             e.preventDefault();
             handleClick(patient.id);
           }}
         >
-          <span className={styles.name}>{patient.fullName}</span>
-          <span className={styles.phone}>{patient.phoneE164}</span>
+          <span className="text-sm text-ink font-medium">{patient.fullName}</span>
+          <span className="text-xs text-ink-2 ms-auto">{patient.phoneE164}</span>
         </li>
       ))}
     </ul>

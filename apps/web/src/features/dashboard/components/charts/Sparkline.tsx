@@ -4,8 +4,6 @@ import { useEffect, useRef, useId } from 'react';
 
 import { sparklinePoints, sparklinePath } from '@clinic/utils/dashboard';
 
-import styles from './Sparkline.module.css';
-
 interface SparklineProps {
   data: number[];
   /** CSS color value passed as --spark-color. Default: var(--terra). */
@@ -79,19 +77,15 @@ export function Sparkline({
     };
   }, [data]);
 
-  const svgStyle: React.CSSProperties & Record<string, string> = {
-    '--spark-color': color ?? 'var(--terra)',
-  };
-
+  const sparkColor = color ?? 'var(--terra)';
   const isDecorative = titleKey === undefined;
 
   return (
     <svg
+      className="block overflow-visible"
       width={width}
       height={height}
       viewBox={`0 0 ${width} ${height}`}
-      className={styles.sparkline}
-      style={svgStyle}
       aria-hidden={isDecorative ? true : undefined}
       role={isDecorative ? undefined : 'img'}
     >
@@ -99,18 +93,43 @@ export function Sparkline({
 
       <defs>
         <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="var(--spark-color)" stopOpacity="0.22" />
-          <stop offset="100%" stopColor="var(--spark-color)" stopOpacity="0" />
+          <stop offset="0%" stopColor={sparkColor} stopOpacity="0.22" />
+          <stop offset="100%" stopColor={sparkColor} stopOpacity="0" />
         </linearGradient>
       </defs>
 
       {fillArea && areaPath && (
-        <path ref={areaRef} d={areaPath} fill={`url(#${gradientId})`} className={styles.area} />
+        <path
+          ref={areaRef}
+          d={areaPath}
+          fill={`url(#${gradientId})`}
+          className="opacity-0"
+          style={{ transition: 'opacity 0.6s ease 600ms' }}
+        />
       )}
 
-      <path ref={pathRef} d={linePath} fill="none" className={`${styles.line} cm-draw-path`} />
+      <path
+        ref={pathRef}
+        d={linePath}
+        fill="none"
+        stroke={sparkColor}
+        strokeWidth={2.2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="cm-draw-path [stroke-dasharray:0] [stroke-dashoffset:0]"
+      />
 
-      {lastPt && <circle ref={dotRef} cx={lastPt.x} cy={lastPt.y} r={3} className={styles.dot} />}
+      {lastPt && (
+        <circle
+          ref={dotRef}
+          cx={lastPt.x}
+          cy={lastPt.y}
+          r={3}
+          fill={sparkColor}
+          className="opacity-0"
+          style={{ transition: 'opacity 0.4s ease 900ms' }}
+        />
+      )}
     </svg>
   );
 }

@@ -6,8 +6,6 @@ import { useTranslations } from 'next-intl';
 
 import { usePatientAttachments, useUploadAttachment } from '@/features/patients/api/usePatients';
 
-import styles from './AttachmentUploader.module.css';
-
 const ACCEPTED_TYPES = schemas.ALLOWED_ATTACHMENT_MIME_TYPES.join(',');
 
 /** Lists a patient's file attachments and uploads new ones via a presigned URL. */
@@ -29,14 +27,14 @@ export function AttachmentUploader({ patientId }: { patientId: string }): JSX.El
   }
 
   return (
-    <section className={styles.uploader}>
-      <div className={styles.field}>
+    <section className="flex flex-col gap-3 p-6 bg-surface border border-line rounded-lg shadow-sm">
+      <div className="flex items-center gap-3 flex-wrap">
         {/* Native input is visually hidden; the custom button triggers it */}
         <input
           ref={inputRef}
           id={inputId}
           type="file"
-          className={styles.hiddenInput}
+          className="sr-only"
           accept={ACCEPTED_TYPES}
           data-cy="attachment-input"
           onChange={handleFileChange}
@@ -45,31 +43,40 @@ export function AttachmentUploader({ patientId }: { patientId: string }): JSX.El
         />
         <button
           type="button"
-          className={styles.fileBtn}
+          className="flex-shrink-0 py-2 px-4 bg-surface-2 border border-line rounded-md text-sm font-medium text-ink cursor-pointer transition-[background,border-color] duration-fast enabled:hover:bg-surface-3 enabled:hover:border-line-2 disabled:opacity-[0.55] disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-terra focus-visible:outline-offset-2"
           onClick={() => inputRef.current?.click()}
           disabled={uploadAttachment.isPending}
           data-cy="attachment-select-btn"
         >
           {t('selectFile')}
         </button>
-        <span className={styles.fileNameDisplay} aria-live="polite">
+        <span
+          className="text-sm text-ink-2 overflow-hidden text-ellipsis whitespace-nowrap min-w-0"
+          aria-live="polite"
+        >
           {fileName ?? t('noFileSelected')}
         </span>
       </div>
 
-      {uploadAttachment.isPending && <p className={styles.status}>{t('uploading')}</p>}
-      {uploadAttachment.isError && <p className={styles.error}>{t('uploadError')}</p>}
+      {uploadAttachment.isPending && <p className="m-0 text-sm text-ink-2">{t('uploading')}</p>}
+      {uploadAttachment.isError && (
+        <p className="m-0 text-sm text-status-alert">{t('uploadError')}</p>
+      )}
 
       {attachments && attachments.length > 0 ? (
-        <ul className={styles.list}>
+        <ul className="list-none m-0 p-0 flex flex-col gap-2">
           {attachments.map((attachment) => (
-            <li key={attachment.id} className={styles.item} data-cy="attachment-item">
+            <li
+              key={attachment.id}
+              className="py-2 px-3 text-sm text-ink bg-surface-2 border border-line rounded-md"
+              data-cy="attachment-item"
+            >
               {attachment.fileName}
             </li>
           ))}
         </ul>
       ) : (
-        <p className={styles.empty}>{t('empty')}</p>
+        <p className="m-0 text-sm text-ink-2">{t('empty')}</p>
       )}
     </section>
   );

@@ -148,11 +148,40 @@ const config: Config = {
           '0%, 100%': { opacity: '1' },
           '50%': { opacity: '.45' },
         },
+        // Skeleton shimmer (loading states) — animates background-position
+        'cm-shimmer': {
+          '0%': { backgroundPosition: '-200% center' },
+          '100%': { backgroundPosition: '200% center' },
+        },
+        // Mobile nav drawer — slides in from the logical end (RTL-safe translateX)
+        'cm-drawer-in': {
+          from: { opacity: '0', transform: 'translateX(8%)' },
+          to: { opacity: '1', transform: 'none' },
+        },
+        // Spinner — 0.75 s rotation for RouteLoadingSpinner
+        'cm-spin': {
+          to: { transform: 'rotate(360deg)' },
+        },
+        // Hero composition — pulsing dot (scale + opacity)
+        'cm-pulse-dot': {
+          '0%, 100%': { transform: 'scale(1)', opacity: '1' },
+          '50%': { transform: 'scale(1.5)', opacity: '0.5' },
+        },
+        // Hero composition — slow continuous rotation (seal ornament)
+        'cm-spin-slow': {
+          from: { transform: 'rotate(0deg)' },
+          to: { transform: 'rotate(360deg)' },
+        },
       },
       animation: {
         'cm-rise': 'cm-rise var(--dur-entrance) var(--ease-out-expo) both',
         'cm-fade': 'cm-fade .8s ease both',
         'cm-pulse': 'cm-pulse 2s ease-in-out infinite',
+        'cm-shimmer': 'cm-shimmer 1.6s linear infinite',
+        'cm-drawer-in': 'cm-drawer-in 240ms cubic-bezier(0.2,0.8,0.2,1) both',
+        'cm-spin': 'cm-spin 0.75s linear infinite',
+        'cm-pulse-dot': 'cm-pulse-dot 1.8s ease-in-out infinite',
+        'cm-spin-slow': 'cm-spin-slow 24s linear infinite',
       },
       transitionTimingFunction: {
         'out-expo': 'var(--ease-out-expo)',
