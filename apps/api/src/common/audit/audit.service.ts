@@ -39,6 +39,37 @@ export class AuditService {
    * attachment itself may have been deleted (the row's `resourceId` is a
    * plain string, not a FK).
    */
+  /**
+   * Records that a user requested a presigned download URL for an attachment.
+   * Downloads are the higher-risk PHI egress path (B2 — no time limit on the
+   * resulting URL like there is for view-URLs), so they receive their own
+   * audit action distinct from `ATTACHMENT_VIEW`.
+   */
+  async recordAttachmentDownload(input: {
+    attachmentId: string;
+    fileName: string;
+    mimeType: string;
+    userId: string;
+    ipAddress?: string;
+    userAgent?: string;
+  }): Promise<void> {
+    await this.db.auditLog.create({
+      data: {
+        clinicId: this.tenant.clinicId,
+        userId: input.userId,
+        action: 'ATTACHMENT_DOWNLOAD',
+        resourceType: 'Attachment',
+        resourceId: input.attachmentId,
+        metadata: {
+          fileName: input.fileName,
+          mimeType: input.mimeType,
+          ipAddress: input.ipAddress ?? null,
+          userAgent: input.userAgent ?? null,
+        },
+      },
+    });
+  }
+
   async recordAttachmentView(input: {
     attachmentId: string;
     fileName: string;

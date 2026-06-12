@@ -189,12 +189,25 @@ export class PatientService {
   async createAttachmentDownloadUrl(
     patientId: string,
     attachmentId: string,
+    request: { userId: string; ipAddress?: string; userAgent?: string },
   ): Promise<schemas.AttachmentDownloadResponse> {
     await this.findOrThrow(patientId);
     const attachment = await this.db.attachment.findFirst({
       where: { id: attachmentId, patientId },
     });
     if (!attachment) throw new NotFoundException('Attachment not found');
+
+    // Audit before minting — a failed audit aborts the request rather than
+    // silently issuing an unlogged download URL.
+    await this.audit.recordAttachmentDownload({
+      attachmentId: attachment.id,
+      fileName: attachment.fileName,
+      mimeType: attachment.mimeType,
+      userId: request.userId,
+      ...(request.ipAddress !== undefined && { ipAddress: request.ipAddress }),
+      ...(request.userAgent !== undefined && { userAgent: request.userAgent }),
+    });
+
     return {
       url: this.storage.createDownloadUrl(attachment.storageKey, attachment.fileName),
     };
