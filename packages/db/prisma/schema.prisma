@@ -39,6 +39,7 @@ model Clinic {
   appointments    Appointment[]
   recurrenceRules RecurrenceRule[]
   auditLogs       AuditLog[]
+  soapNotes       SoapNote[]
 }
 
 model User {
@@ -182,10 +183,12 @@ model Appointment {
   @@index([patientId, startsAt])
 }
 
-// ───────── SOAP Notes (M6) ─────────
+// ───────── SOAP Notes (M6 + 009-A/B1) ─────────
 
 model SoapNote {
   id            String      @id @default(cuid())
+  clinicId      String
+  clinic        Clinic      @relation(fields: [clinicId], references: [id])
   patientId     String
   patient       Patient     @relation(fields: [patientId], references: [id])
   appointmentId String?     @unique
@@ -199,18 +202,15 @@ model SoapNote {
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
 
+  @@index([clinicId, createdAt])
   @@index([patientId, createdAt])
 }
 
 // ───────── PHI access audit (M6.1) ─────────
 
-// AuditAction is intentionally narrow in M6.1 — only the action that ships
-// with this milestone. Future PHI-access events extend this enum:
-//   - ATTACHMENT_DOWNLOAD : when audit is added to the existing download flow
-//   - SOAP_NOTE_READ      : if SOAP-note reads become auditable
-//   - PATIENT_EXPORT      : when the bulk export feature lands
 enum AuditAction {
   ATTACHMENT_VIEW
+  ATTACHMENT_DOWNLOAD
 }
 
 model AuditLog {

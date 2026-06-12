@@ -12,6 +12,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import { createZodDto } from 'nestjs-zod';
 
 import { AuthService } from './auth.service';
@@ -61,6 +62,7 @@ export class AuthController {
   @Post('signup')
   @HttpCode(HttpStatus.CREATED)
   @Public()
+  @Throttle({ signup: {} })
   async signup(
     @Body() dto: SignupDto,
     @Res({ passthrough: true }) res: Response,
@@ -75,6 +77,7 @@ export class AuthController {
   @Post('login')
   @HttpCode(HttpStatus.OK)
   @Public()
+  @Throttle({ login: {} })
   async login(
     @Body() dto: LoginDto,
     @Res({ passthrough: true }) res: Response,
@@ -89,14 +92,16 @@ export class AuthController {
   @Post('refresh')
   @HttpCode(HttpStatus.OK)
   @Public()
+  @Throttle({ refresh: {} })
   async refresh(
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ): Promise<auth.AuthSuccess> {
     const token = (req.cookies as Record<string, string>)[REFRESH_COOKIE];
     if (!token) {
-      res.clearCookie(REFRESH_COOKIE);
-      res.clearCookie(IS_LOGGED_IN_COOKIE);
+      const secure = process.env.NODE_ENV === 'production';
+      res.clearCookie(REFRESH_COOKIE, cookieOptions(secure));
+      res.clearCookie(IS_LOGGED_IN_COOKIE, indicatorCookieOptions(secure));
       throw new UnauthorizedException('No refresh token');
     }
     const secure = process.env.NODE_ENV === 'production';
@@ -112,8 +117,9 @@ export class AuthController {
   async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response): Promise<void> {
     const token = (req.cookies as Record<string, string>)[REFRESH_COOKIE];
     if (token) await this.authService.logout(token);
-    res.clearCookie(REFRESH_COOKIE);
-    res.clearCookie(IS_LOGGED_IN_COOKIE);
+    const secure = process.env.NODE_ENV === 'production';
+    res.clearCookie(REFRESH_COOKIE, cookieOptions(secure));
+    res.clearCookie(IS_LOGGED_IN_COOKIE, indicatorCookieOptions(secure));
   }
 
   @Get('me')

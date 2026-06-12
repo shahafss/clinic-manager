@@ -11,6 +11,7 @@ import type { User } from '@prisma/client';
 
 const BCRYPT_COST = 12;
 const MAX_FAILED_ATTEMPTS = 5;
+const LOCKOUT_WINDOW_MS = 15 * 60 * 1000;
 
 async function hashPassword(password: string): Promise<string> {
   const bcrypt = await import('bcrypt');
@@ -94,7 +95,10 @@ export class AuthService {
     const user = await this.prisma.user.findUnique({ where: { email: dto.email } });
     if (!user) throw new UnauthorizedException('Invalid credentials');
 
-    if (user.lockedAt) throw new UnauthorizedException('Account locked');
+    const lockWindowStart = new Date(Date.now() - LOCKOUT_WINDOW_MS);
+    if (user.lockedAt && user.lockedAt > lockWindowStart) {
+      throw new UnauthorizedException('Account locked — try again in 15 minutes');
+    }
 
     const valid = await verifyPassword(dto.password, user.passwordHash);
     if (!valid) {
@@ -109,6 +113,7 @@ export class AuthService {
       throw new UnauthorizedException('Invalid credentials');
     }
 
+    // On successful login always reset the counter and clear any expired lock.
     await this.prisma.user.update({
       where: { id: user.id },
       data: { failedLoginAttempts: 0, lockedAt: null },

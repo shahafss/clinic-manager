@@ -1,3 +1,12 @@
+// Fail loud at build/start time if the API proxy target is missing in production.
+// A missing API_PROXY_TARGET would silently fall back to localhost and 502 every
+// API call in production — this makes the misconfiguration immediately visible.
+if (process.env.VERCEL_ENV === 'production' && !process.env.API_PROXY_TARGET) {
+  throw new Error(
+    'Missing required env var: API_PROXY_TARGET must be set to the Railway API URL in production.',
+  );
+}
+
 import createNextIntlPlugin from 'next-intl/plugin';
 
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');

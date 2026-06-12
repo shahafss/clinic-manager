@@ -8,6 +8,7 @@ import type { Prisma } from '@prisma/client';
 
 const soapNoteSelect = {
   id: true,
+  clinicId: true,
   patientId: true,
   appointmentId: true,
   authorId: true,
@@ -107,6 +108,7 @@ export class SoapNoteService {
 
     const row = await this.db.soapNote.create({
       data: {
+        clinicId,
         patientId,
         authorId,
         appointmentId: dto.appointmentId ?? null,
