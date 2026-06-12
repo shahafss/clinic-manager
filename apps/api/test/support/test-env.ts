@@ -37,8 +37,10 @@ export function setTestEnv(): void {
   assertTestDatabaseUrl(testDatabaseUrl);
   process.env.DATABASE_URL = testDatabaseUrl;
 
-  process.env.JWT_ACCESS_SECRET ??= 'test-access-secret-min-32-bytes-11111111';
-  process.env.JWT_REFRESH_SECRET ??= 'test-refresh-secret-min-32-bytes-2222222';
+  // Always override JWT secrets in test: the .env placeholder is intentionally
+  // short and would fail the min-32 env validation added in 009-A/A5.
+  process.env.JWT_ACCESS_SECRET = 'test-access-secret-min-32-bytes-11111111';
+  process.env.JWT_REFRESH_SECRET = 'test-refresh-secret-min-32-bytes-22222222';
   process.env.JWT_ACCESS_TTL_SECONDS ??= '900';
   process.env.JWT_REFRESH_TTL_SECONDS ??= '2592000';
   process.env.LOG_LEVEL ??= 'silent';

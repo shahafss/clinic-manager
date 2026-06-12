@@ -212,6 +212,45 @@ describe('Auth (e2e)', () => {
     });
   });
 
+  // ───── time-boxed lockout ─────
+
+  describe('time-boxed lockout (A3)', () => {
+    it('account unlocks after the 15-minute window expires', async () => {
+      const email = 'lockout-window@example.com';
+      await request(app.getHttpServer())
+        .post(SIGNUP_URL)
+        .send({ ...validSignup, email });
+
+      // Exhaust the attempt budget
+      for (let i = 0; i < 5; i++) {
+        await request(app.getHttpServer())
+          .post(LOGIN_URL)
+          .send({ email, password: 'WrongPassword99' });
+      }
+
+      // Confirm locked
+      await request(app.getHttpServer())
+        .post(LOGIN_URL)
+        .send({ email, password: validSignup.password })
+        .expect(401);
+
+      // Back-date lockedAt past the 15-minute window directly in the DB
+      const { PrismaService } = await import('../../src/database/prisma.service');
+      const prismaToken = app.get(PrismaService);
+      await prismaToken.user.update({
+        where: { email },
+        data: { lockedAt: new Date(Date.now() - 16 * 60 * 1000) },
+      });
+
+      // Login should now succeed and reset the counter
+      const res = await request(app.getHttpServer())
+        .post(LOGIN_URL)
+        .send({ email, password: validSignup.password })
+        .expect(200);
+      expect(res.body.accessToken).toBeDefined();
+    });
+  });
+
   // ───── /auth/me ─────
 
   describe('GET /auth/me', () => {

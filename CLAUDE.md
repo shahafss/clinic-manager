@@ -74,7 +74,9 @@ For additional context about technologies to be used, project structure,
 shell commands, and other important information, read the implementation plan at
 specs/001-clinic-management-platform/plan.md
 
-Active feature plan (Calendar redesign): specs/008-calendar-redesign/plan.md
+The active phase is Phase 009 — Production-Readiness & Launch: see
+specs/009-production-readiness/plan.md (plan) and
+specs/009-production-readiness/proposal.md (audit findings + ROI priorities).
 
 <!-- SPECKIT END -->
 

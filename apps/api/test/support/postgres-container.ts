@@ -61,6 +61,7 @@ async function bootWithLocalDb(): Promise<BootedTestDb> {
   // Truncate all tables (children before parents) to simulate a clean database.
   await prisma.$transaction([
     prisma.soapNote.deleteMany(),
+    prisma.auditLog.deleteMany(),
     prisma.attachment.deleteMany(),
     prisma.appointment.deleteMany(),
     prisma.recurrenceRule.deleteMany(),

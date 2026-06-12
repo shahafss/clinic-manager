@@ -1,14 +1,18 @@
+import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
+import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
+import { ThrottlerModule } from '@nestjs/throttler';
 import { LoggerModule } from 'nestjs-pino';
 
 import { AppointmentModule } from './appointments/appointment.module';
 import { AuthModule } from './auth/auth.module';
 import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
 import { RolesGuard } from './auth/guards/roles.guard';
+import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
+import { ThrottlerBehindProxyGuard } from './common/guards/throttler-behind-proxy.guard';
 import { TenantInterceptor } from './common/tenant/tenant.interceptor';
 import { TenantModule } from './common/tenant/tenant.module';
 import { validateEnv } from './config/env.validation';
@@ -34,11 +38,51 @@ const isProduction = process.env.NODE_ENV === 'production';
     LoggerModule.forRoot({
       pinoHttp: {
         level: process.env.LOG_LEVEL ?? 'info',
+        // Prefer caller-supplied x-request-id for correlation; generate UUID otherwise.
+        genReqId: (req) => (req.headers['x-request-id'] as string | undefined) ?? randomUUID(),
+        // Never log auth headers or token fields in any environment.
+        redact: {
+          paths: [
+            'req.headers.authorization',
+            'req.headers.cookie',
+            'res.headers["set-cookie"]',
+            '*.password',
+            '*.accessToken',
+            '*.refreshToken',
+          ],
+          censor: '[REDACTED]',
+        },
         ...(isProduction
           ? {}
           : { transport: { target: 'pino-pretty', options: { singleLine: true } } }),
       },
     }),
+    ThrottlerModule.forRoot([
+      {
+        // Global default: 100 req/min
+        name: 'default',
+        ttl: 60_000,
+        limit: 100,
+      },
+      {
+        // Strict bucket for login: 5 attempts/min
+        name: 'login',
+        ttl: 60_000,
+        limit: 5,
+      },
+      {
+        // Strict bucket for signup: 3 attempts/min
+        name: 'signup',
+        ttl: 60_000,
+        limit: 3,
+      },
+      {
+        // Moderate bucket for token refresh: 10/min
+        name: 'refresh',
+        ttl: 60_000,
+        limit: 10,
+      },
+    ]),
     DatabaseModule,
     TenantModule,
     AuthModule,
@@ -51,6 +95,8 @@ const isProduction = process.env.NODE_ENV === 'production';
     ...(process.env.NODE_ENV === 'test' ? [TestUtilitiesModule] : []),
   ],
   providers: [
+    { provide: APP_FILTER, useClass: AllExceptionsFilter },
+    { provide: APP_GUARD, useClass: ThrottlerBehindProxyGuard },
     { provide: APP_GUARD, useClass: JwtAuthGuard },
     { provide: APP_GUARD, useClass: RolesGuard },
     { provide: APP_INTERCEPTOR, useClass: TenantInterceptor },
