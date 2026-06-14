@@ -5,6 +5,8 @@ import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { DashboardService } from './dashboard.service';
 import { ActivityQueryDto } from './dto/activity-query.dto';
 import { AgendaQueryDto } from './dto/agenda-query.dto';
+import { BirthdaysQueryDto } from './dto/birthdays-query.dto';
+import { FollowUpsQueryDto } from './dto/follow-ups-query.dto';
 
 @ApiTags('dashboard')
 @ApiBearerAuth()
@@ -25,5 +27,20 @@ export class DashboardController {
   @Get('activity')
   getActivity(@Query() query: ActivityQueryDto): Promise<schemas.DashboardActivity> {
     return this.dashboardService.getActivity(query);
+  }
+
+  @Get('action-items')
+  getActionItems(): Promise<schemas.DashboardActionItems> {
+    return this.dashboardService.getActionItems();
+  }
+
+  @Get('follow-ups')
+  getFollowUps(@Query() query: FollowUpsQueryDto): Promise<schemas.DashboardFollowUps> {
+    return this.dashboardService.getFollowUps(query);
+  }
+
+  @Get('birthdays')
+  getBirthdays(@Query() query: BirthdaysQueryDto): Promise<schemas.DashboardBirthdays> {
+    return this.dashboardService.getBirthdays(query);
   }
 }

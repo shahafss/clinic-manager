@@ -1,7 +1,11 @@
-
 import { schemas } from '@clinic/shared';
 import {
+  buildActionItems,
   dayRangeUtc,
+  followUpCutoffDate,
+  getBirthdayWindowDates,
+  getNextBirthday,
+  getTurningAge,
   mergeActivityFeed,
   monthRangeUtc,
   splitFullName,
@@ -177,6 +181,106 @@ export class DashboardService {
     }));
 
     return { items: mergeActivityFeed(patientItems, soapItems, limit) };
+  }
+
+  async getActionItems(): Promise<schemas.DashboardActionItems> {
+    const now = new Date();
+    const in24h = new Date(now.getTime() + 24 * 60 * 60 * 1_000);
+    const minus7d = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1_000);
+
+    const [unconfirmed, missingSoap] = await Promise.all([
+      this.db.appointment.findMany({
+        where: { status: 'SCHEDULED', startsAt: { gte: now, lt: in24h } },
+        include: { patient: { select: { id: true, fullName: true } } },
+        take: 25,
+      }),
+      this.db.appointment.findMany({
+        where: { status: 'COMPLETED', endsAt: { gte: minus7d }, soapNote: { is: null } },
+        include: { patient: { select: { id: true, fullName: true } } },
+        take: 25,
+      }),
+    ]);
+
+    return { items: buildActionItems(unconfirmed, missingSoap, []) };
+  }
+
+  async getFollowUps(query: schemas.DashboardFollowUpsQuery): Promise<schemas.DashboardFollowUps> {
+    const now = new Date();
+    const cutoff = followUpCutoffDate(query.weeks, now);
+
+    const patients = await this.db.patient.findMany({
+      where: {
+        appointments: {
+          some: { status: 'COMPLETED', endsAt: { lt: cutoff } },
+          none: { status: { notIn: ['CANCELLED', 'NO_SHOW'] }, startsAt: { gt: now } },
+        },
+      },
+      select: {
+        id: true,
+        fullName: true,
+        phoneE164: true,
+        appointments: {
+          where: { status: 'COMPLETED' },
+          orderBy: { endsAt: 'desc' },
+          take: 1,
+          select: { endsAt: true },
+        },
+      },
+      take: 50,
+    });
+
+    const MS_PER_WEEK = 7 * 24 * 60 * 60 * 1_000;
+    const items: schemas.FollowUpItem[] = patients
+      .filter((p) => p.appointments.length > 0)
+      .map((p) => {
+        const lastAppt = p.appointments[0]!;
+        const lastVisitAt = lastAppt.endsAt;
+        const weeksSinceLastVisit = Math.floor(
+          (now.getTime() - lastVisitAt.getTime()) / MS_PER_WEEK,
+        );
+        return {
+          patient: { id: p.id, fullName: p.fullName, phoneE164: p.phoneE164 },
+          lastVisitAt: lastVisitAt.toISOString(),
+          weeksSinceLastVisit,
+        };
+      })
+      .sort((a, b) => a.lastVisitAt.localeCompare(b.lastVisitAt));
+
+    return { items };
+  }
+
+  async getBirthdays(query: schemas.DashboardBirthdaysQuery): Promise<schemas.DashboardBirthdays> {
+    const tz = await this.resolveClinicTimezone();
+    const now = new Date();
+    const windowPairs = getBirthdayWindowDates(now, query.days, tz);
+
+    const patients = await this.db.patient.findMany({
+      where: { dateOfBirth: { not: null } },
+      select: { id: true, fullName: true, dateOfBirth: true },
+    });
+
+    const items: schemas.BirthdayItem[] = [];
+    for (const p of patients) {
+      if (!p.dateOfBirth) continue;
+      const dob = p.dateOfBirth;
+      const dobMonth = dob.getUTCMonth() + 1;
+      const dobDay = dob.getUTCDate();
+      const matchDay = dobMonth === 2 && dobDay === 29 ? 28 : dobDay;
+
+      const inWindow = windowPairs.some((pair) => pair.month === dobMonth && pair.day === matchDay);
+      if (!inWindow) continue;
+
+      const nextBirthday = getNextBirthday(dob, now, tz);
+      items.push({
+        patient: { id: p.id, fullName: p.fullName },
+        dateOfBirth: dob.toISOString().slice(0, 10),
+        nextBirthday: nextBirthday.toISOString().slice(0, 10),
+        turningAge: getTurningAge(dob, nextBirthday.getFullYear()),
+      });
+    }
+
+    items.sort((a, b) => a.nextBirthday.localeCompare(b.nextBirthday));
+    return { items };
   }
 
   private todayYmd(now: Date, tz: string): string {

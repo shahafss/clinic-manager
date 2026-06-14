@@ -77,6 +77,7 @@
       "email": "Email (optional)",
       "mainComplaint": "Main complaint (optional)",
       "notes": "Notes (optional)",
+      "dateOfBirth": "Date of birth (optional)",
       "submitCreate": "Save patient",
       "submitEdit": "Update patient",
       "submitting": "Saving…",
@@ -444,20 +445,38 @@
       "sub": "Needs attention",
       "soapGapLabel": "Missing SOAP notes",
       "scheduleGapLabel": "Schedule gaps",
+      "unconfirmedLabel": "Unconfirmed",
       "ctaLabel": "Review",
-      "add": "Add",
-      "book": "Book"
+      "add": "Add note",
+      "book": "Book",
+      "empty": "All caught up! No action items.",
+      "errorRetry": "Could not load action items."
     },
     "birthdays": {
       "title": "Birthdays",
       "sub": "This week",
       "turning": "turning {age}",
-      "empty": "No upcoming birthdays."
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "inDays": "In {count} days",
+      "empty": "No upcoming birthdays.",
+      "errorRetry": "Could not load birthdays."
     },
     "followups": {
       "title": "Follow-ups",
       "sub": "No visit in 3+ months",
-      "empty": "No follow-ups pending."
+      "weeksAgo": "{count} weeks ago",
+      "oneWeekAgo": "1 week ago",
+      "empty": "No follow-ups pending.",
+      "errorRetry": "Could not load follow-ups."
+    },
+    "activity": {
+      "title": "Recent Activity",
+      "subtitle": "Latest updates",
+      "patientAdded": "New patient",
+      "soapNote": "SOAP note",
+      "empty": "No recent activity.",
+      "errorRetry": "Could not load activity."
     },
     "search": "Search patients…",
     "bell": "Notifications",

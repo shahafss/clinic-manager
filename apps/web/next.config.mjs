@@ -30,30 +30,40 @@ const nextConfig = {
     typedRoutes: true,
   },
   async headers() {
+    const securityHeaders = [
+      { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
+      { key: 'X-Content-Type-Options', value: 'nosniff' },
+      { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+      { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+      { key: 'X-Frame-Options', value: 'DENY' },
+    ];
+
+    // CSP in Report-Only mode (research.md R8): collect violations for one week,
+    // then flip key to Content-Security-Policy in 009-D after reports are clean.
+    //
+    // PRODUCTION ONLY. The Next.js dev hot-reloader uses `eval`, which trips the
+    // policy and floods the local console/network tab with `POST /api/csp-report
+    // 404` errors (no report collector exists in dev). Never attach the header
+    // in development so local dev stays completely silent.
+    if (process.env.NODE_ENV === 'production') {
+      securityHeaders.push({
+        key: 'Content-Security-Policy-Report-Only',
+        value: [
+          "default-src 'self'",
+          "script-src 'self' 'unsafe-inline'",
+          "style-src 'self' 'unsafe-inline'",
+          "font-src 'self'",
+          "img-src 'self' data: blob:",
+          "connect-src 'self' https://*.sentry.io",
+          "report-uri /api/csp-report",
+        ].join('; '),
+      });
+    }
+
     return [
       {
         source: '/(.*)',
-        headers: [
-          { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
-          { key: 'X-Content-Type-Options', value: 'nosniff' },
-          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-          { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
-          { key: 'X-Frame-Options', value: 'DENY' },
-          // CSP in Report-Only mode (research.md R8): collect violations for one week,
-          // then flip key to Content-Security-Policy in 009-D after reports are clean.
-          {
-            key: 'Content-Security-Policy-Report-Only',
-            value: [
-              "default-src 'self'",
-              "script-src 'self' 'unsafe-inline'",
-              "style-src 'self' 'unsafe-inline'",
-              "font-src 'self'",
-              "img-src 'self' data: blob:",
-              "connect-src 'self' https://*.sentry.io",
-              "report-uri /api/csp-report",
-            ].join('; '),
-          },
-        ],
+        headers: securityHeaders,
       },
     ];
   },

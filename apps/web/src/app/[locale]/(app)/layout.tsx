@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 
+import { ToastProvider } from '@/components/Toast/ToastProvider';
+
 export default function AppLayout({ children }: { children: ReactNode }): JSX.Element {
-  return <>{children}</>;
+  return <ToastProvider>{children}</ToastProvider>;
 }

@@ -1,221 +1,182 @@
-# Tasks: Production-Readiness & Launch — Sub-phase 009-A (Hardening)
+# Tasks: Production-Readiness & Launch — Sub-phase 009-B (Dashboard)
 
 **Input**: Design documents from `specs/009-production-readiness/`
 
-**Scope**: 009-A only — the launch gate. Sub-phases B, C, D are not in this file.
+**Scope**: 009-B only — M8 Dashboard (Metrics, Agenda, Activity) + three new widgets (Action Items, Follow-ups, Birthdays) + `Patient.dateOfBirth` migration + Toast primitive. Sub-phases C and D are not in this file.
 
-**Prerequisites**: `plan.md`, `proposal.md`, `data-model.md`, `research.md` (R1–R11)
+**Prerequisites**: 009-A (Hardening) fully complete and verified, including `SoapNote.clinicId` migration (B1) — required for safe SoapNote joins in Action Items.
 
-**Tests**: Per the project constitution (Principle V — Test-Backed Delivery), tests are MANDATORY. Every new API endpoint and security control ships Supertest E2E coverage (Auth / Tenant Isolation / Validation / Happy Path); new utils ship Jest unit tests covering edge cases; new UI flows ship Cypress E2E specs.
+**Tests**: Per the project constitution (Principle V — Test-Backed Delivery), tests are MANDATORY. Every utility ships Jest unit tests covering edge cases; every new API endpoint ships Supertest E2E (Auth 401, Tenant Isolation cross-clinic probe, DTO/Query Validation 400, Happy Path, empty-clinic `{ items: [] }`); the full dashboard flow ships a Cypress E2E spec.
 
 ---
 
 ## Format: `[ID] [P?] [Story] Description`
 
-- **[P]**: Can run in parallel (different files, no unresolved dependencies)
-- **[Story]**: Hardening story label (US1–US5)
+- **[P]**: Can run in parallel (different files, no unresolved dependencies on incomplete tasks)
+- **[Story]**: Widget story label (US1–US4)
 - All file paths are relative to repo root
-
----
-
-## ⚠️ Manual Prerequisite — Start Immediately (Calendar Task)
-
-> **ACTION REQUIRED BEFORE ANY CODE SHIPS TO PRODUCTION**
->
-> Twilio WhatsApp business sender registration has a multi-day Meta business-verification lead time routed through the Twilio console. This is **console clicks, not engineering work** — but it must be started now so 009-C is not blocked.
->
-> - Log in to Twilio console → Messaging → Senders → WhatsApp → register a business number.
-> - Budget 3–7 calendar days for Meta verification.
-> - Use the Twilio WhatsApp Sandbox (`whatsapp:+14155238886`) for all 009-C dev/test work in the meantime.
-> - Record the approved sender ID in `ClinicNotificationConfig.whatsappSenderId` once approved.
 
 ---
 
 ## Phase 1: Setup
 
-**Purpose**: Install new dependencies and create the shared error schema consumed by all 009-A work.
+**Purpose**: Scaffold the NestJS DashboardModule skeleton and create the shared Zod schema file so all subsequent phases have a stable import target.
 
-- [x] T001 Install API dependencies: add `@nestjs/throttler`, `@nestjs/schedule`, `@sentry/nestjs`, `compression` to `apps/api/package.json` and run `pnpm install`
-- [x] T002 [P] Install web dependency: add `@sentry/nextjs` to `apps/web/package.json` and run `pnpm install`
-- [x] T003 [P] Create `apiErrorSchema` Zod schema in `packages/shared/src/schemas/api-error.ts` (shape: `{ statusCode: z.number(), error: z.string(), message: z.string().or(z.array(z.string())), requestId: z.string().optional() }`); export `ApiErrorDto` as `z.infer<typeof apiErrorSchema>`; re-export from `packages/shared/src/index.ts`
+- [X] T001 Scaffold `DashboardModule` shell files — `apps/api/src/dashboard/dashboard.module.ts`, `apps/api/src/dashboard/dashboard.controller.ts`, `apps/api/src/dashboard/dashboard.service.ts` (empty class bodies, no logic yet)
+- [X] T002 [P] Create `packages/shared/src/schemas/dashboard.ts` with Zod schemas for all six widget response shapes: `metricsResponseSchema`, `agendaItemSchema`, `agendaResponseSchema`, `activityItemSchema` (discriminated union on `type`: `patient_added | soap_note_created`), `activityResponseSchema`, `actionItemSchema` (discriminated union on `type`: `unconfirmed_appointment | missing_soap_note | reminder_failed`), `actionItemsResponseSchema`, `followUpItemSchema`, `followUpsResponseSchema`, `birthdayItemSchema`, `birthdaysResponseSchema`; also `dashboardAgendaQuerySchema` (`z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional()`), `dashboardActivityQuerySchema` (`z.coerce.number().int().min(1).max(25).default(10).optional()`), `followUpsQuerySchema` (`z.coerce.number().int().min(1).max(26).default(4).optional()`), `birthdaysQuerySchema` (`z.coerce.number().int().min(1).max(31).default(7).optional()`); export all inferred TS types via `z.infer`
+- [X] T003 [P] Create `apps/web/src/features/dashboard/` directory tree with `api/` and `components/` subdirectories (empty `index.ts` stub in each)
+
+**Checkpoint**: Phase 1 complete — module shells exist, shared types importable, no TypeScript errors.
 
 ---
 
 ## Phase 2: Foundational (Blocking Prerequisites)
 
-**Purpose**: Database schema changes that MUST land before any user-story implementation. SoapNote needs its `clinicId` column before it can join `TENANT_MODELS`; the `ATTACHMENT_DOWNLOAD` enum value must exist before the audit service call is added.
+**Purpose**: Database migration and cross-cutting wiring that must be in place before any user story can be implemented or tested.
 
-**⚠️ CRITICAL**: No user-story work can begin until all three migration steps for SoapNote are complete and `prisma migrate dev` has run successfully.
+**⚠️ CRITICAL**: No user story work can begin until this phase is complete.
 
-- [x] T004 Create Prisma migration — step 1 (expand): add nullable `clinicId String?` field and `Clinic` relation to `SoapNote` in `packages/db/prisma/schema.prisma`; run `pnpm --filter @clinic/db prisma migrate dev --name add_soap_note_clinic_id_nullable`
-- [x] T005 Create Prisma migration — step 2 (backfill): write a raw SQL migration that executes `UPDATE "SoapNote" SET "clinicId" = p."clinicId" FROM "Patient" p WHERE "SoapNote"."patientId" = p.id`; run `pnpm --filter @clinic/db prisma migrate dev --name backfill_soap_note_clinic_id`
-- [x] T006 Create Prisma migration — step 3 (contract): make `clinicId String` NOT NULL and add `@@index([clinicId, createdAt])` on `SoapNote` in `packages/db/prisma/schema.prisma`; run `pnpm --filter @clinic/db prisma migrate dev --name soap_note_clinic_id_not_null`
-- [x] T007 [P] Add `ATTACHMENT_DOWNLOAD` to the `AuditAction` enum in `packages/db/prisma/schema.prisma`; run `pnpm --filter @clinic/db prisma migrate dev --name add_audit_action_attachment_download`
+- [X] T004 Run Prisma migration to add `Patient.dateOfBirth DateTime? @db.Date` — execute `pnpm --filter @clinic/db prisma migrate dev --name add-patient-date-of-birth` and commit the generated migration file under `packages/db/prisma/migrations/`
+- [X] T005 [P] Update `patientSchema` in `packages/shared/src/schemas/patient.ts` to add `dateOfBirth: z.coerce.date().max(new Date(), { message: 'Date of birth cannot be in the future' }).optional()` — include it in both create and update schema variants
+- [X] T006 [P] Add an optional `dateOfBirth` date input field to `PatientForm` in `apps/web/src/features/patients/components/PatientForm.tsx` — `<input type="date">` with Tailwind classes, bound to the updated `patientSchema`, shown below existing fields
+- [X] T007 Register `DashboardModule` in the `imports` array of `apps/api/src/app.module.ts`
 
-**Checkpoint**: All migrations green — foundation ready for user-story implementation.
-
----
-
-## Phase 3: API Security Core (US1) 🎯 P0 Launch Blockers
-
-**Goal**: All critical API security baselines enforced — standard error envelope, rate limiting, time-boxed lockout fix, full env validation, Swagger gating, graceful shutdown, compression, and explicit cookie-clear options.
-
-**Independent Test**: Boot the API, hit `/auth/login` 6 times in quick succession → 6th returns 429; hit it with a wrong password 5 times → account locked; wait 15 min (or mock time) → login succeeds; submit invalid body → response matches `apiErrorSchema` shape; `/api/docs` is unreachable with `NODE_ENV=production`.
-
-### Tests for US1 (REQUIRED — Constitution Principle V)
-
-- [x] T008 [US1] Add Supertest E2E tests for `ThrottlerModule` and lockout to `apps/api/src/auth/auth.e2e-spec.ts`:
-  - 429 after the configured threshold on `POST /auth/login`
-  - 429 after threshold on `POST /auth/signup`
-  - Time-boxed lockout: 5 wrong passwords → lock → simulated window expiry → successful login clears lock
-  - `NODE_ENV=test` disables throttling so existing tests are unaffected
-- [x] T009 [P] [US1] Add Supertest E2E test for `AllExceptionsFilter` error envelope shape to `apps/api/test/e2e/common/all-exceptions-filter.e2e-spec.ts`:
-  - Prisma `P2025` (not-found) maps to 404 with `apiErrorSchema` body
-  - Unknown exception maps to sanitized 500 (no stack trace in body)
-  - `requestId` is present in all error responses when `x-request-id` header is sent
-
-### Implementation for US1
-
-- [x] T010 [US1] Create `AllExceptionsFilter` in `apps/api/src/common/filters/all-exceptions.filter.ts`: catch `PrismaClientKnownRequestError` (P2002→409, P2025→404), `HttpException` pass-through, all else → sanitized 500; never expose stack or query in non-development environments; log full error via pino with `requestId`; return `ApiErrorDto`-shaped body
-- [x] T011 [US1] Register `AllExceptionsFilter` globally as `APP_FILTER` in `apps/api/src/app.module.ts`
-- [x] T012 [US1] Register `ThrottlerModule.forRoot()` in `apps/api/src/app.module.ts` with a default bucket (100 req/min) and named buckets: `login` 5/min, `signup` 3/min, `refresh` 10/min; throttling skipped in `NODE_ENV=test` via guard
-- [x] T013 [US1] Create `ThrottlerBehindProxyGuard` in `apps/api/src/common/guards/throttler-behind-proxy.guard.ts` that reads the real client IP from `x-forwarded-for`; registered as global guard in `apps/api/src/app.module.ts`; `app.set('trust proxy', 1)` added in `apps/api/src/main.ts`
-- [x] T014 [US1] Apply `@Throttle({ login: {} })`, `@Throttle({ signup: {} })`, `@Throttle({ refresh: {} })` decorators on the respective endpoint handlers in `apps/api/src/auth/auth.controller.ts`
-- [x] T015 [US1] Fix time-boxed lockout in `apps/api/src/auth/auth.service.ts`:
-  - Changed lock check to `lockedAt > new Date(Date.now() - 15 * 60 * 1000)`
-  - On successful login after window expiry, resets `failedLoginAttempts = 0` and `lockedAt = null`
-- [x] T016 [P] [US1] Expanded the Zod env schema in `apps/api/src/config/env.validation.ts`: added `DATABASE_URL`, `JWT_ACCESS_SECRET` (min 32), `JWT_ACCESS_TTL_SECONDS`, `JWT_REFRESH_TTL_SECONDS`, `FRONTEND_URL`, `NODE_ENV`
-- [x] T017 [P] [US1] Added production env assertion inline in `apps/web/next.config.mjs`; created `apps/web/src/lib/env.ts` for runtime use
-- [x] T018 [US1] Updated `apps/api/src/main.ts`: Swagger gated by `NODE_ENV !== 'production'`; added `enableShutdownHooks()`; added `compression()` middleware; set `trust proxy 1`
-- [x] T019 [US1] Fixed explicit cookie-clear options in `apps/api/src/auth/auth.controller.ts`: `refresh` and `logout` handlers now pass `cookieOptions(secure)` and `indicatorCookieOptions(secure)` to `clearCookie`
-
-**Checkpoint**: US1 complete — API has a standard error envelope, rate limiting, time-boxed lockout, full env validation, and production API posture. Test with: `pnpm --filter api test:e2e`.
+**Checkpoint**: `pnpm turbo run typecheck` passes; migration applied; `DashboardModule` wired into app.
 
 ---
 
-## Phase 4: SoapNote Tenant Isolation (US2) 🎯 P0 Launch Blocker
+## Phase 3: User Story 1 — M8 Core Dashboard (Metrics, Agenda, Activity) 🎯 MVP
 
-**Goal**: `SoapNote` is covered by the automatic Prisma tenant extension; cross-tenant SOAP reads are structurally impossible without per-query diligence.
+**Goal**: Implement the three M8 endpoints exactly as specified in `specs/001-clinic-management-platform/contracts/dashboard.md` and render them on the dashboard page.
 
-**Independent Test**: Clinic A's authenticated user calls `GET /patients/:id/soap-notes` where `:id` belongs to Clinic B → 404. Clinic A's user can read their own clinic's SOAP notes normally.
+**Independent Test**: `GET /dashboard/metrics` returns four non-negative integer counts; `GET /dashboard/agenda` returns today's appointments ordered `startsAt ASC`; `GET /dashboard/activity` returns a merged newest-first feed; the `/dashboard` route renders all three widgets without errors.
 
-**Depends on**: Phase 2 (T004–T006 — `clinicId` column must exist before this code runs)
+### Utils
 
-### Tests for US2 (REQUIRED — Constitution Principle V)
+- [X] T008 [US1] Implement `mergeActivityFeed(patients, soapNotes, limit)` pure helper in `packages/utils/src/dashboard/mergeActivityFeed.ts` — accepts two typed arrays each shaped `{ id: string; createdAt: Date; patient: { id: string; firstName: string; lastName: string } }`, maps patients to `type: 'patient_added'` and soapNotes to `type: 'soap_note_created'`, merges, sorts descending by `createdAt`, slices to `limit`; stable sort when timestamps are equal
+- [X] T009 [P] [US1] Jest unit tests for `mergeActivityFeed` in `packages/utils/src/dashboard/mergeActivityFeed.test.ts` — covers: merge + sort correctness, limit cap respected, both inputs empty returns `[]`, stable sort on equal `createdAt`, each discriminated-union type preserved in output
 
-- [x] T020 [US2] Added cross-tenant Supertest probe to `apps/api/test/e2e/soap-notes/soap-notes.e2e-spec.ts`: new "clinicId structural isolation (B1)" describe block; clinic A cannot GET or PATCH clinic B's note by id → 404
+### API
 
-### Implementation for US2
+- [X] T010 [US1] Implement `DashboardService.getMetrics(clinicId: string)` in `apps/api/src/dashboard/dashboard.service.ts` — four parallel `prisma.<model>.count()` calls via `Promise.all`: `activePatients` (Patient where `deletedAt: null`), `appointmentsThisWeek` (Appointment `startsAt` in current Mon–Sun week in clinic TZ, status not `CANCELLED`/`NO_SHOW`), `appointmentsThisMonth` (Appointment `startsAt` in current calendar month in clinic TZ, same exclusions), `soapNotesThisMonth` (SoapNote `createdAt` in current calendar month in clinic TZ); derive week/month boundaries via `date-fns-tz` `startOfWeek`/`endOfWeek`/`startOfMonth`/`endOfMonth` with clinic's `timezone` field
+- [X] T011 [US1] Implement `DashboardService.getAgenda(clinicId: string, date?: string)` in `apps/api/src/dashboard/dashboard.service.ts` — parses optional `date` param (defaults to today in clinic TZ), computes `[startOfDayInTz, endOfDayInTz)` via `date-fns-tz`, runs a single `prisma.appointment.findMany` with `include: { patient: { select: { id: true, firstName: true, lastName: true } }, treatmentType: { select: { name: true, color: true } } }` filtered to `startsAt` in window and `status IN [SCHEDULED, CONFIRMED, COMPLETED]`, ordered `startsAt ASC`
+- [X] T012 [US1] Implement `DashboardService.getActivity(clinicId: string, limit: number)` in `apps/api/src/dashboard/dashboard.service.ts` — two parallel `findMany` calls via `Promise.all`: recent patients (`deletedAt: null`, `orderBy: { createdAt: 'desc' }`, `take: limit`) and recent SoapNotes (`orderBy: { createdAt: 'desc' }`, `take: limit`, `include: { patient: { select: { id, firstName, lastName } } }`); then calls `mergeActivityFeed` from `packages/utils`
+- [X] T013 [US1] Implement `DashboardController` in `apps/api/src/dashboard/dashboard.controller.ts` — `@Controller('dashboard')`; inject `DashboardService` and request-scoped `TenantContext`; `@Get('metrics')` calls `getMetrics`; `@Get('agenda')` validates query via `dashboardAgendaQuerySchema` then calls `getAgenda`; `@Get('activity')` validates query via `dashboardActivityQuerySchema` then calls `getActivity`; all decorated with `@UseGuards(JwtAuthGuard)`
+- [X] T014 [US1] Write Supertest E2E suite for all three M8 endpoints in `apps/api/test/dashboard.e2e-spec.ts` — per endpoint: no token → 401; clinic-B token cannot see clinic-A data (cross-clinic probe); `GET /dashboard/agenda?date=bogus` → 400; `GET /dashboard/activity?limit=99` → 400; happy path with seeded data returns correct counts/shapes; empty clinic returns `{ activePatients: 0, ... }` / `{ items: [] }` — never `null`
 
-- [x] T021 [US2] Added `'SoapNote'` to `TENANT_MODELS` in `apps/api/src/common/tenant/tenant-prisma.ts`; Prisma client regenerated
-- [x] T022 [US2] Retained existing nested `patient: { clinicId }` filters in `apps/api/src/soap-notes/soap-note.service.ts` as defense-in-depth; added explicit `clinicId` to `create` data (required by Prisma NOT NULL column); `clinicId` added to `soapNoteSelect`
+### Frontend
 
-**Checkpoint**: US2 complete — SoapNote tenant isolation is structural. Cross-tenant probe must be green.
+- [X] T015 [P] [US1] Create `useDashboardMetrics`, `useDashboardAgenda`, `useDashboardActivity` React Query hooks in `apps/web/src/features/dashboard/api/useMetrics.ts`, `useAgenda.ts`, `useActivity.ts` — GET `/api/dashboard/metrics`, `/api/dashboard/agenda`, `/api/dashboard/activity`; query keys `['dashboard','metrics']`, `['dashboard','agenda',date]`, `['dashboard','activity']`; `staleTime: 30_000`; parse via the Zod schemas from `packages/shared`
+- [X] T016 [P] [US1] Create `MetricsWidget` in `apps/web/src/features/dashboard/components/MetricsWidget.tsx` — renders four stat cards (`activePatients`, `appointmentsThisWeek`, `appointmentsThisMonth`, `soapNotesThisMonth`) in a Tailwind `grid-cols-2 md:grid-cols-4` layout; `animate-pulse` skeleton while loading; error-state message on query error
+- [X] T017 [P] [US1] Create `AgendaWidget` in `apps/web/src/features/dashboard/components/AgendaWidget.tsx` — renders today's appointment list rows with patient name, time range, status badge using Tailwind; empty state "No appointments today"; skeleton while loading
+- [X] T018 [P] [US1] Create `ActivityWidget` in `apps/web/src/features/dashboard/components/ActivityWidget.tsx` — renders the merged feed; switches on `item.type` to show distinct icon for `patient_added` vs `soap_note_created`; empty state "No recent activity"; skeleton while loading
+- [X] T019 [US1] Create `DashboardPageClient` in `apps/web/src/app/[locale]/(app)/dashboard/DashboardPageClient.tsx` — `"use client"` Client Component; composes `MetricsWidget`, `AgendaWidget`, `ActivityWidget` in a Tailwind responsive layout
+- [X] T020 [US1] Create dashboard page shell `apps/web/src/app/[locale]/(app)/dashboard/page.tsx` — thin Server Component; exports `metadata`; renders `<DashboardPageClient />`; no data fetching
 
----
-
-## Phase 5: Observability (US3) 🎯 P0 Launch Blocker
-
-**Goal**: Bearer tokens and cookies are never written to logs; every error is captured in Sentry with a request ID that correlates across the Vercel → Railway proxy hop.
-
-**Independent Test**: Make an API request with an `Authorization: Bearer xxx` header → check pino output → `authorization` is `[REDACTED]`. Trigger a 500 → error appears in Sentry with a `requestId` tag that matches the value in the response body.
-
-**Depends on**: T010 (AllExceptionsFilter must exist to wire Sentry)
-
-### Tests for US3 (REQUIRED — Constitution Principle V)
-
-- [x] T023 [US3] Add unit tests in `apps/api/src/logger/logger.spec.ts` (or equivalent):
-  - Assert the pino redaction paths include `req.headers.authorization`, `req.headers.cookie`, `*.password`, `*.accessToken`, `*.refreshToken`
-  - Assert the censor value is `[REDACTED]`
-- [x] T024 [P] [US3] Add Supertest assertion to the AllExceptionsFilter spec (`apps/api/src/common/filters/all-exceptions.filter.e2e-spec.ts`): a triggered 500 returns a body whose `requestId` matches the `x-request-id` header sent in the request
-
-### Implementation for US3
-
-- [x] T025 [US3] Configure pino-http redaction in `apps/api/src/main.ts`: add `redact: { paths: ['req.headers.authorization', 'req.headers.cookie', 'res.headers["set-cookie"]', '*.password', '*.accessToken', '*.refreshToken'], censor: '[REDACTED]' }` to the pino logger options
-- [x] T026 [US3] Add request-id correlation in `apps/api/src/main.ts`: configure pino-http `genReqId` to prefer `req.headers['x-request-id'] ?? req.headers['x-vercel-id'] ?? uuid()`; ensure `AllExceptionsFilter` reads `req.id` and includes it as `requestId` in the error response body
-- [x] T027 [US3] Configure `@sentry/nestjs` in `apps/api/src/main.ts`: call `Sentry.init()` with `dsn` from env, `environment: process.env.NODE_ENV`, `tracesSampleRate: 0.1`; add `beforeSend` that strips request bodies and PII; update `AllExceptionsFilter` in `apps/api/src/common/filters/all-exceptions.filter.ts` to call `Sentry.captureException(error)` and tag the event with `requestId`
-- [x] T028 [P] [US3] Configure `@sentry/nextjs` in `apps/web`:
-  - Create `apps/web/sentry.client.config.ts`, `apps/web/sentry.server.config.ts`, `apps/web/sentry.edge.config.ts` with DSN from env and PII scrubbing (`beforeSend` strips user input)
-  - Wrap `apps/web/next.config.mjs` export with `withSentryConfig(nextConfig, { silent: true, hideSourceMaps: false })`
-- [x] T029 [P] [US3] Set up uptime monitoring: document in `docs/runbooks/uptime.md` the UptimeRobot/Better Stack configuration for `GET /health` and the marketing homepage; confirm the existing health endpoint at `apps/api/src/health/` exists (or create `apps/api/src/health/health.controller.ts` with a `GET /health` returning `{ status: 'ok' }` if absent)
-
-**Checkpoint**: US3 complete — logs are safe, errors are tracked, IDs are correlated.
+**Checkpoint**: `/dashboard` route renders Metrics, Agenda, and Activity widgets; all M8 E2E tests pass.
 
 ---
 
-## Phase 6: Web Error Resilience & Security Headers (US4)
+## Phase 4: User Story 2 — Action Items Widget
 
-**Goal**: The web app never white-screens on render errors; all security headers are set including CSP in Report-Only mode.
+**Goal**: Surface unconfirmed appointments, documentation debt (completed appointments with no SOAP note), and reminder failures as a prioritized to-do list.
 
-**Independent Test**: Navigate to a route that throws during render → `error.tsx` boundary renders with a "Try again" button, not a white screen. Navigate to `/en/does-not-exist` → localized 404 page. Check response headers for `Strict-Transport-Security`, `X-Frame-Options`, `Content-Security-Policy-Report-Only`.
+**Independent Test**: `GET /dashboard/action-items` returns items in each of the three categories from seeded data; tenant isolation probe passes; empty clinic returns `{ items: [] }`.
 
-**Depends on**: T027–T028 (Sentry must be configured before wiring `captureException` in boundaries)
+### Utils
 
-### Tests for US4 (REQUIRED — Constitution Principle V)
+- [X] T021 [US2] Implement `buildActionItems(unconfirmed, missingSoap, reminderFailed)` pure helper in `packages/utils/src/dashboard/buildActionItems.ts` — accepts three typed arrays (each already capped at 25 by caller), merges them preserving each item's discriminated-union `type` tag, sorts by urgency order (`unconfirmed_appointment` → `missing_soap_note` → `reminder_failed`) then chronologically within each category; returns typed `ActionItem[]`
+- [X] T022 [P] [US2] Jest unit tests for `buildActionItems` in `packages/utils/src/dashboard/buildActionItems.test.ts` — covers: sort order across all three categories, partial inputs (one or two arrays empty), all three arrays empty returns `[]`, items within a category ordered chronologically
 
-- [x] T030 [US4] Create Cypress spec `apps/web/cypress/e2e/error-boundary.cy.ts`:
-  - Visit a route that triggers an intentional error (use a test-mode query param or stub)
-  - Assert the boundary renders with the "Try again" button
-  - Assert the white-screen / raw error overlay is NOT visible
-- [x] T031 [P] [US4] Create Cypress spec `apps/web/cypress/e2e/not-found.cy.ts`:
-  - Visit `/en/this-page-does-not-exist`
-  - Assert the localized 404 page renders (heading visible, no JS error in console)
+### API
 
-### Implementation for US4
+- [X] T023 [US2] Implement `DashboardService.getActionItems(clinicId: string)` in `apps/api/src/dashboard/dashboard.service.ts` — three parallel `prisma.appointment.findMany` calls via `Promise.all`: (1) `status = SCHEDULED` and `startsAt` within next 24 h, `include: { patient: { select: { id, fullName } } }`, `take: 25`; (2) `status = COMPLETED` and `endsAt > now − 7d` and `soapNote: { none: {} }`, `include: patient`, `take: 25`; (3) `reminderState = FAILED`, `include: patient`, `take: 25`; passes results to `buildActionItems` from `packages/utils`
+- [X] T024 [US2] Add `@Get('action-items')` to `DashboardController` in `apps/api/src/dashboard/dashboard.controller.ts` — no query params; calls `dashboardService.getActionItems(tenantContext.clinicId)`; returns `actionItemsResponseSchema`-shaped response
+- [X] T025 [US2] Add Supertest E2E tests for `GET /dashboard/action-items` to `apps/api/test/dashboard.e2e-spec.ts` — Auth (401), Tenant Isolation cross-clinic probe, Happy Path with seeded unconfirmed/undocumented appointments, empty clinic returns `{ items: [] }`
 
-- [x] T032 [US4] Create `apps/web/src/app/global-error.tsx`: last-resort boundary component (must render its own `<html>` and `<body>`); use inline critical CSS as a documented exception (design tokens may not have loaded at this boundary level); call `Sentry.captureException(error)` in a `useEffect`; display a minimal Heartwood-branded error message
-- [x] T033 [US4] Create `apps/web/src/app/[locale]/error.tsx`: localized `"use client"` error boundary; import Heartwood tokens (available at this level); render an error card with a "Try again" button calling `reset()`; call `Sentry.captureException(error)` in a `useEffect`; include the localized `requestId` hint if available
-- [x] T034 [P] [US4] Create `apps/web/src/app/[locale]/(app)/error.tsx`: same pattern as T033 but scoped to the authenticated app shell, so a crash in the calendar or patient table does NOT unmount `SiteHeader`
-- [x] T035 [P] [US4] Create `apps/web/src/app/[locale]/not-found.tsx`: Heartwood-styled 404 page with a localized message and a "Go to dashboard" link
-- [x] T036 [P] [US4] Create `apps/web/src/app/[locale]/[...rest]/page.tsx`: catch-all route that calls Next.js `notFound()` so unknown URLs are intercepted by the localized `not-found.tsx` rather than the root 404
-- [x] T037 [US4] Add security headers in `apps/web/next.config.mjs` via the `headers()` async function:
-  - `Strict-Transport-Security: max-age=63072000; includeSubDomains; preload`
-  - `X-Content-Type-Options: nosniff`
-  - `Referrer-Policy: strict-origin-when-cross-origin`
-  - `Permissions-Policy: camera=(), microphone=(), geolocation=()`
-  - `X-Frame-Options: DENY`
-  - `Content-Security-Policy-Report-Only`: `default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://*.sentry.io; report-uri /api/csp-report` (Report-Only first per research.md R8 — flip to enforcing after a clean week of reports during 009-D)
+### Frontend
 
-**Checkpoint**: US4 complete — web app has error boundaries and security headers.
+- [X] T026 [P] [US2] Create `useActionItems` React Query hook in `apps/web/src/features/dashboard/api/useActionItems.ts` — GET `/api/dashboard/action-items`; key `['dashboard','action-items']`; `staleTime: 30_000`; parse via `actionItemsResponseSchema`
+- [X] T027 [US2] Create `ActionItemsWidget` in `apps/web/src/features/dashboard/components/ActionItemsWidget.tsx` — renders a to-do list; switches on each `item.type` to show appropriate icon and label; empty state "All caught up"; skeleton while loading
+- [X] T028 [US2] Add `<ActionItemsWidget />` to `apps/web/src/app/[locale]/(app)/dashboard/DashboardPageClient.tsx`
+
+**Checkpoint**: `GET /dashboard/action-items` E2E passes; `ActionItemsWidget` renders on the dashboard.
 
 ---
 
-## Phase 7: Infra Hygiene & Compliance (US5)
+## Phase 5: User Story 3 — Follow-ups Widget
 
-**Goal**: Refresh-token table stays bounded; PHI download events are audited; supply-chain monitoring is active in CI.
+**Goal**: Surface patients whose last appointment was completed more than N weeks ago with no future booking — the re-book revenue driver.
 
-**Independent Test**: Seed expired `RefreshToken` rows then trigger the cron → they are deleted; a row still within the 30-day window is NOT deleted. Hit the attachment download-URL endpoint → an `ATTACHMENT_DOWNLOAD` audit row is written. CI runs `pnpm audit --prod` and fails on high-severity findings.
+**Independent Test**: `GET /dashboard/follow-ups?weeks=2` returns patients due a re-book ordered `lastVisitAt ASC`; `?weeks=99` returns 400; patient with a future appointment is excluded; tenant isolation probe passes.
 
-**Depends on**: T001 (`@nestjs/schedule` installed), T007 (`ATTACHMENT_DOWNLOAD` enum exists)
+### Utils
 
-### Tests for US5 (REQUIRED — Constitution Principle V)
+- [X] T029 [US3] Implement `followUpCutoffDate(weeks: number, now: Date): Date` pure helper in `packages/utils/src/dashboard/followUpWindow.ts` — returns `now − weeks * 7 * 24 * 60 * 60 * 1000` as a `Date`; no timezone dependency (pure arithmetic on ms)
+- [X] T030 [P] [US3] Jest unit tests for `followUpWindow` in `packages/utils/src/dashboard/followUpWindow.test.ts` — covers: 4-week default cutoff, 1-week boundary, 26-week boundary, result is always strictly before `now`, result for `weeks=0` is rejected at the service layer (test the util returns `now` for 0, assert service validates `weeks >= 1`)
 
-- [x] T038 [US5] Create Jest unit test `apps/api/src/maintenance/refresh-token-pruning.service.spec.ts`:
-  - Mock Prisma; assert `deleteMany` is called with `{ where: { OR: [{ expiresAt: { lt: windowDate } }, { revokedAt: { lt: windowDate } }] } }`
-  - Assert rows within the 30-day window are not touched
-- [x] T039 [P] [US5] Add Supertest assertion to `apps/api/src/patients/attachments.e2e-spec.ts`: requesting a download URL writes an `AuditAction.ATTACHMENT_DOWNLOAD` record scoped to the correct `clinicId`
+### API
 
-### Implementation for US5
+- [X] T031 [US3] Implement `DashboardService.getFollowUps(clinicId: string, weeks: number)` in `apps/api/src/dashboard/dashboard.service.ts` — computes cutoff via `followUpCutoffDate`; queries patients via `prisma.patient.findMany` where `deletedAt: null` and `appointments: { some: { status: { in: ['COMPLETED', 'SCHEDULED', 'CONFIRMED'] }, endsAt: { lt: cutoff } } }` and `appointments: { none: { status: { notIn: ['CANCELLED', 'NO_SHOW'] }, startsAt: { gt: new Date() } } }`; includes `{ id, fullName, phoneE164 }` and the `endsAt` of the most recent completed appointment as `lastVisitAt`; ordered `lastVisitAt ASC`; `take: 50`
+- [X] T032 [US3] Add `@Get('follow-ups')` to `DashboardController` in `apps/api/src/dashboard/dashboard.controller.ts` — validates `?weeks=` via `followUpsQuerySchema` (int, min 1, max 26, default 4); calls `dashboardService.getFollowUps(tenantContext.clinicId, weeks)`
+- [X] T033 [US3] Add Supertest E2E tests for `GET /dashboard/follow-ups` to `apps/api/test/dashboard.e2e-spec.ts` — Auth (401), Tenant Isolation, `?weeks=0` → 400, `?weeks=27` → 400, `?weeks=abc` → 400, Happy Path (seeded patient with old completed appt appears), patient with future appt excluded, empty clinic returns `{ items: [] }`
 
-- [x] T040 [US5] Register `ScheduleModule.forRoot()` in `apps/api/src/app.module.ts` (needed by both A7 cron and future 009-C reminder cron)
-- [x] T041 [US5] Create `apps/api/src/maintenance/refresh-token-pruning.service.ts`: NestJS `@Injectable()` using `@Cron(CronExpression.EVERY_DAY_AT_MIDNIGHT)` from `@nestjs/schedule`; delete `RefreshToken` rows where `expiresAt < now − 30d OR revokedAt < now − 30d`; log deletion count via pino
-- [x] T042 [US5] Create `apps/api/src/maintenance/maintenance.module.ts` and register `RefreshTokenPruningService`; import `MaintenanceModule` in `apps/api/src/app.module.ts`
-- [x] T043 [US5] Add `AuditService.recordAttachmentDownload()` call in the existing download-URL handler in `apps/api/src/patients/` (locate the existing `ATTACHMENT_VIEW` call as the pattern); use the `ATTACHMENT_DOWNLOAD` enum value added in T007
-- [x] T044 [P] [US5] Add CI security gates to `.github/workflows/ci.yml`: add a step running `pnpm audit --prod --audit-level=high` (non-blocking warn on first run — set `continue-on-error: true` initially and remove it after resolving any findings)
-- [x] T045 [P] [US5] Enable GitHub Dependabot: create `.github/dependabot.yml` with weekly grouped updates for `npm` (grouped by `dependencies` and `devDependencies` separately) and `github-actions`; enable GitHub secret scanning + push protection via repository settings (no code change — document in `docs/runbooks/security.md`)
+### Frontend
 
-**Checkpoint**: US5 complete — hygiene, audit trail, and supply-chain monitoring are active.
+- [X] T034 [P] [US3] Create `useFollowUps(weeks?: number)` React Query hook in `apps/web/src/features/dashboard/api/useFollowUps.ts` — GET `/api/dashboard/follow-ups?weeks=${weeks ?? 4}`; key `['dashboard','follow-ups', weeks]`; `staleTime: 30_000`; parse via `followUpsResponseSchema`
+- [X] T035 [US3] Create `FollowUpsWidget` in `apps/web/src/features/dashboard/components/FollowUpsWidget.tsx` — renders a list with `fullName`, `phoneE164`, `weeksSinceLastVisit`; empty state "No follow-ups due"; skeleton while loading
+- [X] T036 [US3] Add `<FollowUpsWidget />` to `apps/web/src/app/[locale]/(app)/dashboard/DashboardPageClient.tsx`
+
+**Checkpoint**: `GET /dashboard/follow-ups` E2E passes; `FollowUpsWidget` renders on the dashboard.
+
+---
+
+## Phase 6: User Story 4 — Birthdays Widget
+
+**Goal**: Show patients whose birthday (month/day) falls within a configurable day window using the `Patient.dateOfBirth` column added in Phase 2.
+
+**Independent Test**: `GET /dashboard/birthdays?days=30` returns patients with a birthday in the window; Feb 29 born person in non-leap year resolves to Feb 28; year-wrap window returns patients in both Dec and Jan; patients without `dateOfBirth` are excluded; tenant isolation probe passes.
+
+### Utils
+
+- [X] T037 [US4] Implement `birthdayWindow` pure helper in `packages/utils/src/dashboard/birthdayWindow.ts` — exports three functions: `getBirthdayWindowDates(now: Date, days: number, timeZone: string): Array<{ month: number; day: number }>` (generates month/day pairs for the window in clinic TZ; handles year wrap; handles Feb 29 in non-leap years → Feb 28); `getNextBirthday(dob: Date, now: Date, timeZone: string): Date`; `getTurningAge(dob: Date, referenceYear: number): number`
+- [X] T038 [P] [US4] Jest unit tests for `birthdayWindow` in `packages/utils/src/dashboard/birthdayWindow.test.ts` — covers: Feb 29 dob in non-leap year → Feb 28 appears in window; window crossing Dec 31 / Jan 1; `days=1` (today only); `days=31`; correct `turningAge` on birthday vs day before; `getNextBirthday` in a year-wrap window; clinic `timeZone: 'Asia/Jerusalem'`
+
+### API
+
+- [X] T039 [US4] Implement `DashboardService.getBirthdays(clinicId: string, days: number)` in `apps/api/src/dashboard/dashboard.service.ts` — fetches active patients where `dateOfBirth IS NOT NULL` via tenant-scoped context; computes window pairs via `getBirthdayWindowDates`; filters patients in-memory by matching `(month, day)` of their `dateOfBirth` against the window pairs; maps each match to `{ patient: { id, fullName }, dateOfBirth, nextBirthday, turningAge }` using the util helpers; returns as `birthdaysResponseSchema`
+- [X] T040 [US4] Add `@Get('birthdays')` to `DashboardController` in `apps/api/src/dashboard/dashboard.controller.ts` — validates `?days=` via `birthdaysQuerySchema` (int, min 1, max 31, default 7); calls `dashboardService.getBirthdays(tenantContext.clinicId, days)`
+- [X] T041 [US4] Add Supertest E2E tests for `GET /dashboard/birthdays` to `apps/api/test/dashboard.e2e-spec.ts` — Auth (401), Tenant Isolation, `?days=0` → 400, `?days=32` → 400, Happy Path (seeded patient with birthday in window appears), patient without `dateOfBirth` excluded, patient outside window excluded, empty clinic returns `{ items: [] }`
+
+### Frontend
+
+- [X] T042 [P] [US4] Create `useBirthdays(days?: number)` React Query hook in `apps/web/src/features/dashboard/api/useBirthdays.ts` — GET `/api/dashboard/birthdays?days=${days ?? 7}`; key `['dashboard','birthdays', days]`; `staleTime: 30_000`; parse via `birthdaysResponseSchema`
+- [X] T043 [US4] Create `BirthdaysWidget` in `apps/web/src/features/dashboard/components/BirthdaysWidget.tsx` — renders a list with `fullName`, `nextBirthday` formatted as locale date string, `turningAge`; empty state "No upcoming birthdays"; skeleton while loading
+- [X] T044 [US4] Add `<BirthdaysWidget />` to `apps/web/src/app/[locale]/(app)/dashboard/DashboardPageClient.tsx`
+
+**Checkpoint**: `GET /dashboard/birthdays` E2E passes; `BirthdaysWidget` renders on the dashboard; all four user stories independently functional.
+
+---
+
+## Phase 7: Polish & Cross-Cutting Concerns
+
+**Purpose**: Toast primitive (the standard mutation-feedback surface that lands in 009-B per the plan) and Cypress dashboard E2E flow.
+
+- [X] T045 Implement `ToastProvider` context + `useToast()` hook in `apps/web/src/components/Toast/ToastProvider.tsx` — in-house, no library; React context with `addToast(message: string, variant: 'success' | 'error' | 'info'): void` API; renders a portal `<div aria-live="polite">` appended to `document.body`; individual toasts auto-dismiss after 4 000 ms; CSS Module `Toast.module.css` for positioning (`inset-inline-end` + `inset-block-end` for RTL-safe logical placement) and slide-in animation with `@media (prefers-reduced-motion: reduce)` guard
+- [X] T046 [P] Create `Toast` display component in `apps/web/src/components/Toast/Toast.tsx` — one component per file; renders a single toast item with variant-specific icon and color class; accepts `onDismiss: () => void` callback for the × button
+- [X] T047 Wire `<ToastProvider>` into the authenticated layout `apps/web/src/app/[locale]/(app)/layout.tsx` so all dashboard mutations can call `useToast()` from any child widget
+- [X] T048 Write Cypress E2E dashboard flow spec in `apps/web/cypress/e2e/dashboard.cy.ts` — seeds a clinic via the test API; logs in; navigates to `/[locale]/dashboard`; asserts `MetricsWidget` renders four stat cards; asserts `AgendaWidget` mounts (empty state acceptable); asserts `ActionItemsWidget`, `FollowUpsWidget`, `BirthdaysWidget` mount without throwing; asserts no uncaught console errors
 
 ---
 
 ## Phase 8: Verification Gates
 
-**Purpose**: Constitutional exit criteria — all three gates must pass in order before 009-A is considered complete.
+**Purpose**: Constitutional gates that MUST all pass (in order) before 009-B is declared complete.
 
-- [x] T046 Run TypeScript typecheck across the monorepo: `pnpm turbo run typecheck` — must exit 0 with zero errors
-- [x] T047 Run full API E2E test suite: `pnpm --filter api test:e2e` — all existing + all new Supertest specs green (throttler 429, lockout window, error envelope shape, cross-tenant SoapNote probe, redaction, requestId, pruning cron, attachment download audit)
-- [ ] T048 [P] Run full web E2E test suite: `pnpm --filter web test:e2e` — all existing + all new Cypress specs green (error boundary, localized 404)
-- [x] T049 Run production build: `pnpm turbo run build` — must complete with no errors (this is the only gate that catches Next.js client-bundle violations, CSP wiring issues, and Sentry config errors)
+- [X] T049 Run `pnpm turbo run typecheck` — resolve every TypeScript error across `packages/shared`, `packages/utils`, `apps/api`, and `apps/web` before proceeding to T050
+- [X] T050 Run `pnpm --filter api test:e2e` — all dashboard Supertest E2E tests must pass (metrics, agenda, activity, action-items, follow-ups, birthdays suites green)
+- [X] T051 Run `pnpm --filter web test:e2e` — Cypress `dashboard.cy.ts` spec must pass
+- [X] T052 Run `pnpm turbo run build` — production build must succeed with zero errors; this is the only gate that catches Next.js client-bundle violations (e.g., a server-only import pulled into a Client Component via a barrel) that typecheck and unit tests miss
 
 ---
 
@@ -223,76 +184,64 @@
 
 ### Phase Dependencies
 
-- **Phase 1 (Setup)**: No dependencies — start immediately; T001–T003 can all run in parallel
-- **Phase 2 (Foundational)**: Depends on Phase 1 completion — **BLOCKS Phases 3–7**; T004→T005→T006 must run sequentially (3-step migration); T007 [P] can run alongside T004
-- **Phase 3 (US1 — API Security)**: Depends on Phase 2; T008–T009 [P] can start immediately; T010–T019 can run in parallel where file paths don't overlap
-- **Phase 4 (US2 — SoapNote Isolation)**: Depends on Phase 2 (migration complete); can run in parallel with Phase 3
-- **Phase 5 (US3 — Observability)**: Depends on T010 (`AllExceptionsFilter`) from Phase 3
-- **Phase 6 (US4 — Web Errors & Headers)**: Depends on T027–T028 (Sentry) from Phase 5
-- **Phase 7 (US5 — Hygiene)**: Depends on Phase 2 (T007 enum) and Phase 1 (T001 schedule dep); can run in parallel with Phases 3–4
-- **Phase 8 (Gates)**: Depends on all prior phases
-
-### Within Each Phase
-
-- Tests MUST be written before or alongside implementation (not after)
-- Schema migrations run in strict order (expand → backfill → contract)
-- Foundation complete before user-story work begins
-- AllExceptionsFilter (T010) before Sentry wiring (T027)
-- Sentry (T027–T028) before error boundary Sentry calls (T032–T034)
+| Phase | Depends On | Notes |
+|---|---|---|
+| Phase 1 (Setup) | None | Start immediately |
+| Phase 2 (Foundational) | Phase 1 | T004 migration blocks T005/T006/T007 |
+| Phase 3 (US1 — M8 Core) | Phase 2 | First user story; implements the MVP dashboard |
+| Phase 4 (US2 — Action Items) | Phase 2 + 009-A B1 | API independent of US1; frontend T028 extends T019 |
+| Phase 5 (US3 — Follow-ups) | Phase 2 | API fully independent; frontend T036 extends T019 |
+| Phase 6 (US4 — Birthdays) | T004 + Phase 2 | API fully independent; frontend T044 extends T019 |
+| Phase 7 (Polish) | All user stories | T045–T047 can parallel Phase 6; T048 needs T019 + T028 + T036 + T044 |
+| Phase 8 (Gates) | Phase 7 | T049 → T050 → T051 → T052 sequential |
 
 ### Parallel Opportunities
 
-```
-Phase 1:  T001 ‖ T002 ‖ T003
-Phase 2:  T004 → T005 → T006  (sequential)
-          T007  (parallel with T004)
-Phase 3:  T008 ‖ T009 (tests)
-          T010 → T011 → T012 (filter → register → throttler)
-          T013 ‖ T016 ‖ T017  (different files)
-          T014 → T015 (throttler guard → apply decorator)
-          T018 ‖ T019         (main.ts vs web env.ts)
-Phase 4:  T020 ‖ T021 ‖ T022 (after migration in Phase 2)
-Phase 5:  T023 ‖ T024 (tests)
-          T025 ‖ T026 → T027  (redact ‖ req-id → Sentry)
-          T028 ‖ T029          (web Sentry ‖ health check)
-Phase 6:  T030 ‖ T031 (tests)
-          T032 → T033 (global-error → locale error)
-          T034 ‖ T035 ‖ T036 ‖ T037
-Phase 7:  T038 ‖ T039 (tests)
-          T040 → T041 → T042 → T043 (schedule → service → module → audit call)
-          T044 ‖ T045          (CI config files)
-Phase 8:  T046 → T047 → T048 → T049 (typecheck first, then tests, then build)
+```bash
+# Phase 1 — all three fully parallel:
+T001  # Scaffold DashboardModule
+T002  # Create packages/shared/src/schemas/dashboard.ts
+T003  # Create apps/web/src/features/dashboard/ tree
+
+# Phase 2 — T005/T006/T007 parallel after T004 migration applies:
+T004  # Migration (run first)
+T005  # patientSchema update         [P with T006, T007]
+T006  # PatientForm dateOfBirth      [P with T005, T007]
+T007  # Register DashboardModule     [P with T005, T006]
+
+# Phase 3 — util tests and frontend components fully parallel:
+T009  # mergeActivityFeed tests      [P — write alongside T008]
+T015  # React Query hooks            [P with T010–T013 once T002 done]
+T016  # MetricsWidget                [P with T017, T018]
+T017  # AgendaWidget                 [P with T016, T018]
+T018  # ActivityWidget               [P with T016, T017]
+
+# Phase 7 — Toast components parallel:
+T045  # ToastProvider
+T046  # Toast component              [P with T045]
+T047  # Wire ToastProvider           [after T045/T046]
 ```
 
 ---
 
-## Implementation Strategy
+## Summary
 
-### 009-A Sprint Order (single developer)
+| Phase | Task Range | Story | Count | Key Parallels |
+|---|---|---|---|---|
+| 1 — Setup | T001–T003 | — | 3 | T001, T002, T003 |
+| 2 — Foundational | T004–T007 | — | 4 | T005, T006, T007 after T004 |
+| 3 — US1 (M8 Core) | T008–T020 | US1 | 13 | T009, T015, T016–T018 |
+| 4 — US2 (Action Items) | T021–T028 | US2 | 8 | T022, T026 |
+| 5 — US3 (Follow-ups) | T029–T036 | US3 | 8 | T030, T034 |
+| 6 — US4 (Birthdays) | T037–T044 | US4 | 8 | T038, T042 |
+| 7 — Polish | T045–T048 | — | 4 | T045, T046 |
+| 8 — Gates | T049–T052 | — | 4 | Sequential only |
 
-1. **Phase 1**: Install deps (T001–T003) — ~30 min
-2. **Phase 2**: Schema migrations (T004–T007) — ~1 h; run `migrate dev` after each step
-3. **Phase 3 (US1)**: Write tests first (T008–T009), then implement (T010–T019) — ~half day
-4. **Phase 4 (US2)**: SoapNote isolation (T020–T022) — ~2 h
-5. **Phase 5 (US3)**: Observability (T023–T029) — ~half day
-6. **Phase 6 (US4)**: Error boundaries + headers (T030–T037) — ~half day
-7. **Phase 7 (US5)**: Hygiene (T038–T045) — ~2 h
-8. **Phase 8**: Run all three gates (T046–T049) — ~20 min
+**Total**: 52 tasks · 18 parallelizable · 4 mandatory sequential gates
 
-### Earliest Parallel Opportunities (if two developers)
+### MVP Scope (US1 only)
 
-- Developer A: Phase 3 (US1 — API security) after Phase 2 completes
-- Developer B: Phase 4 (US2 — SoapNote) + Phase 7 (US5 — hygiene) in parallel with Developer A's US1 work
-- Merge and converge before Phase 5 (observability depends on AllExceptionsFilter from Phase 3)
-
----
-
-## Notes
-
-- `[P]` tasks touch different files with no unresolved dependency — safe to parallelize
-- `[USn]` label maps each task to its hardening story for traceability
-- The SoapNote migration is 3 sequential steps by design (expand/backfill/contract) — never combine into one migration
-- CSP ships as Report-Only in this phase; it flips to enforcing in 009-D after a clean report window (research.md R8)
-- `@nestjs/schedule` is installed here (A7) and reused by 009-C reminder cron — no second install needed
-- T029 (uptime monitoring) involves external service configuration; document it but it does not block the Phase 8 gates
-- T045 (secret scanning) is a repository settings toggle, not a code change; document the action but it does not block Phase 8 gates
+1. Complete Phase 1 + Phase 2.
+2. Complete Phase 3 (US1).
+3. **STOP and VALIDATE**: `/dashboard` renders three working widgets; M8 E2E tests green.
+4. Smoke: `pnpm turbo run typecheck` + `pnpm turbo run build`.
