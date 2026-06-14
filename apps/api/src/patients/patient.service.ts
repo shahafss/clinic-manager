@@ -18,6 +18,7 @@ const patientSelect = {
   email: true,
   mainComplaint: true,
   notes: true,
+  dateOfBirth: true,
   createdAt: true,
   updatedAt: true,
 } satisfies Prisma.PatientSelect;
@@ -33,6 +34,7 @@ function toPatientResponse(row: PatientRow): schemas.PatientResponse {
     email: row.email,
     mainComplaint: row.mainComplaint,
     notes: row.notes,
+    dateOfBirth: row.dateOfBirth ? row.dateOfBirth.toISOString().slice(0, 10) : null,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };
@@ -99,6 +101,7 @@ export class PatientService {
         email: input.email || null,
         mainComplaint: input.mainComplaint || null,
         notes: input.notes || null,
+        dateOfBirth: input.dateOfBirth ? new Date(input.dateOfBirth) : null,
       },
       select: patientSelect,
     });
@@ -114,6 +117,8 @@ export class PatientService {
     if (input.email !== undefined) data.email = input.email || null;
     if (input.mainComplaint !== undefined) data.mainComplaint = input.mainComplaint || null;
     if (input.notes !== undefined) data.notes = input.notes || null;
+    if (input.dateOfBirth !== undefined)
+      data.dateOfBirth = input.dateOfBirth ? new Date(input.dateOfBirth) : null;
 
     const row = await this.db.patient.update({ where: { id }, data, select: patientSelect });
     return toPatientResponse(row);

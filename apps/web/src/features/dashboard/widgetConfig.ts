@@ -37,6 +37,7 @@ export const enabledDashboardWidgets: ReadonlySet<DashboardWidgetKey> = new Set<
     'birthdays',
     'followups',
     'actionItems',
+    'activity',
   ],
 );
 
@@ -45,4 +46,4 @@ export const enabledDashboardWidgets: ReadonlySet<DashboardWidgetKey> = new Set<
  * rather than live M8 data. Used by tiles to decide whether to show the overlay.
  */
 export const placeholderDashboardWidgets: ReadonlySet<DashboardWidgetKey> =
-  new Set<DashboardWidgetKey>(['revenue', 'birthdays', 'followups', 'actionItems']);
+  new Set<DashboardWidgetKey>(['revenue']);

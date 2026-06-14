@@ -25,6 +25,7 @@ export const DASHBOARD_METRICS = {
   appointmentsThisWeek: 47,
   appointmentsThisMonth: 198,
   soapNotesThisMonth: 24,
+  treatmentMix: [],
 };
 
 export const AGENDA_ITEMS: AgendaItemMock[] = [
@@ -55,7 +56,7 @@ export interface DashboardInterceptOptions {
   agendaItems?: AgendaItemMock[];
 }
 
-/** Registers stubbed dashboard endpoints. Aliases: @metrics, @agenda, @activity. */
+/** Registers stubbed dashboard endpoints. Aliases: @metrics, @agenda, @activity, @actionItems, @followUps, @birthdays. */
 export function interceptDashboard(options: DashboardInterceptOptions = {}): void {
   const { metricsStatus = 200, agendaDelayMs = 0, agendaItems = AGENDA_ITEMS } = options;
 
@@ -79,6 +80,21 @@ export function interceptDashboard(options: DashboardInterceptOptions = {}): voi
     statusCode: 200,
     body: { items: [] },
   }).as('activity');
+
+  cy.intercept('GET', '**/dashboard/action-items*', {
+    statusCode: 200,
+    body: { items: [] },
+  }).as('actionItems');
+
+  cy.intercept('GET', '**/dashboard/follow-ups*', {
+    statusCode: 200,
+    body: { items: [] },
+  }).as('followUps');
+
+  cy.intercept('GET', '**/dashboard/birthdays*', {
+    statusCode: 200,
+    body: { items: [] },
+  }).as('birthdays');
 }
 
 /** Resets the DB, signs up a fresh practitioner, and logs in. Returns the email. */

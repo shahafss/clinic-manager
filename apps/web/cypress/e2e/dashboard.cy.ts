@@ -1,6 +1,6 @@
 /// <reference types="cypress" />
 
-import { interceptDashboard, signupAndLogin } from '../support/dashboardHelpers';
+import { interceptDashboard, signupAndLogin, DASHBOARD_METRICS } from '../support/dashboardHelpers';
 
 /**
  * T046 [US1] — Dashboard render, per-widget skeleton / error / empty states,
@@ -89,6 +89,7 @@ describe('Dashboard — render & per-widget states', () => {
                 appointmentsThisWeek: 3,
                 appointmentsThisMonth: 9,
                 soapNotesThisMonth: 1,
+                treatmentMix: [],
               },
             },
       );
@@ -98,6 +99,9 @@ describe('Dashboard — render & per-widget states', () => {
       body: { date: '2026-06-02', items: [] },
     });
     cy.intercept('GET', '**/dashboard/activity*', { statusCode: 200, body: { items: [] } });
+    cy.intercept('GET', '**/dashboard/action-items*', { statusCode: 200, body: { items: [] } });
+    cy.intercept('GET', '**/dashboard/follow-ups*', { statusCode: 200, body: { items: [] } });
+    cy.intercept('GET', '**/dashboard/birthdays*', { statusCode: 200, body: { items: [] } });
 
     cy.visit('/dashboard');
     cy.get('[data-testid="kpi-retry-treatments"]').should('be.visible').click();
@@ -120,4 +124,111 @@ describe('Dashboard — render & per-widget states', () => {
     cy.get('[data-testid="kpi-retry-treatments"]').should('match', 'button').focus();
     cy.focused().should('have.attr', 'data-testid', 'kpi-retry-treatments');
   });
+});
+
+describe('Dashboard — Action Items, Follow-ups, Birthdays widgets', () => {
+  beforeEach(() => {
+    signupAndLogin('dashboard-new-widgets');
+    interceptDashboard();
+  });
+
+  it('action-items tile mounts and shows empty state when no items', () => {
+    cy.visit('/dashboard');
+    cy.wait('@actionItems');
+    cy.get('[data-testid="action-items-tile"]').should('be.visible');
+    cy.get('[data-testid="action-items-empty"]').should('be.visible');
+  });
+
+  it('action-items tile renders unconfirmed and missing-soap groups when populated', () => {
+    cy.intercept('GET', '**/dashboard/action-items*', {
+      statusCode: 200,
+      body: {
+        items: [
+          {
+            type: 'unconfirmed_appointment',
+            appointmentId: 'a1',
+            startsAt: '2026-06-15T09:00:00.000Z',
+            patient: { id: 'p1', fullName: 'John Smith' },
+          },
+          {
+            type: 'missing_soap_note',
+            appointmentId: 'a2',
+            endedAt: '2026-06-13T10:00:00.000Z',
+            patient: { id: 'p2', fullName: 'Jane Doe' },
+          },
+        ],
+      },
+    }).as('actionItemsPopulated');
+    cy.visit('/dashboard');
+    cy.wait('@actionItemsPopulated');
+    cy.get('[data-testid="action-items-tile"]').contains('John Smith').should('be.visible');
+    cy.get('[data-testid="action-items-tile"]').contains('Jane Doe').should('be.visible');
+  });
+
+  it('follow-ups tile mounts and shows empty state when no items', () => {
+    cy.visit('/dashboard');
+    cy.wait('@followUps');
+    cy.get('[data-testid="followups-tile"]').should('be.visible');
+    cy.get('[data-testid="followups-empty"]').should('be.visible');
+  });
+
+  it('follow-ups tile renders patient rows when populated', () => {
+    cy.intercept('GET', '**/dashboard/follow-ups*', {
+      statusCode: 200,
+      body: {
+        items: [
+          {
+            patient: { id: 'p1', fullName: 'Grace Miller', phoneE164: '+972501234567' },
+            lastVisitAt: '2026-03-01T12:00:00.000Z',
+            weeksSinceLastVisit: 15,
+          },
+        ],
+      },
+    }).as('followUpsPopulated');
+    cy.visit('/dashboard');
+    cy.wait('@followUpsPopulated');
+    cy.get('[data-testid="followups-tile"]').contains('Grace Miller').should('be.visible');
+    cy.get('[data-testid="followups-tile"]').contains('15').should('be.visible');
+  });
+
+  it('birthdays tile mounts and shows empty state when no items', () => {
+    cy.visit('/dashboard');
+    cy.wait('@birthdays');
+    cy.get('[data-testid="birthdays-tile"]').should('be.visible');
+    cy.get('[data-testid="birthdays-empty"]').should('be.visible');
+  });
+
+  it('birthdays tile renders patient rows when populated', () => {
+    cy.intercept('GET', '**/dashboard/birthdays*', {
+      statusCode: 200,
+      body: {
+        items: [
+          {
+            patient: { id: 'p1', fullName: 'Maya Patel' },
+            dateOfBirth: '1990-06-14',
+            nextBirthday: '2026-06-14',
+            turningAge: 36,
+          },
+        ],
+      },
+    }).as('birthdaysPopulated');
+    cy.visit('/dashboard');
+    cy.wait('@birthdaysPopulated');
+    cy.get('[data-testid="birthdays-tile"]').contains('Maya Patel').should('be.visible');
+    cy.get('[data-testid="birthdays-tile"]').contains('36').should('be.visible');
+  });
+
+  it('all six dashboard data requests fire with no uncaught console errors', () => {
+    const consoleErrors: string[] = [];
+    cy.on('uncaught:exception', (err) => {
+      consoleErrors.push(err.message);
+      return false;
+    });
+    cy.visit('/dashboard');
+    cy.wait(['@metrics', '@agenda', '@activity', '@actionItems', '@followUps', '@birthdays']);
+    cy.get('[data-testid="dashboard-grid"]').should('be.visible');
+    cy.wrap(consoleErrors).should('have.length', 0);
+  });
+
+  void DASHBOARD_METRICS;
 });

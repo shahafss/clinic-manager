@@ -77,6 +77,7 @@
       "email": "אימייל (אופציונלי)",
       "mainComplaint": "תלונה עיקרית (אופציונלי)",
       "notes": "הערות (אופציונלי)",
+      "dateOfBirth": "תאריך לידה (אופציונלי)",
       "submitCreate": "שמור מטופל",
       "submitEdit": "עדכן מטופל",
       "submitting": "שומר…",
@@ -444,20 +445,38 @@
       "sub": "דורש תשומת לב",
       "soapGapLabel": "רשומות SOAP חסרות",
       "scheduleGapLabel": "פערים בלוח",
+      "unconfirmedLabel": "לא מאושרות",
       "ctaLabel": "סקירה",
-      "add": "הוסף",
-      "book": "קבע"
+      "add": "הוסף רשומה",
+      "book": "קבע",
+      "empty": "הכל מסודר! אין פריטים לטיפול.",
+      "errorRetry": "לא ניתן לטעון פריטים לטיפול."
     },
     "birthdays": {
       "title": "ימי הולדת",
       "sub": "השבוע",
       "turning": "מלאו {age}",
-      "empty": "אין ימי הולדת קרובים."
+      "today": "היום",
+      "tomorrow": "מחר",
+      "inDays": "בעוד {count} ימים",
+      "empty": "אין ימי הולדת קרובים.",
+      "errorRetry": "לא ניתן לטעון ימי הולדת."
     },
     "followups": {
       "title": "מעקבים",
       "sub": "ללא ביקור 3+ חודשים",
-      "empty": "אין מעקבים ממתינים."
+      "weeksAgo": "לפני {count} שבועות",
+      "oneWeekAgo": "לפני שבוע",
+      "empty": "אין מעקבים ממתינים.",
+      "errorRetry": "לא ניתן לטעון מעקבים."
+    },
+    "activity": {
+      "title": "פעילות אחרונה",
+      "subtitle": "עדכונים אחרונים",
+      "patientAdded": "מטופל חדש",
+      "soapNote": "רשומת SOAP",
+      "empty": "אין פעילות אחרונה.",
+      "errorRetry": "לא ניתן לטעון פעילות."
     },
     "search": "חיפוש מטופלים…",
     "bell": "התראות",

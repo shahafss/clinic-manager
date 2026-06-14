@@ -91,6 +91,7 @@ model Patient {
   email         String?
   mainComplaint String?
   notes         String?
+  dateOfBirth   DateTime?    @db.Date
   deletedAt     DateTime?
   createdAt     DateTime     @default(now())
   updatedAt     DateTime     @updatedAt
