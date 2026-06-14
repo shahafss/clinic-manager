@@ -70,10 +70,12 @@ const isProduction = process.env.NODE_ENV === 'production';
         limit: 3,
       },
       {
-        // Moderate bucket for token refresh: 10/min
+        // Higher limit for token refresh: access tokens are memory-only (ADR-0001), so
+        // every hard navigation / F5 forces a /auth/refresh call. 60/min handles
+        // legitimate rapid-reload patterns while still blocking runaway scripts.
         name: 'refresh',
         ttl: 60_000,
-        limit: 10,
+        limit: 60,
       },
     ]),
     DatabaseModule,
