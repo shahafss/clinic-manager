@@ -219,6 +219,40 @@ describe('Auth (e2e)', () => {
     });
   });
 
+  // ───── refresh under extreme concurrency (rapid F5 / multi-tab) ─────
+
+  describe('POST /auth/refresh — concurrent replays', () => {
+    it('serializes simultaneous refreshes of the same cookie without revoking the session', async () => {
+      const signupRes = await request(app.getHttpServer())
+        .post(SIGNUP_URL)
+        .send({ ...validSignup, email: 'concurrent@example.com' });
+      const cookies = signupRes.headers['set-cookie'] as unknown as string[];
+      const cookie = cookies.find((c) => c.startsWith('refresh_token='))!;
+
+      // Fire several refreshes of the SAME cookie at once (rapid F5). The row
+      // lock makes one rotate and the rest hit the grace branch — none should
+      // cascade into reuse detection (401) and kill the session.
+      const responses = await Promise.all(
+        Array.from({ length: 6 }, () =>
+          request(app.getHttpServer()).post(REFRESH_URL).set('Cookie', cookie),
+        ),
+      );
+
+      expect(responses.every((r) => r.status === 200)).toBe(true);
+
+      // The session is intact: at least one live token remains for the user.
+      const { PrismaService } = await import('../../src/database/prisma.service');
+      const prisma = app.get(PrismaService);
+      const user = await prisma.user.findUniqueOrThrow({
+        where: { email: 'concurrent@example.com' },
+      });
+      const liveCount = await prisma.refreshToken.count({
+        where: { userId: user.id, revokedAt: null },
+      });
+      expect(liveCount).toBeGreaterThan(0);
+    });
+  });
+
   // ───── logout ─────
 
   describe('POST /auth/logout', () => {

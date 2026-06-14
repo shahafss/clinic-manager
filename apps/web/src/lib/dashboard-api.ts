@@ -93,6 +93,12 @@ export function clearAccessToken(): void {
  * - No token but indicator present → try refresh once; on 401 clear indicator
  *   and return null.
  * - Refresh succeeds → try /auth/me with the fresh token.
+ *
+ * The indicator cookie is ONLY cleared on a definitive 401 (the session is
+ * provably dead). A transient failure — 429 from the refresh throttler under
+ * rapid reloads, a 5xx, or a network blip — must NOT delete it; doing so would
+ * kill a still-valid session. Those return null (a momentary guest render) and
+ * self-heal on the next refetch / successful refresh.
  */
 export async function fetchCurrentUser<T>(): Promise<T | null> {
   // A live in-memory access token (populated by any prior successful refresh —
@@ -107,8 +113,11 @@ export async function fetchCurrentUser<T>(): Promise<T | null> {
   let token: string;
   try {
     token = tokenStore.value ?? (await refreshAccessToken());
-  } catch {
-    clearLoggedInCookie();
+  } catch (error) {
+    // Only a definitive 401 proves the session is dead. A 429 (rate-limited
+    // refresh during rapid F5) or any other transient error leaves the cookie
+    // intact so the session survives.
+    if (error instanceof ApiError && error.status === 401) clearLoggedInCookie();
     return null;
   }
 
@@ -123,8 +132,11 @@ export async function fetchCurrentUser<T>(): Promise<T | null> {
       try {
         const fresh = await refreshAccessToken();
         return await apiFetchAuthed<T>('/auth/me', fresh);
-      } catch {
-        clearLoggedInCookie();
+      } catch (refreshError) {
+        // Same rule: only a 401 clears the indicator; a 429/transient does not.
+        if (refreshError instanceof ApiError && refreshError.status === 401) {
+          clearLoggedInCookie();
+        }
       }
     }
     return null;

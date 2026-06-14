@@ -391,6 +391,7 @@
       "treatmentTypes": "סוגי טיפול"
     },
     "hero": {
+      "greetingGeneric": "שלום, {name}",
       "greetingMorning": "בוקר טוב, {name}",
       "greetingAfternoon": "צהריים טובים, {name}",
       "greetingEvening": "ערב טוב, {name}",

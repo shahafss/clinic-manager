@@ -89,4 +89,20 @@ describe('M2 Global Header — authenticated', () => {
     cy.get('[data-testid="site-header"]').contains('Sign in').should('not.exist');
     cy.getCookie('is_logged_in').should('not.be.null');
   });
+
+  // Regression: a 429 from the refresh throttler (rapid F5 / multi-tab) must be
+  // treated as transient. It must NOT delete the is_logged_in cookie or kill
+  // the session — that path previously cleared the cookie on any refresh error.
+  it('keeps the session cookies when /auth/refresh is rate-limited (429)', () => {
+    cy.intercept('POST', '/api/auth/refresh', { statusCode: 429, body: {} }).as('refresh429');
+
+    cy.visit('/patients');
+    cy.wait('@refresh429');
+
+    // Both auth cookies survive the 429 — the session is not torn down.
+    cy.getCookie('is_logged_in').should('not.be.null');
+    cy.getCookie('refresh_token').should('not.be.null');
+    // And we are not force-redirected to /login.
+    cy.url().should('include', '/patients');
+  });
 });

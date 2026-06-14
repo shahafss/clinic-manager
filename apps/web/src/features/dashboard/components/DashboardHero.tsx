@@ -7,6 +7,7 @@ import clsx from 'clsx';
 import { progressFraction, greetingPeriod } from '@clinic/utils/dashboard';
 import { nowDatetimeLocalValue } from '@clinic/utils/date';
 
+import { useMounted } from '@/lib/useMounted';
 import { useCurrentUser } from '@/features/auth/api/useCurrentUser';
 import { useCreateAppointment } from '@/features/appointments/api/useAppointments';
 import { AppointmentModal } from '@/features/appointments/components/AppointmentModal/AppointmentModal';
@@ -29,6 +30,7 @@ export function DashboardHero(): JSX.Element {
   const t = useTranslations('dashboard');
   const format = useFormatter();
   const now = useNow();
+  const mounted = useMounted();
   const { data: user } = useCurrentUser();
   const { data: agenda } = useDashboardAgenda();
   const createAppointment = useCreateAppointment();
@@ -39,16 +41,21 @@ export function DashboardHero(): JSX.Element {
     agenda?.items.filter((item) => item.status !== 'CANCELLED' && item.status !== 'NO_SHOW')
       .length ?? 0;
 
-  const weekdayDate = format.dateTime(now, {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-  });
+  // The weekday label and the morning/afternoon greeting depend on the user's
+  // local timezone and current time, which the UTC server cannot know — so they
+  // would render different text on the server vs the client and trip a React
+  // hydration mismatch (#422/#425). Defer both to the client: render a stable,
+  // deterministic fallback for the first (hydrating) render, then the real
+  // time-local value once mounted.
+  const weekdayDate = mounted
+    ? format.dateTime(now, { weekday: 'long', day: 'numeric', month: 'long' })
+    : '';
 
   const name = firstName(user?.fullName);
   const period = greetingPeriod(now);
-  const greeting =
-    period === 'morning'
+  const greeting = !mounted
+    ? t('hero.greetingGeneric', { name })
+    : period === 'morning'
       ? t('hero.greetingMorning', { name })
       : period === 'afternoon'
         ? t('hero.greetingAfternoon', { name })
