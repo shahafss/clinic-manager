@@ -13,6 +13,26 @@ let refreshPromise: Promise<string> | null = null;
 
 const IS_LOGGED_IN_COOKIE = 'is_logged_in';
 
+// Subscribers notified whenever an access-token refresh succeeds. A successful
+// refresh PROVES the session is alive and that the server just re-set the
+// `is_logged_in` indicator cookie, so any consumer that may have cached a
+// false "logged-out" state (notably the `['auth','me']` query behind the
+// header/hero) can re-sync. See `QueryProvider` for the subscriber.
+type TokenRefreshListener = () => void;
+const tokenRefreshListeners = new Set<TokenRefreshListener>();
+
+/** Registers a listener invoked after every successful token refresh. Returns an unsubscribe fn. */
+export function onTokenRefresh(listener: TokenRefreshListener): () => void {
+  tokenRefreshListeners.add(listener);
+  return () => {
+    tokenRefreshListeners.delete(listener);
+  };
+}
+
+function notifyTokenRefresh(): void {
+  for (const listener of tokenRefreshListeners) listener();
+}
+
 // JS-readable (non-httpOnly) indicator set by the server alongside the httpOnly
 // refresh cookie. Lets the client skip the /auth/refresh probe entirely when
 // the user has never authenticated or has explicitly logged out.
@@ -44,6 +64,9 @@ function refreshAccessToken(): Promise<string> {
     refreshPromise = apiFetch<auth.AuthSuccess>('/auth/refresh', { method: 'POST' })
       .then((result) => {
         tokenStore.value = result.accessToken;
+        // The server re-set `is_logged_in` alongside this response; let any
+        // cached "logged-out" UI (header/hero) re-sync to the live session.
+        notifyTokenRefresh();
         return result.accessToken;
       })
       .finally(() => {
@@ -72,7 +95,14 @@ export function clearAccessToken(): void {
  * - Refresh succeeds → try /auth/me with the fresh token.
  */
 export async function fetchCurrentUser<T>(): Promise<T | null> {
-  if (!isLoggedIn()) return null;
+  // A live in-memory access token (populated by any prior successful refresh —
+  // e.g. a domain query on the dashboard) is definitive proof of an
+  // authenticated session, so trust it even when the JS-readable `is_logged_in`
+  // indicator is absent or has drifted out of sync with the `refresh_token`
+  // cookie. Only when there is no token AND no indicator do we treat the
+  // visitor as logged-out — that's the optimization that avoids probing
+  // /auth/refresh for anonymous visitors on public pages.
+  if (tokenStore.value === null && !isLoggedIn()) return null;
 
   let token: string;
   try {
