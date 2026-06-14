@@ -7,6 +7,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 
 import { apiFetch } from '@/lib/api-client';
+import { CURRENT_USER_QUERY_KEY } from '@/features/auth/api/useCurrentUser';
 import { clearAccessToken } from '@/lib/dashboard-api';
 import { useRouter } from '@/i18n/routing';
 import { Avatar } from '@/components/Avatar/Avatar';
@@ -34,7 +35,7 @@ export function UserMenu({ email }: UserMenuProps): JSX.Element {
     // undefined immediately, flipping SiteHeader to "Sign in" in this render.
     // queryClient.clear() alone leaves the key absent, which React Query treats
     // as "loading" rather than "no user", so the header wouldn't react.
-    queryClient.setQueryData(['auth', 'me'], null);
+    queryClient.setQueryData(CURRENT_USER_QUERY_KEY, null);
     queryClient.clear();
     router.push('/');
   }, [close, queryClient, router]);
