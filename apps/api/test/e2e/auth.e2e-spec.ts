@@ -178,9 +178,40 @@ describe('Auth (e2e)', () => {
       expect(newCookies?.some((c) => c.startsWith('is_logged_in=true'))).toBe(true);
     });
 
-    it('reuse-detection: replaying the old cookie revokes all tokens', async () => {
-      // Use the original cookie once more — should trigger reuse detection
+    it('rotation grace: replaying a just-rotated cookie within the window returns a fresh session', async () => {
+      // The original cookie was rotated moments ago (previous test), so it is
+      // inside the grace window. A rapid-reload / concurrent replay must NOT be
+      // treated as theft — it returns a working session instead of a 401.
+      const res = await request(app.getHttpServer())
+        .post(REFRESH_URL)
+        .set('Cookie', refreshCookie)
+        .expect(200);
+
+      expect(res.body.accessToken).toBeDefined();
+      const newCookies = res.headers['set-cookie'] as unknown as string[];
+      expect(newCookies?.some((c) => c.startsWith('refresh_token='))).toBe(true);
+    });
+
+    it('reuse-detection: replaying a cookie revoked outside the grace window revokes the family', async () => {
+      // Age this user's already-rotated tokens past the grace window to simulate
+      // a genuine stale replay (token theft), then replay the original cookie.
+      const { PrismaService } = await import('../../src/database/prisma.service');
+      const prisma = app.get(PrismaService);
+      const refreshUser = await prisma.user.findUniqueOrThrow({
+        where: { email: 'refresh@example.com' },
+      });
+      await prisma.refreshToken.updateMany({
+        where: { userId: refreshUser.id, revokedAt: { not: null } },
+        data: { revokedAt: new Date(0) },
+      });
+
       await request(app.getHttpServer()).post(REFRESH_URL).set('Cookie', refreshCookie).expect(401);
+
+      // Family revocation: the latest (live) sibling for this user is dead too.
+      const live = await prisma.refreshToken.findFirst({
+        where: { userId: refreshUser.id, revokedAt: null },
+      });
+      expect(live).toBeNull();
     });
 
     it('missing cookie returns 401', async () => {

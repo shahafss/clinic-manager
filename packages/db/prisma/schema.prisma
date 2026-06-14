@@ -75,6 +75,12 @@ model RefreshToken {
   familyId  String
   expiresAt DateTime
   revokedAt DateTime?
+  // Hash of the successor token issued when THIS token was rotated. Set only on
+  // a rotation revocation; stays null for logout/reuse revocations. Lets the
+  // refresh flow tell a benign just-rotated token (grace-eligible under a short
+  // window — tolerates rapid reloads / concurrent refreshes) apart from a
+  // genuinely replayed or logged-out token (never grace-eligible).
+  replacedByHash String?
 
   @@index([familyId])
   @@index([userId])

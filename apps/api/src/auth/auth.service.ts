@@ -132,24 +132,74 @@ export class AuthService {
 
     if (!stored) throw new UnauthorizedException('Invalid refresh token');
 
-    if (stored.revokedAt || stored.expiresAt < new Date()) {
-      // Reuse detected — revoke all tokens for this user
+    const now = new Date();
+    const graceMs = Number(this.config.get('JWT_REFRESH_GRACE_SECONDS') ?? 15) * 1000;
+
+    const isLive = stored.revokedAt === null && stored.expiresAt >= now;
+    // A token that was JUST rotated (so it has a successor) and replayed within
+    // the grace window is a benign concurrent/rapid-reload request, not theft.
+    // The access token is memory-only by design (ADR-0001), so every reload
+    // forces a refresh; without this window two near-simultaneous refreshes of
+    // the same cookie would trip reuse detection and nuke the whole session.
+    const isWithinRotationGrace =
+      stored.revokedAt !== null &&
+      stored.replacedByHash !== null &&
+      now.getTime() - stored.revokedAt.getTime() <= graceMs;
+
+    if (!isLive && !isWithinRotationGrace) {
+      // Genuine reuse, expiry, or a replay of a logged-out token — revoke the
+      // whole family so a leaked token cannot outlive its detection.
       await this.prisma.refreshToken.updateMany({
         where: { userId: stored.userId },
-        data: { revokedAt: new Date() },
+        data: { revokedAt: now },
       });
       throw new UnauthorizedException('Refresh token reuse detected');
     }
 
-    await this.prisma.refreshToken.update({
-      where: { id: stored.id },
-      data: { revokedAt: new Date() },
-    });
-
     const user = await this.prisma.user.findUniqueOrThrow({ where: { id: stored.userId } });
-    const refreshToken = await this.issueRefreshToken(user.id, stored.familyId);
-    const authSuccess = await this.buildAuthSuccess(user, user.clinicId);
+    const refreshToken = await this.rotateRefreshToken(stored, isLive);
+    const authSuccess = this.buildAuthSuccess(user, user.clinicId);
     return { authSuccess, refreshToken };
+  }
+
+  /**
+   * Issues the successor refresh token for a rotation.
+   *
+   * - Live predecessor: atomically revoke it and record the successor's hash as
+   *   its `replacedByHash`, so a later grace-window replay can be recognised.
+   * - Grace-window replay (predecessor already revoked): just mint a fresh
+   *   sibling in the same family — the predecessor stays revoked, so repeated
+   *   rapid refreshes converge on a working session instead of cascading into
+   *   reuse detection.
+   */
+  private async rotateRefreshToken(
+    predecessor: { id: string; userId: string; familyId: string },
+    predecessorWasLive: boolean,
+  ): Promise<string> {
+    if (!predecessorWasLive) {
+      return this.issueRefreshToken(predecessor.userId, predecessor.familyId);
+    }
+
+    const rawToken = randomBytes(40).toString('hex');
+    const tokenHash = hashToken(rawToken);
+    const ttlSeconds = Number(this.config.get('JWT_REFRESH_TTL_SECONDS') ?? 2592000);
+
+    await this.prisma.$transaction([
+      this.prisma.refreshToken.update({
+        where: { id: predecessor.id },
+        data: { revokedAt: new Date(), replacedByHash: tokenHash },
+      }),
+      this.prisma.refreshToken.create({
+        data: {
+          userId: predecessor.userId,
+          tokenHash,
+          familyId: predecessor.familyId,
+          expiresAt: new Date(Date.now() + ttlSeconds * 1000),
+        },
+      }),
+    ]);
+
+    return rawToken;
   }
 
   async logout(rawToken: string): Promise<void> {
