@@ -11,6 +11,7 @@ import clsx from 'clsx';
 
 import { auth } from '@clinic/shared';
 import { apiFetch, ApiError } from '@/lib/api-client';
+import { CURRENT_USER_QUERY_KEY } from '@/features/auth/api/useCurrentUser';
 import { translateSignupError, type AuthErrorKey } from '@/features/auth/lib/translateAuthError';
 import { useRouter } from '@/i18n/routing';
 
@@ -41,7 +42,7 @@ export default function SignupPage(): JSX.Element {
         method: 'POST',
         body: JSON.stringify(values),
       });
-      await queryClient.invalidateQueries({ queryKey: ['auth', 'me'] });
+      await queryClient.invalidateQueries({ queryKey: CURRENT_USER_QUERY_KEY });
       router.push('/dashboard');
     } catch (err) {
       if (err instanceof ApiError) {

@@ -72,4 +72,21 @@ describe('M2 Global Header — authenticated', () => {
     cy.get('[data-testid="marketing-home"]').click({ force: true });
     cy.get('[data-testid="user-menu"]').should('not.exist');
   });
+
+  // Regression: split-brain auth state. The httpOnly `refresh_token` cookie is
+  // valid (domain data fetches fine) but the JS-readable `is_logged_in`
+  // indicator is missing/out of sync — previously this stuck the header on a
+  // permanent "Sign in" guest state. A protected route's domain query triggers
+  // a token refresh, which re-sets the indicator and re-syncs the user query,
+  // so the header must recover to the authenticated avatar.
+  it('recovers the authenticated header when is_logged_in is desynced from refresh_token', () => {
+    cy.clearCookie('is_logged_in');
+    cy.getCookie('refresh_token').should('not.be.null');
+
+    cy.visit('/patients');
+
+    cy.get('[data-testid="user-avatar"]').should('be.visible');
+    cy.get('[data-testid="site-header"]').contains('Sign in').should('not.exist');
+    cy.getCookie('is_logged_in').should('not.be.null');
+  });
 });

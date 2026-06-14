@@ -180,6 +180,14 @@
 
 ---
 
+## Phase 9: Post-009-B Bugfixes (branch `dashboard-widgets-fixes`)
+
+**Purpose**: Defects found after 009-B closed, fixed on the dashboard-widgets-fixes branch.
+
+- [X] T053 Fix split-brain auth state: `AppHeader`/`DashboardHero` (the `['auth','me']` query) stuck on a guest state while domain data fetched fine. Root cause: `fetchCurrentUser` gated on the JS-readable `is_logged_in` cookie and cached a `null` (treated by React Query as success, never refetched) whenever that indicator drifted out of sync with the valid httpOnly `refresh_token` cookie. Fix in `apps/web/src/lib/dashboard-api.ts` (trust an in-memory access token over the indicator; broadcast `onTokenRefresh` on every successful refresh), `apps/web/src/components/QueryProvider/QueryProvider.tsx` (invalidate `CURRENT_USER_QUERY_KEY` on refresh), and `apps/web/src/features/auth/api/useCurrentUser.ts` (export shared `CURRENT_USER_QUERY_KEY`). Regression test added to `apps/web/cypress/e2e/global-header.cy.ts`.
+
+---
+
 ## Dependencies & Execution Order
 
 ### Phase Dependencies
