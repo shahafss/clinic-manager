@@ -7,6 +7,7 @@ import {
   Logger,
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
+import * as Sentry from '@sentry/nestjs';
 
 import type { schemas } from '@clinic/shared';
 import type { Request, Response } from 'express';
@@ -82,6 +83,10 @@ export class AllExceptionsFilter implements ExceptionFilter {
         { err: exception, requestId },
         'Unhandled exception caught by AllExceptionsFilter',
       );
+      Sentry.withScope((scope) => {
+        if (requestId) scope.setTag('requestId', requestId);
+        Sentry.captureException(exception);
+      });
     }
 
     const body: ApiErrorDto = {

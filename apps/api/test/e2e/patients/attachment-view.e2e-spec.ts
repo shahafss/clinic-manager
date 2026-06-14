@@ -223,7 +223,52 @@ describe('Attachment View URL — PHI viewer (e2e) [M6.1]', () => {
     });
   });
 
-  // ───── Assertion 5: domain edge cases ─────
+  // ───── Assertion 5 (B2): ATTACHMENT_DOWNLOAD audit ─────
+
+  describe('ATTACHMENT_DOWNLOAD audit (B2)', () => {
+    it('requesting a download URL writes an ATTACHMENT_DOWNLOAD audit row scoped to the correct clinic', async () => {
+      const before = await db.prisma.auditLog.count({
+        where: { clinicId: clinicIdA, resourceId: attachmentIdA, action: 'ATTACHMENT_DOWNLOAD' },
+      });
+
+      await authed(
+        app,
+        'get',
+        `/patients/${patientIdA}/attachments/${attachmentIdA}/download-url`,
+        tokenA,
+      ).expect(200);
+
+      const after = await db.prisma.auditLog.findMany({
+        where: { clinicId: clinicIdA, resourceId: attachmentIdA, action: 'ATTACHMENT_DOWNLOAD' },
+      });
+      expect(after.length).toBe(before + 1);
+      const row = after[after.length - 1];
+      if (!row) throw new Error('audit row missing');
+      expect(row.clinicId).toBe(clinicIdA);
+      expect(row.userId).toBe(userIdA);
+    });
+
+    it('download URL request from another clinic does NOT write an audit row for clinic A', async () => {
+      const before = await db.prisma.auditLog.count({
+        where: { clinicId: clinicIdA, action: 'ATTACHMENT_DOWNLOAD' },
+      });
+
+      // Clinic B user tries to download clinic A's attachment — should get 404
+      await authed(
+        app,
+        'get',
+        `/patients/${patientIdA}/attachments/${attachmentIdA}/download-url`,
+        tokenB,
+      ).expect(404);
+
+      const after = await db.prisma.auditLog.count({
+        where: { clinicId: clinicIdA, action: 'ATTACHMENT_DOWNLOAD' },
+      });
+      expect(after).toBe(before);
+    });
+  });
+
+  // ───── Assertion 6: domain edge cases ─────
 
   describe('edge cases', () => {
     it('two simultaneous requests produce two distinct audit rows (no dedupe)', async () => {

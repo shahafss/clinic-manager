@@ -124,20 +124,20 @@
 
 ### Tests for US3 (REQUIRED — Constitution Principle V)
 
-- [ ] T023 [US3] Add unit tests in `apps/api/src/logger/logger.spec.ts` (or equivalent):
+- [x] T023 [US3] Add unit tests in `apps/api/src/logger/logger.spec.ts` (or equivalent):
   - Assert the pino redaction paths include `req.headers.authorization`, `req.headers.cookie`, `*.password`, `*.accessToken`, `*.refreshToken`
   - Assert the censor value is `[REDACTED]`
-- [ ] T024 [P] [US3] Add Supertest assertion to the AllExceptionsFilter spec (`apps/api/src/common/filters/all-exceptions.filter.e2e-spec.ts`): a triggered 500 returns a body whose `requestId` matches the `x-request-id` header sent in the request
+- [x] T024 [P] [US3] Add Supertest assertion to the AllExceptionsFilter spec (`apps/api/src/common/filters/all-exceptions.filter.e2e-spec.ts`): a triggered 500 returns a body whose `requestId` matches the `x-request-id` header sent in the request
 
 ### Implementation for US3
 
-- [ ] T025 [US3] Configure pino-http redaction in `apps/api/src/main.ts`: add `redact: { paths: ['req.headers.authorization', 'req.headers.cookie', 'res.headers["set-cookie"]', '*.password', '*.accessToken', '*.refreshToken'], censor: '[REDACTED]' }` to the pino logger options
-- [ ] T026 [US3] Add request-id correlation in `apps/api/src/main.ts`: configure pino-http `genReqId` to prefer `req.headers['x-request-id'] ?? req.headers['x-vercel-id'] ?? uuid()`; ensure `AllExceptionsFilter` reads `req.id` and includes it as `requestId` in the error response body
-- [ ] T027 [US3] Configure `@sentry/nestjs` in `apps/api/src/main.ts`: call `Sentry.init()` with `dsn` from env, `environment: process.env.NODE_ENV`, `tracesSampleRate: 0.1`; add `beforeSend` that strips request bodies and PII; update `AllExceptionsFilter` in `apps/api/src/common/filters/all-exceptions.filter.ts` to call `Sentry.captureException(error)` and tag the event with `requestId`
-- [ ] T028 [P] [US3] Configure `@sentry/nextjs` in `apps/web`:
+- [x] T025 [US3] Configure pino-http redaction in `apps/api/src/main.ts`: add `redact: { paths: ['req.headers.authorization', 'req.headers.cookie', 'res.headers["set-cookie"]', '*.password', '*.accessToken', '*.refreshToken'], censor: '[REDACTED]' }` to the pino logger options
+- [x] T026 [US3] Add request-id correlation in `apps/api/src/main.ts`: configure pino-http `genReqId` to prefer `req.headers['x-request-id'] ?? req.headers['x-vercel-id'] ?? uuid()`; ensure `AllExceptionsFilter` reads `req.id` and includes it as `requestId` in the error response body
+- [x] T027 [US3] Configure `@sentry/nestjs` in `apps/api/src/main.ts`: call `Sentry.init()` with `dsn` from env, `environment: process.env.NODE_ENV`, `tracesSampleRate: 0.1`; add `beforeSend` that strips request bodies and PII; update `AllExceptionsFilter` in `apps/api/src/common/filters/all-exceptions.filter.ts` to call `Sentry.captureException(error)` and tag the event with `requestId`
+- [x] T028 [P] [US3] Configure `@sentry/nextjs` in `apps/web`:
   - Create `apps/web/sentry.client.config.ts`, `apps/web/sentry.server.config.ts`, `apps/web/sentry.edge.config.ts` with DSN from env and PII scrubbing (`beforeSend` strips user input)
   - Wrap `apps/web/next.config.mjs` export with `withSentryConfig(nextConfig, { silent: true, hideSourceMaps: false })`
-- [ ] T029 [P] [US3] Set up uptime monitoring: document in `docs/runbooks/uptime.md` the UptimeRobot/Better Stack configuration for `GET /health` and the marketing homepage; confirm the existing health endpoint at `apps/api/src/health/` exists (or create `apps/api/src/health/health.controller.ts` with a `GET /health` returning `{ status: 'ok' }` if absent)
+- [x] T029 [P] [US3] Set up uptime monitoring: document in `docs/runbooks/uptime.md` the UptimeRobot/Better Stack configuration for `GET /health` and the marketing homepage; confirm the existing health endpoint at `apps/api/src/health/` exists (or create `apps/api/src/health/health.controller.ts` with a `GET /health` returning `{ status: 'ok' }` if absent)
 
 **Checkpoint**: US3 complete — logs are safe, errors are tracked, IDs are correlated.
 
@@ -153,22 +153,22 @@
 
 ### Tests for US4 (REQUIRED — Constitution Principle V)
 
-- [ ] T030 [US4] Create Cypress spec `apps/web/cypress/e2e/error-boundary.cy.ts`:
+- [x] T030 [US4] Create Cypress spec `apps/web/cypress/e2e/error-boundary.cy.ts`:
   - Visit a route that triggers an intentional error (use a test-mode query param or stub)
   - Assert the boundary renders with the "Try again" button
   - Assert the white-screen / raw error overlay is NOT visible
-- [ ] T031 [P] [US4] Create Cypress spec `apps/web/cypress/e2e/not-found.cy.ts`:
+- [x] T031 [P] [US4] Create Cypress spec `apps/web/cypress/e2e/not-found.cy.ts`:
   - Visit `/en/this-page-does-not-exist`
   - Assert the localized 404 page renders (heading visible, no JS error in console)
 
 ### Implementation for US4
 
-- [ ] T032 [US4] Create `apps/web/src/app/global-error.tsx`: last-resort boundary component (must render its own `<html>` and `<body>`); use inline critical CSS as a documented exception (design tokens may not have loaded at this boundary level); call `Sentry.captureException(error)` in a `useEffect`; display a minimal Heartwood-branded error message
-- [ ] T033 [US4] Create `apps/web/src/app/[locale]/error.tsx`: localized `"use client"` error boundary; import Heartwood tokens (available at this level); render an error card with a "Try again" button calling `reset()`; call `Sentry.captureException(error)` in a `useEffect`; include the localized `requestId` hint if available
-- [ ] T034 [P] [US4] Create `apps/web/src/app/[locale]/(app)/error.tsx`: same pattern as T033 but scoped to the authenticated app shell, so a crash in the calendar or patient table does NOT unmount `SiteHeader`
-- [ ] T035 [P] [US4] Create `apps/web/src/app/[locale]/not-found.tsx`: Heartwood-styled 404 page with a localized message and a "Go to dashboard" link
-- [ ] T036 [P] [US4] Create `apps/web/src/app/[locale]/[...rest]/page.tsx`: catch-all route that calls Next.js `notFound()` so unknown URLs are intercepted by the localized `not-found.tsx` rather than the root 404
-- [ ] T037 [US4] Add security headers in `apps/web/next.config.mjs` via the `headers()` async function:
+- [x] T032 [US4] Create `apps/web/src/app/global-error.tsx`: last-resort boundary component (must render its own `<html>` and `<body>`); use inline critical CSS as a documented exception (design tokens may not have loaded at this boundary level); call `Sentry.captureException(error)` in a `useEffect`; display a minimal Heartwood-branded error message
+- [x] T033 [US4] Create `apps/web/src/app/[locale]/error.tsx`: localized `"use client"` error boundary; import Heartwood tokens (available at this level); render an error card with a "Try again" button calling `reset()`; call `Sentry.captureException(error)` in a `useEffect`; include the localized `requestId` hint if available
+- [x] T034 [P] [US4] Create `apps/web/src/app/[locale]/(app)/error.tsx`: same pattern as T033 but scoped to the authenticated app shell, so a crash in the calendar or patient table does NOT unmount `SiteHeader`
+- [x] T035 [P] [US4] Create `apps/web/src/app/[locale]/not-found.tsx`: Heartwood-styled 404 page with a localized message and a "Go to dashboard" link
+- [x] T036 [P] [US4] Create `apps/web/src/app/[locale]/[...rest]/page.tsx`: catch-all route that calls Next.js `notFound()` so unknown URLs are intercepted by the localized `not-found.tsx` rather than the root 404
+- [x] T037 [US4] Add security headers in `apps/web/next.config.mjs` via the `headers()` async function:
   - `Strict-Transport-Security: max-age=63072000; includeSubDomains; preload`
   - `X-Content-Type-Options: nosniff`
   - `Referrer-Policy: strict-origin-when-cross-origin`
@@ -190,19 +190,19 @@
 
 ### Tests for US5 (REQUIRED — Constitution Principle V)
 
-- [ ] T038 [US5] Create Jest unit test `apps/api/src/maintenance/refresh-token-pruning.service.spec.ts`:
+- [x] T038 [US5] Create Jest unit test `apps/api/src/maintenance/refresh-token-pruning.service.spec.ts`:
   - Mock Prisma; assert `deleteMany` is called with `{ where: { OR: [{ expiresAt: { lt: windowDate } }, { revokedAt: { lt: windowDate } }] } }`
   - Assert rows within the 30-day window are not touched
-- [ ] T039 [P] [US5] Add Supertest assertion to `apps/api/src/patients/attachments.e2e-spec.ts`: requesting a download URL writes an `AuditAction.ATTACHMENT_DOWNLOAD` record scoped to the correct `clinicId`
+- [x] T039 [P] [US5] Add Supertest assertion to `apps/api/src/patients/attachments.e2e-spec.ts`: requesting a download URL writes an `AuditAction.ATTACHMENT_DOWNLOAD` record scoped to the correct `clinicId`
 
 ### Implementation for US5
 
-- [ ] T040 [US5] Register `ScheduleModule.forRoot()` in `apps/api/src/app.module.ts` (needed by both A7 cron and future 009-C reminder cron)
-- [ ] T041 [US5] Create `apps/api/src/maintenance/refresh-token-pruning.service.ts`: NestJS `@Injectable()` using `@Cron(CronExpression.EVERY_DAY_AT_MIDNIGHT)` from `@nestjs/schedule`; delete `RefreshToken` rows where `expiresAt < now − 30d OR revokedAt < now − 30d`; log deletion count via pino
-- [ ] T042 [US5] Create `apps/api/src/maintenance/maintenance.module.ts` and register `RefreshTokenPruningService`; import `MaintenanceModule` in `apps/api/src/app.module.ts`
-- [ ] T043 [US5] Add `AuditService.recordAttachmentDownload()` call in the existing download-URL handler in `apps/api/src/patients/` (locate the existing `ATTACHMENT_VIEW` call as the pattern); use the `ATTACHMENT_DOWNLOAD` enum value added in T007
-- [ ] T044 [P] [US5] Add CI security gates to `.github/workflows/ci.yml`: add a step running `pnpm audit --prod --audit-level=high` (non-blocking warn on first run — set `continue-on-error: true` initially and remove it after resolving any findings)
-- [ ] T045 [P] [US5] Enable GitHub Dependabot: create `.github/dependabot.yml` with weekly grouped updates for `npm` (grouped by `dependencies` and `devDependencies` separately) and `github-actions`; enable GitHub secret scanning + push protection via repository settings (no code change — document in `docs/runbooks/security.md`)
+- [x] T040 [US5] Register `ScheduleModule.forRoot()` in `apps/api/src/app.module.ts` (needed by both A7 cron and future 009-C reminder cron)
+- [x] T041 [US5] Create `apps/api/src/maintenance/refresh-token-pruning.service.ts`: NestJS `@Injectable()` using `@Cron(CronExpression.EVERY_DAY_AT_MIDNIGHT)` from `@nestjs/schedule`; delete `RefreshToken` rows where `expiresAt < now − 30d OR revokedAt < now − 30d`; log deletion count via pino
+- [x] T042 [US5] Create `apps/api/src/maintenance/maintenance.module.ts` and register `RefreshTokenPruningService`; import `MaintenanceModule` in `apps/api/src/app.module.ts`
+- [x] T043 [US5] Add `AuditService.recordAttachmentDownload()` call in the existing download-URL handler in `apps/api/src/patients/` (locate the existing `ATTACHMENT_VIEW` call as the pattern); use the `ATTACHMENT_DOWNLOAD` enum value added in T007
+- [x] T044 [P] [US5] Add CI security gates to `.github/workflows/ci.yml`: add a step running `pnpm audit --prod --audit-level=high` (non-blocking warn on first run — set `continue-on-error: true` initially and remove it after resolving any findings)
+- [x] T045 [P] [US5] Enable GitHub Dependabot: create `.github/dependabot.yml` with weekly grouped updates for `npm` (grouped by `dependencies` and `devDependencies` separately) and `github-actions`; enable GitHub secret scanning + push protection via repository settings (no code change — document in `docs/runbooks/security.md`)
 
 **Checkpoint**: US5 complete — hygiene, audit trail, and supply-chain monitoring are active.
 
@@ -212,10 +212,10 @@
 
 **Purpose**: Constitutional exit criteria — all three gates must pass in order before 009-A is considered complete.
 
-- [ ] T046 Run TypeScript typecheck across the monorepo: `pnpm turbo run typecheck` — must exit 0 with zero errors
-- [ ] T047 Run full API E2E test suite: `pnpm --filter api test:e2e` — all existing + all new Supertest specs green (throttler 429, lockout window, error envelope shape, cross-tenant SoapNote probe, redaction, requestId, pruning cron, attachment download audit)
+- [x] T046 Run TypeScript typecheck across the monorepo: `pnpm turbo run typecheck` — must exit 0 with zero errors
+- [x] T047 Run full API E2E test suite: `pnpm --filter api test:e2e` — all existing + all new Supertest specs green (throttler 429, lockout window, error envelope shape, cross-tenant SoapNote probe, redaction, requestId, pruning cron, attachment download audit)
 - [ ] T048 [P] Run full web E2E test suite: `pnpm --filter web test:e2e` — all existing + all new Cypress specs green (error boundary, localized 404)
-- [ ] T049 Run production build: `pnpm turbo run build` — must complete with no errors (this is the only gate that catches Next.js client-bundle violations, CSP wiring issues, and Sentry config errors)
+- [x] T049 Run production build: `pnpm turbo run build` — must complete with no errors (this is the only gate that catches Next.js client-bundle violations, CSP wiring issues, and Sentry config errors)
 
 ---
 

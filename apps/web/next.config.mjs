@@ -7,6 +7,7 @@ if (process.env.VERCEL_ENV === 'production' && !process.env.API_PROXY_TARGET) {
   );
 }
 
+import { withSentryConfig } from '@sentry/nextjs';
 import createNextIntlPlugin from 'next-intl/plugin';
 
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
@@ -28,6 +29,35 @@ const nextConfig = {
   experimental: {
     typedRoutes: true,
   },
+  async headers() {
+    return [
+      {
+        source: '/(.*)',
+        headers: [
+          { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+          { key: 'X-Frame-Options', value: 'DENY' },
+          // CSP in Report-Only mode (research.md R8): collect violations for one week,
+          // then flip key to Content-Security-Policy in 009-D after reports are clean.
+          {
+            key: 'Content-Security-Policy-Report-Only',
+            value: [
+              "default-src 'self'",
+              "script-src 'self' 'unsafe-inline'",
+              "style-src 'self' 'unsafe-inline'",
+              "font-src 'self'",
+              "img-src 'self' data: blob:",
+              "connect-src 'self' https://*.sentry.io",
+              "report-uri /api/csp-report",
+            ].join('; '),
+          },
+        ],
+      },
+    ];
+  },
+
   // Same-origin API proxy: the browser only ever talks to the web origin, so
   // auth cookies stay first-party (see docs/adr/0001). API_PROXY_TARGET is a
   // server-side env var (the Railway URL in prod), never exposed to the client.
@@ -42,4 +72,14 @@ const nextConfig = {
   },
 };
 
-export default withNextIntl(nextConfig);
+export default withSentryConfig(withNextIntl(nextConfig), {
+  // Suppress Sentry build-time output unless there is an actual upload.
+  silent: true,
+  // Upload source maps so Sentry can de-minify stack traces.
+  hideSourceMaps: false,
+  // Disable the Sentry tunnel route to keep the API proxy simple.
+  tunnelRoute: undefined,
+  // Only upload source maps in production (Vercel CI has SENTRY_AUTH_TOKEN).
+  disableClientWebpackPlugin: !process.env.SENTRY_AUTH_TOKEN,
+  disableServerWebpackPlugin: !process.env.SENTRY_AUTH_TOKEN,
+});

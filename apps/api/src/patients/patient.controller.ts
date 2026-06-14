@@ -89,8 +89,16 @@ export class PatientController {
   getAttachmentDownloadUrl(
     @Param('id') id: string,
     @Param('attachmentId') attachmentId: string,
+    @CurrentUser() user: JwtPayload,
+    @Req() req: Request,
   ): Promise<schemas.AttachmentDownloadResponse> {
-    return this.patientService.createAttachmentDownloadUrl(id, attachmentId);
+    const userAgentHeader = req.headers['user-agent'];
+    const userAgent = Array.isArray(userAgentHeader) ? userAgentHeader[0] : userAgentHeader;
+    return this.patientService.createAttachmentDownloadUrl(id, attachmentId, {
+      userId: user.sub,
+      ...(req.ip !== undefined && { ipAddress: req.ip }),
+      ...(userAgent !== undefined && { userAgent }),
+    });
   }
 
   /**
