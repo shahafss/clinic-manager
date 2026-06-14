@@ -25,6 +25,10 @@ export const createPatientSchema = z.object({
   email: optionalEmail,
   mainComplaint: optionalText(2000),
   notes: optionalText(5000),
+  dateOfBirth: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD format')
+    .optional(),
 });
 export type CreatePatientInput = z.infer<typeof createPatientSchema>;
 
@@ -51,6 +55,8 @@ export const patientResponseSchema = z.object({
   email: z.string().nullable(),
   mainComplaint: z.string().nullable(),
   notes: z.string().nullable(),
+  /** ISO date string (YYYY-MM-DD) or null if not recorded. */
+  dateOfBirth: z.string().nullable(),
   createdAt: z.string(),
   updatedAt: z.string(),
 });

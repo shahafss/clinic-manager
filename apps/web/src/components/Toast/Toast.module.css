@@ -1,0 +1,117 @@
+/* Toast container — RTL-safe logical positioning */
+.container {
+  position: fixed;
+  inset-block-end: 1.5rem;
+  inset-inline-end: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  z-index: 9999;
+  pointer-events: none;
+}
+
+/* Individual toast card */
+.toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  min-width: 260px;
+  max-width: 360px;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-md, 8px);
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.1);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--ink);
+
+  /* Slide-in from the inline-end edge */
+  animation: toastSlideIn 220ms cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+}
+
+.toast.exiting {
+  animation: toastSlideOut 200ms ease-in forwards;
+}
+
+.success {
+  border-color: var(--status-success, #4caf50);
+}
+
+.error {
+  border-color: var(--status-alert, #e05c41);
+}
+
+.info {
+  border-color: var(--line-2, #d0c5b8);
+}
+
+.icon {
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+  margin-top: 0.05rem;
+}
+
+.icon.success {
+  color: var(--status-success, #4caf50);
+}
+
+.icon.error {
+  color: var(--status-alert, #e05c41);
+}
+
+.icon.info {
+  color: var(--ink-3, #8c7f73);
+}
+
+.message {
+  flex: 1;
+}
+
+.dismiss {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  color: var(--ink-3);
+  line-height: 1;
+  flex-shrink: 0;
+  font-size: 1rem;
+  opacity: 0.7;
+  transition: opacity 120ms ease;
+}
+
+.dismiss:hover {
+  opacity: 1;
+}
+
+@keyframes toastSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--direction, 1) * 20px));
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes toastSlideOut {
+  to {
+    opacity: 0;
+    transform: translateX(calc(var(--direction, 1) * 20px));
+    max-height: 0;
+    padding: 0;
+    margin: 0;
+  }
+}
+
+/* Respect prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  .toast,
+  .toast.exiting {
+    animation: none;
+  }
+}

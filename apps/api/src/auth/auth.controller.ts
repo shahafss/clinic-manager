@@ -12,6 +12,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import { createZodDto } from 'nestjs-zod';
 
 import { AuthService } from './auth.service';
@@ -53,6 +54,23 @@ function indicatorCookieOptions(secure: boolean): CookieOptions {
   };
 }
 
+// Options for res.clearCookie — identical to the set options EXCEPT maxAge.
+// Express's clearCookie merges these options *after* its own
+// `expires: new Date(1)`, and res.cookie then recomputes `expires` from any
+// `maxAge` present, pushing it into the future. Including maxAge therefore
+// RE-SETS the cookie instead of clearing it (the sign-out "zombie cookie"
+// bug). Browsers only match a deletion when path/domain/secure/sameSite match
+// exactly, so every other attribute is kept identical to the set options.
+function clearCookieOptions(secure: boolean): CookieOptions {
+  const { maxAge: _maxAge, ...rest } = cookieOptions(secure);
+  return rest;
+}
+
+function clearIndicatorCookieOptions(secure: boolean): CookieOptions {
+  const { maxAge: _maxAge, ...rest } = indicatorCookieOptions(secure);
+  return rest;
+}
+
 @ApiTags('auth')
 @Controller('auth')
 export class AuthController {
@@ -61,6 +79,7 @@ export class AuthController {
   @Post('signup')
   @HttpCode(HttpStatus.CREATED)
   @Public()
+  @Throttle({ signup: {} })
   async signup(
     @Body() dto: SignupDto,
     @Res({ passthrough: true }) res: Response,
@@ -75,6 +94,7 @@ export class AuthController {
   @Post('login')
   @HttpCode(HttpStatus.OK)
   @Public()
+  @Throttle({ login: {} })
   async login(
     @Body() dto: LoginDto,
     @Res({ passthrough: true }) res: Response,
@@ -89,14 +109,16 @@ export class AuthController {
   @Post('refresh')
   @HttpCode(HttpStatus.OK)
   @Public()
+  @Throttle({ refresh: {} })
   async refresh(
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ): Promise<auth.AuthSuccess> {
     const token = (req.cookies as Record<string, string>)[REFRESH_COOKIE];
     if (!token) {
-      res.clearCookie(REFRESH_COOKIE);
-      res.clearCookie(IS_LOGGED_IN_COOKIE);
+      const secure = process.env.NODE_ENV === 'production';
+      res.clearCookie(REFRESH_COOKIE, clearCookieOptions(secure));
+      res.clearCookie(IS_LOGGED_IN_COOKIE, clearIndicatorCookieOptions(secure));
       throw new UnauthorizedException('No refresh token');
     }
     const secure = process.env.NODE_ENV === 'production';
@@ -112,8 +134,9 @@ export class AuthController {
   async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response): Promise<void> {
     const token = (req.cookies as Record<string, string>)[REFRESH_COOKIE];
     if (token) await this.authService.logout(token);
-    res.clearCookie(REFRESH_COOKIE);
-    res.clearCookie(IS_LOGGED_IN_COOKIE);
+    const secure = process.env.NODE_ENV === 'production';
+    res.clearCookie(REFRESH_COOKIE, clearCookieOptions(secure));
+    res.clearCookie(IS_LOGGED_IN_COOKIE, clearIndicatorCookieOptions(secure));
   }
 
   @Get('me')

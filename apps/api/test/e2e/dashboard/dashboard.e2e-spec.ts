@@ -546,4 +546,279 @@ describe('Dashboard (e2e)', () => {
       expect(namesB).not.toContain('Clinic A Only');
     });
   });
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // GET /dashboard/action-items
+  // ───────────────────────────────────────────────────────────────────────────
+
+  describe('GET /dashboard/action-items', () => {
+    it('G1 — 401 without token', async () => {
+      await request(app.getHttpServer()).get('/dashboard/action-items').expect(401);
+    });
+
+    it('G6 — empty clinic returns { items: [] }', async () => {
+      const token = await signupClinic(app, { email: 'empty-action-items@example.com' });
+      const res = await authed(app, 'get', '/dashboard/action-items', token).expect(200);
+      expect(res.body.items).toEqual([]);
+    });
+
+    it('happy path — completed appt with no SOAP note within 7 days appears as missing_soap_note', async () => {
+      const token = await signupClinic(app, { email: 'missing-soap@example.com' });
+      const patient = await createPatient(app, token, {
+        fullName: 'Soap Missing Patient',
+        phone: '054-800-0001',
+      });
+      const tt = await createTreatmentType(app, token);
+      // Appointment ended 2 days ago (started 2 days ago, duration 30 min)
+      const twoDaysAgo = new Date(Date.now() - 2 * 24 * 60 * 60 * 1_000).toISOString();
+      await createAppointment(app, token, patient.id, tt.id, twoDaysAgo, 'COMPLETED');
+
+      const res = await authed(app, 'get', '/dashboard/action-items', token).expect(200);
+      const items = res.body.items as Array<{ type: string; patient: { fullName: string } }>;
+      const missingSoap = items.filter((i) => i.type === 'missing_soap_note');
+      expect(missingSoap.length).toBeGreaterThanOrEqual(1);
+      expect(missingSoap.some((i) => i.patient.fullName === 'Soap Missing Patient')).toBe(true);
+    });
+
+    it('completed appt older than 7 days does NOT appear as missing_soap_note', async () => {
+      const token = await signupClinic(app, { email: 'old-completed@example.com' });
+      const patient = await createPatient(app, token, {
+        fullName: 'Old Completed Patient',
+        phone: '054-800-0002',
+      });
+      const tt = await createTreatmentType(app, token);
+      const tenDaysAgo = new Date(Date.now() - 10 * 24 * 60 * 60 * 1_000).toISOString();
+      await createAppointment(app, token, patient.id, tt.id, tenDaysAgo, 'COMPLETED');
+
+      const res = await authed(app, 'get', '/dashboard/action-items', token).expect(200);
+      const items = res.body.items as Array<{ type: string; patient: { fullName: string } }>;
+      expect(items.some((i) => i.patient.fullName === 'Old Completed Patient')).toBe(false);
+    });
+
+    it('G-ISO — tenant isolation', async () => {
+      const tokenA = await signupClinic(app, { email: 'iso-ai-a@example.com' });
+      const tokenB = await signupClinic(app, { email: 'iso-ai-b@example.com' });
+      const patientA = await createPatient(app, tokenA, {
+        fullName: 'Clinic A Action Patient',
+        phone: '054-810-0001',
+      });
+      const ttA = await createTreatmentType(app, tokenA);
+      const twoDaysAgo = new Date(Date.now() - 2 * 24 * 60 * 60 * 1_000).toISOString();
+      await createAppointment(app, tokenA, patientA.id, ttA.id, twoDaysAgo, 'COMPLETED');
+
+      const resB = await authed(app, 'get', '/dashboard/action-items', tokenB).expect(200);
+      const namesB = (resB.body.items as Array<{ patient: { fullName: string } }>).map(
+        (i) => i.patient.fullName,
+      );
+      expect(namesB).not.toContain('Clinic A Action Patient');
+    });
+  });
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // GET /dashboard/follow-ups
+  // ───────────────────────────────────────────────────────────────────────────
+
+  describe('GET /dashboard/follow-ups', () => {
+    it('G1 — 401 without token', async () => {
+      await request(app.getHttpServer()).get('/dashboard/follow-ups').expect(401);
+    });
+
+    it('?weeks=0 → 400', async () => {
+      const token = await signupClinic(app, { email: 'fu-dto-a@example.com' });
+      await authed(app, 'get', '/dashboard/follow-ups?weeks=0', token).expect(400);
+    });
+
+    it('?weeks=27 → 400', async () => {
+      const token = await signupClinic(app, { email: 'fu-dto-b@example.com' });
+      await authed(app, 'get', '/dashboard/follow-ups?weeks=27', token).expect(400);
+    });
+
+    it('?weeks=abc → 400', async () => {
+      const token = await signupClinic(app, { email: 'fu-dto-c@example.com' });
+      await authed(app, 'get', '/dashboard/follow-ups?weeks=abc', token).expect(400);
+    });
+
+    it('G6 — empty clinic returns { items: [] }', async () => {
+      const token = await signupClinic(app, { email: 'empty-followups@example.com' });
+      const res = await authed(app, 'get', '/dashboard/follow-ups', token).expect(200);
+      expect(res.body.items).toEqual([]);
+    });
+
+    it('happy path — patient with completed appt > 4 weeks ago and no future appt appears', async () => {
+      const token = await signupClinic(app, { email: 'happy-followups@example.com' });
+      const patient = await createPatient(app, token, {
+        fullName: 'Long Gone Patient',
+        phone: '054-900-0001',
+      });
+      const tt = await createTreatmentType(app, token);
+      const fiveWeeksAgo = new Date(Date.now() - 5 * 7 * 24 * 60 * 60 * 1_000).toISOString();
+      await createAppointment(app, token, patient.id, tt.id, fiveWeeksAgo, 'COMPLETED');
+
+      const res = await authed(app, 'get', '/dashboard/follow-ups?weeks=4', token).expect(200);
+      const items = res.body.items as Array<{ patient: { fullName: string } }>;
+      expect(items.some((i) => i.patient.fullName === 'Long Gone Patient')).toBe(true);
+    });
+
+    it('patient with future appointment is excluded from follow-ups', async () => {
+      const token = await signupClinic(app, { email: 'excluded-followups@example.com' });
+      const patient = await createPatient(app, token, {
+        fullName: 'Future Appt Patient',
+        phone: '054-900-0002',
+      });
+      const tt = await createTreatmentType(app, token);
+      const fiveWeeksAgo = new Date(Date.now() - 5 * 7 * 24 * 60 * 60 * 1_000).toISOString();
+      const nextWeek = new Date(Date.now() + 7 * 24 * 60 * 60 * 1_000).toISOString();
+      await createAppointment(app, token, patient.id, tt.id, fiveWeeksAgo, 'COMPLETED');
+      await createAppointment(app, token, patient.id, tt.id, nextWeek);
+
+      const res = await authed(app, 'get', '/dashboard/follow-ups?weeks=4', token).expect(200);
+      const items = res.body.items as Array<{ patient: { fullName: string } }>;
+      expect(items.some((i) => i.patient.fullName === 'Future Appt Patient')).toBe(false);
+    });
+
+    it('response items include weeksSinceLastVisit as a non-negative integer', async () => {
+      const token = await signupClinic(app, { email: 'weeks-field-followups@example.com' });
+      const patient = await createPatient(app, token, {
+        fullName: 'Weeks Field Patient',
+        phone: '054-900-0003',
+      });
+      const tt = await createTreatmentType(app, token);
+      // Use 6 weeks ago so that endsAt (startsAt + 1h) still rounds to ≥5 weeks via Math.floor
+      const sixWeeksAgo = new Date(Date.now() - 6 * 7 * 24 * 60 * 60 * 1_000).toISOString();
+      await createAppointment(app, token, patient.id, tt.id, sixWeeksAgo, 'COMPLETED');
+
+      const res = await authed(app, 'get', '/dashboard/follow-ups?weeks=4', token).expect(200);
+      const items = res.body.items as Array<{
+        weeksSinceLastVisit: number;
+        lastVisitAt: string;
+        patient: { fullName: string; phoneE164: string };
+      }>;
+      const item = items.find((i) => i.patient.fullName === 'Weeks Field Patient');
+      expect(item).toBeDefined();
+      expect(item?.weeksSinceLastVisit).toBeGreaterThanOrEqual(5);
+      expect(typeof item?.lastVisitAt).toBe('string');
+      expect(item?.patient.phoneE164).toBeTruthy();
+    });
+
+    it('G-ISO — tenant isolation', async () => {
+      const tokenA = await signupClinic(app, { email: 'iso-fu-a@example.com' });
+      const tokenB = await signupClinic(app, { email: 'iso-fu-b@example.com' });
+      const patientA = await createPatient(app, tokenA, {
+        fullName: 'Clinic A FollowUp Patient',
+        phone: '054-910-0001',
+      });
+      const ttA = await createTreatmentType(app, tokenA);
+      const fiveWeeksAgo = new Date(Date.now() - 5 * 7 * 24 * 60 * 60 * 1_000).toISOString();
+      await createAppointment(app, tokenA, patientA.id, ttA.id, fiveWeeksAgo, 'COMPLETED');
+
+      const resB = await authed(app, 'get', '/dashboard/follow-ups?weeks=4', tokenB).expect(200);
+      const namesB = (resB.body.items as Array<{ patient: { fullName: string } }>).map(
+        (i) => i.patient.fullName,
+      );
+      expect(namesB).not.toContain('Clinic A FollowUp Patient');
+    });
+  });
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // GET /dashboard/birthdays
+  // ───────────────────────────────────────────────────────────────────────────
+
+  describe('GET /dashboard/birthdays', () => {
+    it('G1 — 401 without token', async () => {
+      await request(app.getHttpServer()).get('/dashboard/birthdays').expect(401);
+    });
+
+    it('?days=0 → 400', async () => {
+      const token = await signupClinic(app, { email: 'bday-dto-a@example.com' });
+      await authed(app, 'get', '/dashboard/birthdays?days=0', token).expect(400);
+    });
+
+    it('?days=32 → 400', async () => {
+      const token = await signupClinic(app, { email: 'bday-dto-b@example.com' });
+      await authed(app, 'get', '/dashboard/birthdays?days=32', token).expect(400);
+    });
+
+    it('G6 — empty clinic returns { items: [] }', async () => {
+      const token = await signupClinic(app, { email: 'empty-birthdays@example.com' });
+      const res = await authed(app, 'get', '/dashboard/birthdays', token).expect(200);
+      expect(res.body.items).toEqual([]);
+    });
+
+    it('patient without dateOfBirth is excluded', async () => {
+      const token = await signupClinic(app, { email: 'no-dob-bday@example.com' });
+      await createPatient(app, token, { fullName: 'No DOB Patient', phone: '054-920-0001' });
+
+      const res = await authed(app, 'get', '/dashboard/birthdays?days=31', token).expect(200);
+      const items = res.body.items as Array<{ patient: { fullName: string } }>;
+      expect(items.some((i) => i.patient.fullName === 'No DOB Patient')).toBe(false);
+    });
+
+    it('happy path — patient with birthday today appears with correct shape', async () => {
+      const token = await signupClinic(app, { email: 'happy-bday@example.com' });
+      // Use today's month/day so the birthday always falls in the 7-day window
+      const now = new Date();
+      const month = String(now.getUTCMonth() + 1).padStart(2, '0');
+      const day = String(now.getUTCDate()).padStart(2, '0');
+      const dateOfBirth = `1985-${month}-${day}`;
+
+      await createPatient(app, token, {
+        fullName: 'Birthday Patient Today',
+        phone: '054-930-0001',
+        dateOfBirth,
+      });
+
+      const res = await authed(app, 'get', '/dashboard/birthdays?days=7', token).expect(200);
+      const items = res.body.items as Array<{
+        patient: { fullName: string };
+        dateOfBirth: string;
+        nextBirthday: string;
+        turningAge: number;
+      }>;
+      const item = items.find((i) => i.patient.fullName === 'Birthday Patient Today');
+      expect(item).toBeDefined();
+      expect(item?.turningAge).toBeGreaterThan(0);
+      expect(item?.dateOfBirth).toBe(dateOfBirth);
+      expect(typeof item?.nextBirthday).toBe('string');
+    });
+
+    it('patient with birthday outside the window is excluded', async () => {
+      const token = await signupClinic(app, { email: 'outside-window-bday@example.com' });
+      // Use a birthday 60 days from now — well outside the default 7-day window
+      const future = new Date(Date.now() + 60 * 24 * 60 * 60 * 1_000);
+      const month = String(future.getUTCMonth() + 1).padStart(2, '0');
+      const day = String(future.getUTCDate()).padStart(2, '0');
+      const dateOfBirth = `1985-${month}-${day}`;
+
+      await createPatient(app, token, {
+        fullName: 'Future Birthday Patient',
+        phone: '054-930-0002',
+        dateOfBirth,
+      });
+
+      const res = await authed(app, 'get', '/dashboard/birthdays?days=7', token).expect(200);
+      const items = res.body.items as Array<{ patient: { fullName: string } }>;
+      expect(items.some((i) => i.patient.fullName === 'Future Birthday Patient')).toBe(false);
+    });
+
+    it('G-ISO — tenant isolation', async () => {
+      const tokenA = await signupClinic(app, { email: 'iso-bday-a@example.com' });
+      const tokenB = await signupClinic(app, { email: 'iso-bday-b@example.com' });
+      const now = new Date();
+      const month = String(now.getUTCMonth() + 1).padStart(2, '0');
+      const day = String(now.getUTCDate()).padStart(2, '0');
+      const dateOfBirth = `1985-${month}-${day}`;
+
+      await createPatient(app, tokenA, {
+        fullName: 'Clinic A Birthday Patient',
+        phone: '054-940-0001',
+        dateOfBirth,
+      });
+
+      const resB = await authed(app, 'get', '/dashboard/birthdays?days=7', tokenB).expect(200);
+      const namesB = (resB.body.items as Array<{ patient: { fullName: string } }>).map(
+        (i) => i.patient.fullName,
+      );
+      expect(namesB).not.toContain('Clinic A Birthday Patient');
+    });
+  });
 });

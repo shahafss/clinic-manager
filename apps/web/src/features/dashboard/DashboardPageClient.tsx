@@ -5,6 +5,7 @@ import { AgendaTile } from './components/AgendaTile';
 import { KpiTile } from './components/KpiTile';
 import { TreatmentMixTile } from './components/TreatmentMixTile';
 import { ActionItemsTile } from './components/ActionItemsTile';
+import { ActivityTile } from './components/ActivityTile';
 import { BirthdaysTile } from './components/BirthdaysTile';
 import { FollowupsTile } from './components/FollowupsTile';
 import { enabledDashboardWidgets } from './widgetConfig';
@@ -16,7 +17,7 @@ export function DashboardPageClient(): JSX.Element {
         <DashboardHero />
 
         <div
-          className="grid gap-[18px] [grid-template-columns:repeat(12,1fr)] [grid-template-rows:auto_auto] [grid-template-areas:'snap_snap_snap_snap_snap_snap_mix_mix_mix_act_act_act'_'trt_trt_trt_pat_pat_pat_bday_bday_bday_foll_foll_foll'] max-lg:[grid-template-columns:1fr] max-lg:[grid-template-areas:'snap'_'trt'_'pat'_'mix'_'act'_'bday'_'foll']"
+          className="grid gap-[18px] [grid-template-columns:repeat(12,1fr)] [grid-template-rows:auto_auto_auto] [grid-template-areas:'snap_snap_snap_snap_snap_snap_mix_mix_mix_act_act_act'_'trt_trt_trt_pat_pat_pat_bday_bday_bday_foll_foll_foll'_'alog_alog_alog_alog_alog_alog_alog_alog_alog_alog_alog_alog'] max-lg:[grid-template-columns:1fr] max-lg:[grid-template-areas:'snap'_'trt'_'pat'_'mix'_'act'_'bday'_'foll'_'alog']"
           data-testid="dashboard-grid"
         >
           {/* Backed tiles — always rendered */}
@@ -56,6 +57,12 @@ export function DashboardPageClient(): JSX.Element {
           {enabledDashboardWidgets.has('followups') && (
             <div className="[grid-area:foll] min-w-0">
               <FollowupsTile />
+            </div>
+          )}
+
+          {enabledDashboardWidgets.has('activity') && (
+            <div className="[grid-area:alog] min-w-0">
+              <ActivityTile />
             </div>
           )}
         </div>

@@ -1,6 +1,7 @@
 'use client';
 
 import { schemas } from '@clinic/shared';
+import { todayIsoDate } from '@clinic/utils/date';
 import { zodResolver } from '@hookform/resolvers/zod';
 import clsx from 'clsx';
 import { useTranslations } from 'next-intl';
@@ -25,6 +26,7 @@ const EMPTY_FORM: PatientFormValues = {
   email: '',
   mainComplaint: '',
   notes: '',
+  dateOfBirth: undefined,
 };
 
 interface PatientFormProps {
@@ -68,6 +70,7 @@ export function PatientForm({
             email: existing.data.email ?? '',
             mainComplaint: existing.data.mainComplaint ?? '',
             notes: existing.data.notes ?? '',
+            dateOfBirth: existing.data.dateOfBirth ?? undefined,
           },
         }
       : {}),
@@ -79,16 +82,20 @@ export function PatientForm({
 
   async function onSubmit(values: PatientFormValues): Promise<void> {
     setGlobalError(null);
+    const sanitized: PatientFormValues = {
+      ...values,
+      dateOfBirth: values.dateOfBirth === '' ? undefined : values.dateOfBirth,
+    };
     try {
       if (mode === 'create') {
-        const patient = await createPatient.mutateAsync(values);
+        const patient = await createPatient.mutateAsync(sanitized);
         if (onCreated) {
           onCreated(patient);
         } else {
           router.push('/patients');
         }
       } else {
-        await updatePatient.mutateAsync(values);
+        await updatePatient.mutateAsync(sanitized);
         router.push(`/patients/${patientId ?? ''}`);
       }
     } catch {
@@ -176,6 +183,22 @@ export function PatientForm({
           {...register('notes')}
         />
         {errors.notes && <span className="text-sm text-status-alert">{errors.notes.message}</span>}
+      </div>
+
+      <div className="flex flex-col gap-1">
+        <label className="text-sm font-medium text-ink" htmlFor="dateOfBirth">
+          {t('dateOfBirth')}
+        </label>
+        <input
+          id="dateOfBirth"
+          type="date"
+          max={todayIsoDate()}
+          className={clsx(INPUT_CLASS, errors.dateOfBirth && 'border-status-alert')}
+          {...register('dateOfBirth')}
+        />
+        {errors.dateOfBirth && (
+          <span className="text-sm text-status-alert">{errors.dateOfBirth.message}</span>
+        )}
       </div>
 
       <div className="flex gap-3 justify-end">

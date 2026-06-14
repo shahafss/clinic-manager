@@ -229,7 +229,37 @@ describe('SOAP Notes (e2e)', () => {
     });
   });
 
-  // ───── Assertion 5: edge cases ─────
+  // ───── Assertion 5 (A/B1): clinicId-based structural isolation ─────
+  // These probes verify that the TENANT_MODELS extension enforces isolation on
+  // SoapNote independently of the existing nested patient filters.
+
+  describe('clinicId structural isolation (B1)', () => {
+    it('direct getById using clinic A token for clinic B note returns 404', async () => {
+      // Clinic B creates its own patient and note
+      const patientBId = await createPatient(app, tokenB);
+      const createRes = await authed(app, 'post', `/patients/${patientBId}/soap-notes`, tokenB)
+        .send(validSoap)
+        .expect(201);
+      const noteId = createRes.body.id as string;
+
+      // Clinic A cannot fetch it
+      await authed(app, 'get', `/soap-notes/${noteId}`, tokenA).expect(404);
+    });
+
+    it('PATCH on a note from a different clinic returns 404', async () => {
+      const patientBId = await createPatient(app, tokenB);
+      const createRes = await authed(app, 'post', `/patients/${patientBId}/soap-notes`, tokenB)
+        .send(validSoap)
+        .expect(201);
+      const noteId = createRes.body.id as string;
+
+      await authed(app, 'patch', `/soap-notes/${noteId}`, tokenA)
+        .send({ subjective: 'cross-tenant hijack attempt' })
+        .expect(404);
+    });
+  });
+
+  // ───── Assertion 6: edge cases ─────
 
   describe('edge cases', () => {
     let patientId: string;

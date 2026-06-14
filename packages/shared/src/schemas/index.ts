@@ -1,3 +1,4 @@
+export * from './api-error';
 export * from './appointment';
 export * from './attachment';
 export * from './dashboard';

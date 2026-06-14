@@ -97,6 +97,79 @@ export const dashboardActivityQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(25).default(10),
 });
 
+// ── Action Items (discriminated union) ───────────────────────────────────────
+
+const actionItemPatientSchema = z.object({ id: z.string(), fullName: z.string() });
+
+const unconfirmedAppointmentItemSchema = z.object({
+  type: z.literal('unconfirmed_appointment'),
+  appointmentId: z.string(),
+  startsAt: z.string(),
+  patient: actionItemPatientSchema,
+});
+
+const missingSoapNoteItemSchema = z.object({
+  type: z.literal('missing_soap_note'),
+  appointmentId: z.string(),
+  endedAt: z.string(),
+  patient: actionItemPatientSchema,
+});
+
+const reminderFailedItemSchema = z.object({
+  type: z.literal('reminder_failed'),
+  appointmentId: z.string(),
+  startsAt: z.string(),
+  patient: actionItemPatientSchema,
+});
+
+export const actionItemSchema = z.discriminatedUnion('type', [
+  unconfirmedAppointmentItemSchema,
+  missingSoapNoteItemSchema,
+  reminderFailedItemSchema,
+]);
+
+/** GET /dashboard/action-items */
+export const dashboardActionItemsResponseSchema = z.object({
+  items: z.array(actionItemSchema),
+});
+
+// ── Follow-ups ─────────────────────────────────────────────────────────────────
+
+export const followUpItemSchema = z.object({
+  patient: z.object({ id: z.string(), fullName: z.string(), phoneE164: z.string() }),
+  lastVisitAt: z.string(),
+  weeksSinceLastVisit: z.number().int().nonnegative(),
+});
+
+/** GET /dashboard/follow-ups */
+export const dashboardFollowUpsResponseSchema = z.object({
+  items: z.array(followUpItemSchema),
+});
+
+/** GET /dashboard/follow-ups?weeks=N (default 4, max 26) */
+export const dashboardFollowUpsQuerySchema = z.object({
+  weeks: z.coerce.number().int().min(1).max(26).default(4),
+});
+
+// ── Birthdays ──────────────────────────────────────────────────────────────────
+
+export const birthdayItemSchema = z.object({
+  patient: z.object({ id: z.string(), fullName: z.string() }),
+  dateOfBirth: z.string(),
+  nextBirthday: z.string(),
+  turningAge: z.number().int().positive(),
+});
+
+/** GET /dashboard/birthdays */
+export const dashboardBirthdaysResponseSchema = z.object({
+  items: z.array(birthdayItemSchema),
+});
+
+/** GET /dashboard/birthdays?days=N (default 7, max 31) */
+export const dashboardBirthdaysQuerySchema = z.object({
+  days: z.coerce.number().int().min(1).max(31).default(7),
+});
+
 // ── Inferred TypeScript types ─────────────────────────────────────────────────
 export type DashboardMetrics = z.infer<typeof dashboardMetricsResponseSchema>;
 export type TreatmentMixItem = z.infer<typeof treatmentMixItemSchema>;
@@ -106,3 +179,11 @@ export type DashboardActivity = z.infer<typeof dashboardActivityResponseSchema>;
 export type ActivityItem = z.infer<typeof activityItemSchema>;
 export type DashboardAgendaQuery = z.infer<typeof dashboardAgendaQuerySchema>;
 export type DashboardActivityQuery = z.infer<typeof dashboardActivityQuerySchema>;
+export type ActionItem = z.infer<typeof actionItemSchema>;
+export type DashboardActionItems = z.infer<typeof dashboardActionItemsResponseSchema>;
+export type FollowUpItem = z.infer<typeof followUpItemSchema>;
+export type DashboardFollowUps = z.infer<typeof dashboardFollowUpsResponseSchema>;
+export type DashboardFollowUpsQuery = z.infer<typeof dashboardFollowUpsQuerySchema>;
+export type BirthdayItem = z.infer<typeof birthdayItemSchema>;
+export type DashboardBirthdays = z.infer<typeof dashboardBirthdaysResponseSchema>;
+export type DashboardBirthdaysQuery = z.infer<typeof dashboardBirthdaysQuerySchema>;

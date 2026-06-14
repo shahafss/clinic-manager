@@ -104,6 +104,25 @@ jobs:
           wait-on: 'http://localhost:3000'
           wait-on-timeout: 120
 
+  security-audit:
+    name: Supply-chain security audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'pnpm'
+      - run: pnpm install --frozen-lockfile
+      # Non-blocking on first run (continue-on-error: true) — remove after
+      # resolving any existing high-severity findings (009-D checklist item).
+      - name: Audit production dependencies for high-severity vulnerabilities
+        run: pnpm audit --prod --audit-level=high
+        continue-on-error: true
+
   prisma-validate:
     name: Prisma schema validate
     runs-on: ubuntu-latest
