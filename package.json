@@ -21,6 +21,7 @@
     "db:migrate:dev": "pnpm --filter @clinic/db prisma:migrate:dev",
     "db:migrate:deploy": "pnpm --filter @clinic/db prisma:migrate:deploy",
     "db:seed": "pnpm --filter @clinic/db seed",
+    "start:prod": "pnpm --filter @clinic/db prisma:migrate:deploy && pnpm --filter api start",
     "prepare": "husky"
   },
   "devDependencies": {
