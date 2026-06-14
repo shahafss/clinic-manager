@@ -25,6 +25,36 @@
   box-sizing: border-box;
 }
 
+/* Form-control border reset.
+ *
+ * Tailwind's Preflight (global reset) is DISABLED in tailwind.config.ts, so
+ * native form controls keep their user-agent 3D border: `inset` on inputs
+ * (top + inline-start render dark) and `outset` on buttons (bottom + inline-end
+ * render dark, which flips to bottom + left under RTL). That is the "half-dark"
+ * beveled border seen across the app. On top of that, Tailwind's `border`
+ * utility only sets `border-width` — it relies on Preflight to set
+ * `border-style: solid`, which never happens here.
+ *
+ * Re-apply just the border slice of Preflight, scoped to form controls so the
+ * rest of the app is untouched:
+ *   - border-width: 0  → borders are opt-in. A control with no `border-*`
+ *     utility shows none (flat); `.border`/`.border-0` utilities win on
+ *     specificity, so opt-in still works exactly as written.
+ *   - border-style: solid → never the inset/outset bevel.
+ *   - border-color: var(--line) → a sensible Heartwood default when a control
+ *     opts into a border without naming a color; `.border-<token>` utilities
+ *     override it on specificity.
+ * Result: clean, flat, consistent borders on every input/button app-wide. */
+button,
+input,
+optgroup,
+select,
+textarea {
+  border-width: 0;
+  border-style: solid;
+  border-color: var(--line);
+}
+
 html,
 body {
   margin: 0;

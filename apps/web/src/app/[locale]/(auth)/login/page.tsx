@@ -49,7 +49,7 @@ export default function LoginPage(): JSX.Element {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-canvas">
+    <div className="flex min-h-[calc(100dvh-var(--header-height)-1px)] items-center justify-center bg-canvas px-4 py-6">
       <div className="w-full max-w-[26rem] bg-surface border border-line rounded-lg py-8 px-6 shadow-md">
         <h1 className="text-xl font-bold text-ink mb-1">{t('auth.login.title')}</h1>
         <p className="text-sm text-ink-2 mb-6">{t('auth.login.subtitle')}</p>
