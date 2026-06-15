@@ -9,3 +9,4 @@ export * as attachment from './attachment';
 export * as i18n from './i18n';
 export * from './dashboard';
 export * as calendar from './calendar';
+export * as treatmentType from './treatment-type';

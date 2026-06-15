@@ -78,6 +78,10 @@ The active phase is Phase 009 — Production-Readiness & Launch: see
 specs/009-production-readiness/plan.md (plan) and
 specs/009-production-readiness/proposal.md (audit findings + ROI priorities).
 
+Active UI sub-phase: Treatment Types page integration — see
+specs/010-treatment-types-ui/plan.md (plan) and
+specs/010-treatment-types-ui/tasks.md (tasks).
+
 <!-- SPECKIT END -->
 
 ## 8. Deployment & Cross-Origin Sessions
