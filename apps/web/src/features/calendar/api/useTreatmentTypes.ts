@@ -83,3 +83,25 @@ export function useDeactivateTreatmentType(): UseMutationResult<
     },
   });
 }
+
+/**
+ * Toggles isActive for any treatment type in the list without requiring the
+ * id at hook-creation time (use when iterating a list of rows).
+ */
+export function useToggleTreatmentTypeStatus(): UseMutationResult<
+  schemas.TreatmentTypeResponse,
+  Error,
+  { id: string; isActive: boolean }
+> {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, isActive }) =>
+      fetchWithAuth<schemas.TreatmentTypeResponse>(`/treatment-types/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ isActive }),
+      }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: [TREATMENT_TYPES_KEY] });
+    },
+  });
+}

@@ -172,6 +172,10 @@ const config: Config = {
           from: { transform: 'rotate(0deg)' },
           to: { transform: 'rotate(360deg)' },
         },
+        'tt-pop': {
+          from: { opacity: '0', transform: 'translateY(10px) scale(0.985)' },
+          to: { opacity: '1', transform: 'translateY(0) scale(1)' },
+        },
       },
       animation: {
         'cm-rise': 'cm-rise var(--dur-entrance) var(--ease-out-expo) both',
@@ -182,6 +186,7 @@ const config: Config = {
         'cm-spin': 'cm-spin 0.75s linear infinite',
         'cm-pulse-dot': 'cm-pulse-dot 1.8s ease-in-out infinite',
         'cm-spin-slow': 'cm-spin-slow 24s linear infinite',
+        'tt-pop': 'tt-pop var(--dur-slow) var(--ease-out-expo) both',
       },
       transitionTimingFunction: {
         'out-expo': 'var(--ease-out-expo)',

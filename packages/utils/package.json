@@ -53,6 +53,10 @@
     "./calendar": {
       "types": "./dist/calendar/index.d.ts",
       "default": "./dist/calendar/index.js"
+    },
+    "./treatment-type": {
+      "types": "./dist/treatment-type/index.d.ts",
+      "default": "./dist/treatment-type/index.js"
     }
   },
   "files": [
