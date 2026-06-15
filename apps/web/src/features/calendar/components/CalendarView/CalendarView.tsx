@@ -84,6 +84,12 @@ export function CalendarView({
   // Pinned at mount so the calendar opens scrolled to the current time.
   const [scrollTime] = useState(currentScrollTime);
   const isMobile = useIsMobile();
+  // Gate FullCalendar rendering until after hydration so we can pass the
+  // correct initialView (mobile vs desktop) without a hydration mismatch.
+  const [isMounted, setIsMounted] = useState(false);
+  // Stores the resolved FC initialView string; written in the mount effect
+  // before setIsMounted(true) so the value is ready on first FC render.
+  const initialCalendarViewRef = useRef<string>('timeGridWeek');
 
   // Mobile week mode: 'agenda' (default) shows the custom list; 'columns' shows FC 3-day grid.
   const [weekMode, setWeekMode] = useState<'agenda' | 'columns'>('agenda');
@@ -106,7 +112,25 @@ export function CalendarView({
     calendarRef.current?.getApi().changeView(resolveConcreteView(intent, isMobile, weekMode));
   }
 
-  // Apply the responsive default on mount and whenever the breakpoint flips.
+  // Resolve the correct initialView and currentView before mounting FullCalendar.
+  // window.innerWidth is read directly here because useIsMobile's state update
+  // (also in a useEffect) is a stale closure at this point — we can't read its
+  // updated value synchronously. Both setCurrentView and setIsMounted fire in
+  // the same effect so React 18 batches them into one re-render, guaranteeing
+  // FullCalendar first renders with the right initialView and the right toolbar state.
+  useEffect(() => {
+    const mobile = window.innerWidth <= 640;
+    if (mobile && !userChoseView.current) {
+      const intent: 'week' | 'day' = 'day';
+      currentViewRef.current = intent;
+      setCurrentView(intent);
+      initialCalendarViewRef.current = resolveConcreteView(intent, mobile, weekModeRef.current);
+    }
+    setIsMounted(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Apply the responsive default whenever the breakpoint flips after mount.
   useEffect(() => {
     const api = calendarRef.current?.getApi();
     if (!api) return;
@@ -231,50 +255,53 @@ export function CalendarView({
       <div className="flex-1 min-h-0 flex">
         {/* Grid column (FC + mobile agenda overlay) */}
         <div className="flex-1 min-w-0 relative">
-          {/* FullCalendar — always mounted; hidden (not unmounted) in agenda mode */}
+          {/* FullCalendar — deferred until after hydration so initialView is
+              computed from actual viewport width; hidden (not unmounted) in agenda mode */}
           <div className={showAgenda ? 'sr-only absolute inset-0' : 'h-full'}>
-            <FullCalendar
-              ref={calendarRef}
-              plugins={[timeGridPlugin, interactionPlugin]}
-              initialView="timeGridWeek"
-              views={{
-                timeGridThreeDay: { type: 'timeGrid', duration: { days: 3 } },
-              }}
-              locale={locale}
-              direction={locale === 'he' ? 'rtl' : 'ltr'}
-              timeZone={timeZone}
-              headerToolbar={false}
-              // Day view: hide FC's redundant single-column day header (the
-              // weekday is shown in the toolbar title instead).
-              dayHeaders={currentView !== 'day'}
-              dayHeaderContent={(arg) => (
-                <CalendarColumnHeader date={arg.date} isToday={arg.isToday} locale={locale} />
-              )}
-              events={events}
-              allDaySlot={false}
-              nowIndicator
-              scrollTime={scrollTime}
-              height="100%"
-              stickyHeaderDates
-              slotDuration="01:00:00"
-              slotLabelInterval="01:00:00"
-              slotLabelFormat={{ hour: '2-digit', minute: '2-digit', hour12: false }}
-              snapDuration="00:15:00"
-              slotEventOverlap={false}
-              moreLinkClick="popover"
-              moreLinkContent={(arg) => t('moreLink', { count: arg.num })}
-              {...(isMobile && { eventMaxStack: 2 })}
-              selectable={Boolean(onDateSelect)}
-              editable={Boolean(onEventDrop ?? onEventResize)}
-              eventStartEditable={Boolean(onEventDrop)}
-              eventDurationEditable={Boolean(onEventResize)}
-              {...(onDateSelect && { select: onDateSelect })}
-              {...(onEventClick && { eventClick: onEventClick })}
-              {...(onEventDrop && { eventDrop: onEventDrop })}
-              {...(onEventResize && { eventResize: onEventResize })}
-              datesSet={handleDatesSet}
-              eventContent={(arg) => <CalendarEventBlock eventContent={arg} />}
-            />
+            {isMounted && (
+              <FullCalendar
+                ref={calendarRef}
+                plugins={[timeGridPlugin, interactionPlugin]}
+                initialView={initialCalendarViewRef.current}
+                views={{
+                  timeGridThreeDay: { type: 'timeGrid', duration: { days: 3 } },
+                }}
+                locale={locale}
+                direction={locale === 'he' ? 'rtl' : 'ltr'}
+                timeZone={timeZone}
+                headerToolbar={false}
+                // Day view: hide FC's redundant single-column day header (the
+                // weekday is shown in the toolbar title instead).
+                dayHeaders={currentView !== 'day'}
+                dayHeaderContent={(arg) => (
+                  <CalendarColumnHeader date={arg.date} isToday={arg.isToday} locale={locale} />
+                )}
+                events={events}
+                allDaySlot={false}
+                nowIndicator
+                scrollTime={scrollTime}
+                height="100%"
+                stickyHeaderDates
+                slotDuration="01:00:00"
+                slotLabelInterval="01:00:00"
+                slotLabelFormat={{ hour: '2-digit', minute: '2-digit', hour12: false }}
+                snapDuration="00:15:00"
+                slotEventOverlap={false}
+                moreLinkClick="popover"
+                moreLinkContent={(arg) => t('moreLink', { count: arg.num })}
+                {...(isMobile && { eventMaxStack: 2 })}
+                selectable={Boolean(onDateSelect)}
+                editable={Boolean(onEventDrop ?? onEventResize)}
+                eventStartEditable={Boolean(onEventDrop)}
+                eventDurationEditable={Boolean(onEventResize)}
+                {...(onDateSelect && { select: onDateSelect })}
+                {...(onEventClick && { eventClick: onEventClick })}
+                {...(onEventDrop && { eventDrop: onEventDrop })}
+                {...(onEventResize && { eventResize: onEventResize })}
+                datesSet={handleDatesSet}
+                eventContent={(arg) => <CalendarEventBlock eventContent={arg} />}
+              />
+            )}
           </div>
 
           {/* Agenda overlay — visible only in agenda mode */}

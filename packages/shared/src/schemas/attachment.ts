@@ -19,7 +19,7 @@ export const MAX_ATTACHMENT_SIZE_BYTES = 10 * 1024 * 1024;
 export const presignRequestSchema = z.object({
   fileName: z.string().trim().min(1, 'File name is required').max(255),
   mimeType: z.enum(ALLOWED_ATTACHMENT_MIME_TYPES, {
-    errorMap: () => ({ message: 'Unsupported file type' }),
+    message: 'Unsupported file type',
   }),
   sizeBytes: z
     .number()
@@ -45,7 +45,7 @@ export const confirmAttachmentRequestSchema = z.object({
   storageKey: z.string().min(1, 'storageKey is required'),
   fileName: z.string().trim().min(1, 'File name is required').max(255),
   mimeType: z.enum(ALLOWED_ATTACHMENT_MIME_TYPES, {
-    errorMap: () => ({ message: 'Unsupported file type' }),
+    message: 'Unsupported file type',
   }),
   sizeBytes: z
     .number()

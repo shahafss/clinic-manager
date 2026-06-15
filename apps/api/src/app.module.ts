@@ -50,34 +50,26 @@ const isProduction = process.env.NODE_ENV === 'production';
           : { transport: { target: 'pino-pretty', options: { singleLine: true } } }),
       },
     }),
-    ThrottlerModule.forRoot([
-      {
-        // Global default: 100 req/min
-        name: 'default',
-        ttl: 60_000,
-        limit: 100,
-      },
-      {
-        // Strict bucket for login: 5 attempts/min
-        name: 'login',
-        ttl: 60_000,
-        limit: 5,
-      },
-      {
-        // Strict bucket for signup: 3 attempts/min
-        name: 'signup',
-        ttl: 60_000,
-        limit: 3,
-      },
-      {
-        // Higher limit for token refresh: access tokens are memory-only (ADR-0001), so
-        // every hard navigation / F5 forces a /auth/refresh call. 60/min handles
-        // legitimate rapid-reload patterns while still blocking runaway scripts.
-        name: 'refresh',
-        ttl: 60_000,
-        limit: 60,
-      },
-    ]),
+    ThrottlerModule.forRoot({
+      // Disable rate limiting entirely outside production. Access tokens are
+      // memory-only (ADR-0001), so local dev/manual testing fires a /auth/refresh
+      // on every F5 — throttling there only gets in the way. Prod still enforces.
+      skipIf: () => process.env.NODE_ENV !== 'production',
+      throttlers: [
+        // ONE global throttler. In @nestjs/throttler v6 every *named* throttler in
+        // this array applies to *every* route simultaneously, and @Throttle() only
+        // OVERRIDES a named bucket — it does not exclude the others. Defining
+        // separate login/signup/refresh buckets here is therefore a trap: the
+        // strictest one (signup) silently caps all endpoints. Per-route auth limits
+        // are applied by overriding this single 'default' bucket via @Throttle({
+        // default: { ... } }) in auth.controller.ts.
+        {
+          name: 'default',
+          ttl: 60_000,
+          limit: 100,
+        },
+      ],
+    }),
     DatabaseModule,
     ScheduleModule.forRoot(),
     TenantModule,

@@ -79,7 +79,8 @@ export class AuthController {
   @Post('signup')
   @HttpCode(HttpStatus.CREATED)
   @Public()
-  @Throttle({ signup: {} })
+  // Strict: 3 signups/min per IP. Overrides the single 'default' throttler.
+  @Throttle({ default: { ttl: 60_000, limit: 3 } })
   async signup(
     @Body() dto: SignupDto,
     @Res({ passthrough: true }) res: Response,
@@ -94,7 +95,8 @@ export class AuthController {
   @Post('login')
   @HttpCode(HttpStatus.OK)
   @Public()
-  @Throttle({ login: {} })
+  // Strict: 5 logins/min per IP. Overrides the single 'default' throttler.
+  @Throttle({ default: { ttl: 60_000, limit: 5 } })
   async login(
     @Body() dto: LoginDto,
     @Res({ passthrough: true }) res: Response,
@@ -109,7 +111,10 @@ export class AuthController {
   @Post('refresh')
   @HttpCode(HttpStatus.OK)
   @Public()
-  @Throttle({ refresh: {} })
+  // Higher limit: memory-only access tokens (ADR-0001) force a /auth/refresh on
+  // every hard navigation/F5, so 60/min absorbs human reload bursts while still
+  // stopping runaway scripts. Overrides the single 'default' throttler.
+  @Throttle({ default: { ttl: 60_000, limit: 60 } })
   async refresh(
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,

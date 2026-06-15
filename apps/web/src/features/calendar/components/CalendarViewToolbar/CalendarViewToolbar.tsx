@@ -69,7 +69,7 @@ export function CalendarViewToolbar({
             aria-label={t('previous')}
             data-cy="calendar-nav-prev"
           >
-            <ChevronLeftIcon size={16} />
+            <ChevronLeftIcon size={16} className="rtl:rotate-180" />
           </button>
           <button
             type="button"
@@ -78,7 +78,7 @@ export function CalendarViewToolbar({
             aria-label={t('next')}
             data-cy="calendar-nav-next"
           >
-            <ChevronRightIcon size={16} />
+            <ChevronRightIcon size={16} className="rtl:rotate-180" />
           </button>
         </div>
 
