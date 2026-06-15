@@ -248,6 +248,67 @@
       "minutesUnit": "דק׳",
       "inactive": "לא פעיל",
       "deactivate": "השבת"
+    },
+    "page": {
+      "kicker": "הגדרות קליניקה",
+      "title": "סוגי טיפול",
+      "description": "נהל את השירותים שהקליניקה שלך מציעה — משך, תמחור, והצבעים המוצגים בלוח השנה.",
+      "addButton": "הוסף סוג טיפול",
+      "showing": "מציג {count} מתוך {total}",
+      "loading": "טוען…",
+      "loadError": "טעינת סוגי הטיפול נכשלה. נא לרענן."
+    },
+    "filter": {
+      "all": "הכל",
+      "active": "פעיל",
+      "inactive": "לא פעיל"
+    },
+    "listHeader": {
+      "treatment": "טיפול",
+      "duration": "משך",
+      "price": "מחיר",
+      "status": "סטטוס",
+      "actions": "פעולות"
+    },
+    "emptyState": {
+      "title": "אין טיפולים כאן",
+      "description": "הוסף סוג טיפול כדי להתחיל להזמין אותו בלוח השנה.",
+      "addButton": "הוסף סוג טיפול"
+    },
+    "row": {
+      "calendarColor": "צבע לוח שנה",
+      "active": "פעיל",
+      "inactive": "לא פעיל",
+      "editButton": "עריכה",
+      "deactivateAriaLabel": "השבת {name}",
+      "activateAriaLabel": "הפעל {name}"
+    },
+    "modal": {
+      "editKicker": "עריכת טיפול",
+      "addKicker": "טיפול חדש",
+      "addTitle": "הוסף סוג טיפול",
+      "description": "הגדר את פרטי השירות והצבע המוצג בלוח השנה.",
+      "closeAriaLabel": "סגור",
+      "nameLabel": "שם הטיפול",
+      "durationLabel": "משך",
+      "priceLabel": "מחיר ברירת מחדל",
+      "colorLabel": "צבע לוח שנה",
+      "previewLabel": "תצוגה מקדימה",
+      "namePlaceholder": "לדוג׳ דיקור",
+      "durationSuffix": "דק׳",
+      "pricePrefix": "₪",
+      "previewSubLabel": "כפי שמופיע בלוח השנה",
+      "previewPerson": "מאיה פטל · חדר 2",
+      "editFooterNote": "השינויים יחולו על תורים עתידיים.",
+      "addFooterNote": "סוגים חדשים יופיעו בעת ההזמנה.",
+      "cancelButton": "ביטול",
+      "saveButton": "שמור שינויים",
+      "createButton": "צור טיפול",
+      "savingButton": "שומר…",
+      "errorName": "יש לתת לטיפול שם.",
+      "errorDuration": "יש להזין משך תקין בדקות.",
+      "errorPrice": "יש להזין מחיר תקין (או להשאיר ריק).",
+      "colorCustomLabel": "מותאם אישית"
     }
   },
   "marketing": {

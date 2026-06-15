@@ -248,6 +248,67 @@
       "minutesUnit": "min",
       "inactive": "Inactive",
       "deactivate": "Deactivate"
+    },
+    "page": {
+      "kicker": "Clinic Settings",
+      "title": "Treatment Types",
+      "description": "Manage the services your clinic offers — duration, pricing, and the colors shown on the calendar.",
+      "addButton": "Add Treatment Type",
+      "showing": "Showing {count} of {total}",
+      "loading": "Loading…",
+      "loadError": "Failed to load treatment types. Please refresh."
+    },
+    "filter": {
+      "all": "All",
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "listHeader": {
+      "treatment": "Treatment",
+      "duration": "Duration",
+      "price": "Price",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "emptyState": {
+      "title": "No treatments here",
+      "description": "Add a treatment type to start booking it on the calendar.",
+      "addButton": "Add Treatment Type"
+    },
+    "row": {
+      "calendarColor": "calendar color",
+      "active": "Active",
+      "inactive": "Inactive",
+      "editButton": "Edit",
+      "deactivateAriaLabel": "Deactivate {name}",
+      "activateAriaLabel": "Activate {name}"
+    },
+    "modal": {
+      "editKicker": "Edit Treatment",
+      "addKicker": "New Treatment",
+      "addTitle": "Add Treatment Type",
+      "description": "Set the service details and the color used on the calendar.",
+      "closeAriaLabel": "Close",
+      "nameLabel": "Treatment name",
+      "durationLabel": "Duration",
+      "priceLabel": "Default price",
+      "colorLabel": "Calendar color",
+      "previewLabel": "Preview",
+      "namePlaceholder": "e.g. Acupuncture",
+      "durationSuffix": "min",
+      "pricePrefix": "₪",
+      "previewSubLabel": "As it appears on the calendar",
+      "previewPerson": "Maya Patel · Room 2",
+      "editFooterNote": "Changes apply to future appointments.",
+      "addFooterNote": "New types appear when booking.",
+      "cancelButton": "Cancel",
+      "saveButton": "Save changes",
+      "createButton": "Create treatment",
+      "savingButton": "Saving…",
+      "errorName": "Give the treatment a name.",
+      "errorDuration": "Enter a valid duration in minutes.",
+      "errorPrice": "Enter a valid price (or leave blank).",
+      "colorCustomLabel": "Custom"
     }
   },
   "marketing": {
