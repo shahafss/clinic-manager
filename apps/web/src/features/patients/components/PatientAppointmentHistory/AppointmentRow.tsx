@@ -58,7 +58,7 @@ export function AppointmentRow({
 
   return (
     <div
-      className="border border-line rounded-md overflow-hidden"
+      className="shrink-0 border border-line rounded-md overflow-hidden"
       data-testid="appointment-history-row"
     >
       {/* Row header */}
