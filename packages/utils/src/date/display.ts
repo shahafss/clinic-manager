@@ -38,3 +38,31 @@ export function formatTimeRange(startIso: string, endIso: string, locale: string
   const formatter = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' });
   return `${formatter.format(new Date(startIso))} – ${formatter.format(new Date(endIso))}`;
 }
+
+/** Age in full years as of `now` (defaults to today) from a YYYY-MM-DD date-of-birth string. */
+export function computeAge(dobIso: string, now = new Date()): number {
+  const [y, m, d] = dobIso.split('-').map(Number) as [number, number, number];
+  const dob = new Date(y, m - 1, d);
+  let age = now.getFullYear() - dob.getFullYear();
+  const monthDiff = now.getMonth() - dob.getMonth();
+  if (monthDiff < 0 || (monthDiff === 0 && now.getDate() < dob.getDate())) {
+    age -= 1;
+  }
+  return age;
+}
+
+/**
+ * Formats a nullable YYYY-MM-DD date-of-birth with computed age.
+ * Returns null when `dobIso` is null (field not recorded).
+ * Example: "Mar 15, 1990 · Age 35"
+ */
+export function formatDobWithAge(dobIso: string | null): string | null {
+  if (!dobIso) return null;
+  const [y, m, d] = dobIso.split('-').map(Number) as [number, number, number];
+  const dateStr = new Date(y, m - 1, d).toLocaleDateString('en-US', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+  return `${dateStr} · Age ${computeAge(dobIso)}`;
+}
