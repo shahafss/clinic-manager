@@ -17,3 +17,11 @@ export function initials(firstName: string, lastName: string): string {
 
   return chars.length > 0 ? chars.join('') : '?';
 }
+
+/** Derives up to two initials from a full name string (e.g. "Shahaf Cohen" → "SC"). */
+export function fullNameInitials(fullName: string): string {
+  const parts = fullName.trim().split(/\s+/);
+  const first = parts[0] ?? '';
+  const last = parts.length > 1 ? (parts[parts.length - 1] ?? '') : '';
+  return initials(first, last);
+}

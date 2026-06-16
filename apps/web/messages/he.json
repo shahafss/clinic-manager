@@ -98,13 +98,22 @@
         "phone": "טלפון",
         "email": "אימייל",
         "mainComplaint": "תלונה עיקרית",
-        "notes": "הערות"
+        "notes": "הערות",
+        "dateOfBirth": "תאריך לידה",
+        "patientSince": "מטופל מאז"
       },
       "history": {
         "title": "היסטוריית פגישות",
         "empty": "אין פגישות עדיין.",
         "loading": "טוען היסטוריה…",
-        "addSoapNote": "הוסף רשומת SOAP"
+        "addSoapNote": "הוסף רשומת SOAP",
+        "filterAll": "כל הסטטוסים",
+        "filterFrom": "מ",
+        "filterTo": "עד",
+        "filterClear": "נקה",
+        "noResults": "אין פגישות התואמות לסינון.",
+        "appointmentNotes": "הערות פגישה",
+        "soapNote": "רשומת SOAP"
       },
       "soap": {
         "title": "רשומות SOAP",
@@ -114,6 +123,8 @@
         "addUnlinked": "הוסף רשומה",
         "loading": "טוען רשומות…",
         "loadError": "טעינת הרשומות נכשלה.",
+        "standaloneTitle": "רשומות קליניות",
+        "newNote": "רשומה חדשה",
         "sections": {
           "subjective": "סובייקטיבי",
           "objective": "אובייקטיבי",
@@ -130,6 +141,7 @@
       },
       "attachments": {
         "title": "קבצים מצורפים",
+        "documentsTitle": "מסמכים וקבצים מצורפים",
         "empty": "אין קבצים מצורפים.",
         "upload": "העלה קובץ",
         "addFile": "הוסף קובץ",
@@ -143,7 +155,10 @@
         "uploadError": "ההעלאה נכשלה. נסה שנית.",
         "preparing": "מכין…",
         "closeViewer": "סגור תצוגה",
-        "loadError": "לא ניתן לטעון את הקובץ: {error}"
+        "loadError": "לא ניתן לטעון את הקובץ: {error}",
+        "dropZone": "גרור ושחרר קבצים כאן, או",
+        "browse": "עיון",
+        "fileTypes": "מקבל JPG, PNG, WEBP, GIF, PDF · מקסימום 10 MB לקובץ"
       }
     }
   },

@@ -98,13 +98,22 @@
         "phone": "Phone",
         "email": "Email",
         "mainComplaint": "Main complaint",
-        "notes": "Notes"
+        "notes": "Notes",
+        "dateOfBirth": "Date of Birth",
+        "patientSince": "Patient since"
       },
       "history": {
         "title": "Appointment history",
         "empty": "No appointments yet.",
         "loading": "Loading history…",
-        "addSoapNote": "Add SOAP Note"
+        "addSoapNote": "Add SOAP Note",
+        "filterAll": "All Statuses",
+        "filterFrom": "From",
+        "filterTo": "To",
+        "filterClear": "Clear",
+        "noResults": "No appointments match this filter.",
+        "appointmentNotes": "Appointment Notes",
+        "soapNote": "SOAP Note"
       },
       "soap": {
         "title": "SOAP notes",
@@ -114,6 +123,8 @@
         "addUnlinked": "Add note",
         "loading": "Loading notes…",
         "loadError": "Failed to load notes.",
+        "standaloneTitle": "Clinical Notes",
+        "newNote": "New Note",
         "sections": {
           "subjective": "Subjective",
           "objective": "Objective",
@@ -130,6 +141,7 @@
       },
       "attachments": {
         "title": "Attachments",
+        "documentsTitle": "Documents & Attachments",
         "empty": "No attachments.",
         "upload": "Upload file",
         "addFile": "Add a file",
@@ -143,7 +155,10 @@
         "uploadError": "Upload failed. Please try again.",
         "preparing": "Preparing…",
         "closeViewer": "Close viewer",
-        "loadError": "Could not load file: {error}"
+        "loadError": "Could not load file: {error}",
+        "dropZone": "Drag & drop files here, or",
+        "browse": "Browse",
+        "fileTypes": "Accepts JPG, PNG, WEBP, GIF, PDF · Max 10 MB per file"
       }
     }
   },
