@@ -67,6 +67,7 @@ async function bootWithLocalDb(): Promise<BootedTestDb> {
     prisma.recurrenceRule.deleteMany(),
     prisma.patient.deleteMany(),
     prisma.treatmentType.deleteMany(),
+    prisma.passwordResetToken.deleteMany(),
     prisma.refreshToken.deleteMany(),
     prisma.user.deleteMany(),
     prisma.clinic.deleteMany(),

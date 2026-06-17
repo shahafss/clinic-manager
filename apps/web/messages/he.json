@@ -23,7 +23,9 @@
       "errors": {
         "invalidCredentials": "אימייל או סיסמה שגויים",
         "generic": "משהו השתבש. נסה שנית."
-      }
+      },
+      "or": "או",
+      "continueWithGoogle": "המשך עם Google"
     },
     "signup": {
       "title": "יצירת קליניקה",
@@ -50,6 +52,22 @@
       "backToSignIn": "חזרה לכניסה",
       "successTitle": "בדוק את האימייל שלך",
       "successSubtitle": "אם קיים חשבון עם כתובת זו, שלחנו קישור לאיפוס."
+    },
+    "resetPassword": {
+      "title": "הגדרת סיסמה חדשה",
+      "subtitle": "הזן את הסיסמה החדשה שלך.",
+      "password": "סיסמה חדשה",
+      "confirmPassword": "אימות סיסמה",
+      "submit": "הגדרת סיסמה חדשה",
+      "submitting": "שומר…",
+      "successTitle": "הסיסמה עודכנה",
+      "successSubtitle": "הסיסמה שלך אופסה. ניתן כעת להתחבר.",
+      "invalidToken": "קישור האיפוס לא תקין או פג תוקף.",
+      "backToSignIn": "חזרה לכניסה",
+      "errors": {
+        "passwordMismatch": "הסיסמאות אינן תואמות",
+        "generic": "משהו השתבש. נסה שנית."
+      }
     }
   },
   "patients": {
