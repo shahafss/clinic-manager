@@ -5,13 +5,12 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations } from 'next-intl';
-import { z } from 'zod';
 import clsx from 'clsx';
 
-const ForgotPasswordForm = z.object({
-  email: z.string().email('Invalid email').max(254).toLowerCase(),
-});
-type FormValues = z.infer<typeof ForgotPasswordForm>;
+import { auth } from '@clinic/shared';
+import { apiFetch } from '@/lib/api-client';
+
+type FormValues = auth.ForgotPasswordRequest;
 
 const inputBase =
   'w-full py-2 px-3 border rounded-md text-base text-ink bg-surface transition-[border-color] duration-fast focus:outline-none focus:border-terra focus:shadow-focus';
@@ -25,12 +24,20 @@ export default function ForgotPasswordPage(): JSX.Element {
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({
-    resolver: zodResolver(ForgotPasswordForm),
+    resolver: zodResolver(auth.ForgotPasswordRequest),
   });
 
-  async function onSubmit(_values: FormValues): Promise<void> {
-    // Password reset is post-MVP — accepts email and shows confirmation to
-    // avoid leaking whether the address is registered.
+  async function onSubmit(values: FormValues): Promise<void> {
+    // Always show the neutral success state regardless of the API response to
+    // avoid leaking whether the address is registered (anti-enumeration).
+    try {
+      await apiFetch('/auth/forgot-password', {
+        method: 'POST',
+        body: JSON.stringify({ email: values.email }),
+      });
+    } catch {
+      // Intentionally swallowed — the success message is shown unconditionally.
+    }
     setSubmitted(true);
   }
 

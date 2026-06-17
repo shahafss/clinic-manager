@@ -35,6 +35,7 @@ export class TestUtilitiesService {
       this.prisma.recurrenceRule.deleteMany(),
       this.prisma.patient.deleteMany(),
       this.prisma.treatmentType.deleteMany(),
+      this.prisma.passwordResetToken.deleteMany(),
       this.prisma.refreshToken.deleteMany(),
       this.prisma.user.deleteMany(),
       this.prisma.clinic.deleteMany(),
