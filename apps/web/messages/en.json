@@ -23,7 +23,9 @@
       "errors": {
         "invalidCredentials": "Invalid email or password",
         "generic": "Something went wrong. Please try again."
-      }
+      },
+      "or": "Or",
+      "continueWithGoogle": "Continue with Google"
     },
     "signup": {
       "title": "Create your clinic",
@@ -50,6 +52,22 @@
       "backToSignIn": "Back to sign in",
       "successTitle": "Check your email",
       "successSubtitle": "If an account exists for that address, we sent a reset link."
+    },
+    "resetPassword": {
+      "title": "Set new password",
+      "subtitle": "Enter your new password below.",
+      "password": "New password",
+      "confirmPassword": "Confirm password",
+      "submit": "Set new password",
+      "submitting": "Saving…",
+      "successTitle": "Password updated",
+      "successSubtitle": "Your password has been reset. You can now sign in.",
+      "invalidToken": "This reset link is invalid or has expired.",
+      "backToSignIn": "Back to sign in",
+      "errors": {
+        "passwordMismatch": "Passwords do not match",
+        "generic": "Something went wrong. Please try again."
+      }
     }
   },
   "patients": {

@@ -20,6 +20,20 @@ export const LoginRequest = z.object({
 });
 export type LoginRequest = z.infer<typeof LoginRequest>;
 
+export const ForgotPasswordRequest = z.object({
+  email: z.string().email('Invalid email').max(254).toLowerCase(),
+});
+export type ForgotPasswordRequest = z.infer<typeof ForgotPasswordRequest>;
+
+export const ResetPasswordRequest = z.object({
+  token: z.string().min(1, 'Token is required'),
+  password: z
+    .string()
+    .min(10, 'Password must be at least 10 characters')
+    .max(128, 'Password too long'),
+});
+export type ResetPasswordRequest = z.infer<typeof ResetPasswordRequest>;
+
 export const AuthSuccess = z.object({
   accessToken: z.string(),
   expiresInSeconds: z.number().int().positive(),

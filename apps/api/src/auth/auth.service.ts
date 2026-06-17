@@ -1,10 +1,16 @@
 import { createHash, randomBytes } from 'node:crypto';
 
-import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 
 import { PrismaService } from '../database/prisma.service';
+import { MailerService } from '../mailer/mailer.service';
 
 import type { auth } from '@clinic/shared';
 import type { RefreshToken, User } from '@prisma/client';
@@ -18,7 +24,8 @@ async function hashPassword(password: string): Promise<string> {
   return bcrypt.hash(password, BCRYPT_COST);
 }
 
-async function verifyPassword(password: string, hash: string): Promise<boolean> {
+async function verifyPassword(password: string, hash: string | null): Promise<boolean> {
+  if (!hash) return false;
   const bcrypt = await import('bcrypt');
   return bcrypt.compare(password, hash);
 }
@@ -27,12 +34,19 @@ function hashToken(token: string): string {
   return createHash('sha256').update(token).digest('hex');
 }
 
+export interface GoogleProfile {
+  googleId: string;
+  email: string;
+  fullName: string;
+}
+
 @Injectable()
 export class AuthService {
   constructor(
-    private prisma: PrismaService,
-    private jwt: JwtService,
-    private config: ConfigService,
+    private readonly prisma: PrismaService,
+    private readonly jwt: JwtService,
+    private readonly config: ConfigService,
+    private readonly mailer: MailerService,
   ) {}
 
   async signup(
@@ -100,6 +114,7 @@ export class AuthService {
       throw new UnauthorizedException('Account locked — try again in 15 minutes');
     }
 
+    // Google-only accounts have no passwordHash — reject gracefully.
     const valid = await verifyPassword(dto.password, user.passwordHash);
     if (!valid) {
       const failedAttempts = user.failedLoginAttempts + 1;
@@ -113,7 +128,6 @@ export class AuthService {
       throw new UnauthorizedException('Invalid credentials');
     }
 
-    // On successful login always reset the counter and clear any expired lock.
     await this.prisma.user.update({
       where: { id: user.id },
       data: { failedLoginAttempts: 0, lockedAt: null },
@@ -131,13 +145,7 @@ export class AuthService {
     const graceMs = Number(this.config.get('JWT_REFRESH_GRACE_SECONDS') ?? 15) * 1000;
     const ttlSeconds = Number(this.config.get('JWT_REFRESH_TTL_SECONDS') ?? 2592000);
 
-    // Serialize concurrent refreshes of the SAME token with a row lock. The
-    // access token is memory-only by design (ADR-0001), so every reload forces
-    // a refresh; rapid F5 or multiple tabs fire several refreshes in the same
-    // instant. Without the lock they all read a live row, each mint a successor,
-    // and a follower that reads an already-revoked row trips reuse detection and
-    // nukes the session. With `SELECT … FOR UPDATE` the first request rotates
-    // and the rest serialize behind it and fall through to the grace branch.
+    // Serialize concurrent refreshes of the SAME token with a row lock.
     const outcome = await this.prisma.$transaction(async (tx) => {
       const rows = await tx.$queryRaw<RefreshToken[]>`
         SELECT * FROM "RefreshToken" WHERE "tokenHash" = ${tokenHash} FOR UPDATE
@@ -148,9 +156,6 @@ export class AuthService {
       const now = new Date();
       const revokedAt = stored.revokedAt === null ? null : new Date(stored.revokedAt);
       const isLive = revokedAt === null && new Date(stored.expiresAt) >= now;
-      // A token that was JUST rotated (so it has a successor) and replayed
-      // within the grace window is a benign concurrent/rapid-reload request,
-      // not theft — mint a sibling instead of cascading into reuse detection.
       const isWithinRotationGrace =
         revokedAt !== null &&
         stored.replacedByHash !== null &&
@@ -186,8 +191,6 @@ export class AuthService {
     if (outcome.kind === 'invalid') throw new UnauthorizedException('Invalid refresh token');
 
     if (outcome.kind === 'reuse') {
-      // Revoke the whole family OUTSIDE the lock transaction so the revocation
-      // commits even though the request fails with 401.
       await this.prisma.refreshToken.updateMany({
         where: { userId: outcome.userId },
         data: { revokedAt: new Date() },
@@ -218,6 +221,131 @@ export class AuthService {
       clinicId: user.clinicId,
     };
   }
+
+  // ─── Password reset ────────────────────────────────────────────────────────
+
+  async requestPasswordReset(email: string): Promise<void> {
+    const rawToken = await this.createPasswordResetToken(email);
+    // Always return without error to prevent account enumeration.
+    if (!rawToken) return;
+
+    const webAppUrl = this.config.get<string>('WEB_APP_URL') ?? 'http://localhost:3000';
+    const resetUrl = `${webAppUrl}/reset-password?token=${rawToken}`;
+
+    await this.mailer.sendPasswordResetEmail(email, resetUrl);
+  }
+
+  /**
+   * Mints a single-use, time-bounded password-reset token and returns the RAW
+   * token (only its sha256 hash is persisted). Returns null when no user
+   * matches — callers MUST stay enumeration-neutral. Also used by the
+   * test-only `/test/issue-reset-token` seam to drive Cypress E2E.
+   */
+  async createPasswordResetToken(email: string): Promise<string | null> {
+    const user = await this.prisma.user.findUnique({ where: { email } });
+    if (!user) return null;
+
+    const rawToken = randomBytes(32).toString('hex');
+    const tokenHash = hashToken(rawToken);
+    const ttlMinutes = Number(this.config.get('PASSWORD_RESET_TTL_MINUTES') ?? 60);
+    const expiresAt = new Date(Date.now() + ttlMinutes * 60 * 1000);
+
+    await this.prisma.passwordResetToken.create({
+      data: { userId: user.id, tokenHash, expiresAt },
+    });
+
+    return rawToken;
+  }
+
+  async resetPassword(token: string, newPassword: string): Promise<void> {
+    const tokenHash = hashToken(token);
+    const now = new Date();
+
+    const record = await this.prisma.passwordResetToken.findUnique({ where: { tokenHash } });
+
+    if (!record || record.usedAt !== null || record.expiresAt < now) {
+      throw new BadRequestException('Invalid or expired reset token');
+    }
+
+    const passwordHash = await hashPassword(newPassword);
+
+    await this.prisma.$transaction([
+      this.prisma.passwordResetToken.update({
+        where: { id: record.id },
+        data: { usedAt: now },
+      }),
+      this.prisma.user.update({
+        where: { id: record.userId },
+        data: { passwordHash, failedLoginAttempts: 0, lockedAt: null },
+      }),
+      // Revoke all existing refresh tokens so old sessions are invalidated.
+      this.prisma.refreshToken.updateMany({
+        where: { userId: record.userId, revokedAt: null },
+        data: { revokedAt: now },
+      }),
+    ]);
+  }
+
+  // ─── Google OAuth ──────────────────────────────────────────────────────────
+
+  async loginWithGoogle(profile: GoogleProfile): Promise<{ refreshToken: string }> {
+    const { googleId, email, fullName } = profile;
+
+    // 1. Match by googleId (returning Google user).
+    const byGoogleId = await this.prisma.user.findUnique({ where: { googleId } });
+    if (byGoogleId) {
+      const refreshToken = await this.issueRefreshToken(byGoogleId.id);
+      return { refreshToken };
+    }
+
+    // 2. Link by verified email (existing password account connecting Google).
+    const byEmail = await this.prisma.user.findUnique({ where: { email } });
+    if (byEmail) {
+      await this.prisma.user.update({ where: { id: byEmail.id }, data: { googleId } });
+      const refreshToken = await this.issueRefreshToken(byEmail.id);
+      return { refreshToken };
+    }
+
+    // 3. New user — create Clinic + User in a transaction (mirrors signup).
+    const { user } = await this.prisma.$transaction(async (tx) => {
+      const clinic = await tx.clinic.create({
+        data: {
+          name: `${fullName}'s Clinic`,
+          treatmentTypes: {
+            create: [
+              {
+                name: 'General consultation',
+                defaultDurationMin: 60,
+                colorHex: '#3B82F6',
+                defaultPriceCents: 30000,
+              },
+              {
+                name: 'Cosmetic',
+                defaultDurationMin: 45,
+                colorHex: '#A855F7',
+                defaultPriceCents: 50000,
+              },
+              {
+                name: 'Pain relief',
+                defaultDurationMin: 30,
+                colorHex: '#22C55E',
+                defaultPriceCents: 25000,
+              },
+            ],
+          },
+        },
+      });
+      const user = await tx.user.create({
+        data: { email, googleId, fullName, clinicId: clinic.id, passwordHash: null },
+      });
+      return { user };
+    });
+
+    const refreshToken = await this.issueRefreshToken(user.id);
+    return { refreshToken };
+  }
+
+  // ─── Private helpers ───────────────────────────────────────────────────────
 
   private async issueRefreshToken(userId: string, familyId?: string): Promise<string> {
     const token = randomBytes(40).toString('hex');

@@ -82,6 +82,10 @@ Active UI sub-phase: Patient Profile page integration — see
 specs/011-patient-profile-ui/plan.md (plan) and
 specs/011-patient-profile-ui/tasks.md (tasks).
 
+Auth extensions (Google OAuth + password reset) — see
+specs/012-auth-extensions/plan.md (plan) and
+specs/012-auth-extensions/tasks.md (tasks).
+
 <!-- SPECKIT END -->
 
 ## 8. Deployment & Cross-Origin Sessions

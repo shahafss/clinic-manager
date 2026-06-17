@@ -12,6 +12,7 @@ import { auth } from '@clinic/shared';
 import { apiFetch, ApiError } from '@/lib/api-client';
 import { CURRENT_USER_QUERY_KEY } from '@/features/auth/api/useCurrentUser';
 import { translateLoginError, type AuthErrorKey } from '@/features/auth/lib/translateAuthError';
+import { GoogleIcon } from '@/features/auth/components/GoogleIcon';
 import { useRouter } from '@/i18n/routing';
 
 type FormValues = auth.LoginRequest;
@@ -54,6 +55,21 @@ export default function LoginPage(): JSX.Element {
       <div className="w-full max-w-[26rem] bg-surface border border-line rounded-lg py-8 px-6 shadow-md">
         <h1 className="text-xl font-bold text-ink mb-1">{t('auth.login.title')}</h1>
         <p className="text-sm text-ink-2 mb-6">{t('auth.login.subtitle')}</p>
+
+        {/* Google OAuth — full-page navigation (OAuth requires a real browser redirect) */}
+        <a
+          href="/api/auth/google"
+          className="flex items-center justify-center gap-3 w-full py-2.5 px-4 bg-surface border border-line-2 rounded-md text-sm font-medium text-ink shadow-sm hover:bg-surface-2 hover:border-ink-3 transition-colors duration-fast"
+        >
+          <GoogleIcon className="h-5 w-5 flex-shrink-0" />
+          {t('auth.login.continueWithGoogle')}
+        </a>
+
+        <div className="flex items-center gap-3 my-5">
+          <div className="flex-1 h-px bg-line" />
+          <span className="text-xs text-ink-2 uppercase tracking-wide">{t('auth.login.or')}</span>
+          <div className="flex-1 h-px bg-line" />
+        </div>
 
         <form className="flex flex-col gap-4" onSubmit={handleSubmit(onSubmit)} noValidate>
           {errorKey && (

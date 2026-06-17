@@ -95,3 +95,34 @@ becomes a same-origin (first-party) dependency from the browser's perspective:
   authenticated.
 - Confirm it works in regular Chrome **with third-party cookies disabled** —
   first-party cookies must survive that setting.
+
+## Addendum (2026-06-16): Google OAuth callback topology — feature 012
+
+Google OAuth (`012-auth-extensions`) inherits this same-origin model rather than
+introducing a second, cross-site cookie path.
+
+- **Browser entry point is first-party.** The "Continue with Google" control is a
+  plain `<a href="/api/auth/google">` — a full-page navigation to the **web
+  origin**, which the existing `/api/:path*` rewrite proxies to the NestJS
+  `GET /auth/google` (Passport `google` strategy → 302 to Google's consent
+  screen). It is deliberately not a `fetch`/XHR: OAuth requires a top-level
+  browser redirect.
+- **The registered redirect URI is the web origin, not Railway.** Google must be
+  configured with `…/api/auth/google/callback` on the **web** domain (e.g.
+  `https://<app>.vercel.app/api/auth/google/callback`, dev:
+  `http://localhost:3000/api/auth/google/callback`). The rewrite forwards the
+  callback to the API. If the API's own domain were registered instead, the
+  `Set-Cookie` on the callback response would be third-party and dropped — the
+  exact failure this ADR exists to prevent.
+- **The callback sets the same first-party cookies and redirects.**
+  `GET /auth/google/callback` reuses the existing `refresh_token` (httpOnly) +
+  `is_logged_in` cookie helpers (`sameSite: 'lax'`, `secure` in prod), then
+  `302`s to `/dashboard` (or `/login?error=oauth` on failure). It returns no
+  JSON and no access token — the SPA mints the access token on its next
+  `/auth/refresh`, identical to the password-login path.
+- **`GOOGLE_CALLBACK_URL` is server-side env**, set to the web-origin callback.
+  Like `API_PROXY_TARGET` it is never exposed as `NEXT_PUBLIC_*`.
+
+Net effect: the OAuth round-trip is a sequence of first-party, same-origin hops
+from the browser's perspective; no cross-site cookie is ever set, so the flow is
+immune to third-party-cookie blocking on the same terms as the rest of auth.
