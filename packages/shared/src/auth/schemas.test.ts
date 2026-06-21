@@ -1,4 +1,9 @@
-import { LoginRequest, SignupRequest } from './schemas';
+import {
+  ForgotPasswordRequest,
+  LoginRequest,
+  ResetPasswordRequest,
+  SignupRequest,
+} from './schemas';
 
 describe('SignupRequest', () => {
   it('accepts a valid payload', () => {
@@ -62,5 +67,45 @@ describe('SignupRequest', () => {
 describe('LoginRequest', () => {
   it('rejects an empty password', () => {
     expect(LoginRequest.safeParse({ email: 'a@b.example', password: '' }).success).toBe(false);
+  });
+});
+
+describe('ForgotPasswordRequest', () => {
+  it('accepts and lowercases a valid email', () => {
+    const result = ForgotPasswordRequest.safeParse({ email: 'MIXED@Case.Example' });
+    expect(result.success).toBe(true);
+    if (result.success) expect(result.data.email).toBe('mixed@case.example');
+  });
+
+  it('rejects a malformed email', () => {
+    expect(ForgotPasswordRequest.safeParse({ email: 'not-an-email' }).success).toBe(false);
+  });
+
+  it('rejects a missing email', () => {
+    expect(ForgotPasswordRequest.safeParse({}).success).toBe(false);
+  });
+});
+
+describe('ResetPasswordRequest', () => {
+  it('accepts a valid token + strong password', () => {
+    const result = ResetPasswordRequest.safeParse({
+      token: 'a'.repeat(64),
+      password: 'a-strong-password',
+    });
+    expect(result.success).toBe(true);
+  });
+
+  it('rejects an empty token', () => {
+    expect(
+      ResetPasswordRequest.safeParse({ token: '', password: 'a-strong-password' }).success,
+    ).toBe(false);
+  });
+
+  it('rejects a missing token', () => {
+    expect(ResetPasswordRequest.safeParse({ password: 'a-strong-password' }).success).toBe(false);
+  });
+
+  it('rejects a too-short password (reuses the signup strength rule)', () => {
+    expect(ResetPasswordRequest.safeParse({ token: 'tok', password: 'short' }).success).toBe(false);
   });
 });

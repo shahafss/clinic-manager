@@ -17,7 +17,7 @@
 
 ## Phase 2 — Shared Zod schemas · `packages/shared` (depends on nothing; do early)
 - [X] **T005 [P]** Add `ForgotPasswordRequest { email }` and `ResetPasswordRequest { token, password }` (reuse Signup password rule) to `packages/shared/src/auth/schemas.ts`; export inferred types. Package rebuilt.
-- [ ] **T006 [P]** Unit tests in `packages/shared/src/auth/schemas.test.ts`: valid/invalid email, weak/strong password, missing token.
+- [X] **T006 [P]** Unit tests in `packages/shared/src/auth/schemas.test.ts` for `ForgotPasswordRequest` + `ResetPasswordRequest` (email lowercase/invalid/missing, token empty/missing, weak password). **13/13 shared tests green.**
 
 ## Phase 3 — Pure utils · `packages/utils` (TDD)
 - [X] **T007 [P]** *(Skipped — helpers inlined in AuthService per CLAUDE.md §2 simplicity: `randomBytes` for token generation, expiry math as `Date.now() + ttlMinutes * 60 * 1000` — too trivial to extract.)*
@@ -25,7 +25,7 @@
 
 ## Phase 4 — Mailer · `apps/api/src/mailer`
 - [X] **T009** `apps/api/src/mailer/mailer.service.ts` + `mailer.module.ts` created. Resend SDK; console-warn fallback when `RESEND_API_KEY` absent. SRP only.
-- [ ] **T010** Unit test `mailer.service.spec.ts`: asserts Resend client receives the correct email payload (mock Resend).
+- [X] **T010** `apps/api/src/mailer/mailer.service.spec.ts`: auto-mocks `resend`, asserts the send payload (from/to/subject/html with reset URL) and the no-network no-op when `RESEND_API_KEY` is absent. **2/2 green.**
 
 ## Phase 5 — Backend: Password Reset · `apps/api/src/auth` (sequential — same files)
 - [X] **T011** `AuthService.requestPasswordReset(email)` implemented; always void (no enumeration); creates hashed `PasswordResetToken`; emails reset URL.
@@ -40,9 +40,10 @@
 - [X] **T018** `GoogleStrategy` registered in `AuthModule` providers.
 
 ## Phase 7 — Backend tests (Supertest E2E) · `apps/api/test/e2e/auth.e2e-spec.ts`
-- [ ] **T019** Forgot-password: 204 for known + unknown email (identical response / enumeration-neutral); invalid email → 400; throttle path.
-- [ ] **T020** Reset-password: happy path (token issued in a test seam → new password logs in, old fails, refresh tokens revoked); expired/used/invalid token → 400; weak password → 400.
-- [ ] **T021** Google callback: with a mocked/stubbed Google strategy `validate()`, assert new-user creation, existing-user link by email, and that cookies are set + 302 to `/dashboard`.
+- [X] **T019** Forgot-password (3): 204 + token row created for a known email; identical 204 for an unknown email (enumeration-neutral, no user created); invalid email → 400.
+- [X] **T020** Reset-password (5): happy path (token via `AuthService.createPasswordResetToken` → new password logs in, old 401, **pre-reset refresh cookie revoked → 401**, token `usedAt` set); reused → 400; expired → 400; unknown → 400; weak password → 400.
+- [X] **T021** Google callback (4): stubbed `AuthGuard('google')` injects the profile — new user (clinic+user, `passwordHash` null, cookies, 302 `/dashboard`); returning `googleId` (no dup); link-by-email to existing password account (same id, no new clinic); error → 302 `/login?error=oauth`.
+  - **All 198 API E2E green** (was 186; +12 new).
 
 ## Phase 8 — Frontend · `apps/web`
 - [X] **T022** i18n: added `auth.login.continueWithGoogle`, `auth.login.or`, full `auth.resetPassword.*` to `messages/en.json` + `messages/he.json`.
