@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
-import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from '@clinic/shared';
+import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from '@repo/shared';
 
 import { APP_ROUTE_SEGMENTS, GUEST_PATHS, HOME_PATH, LOGIN_PATH } from '@/lib/routes';
 

@@ -9,7 +9,7 @@ export function Logo({ size = 'md' }: LogoProps): JSX.Element {
     <Link
       href="/"
       className="group inline-flex items-center gap-2 no-underline text-inherit focus-visible:outline focus-visible:outline-2 focus-visible:outline-terra focus-visible:outline-offset-2 focus-visible:rounded-sm"
-      aria-label="Clinic Manager — home"
+      aria-label="SaaS Boilerplate — home"
       data-size={size}
       data-testid="logo"
     >
@@ -26,7 +26,7 @@ export function Logo({ size = 'md' }: LogoProps): JSX.Element {
         <path d="M14 7v14M7 14h14" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" />
       </svg>
       <span className="font-bold text-lg text-ink tracking-normal group-data-[size=sm]:text-sm group-data-[size=lg]:text-xl">
-        Clinic Manager
+        SaaS Boilerplate
       </span>
     </Link>
   );

@@ -1,4 +1,4 @@
-import { auth } from '@clinic/shared';
+import { auth } from '@repo/shared';
 
 import { apiFetch, apiFetchAuthed, ApiError } from './api-client';
 import { APP_ROUTE_SEGMENTS, LOGIN_PATH } from './routes';

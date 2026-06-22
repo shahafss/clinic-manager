@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 
-import { Button } from '@clinic/ui';
+import { Button } from '@repo/ui';
 
 import { useCurrentUser } from '@/features/auth/api/useCurrentUser';
 import { Link } from '@/i18n/routing';

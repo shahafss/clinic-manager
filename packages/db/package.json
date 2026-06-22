@@ -1,5 +1,5 @@
 {
-  "name": "@clinic/db",
+  "name": "@repo/db",
   "version": "0.0.0",
   "private": true,
   "description": "Prisma schema, generated client, migrations, and seed scripts.",
@@ -32,7 +32,7 @@
     "prisma": "^5.22.0"
   },
   "devDependencies": {
-    "@clinic/config": "workspace:*",
+    "@repo/config": "workspace:*",
     "@types/node": "^20.17.10",
     "@typescript-eslint/eslint-plugin": "^7.18.0",
     "@typescript-eslint/parser": "^7.18.0",

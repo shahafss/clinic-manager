@@ -32,9 +32,9 @@ module.exports = {
               'Controllers must not import Prisma. Inject and use a service instead.',
           },
           {
-            selector: 'ImportDeclaration[source.value="@clinic/db"]',
+            selector: 'ImportDeclaration[source.value="@repo/db"]',
             message:
-              'Controllers must not import @clinic/db. Inject and use a service instead.',
+              'Controllers must not import @repo/db. Inject and use a service instead.',
           },
         ],
       },

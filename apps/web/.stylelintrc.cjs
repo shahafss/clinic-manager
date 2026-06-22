@@ -1,1 +1,1 @@
-module.exports = require('@clinic/config/stylelint');
+module.exports = require('@repo/config/stylelint');

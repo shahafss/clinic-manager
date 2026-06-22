@@ -7,7 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations } from 'next-intl';
 import clsx from 'clsx';
 
-import { auth } from '@clinic/shared';
+import { auth } from '@repo/shared';
 import { apiFetch } from '@/lib/api-client';
 
 type FormValues = auth.ForgotPasswordRequest;

@@ -47,7 +47,7 @@ const coreEnvSchema = z.object({
   WEB_APP_URL: z.string().url().default('http://localhost:3000'),
   // Resend email (optional — dev falls back to console logging)
   RESEND_API_KEY: z.string().optional(),
-  MAIL_FROM: z.string().default('ClinicManager <no-reply@clinic.example>'),
+  MAIL_FROM: z.string().default('SaaS Boilerplate <no-reply@example.com>'),
   PASSWORD_RESET_TTL_MINUTES: z.coerce.number().int().positive().default(60),
 });
 

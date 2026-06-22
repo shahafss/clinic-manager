@@ -1,7 +1,7 @@
 import { createNavigation } from 'next-intl/navigation';
 import { defineRouting } from 'next-intl/routing';
 
-import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from '@clinic/shared';
+import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from '@repo/shared';
 
 export const routing = defineRouting({
   locales: SUPPORTED_LOCALES,

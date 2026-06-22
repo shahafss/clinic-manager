@@ -1,4 +1,4 @@
-const preset = require('@clinic/config/jest');
+const preset = require('@repo/config/jest');
 
 /** @type {import('jest').Config} */
 module.exports = {
@@ -6,9 +6,9 @@ module.exports = {
   rootDir: '.',
   roots: ['<rootDir>/src'],
   moduleNameMapper: {
-    '^@clinic/db$': '<rootDir>/../../packages/db/src',
-    '^@clinic/shared$': '<rootDir>/../../packages/shared/src',
-    '^@clinic/utils$': '<rootDir>/../../packages/utils/src',
-    '^@clinic/utils/(.*)$': '<rootDir>/../../packages/utils/src/$1',
+    '^@repo/db$': '<rootDir>/../../packages/db/src',
+    '^@repo/shared$': '<rootDir>/../../packages/shared/src',
+    '^@repo/utils$': '<rootDir>/../../packages/utils/src',
+    '^@repo/utils/(.*)$': '<rootDir>/../../packages/utils/src/$1',
   },
 };

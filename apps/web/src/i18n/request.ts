@@ -1,6 +1,6 @@
 import { getRequestConfig } from 'next-intl/server';
 
-import { LocaleSchema } from '@clinic/shared';
+import { LocaleSchema } from '@repo/shared';
 
 export default getRequestConfig(async ({ requestLocale }) => {
   const raw = await requestLocale;

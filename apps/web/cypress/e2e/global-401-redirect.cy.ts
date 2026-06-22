@@ -11,8 +11,8 @@ describe('M6 Global 401 Redirect', () => {
       method: 'POST',
       url: `${API_URL}/auth/signup`,
       body: {
-        clinicName: '401 Clinic',
-        fullName: '401 Practitioner',
+        organizationName: '401 Org',
+        fullName: '401 Member',
         email: EMAIL,
         password: VALID_PASSWORD,
       },
@@ -21,7 +21,7 @@ describe('M6 Global 401 Redirect', () => {
   });
 
   it('redirects to /login when the refresh token is rejected on a protected route', () => {
-    cy.visit('/calendar');
+    cy.visit('/dashboard');
     cy.get('[data-testid="site-header"]', { timeout: 8_000 }).should('exist');
 
     // Simulate session loss: wipe the DB. The refresh_token cookie is now stale
@@ -29,7 +29,7 @@ describe('M6 Global 401 Redirect', () => {
     cy.resetDb();
 
     // Force a fresh authed API call; the global QueryCache onError sees
-    // UnauthorizedError and hard-redirects to /login?next=/calendar.
+    // UnauthorizedError and hard-redirects to /login?next=/dashboard.
     cy.reload();
 
     cy.url({ timeout: 10_000 }).should('include', '/login');

@@ -1,5 +1,5 @@
 {
-  "extends": "@clinic/config/tsconfig/next",
+  "extends": "@repo/config/tsconfig/next",
   "compilerOptions": {
     "baseUrl": "src",
     "paths": {

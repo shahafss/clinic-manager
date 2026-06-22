@@ -5,8 +5,8 @@ import { useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { Link } from '@/i18n/routing';
-import { type Locale } from '@clinic/shared';
-import { Button } from '@clinic/ui';
+import { type Locale } from '@repo/shared';
+import { Button } from '@repo/ui';
 
 import { LanguageSwitcher } from '@/components/LanguageSwitcher/LanguageSwitcher';
 import { Logo } from '@/components/Logo/Logo';
@@ -54,9 +54,7 @@ export function MobileNavDrawer({
   const navLinks = isAuthenticated
     ? ([
         { href: '/dashboard', label: tDash('nav.dashboard') },
-        { href: '/calendar', label: tDash('nav.calendar') },
-        { href: '/patients', label: tDash('nav.patients') },
-        { href: '/treatment-types', label: tDash('nav.treatmentTypes') },
+        { href: '/settings', label: tDash('nav.settings') },
       ] as const)
     : ([
         { href: '/#features', label: tHeader('nav.features') },
@@ -70,18 +68,15 @@ export function MobileNavDrawer({
       data-testid="mobile-nav-drawer"
       aria-label={tHeader('mobile.openMenu')}
       onClick={(event) => {
-        // Native <dialog> click-on-backdrop closes the drawer.
         if (event.target === dialogRef.current) {
           onClose();
         }
       }}
     >
-      {/* Panel — slides in from logical end; end-0 is right in LTR, left in RTL */}
       <div
         className="fixed top-0 end-0 h-screen w-[min(20rem,90vw)] bg-surface border-s border-line shadow-lg flex flex-col py-5 px-5 gap-5 animate-cm-drawer-in motion-reduce:animate-none"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Head */}
         <header className="flex items-center justify-between pb-3 border-b border-line">
           <Logo />
           <button
@@ -106,7 +101,6 @@ export function MobileNavDrawer({
           </button>
         </header>
 
-        {/* Nav */}
         <nav className="flex flex-col gap-1" aria-label={tHeader('nav.labelMobile')}>
           {navLinks.map(({ href, label }, index) => (
             <Link
@@ -123,7 +117,6 @@ export function MobileNavDrawer({
           ))}
         </nav>
 
-        {/* Footer */}
         <footer className="mt-auto flex flex-col gap-3">
           <LanguageSwitcher currentLocale={currentLocale} label={tLang('label')} />
           {!isAuthenticated && (

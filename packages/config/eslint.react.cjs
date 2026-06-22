@@ -37,8 +37,8 @@ module.exports = {
         message: 'Components must never import Prisma. Call the NestJS API.',
       },
       {
-        selector: 'ImportDeclaration[source.value="@clinic/db"]',
-        message: 'Components must never import @clinic/db. Call the NestJS API.',
+        selector: 'ImportDeclaration[source.value="@repo/db"]',
+        message: 'Components must never import @repo/db. Call the NestJS API.',
       },
     ],
   },

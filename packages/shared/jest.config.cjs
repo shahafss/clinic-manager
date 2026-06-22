@@ -1,4 +1,4 @@
-const preset = require('@clinic/config/jest');
+const preset = require('@repo/config/jest');
 
 /** @type {import('jest').Config} */
 module.exports = {

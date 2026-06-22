@@ -50,7 +50,7 @@ async function bootstrap(): Promise<void> {
   // Swagger is development/staging only — never expose the schema in production.
   if (process.env.NODE_ENV !== 'production') {
     const swaggerConfig = new DocumentBuilder()
-      .setTitle('Clinic Manager API')
+      .setTitle('SaaS Boilerplate API')
       .setVersion('0.0.0')
       .addBearerAuth()
       .build();

@@ -8,7 +8,6 @@ import { ScheduleModule } from '@nestjs/schedule';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { LoggerModule } from 'nestjs-pino';
 
-import { AppointmentModule } from './appointments/appointment.module';
 import { AuthModule } from './auth/auth.module';
 import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
 import { RolesGuard } from './auth/guards/roles.guard';
@@ -17,15 +16,11 @@ import { ThrottlerBehindProxyGuard } from './common/guards/throttler-behind-prox
 import { TenantInterceptor } from './common/tenant/tenant.interceptor';
 import { TenantModule } from './common/tenant/tenant.module';
 import { validateEnv } from './config/env.validation';
-import { DashboardModule } from './dashboard/dashboard.module';
 import { DatabaseModule } from './database/database.module';
 import { HealthModule } from './health/health.module';
 import { PINO_REDACT_CONFIG } from './logger/pino.config';
 import { MaintenanceModule } from './maintenance/maintenance.module';
-import { PatientModule } from './patients/patient.module';
-import { SoapNoteModule } from './soap-notes/soap-note.module';
 import { TestUtilitiesModule } from './test-utilities/test-utilities.module';
-import { TreatmentTypeModule } from './treatment-types/treatment-type.module';
 
 const isProduction = process.env.NODE_ENV === 'production';
 
@@ -75,11 +70,6 @@ const isProduction = process.env.NODE_ENV === 'production';
     TenantModule,
     AuthModule,
     HealthModule,
-    PatientModule,
-    TreatmentTypeModule,
-    AppointmentModule,
-    DashboardModule,
-    SoapNoteModule,
     ...(process.env.NODE_ENV === 'test' ? [TestUtilitiesModule] : []),
     MaintenanceModule,
   ],

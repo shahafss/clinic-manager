@@ -11,7 +11,7 @@ export class MailerService {
   constructor(private readonly config: ConfigService) {
     const apiKey = config.get<string>('RESEND_API_KEY');
     this.resend = apiKey ? new Resend(apiKey) : null;
-    this.from = config.get<string>('MAIL_FROM') ?? 'ClinicManager <no-reply@clinic.example>';
+    this.from = config.get<string>('MAIL_FROM') ?? 'SaaS Boilerplate <no-reply@example.com>';
   }
 
   async sendPasswordResetEmail(to: string, resetUrl: string): Promise<void> {
@@ -25,7 +25,7 @@ export class MailerService {
     await this.resend.emails.send({
       from: this.from,
       to,
-      subject: 'Reset your ClinicManager password',
+      subject: 'Reset your SaaS Boilerplate password',
       html: buildResetEmailHtml(resetUrl),
     });
   }

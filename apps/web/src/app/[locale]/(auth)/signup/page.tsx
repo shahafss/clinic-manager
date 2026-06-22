@@ -9,7 +9,7 @@ import { useTranslations } from 'next-intl';
 import { z } from 'zod';
 import clsx from 'clsx';
 
-import { auth } from '@clinic/shared';
+import { auth } from '@repo/shared';
 import { apiFetch, ApiError } from '@/lib/api-client';
 import { CURRENT_USER_QUERY_KEY } from '@/features/auth/api/useCurrentUser';
 import { translateSignupError, type AuthErrorKey } from '@/features/auth/lib/translateAuthError';
@@ -32,7 +32,7 @@ export default function SignupPage(): JSX.Element {
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({
     resolver: zodResolver(auth.SignupRequest),
-    defaultValues: { timezone: 'Asia/Jerusalem', locale: 'he-IL' },
+    defaultValues: { timezone: 'UTC', locale: 'en-US' },
   });
 
   async function onSubmit(values: FormValues): Promise<void> {
@@ -65,18 +65,21 @@ export default function SignupPage(): JSX.Element {
           )}
 
           <div className="flex flex-col gap-1">
-            <label className="text-sm font-medium text-ink" htmlFor="clinicName">
-              {t('auth.signup.clinicName')}
+            <label className="text-sm font-medium text-ink" htmlFor="organizationName">
+              {t('auth.signup.organizationName')}
             </label>
             <input
-              id="clinicName"
+              id="organizationName"
               type="text"
               autoComplete="organization"
-              className={clsx(inputBase, errors.clinicName ? 'border-status-alert' : 'border-line')}
-              {...register('clinicName')}
+              className={clsx(
+                inputBase,
+                errors.organizationName ? 'border-status-alert' : 'border-line',
+              )}
+              {...register('organizationName')}
             />
-            {errors.clinicName && (
-              <span className="text-sm text-status-alert">{errors.clinicName.message}</span>
+            {errors.organizationName && (
+              <span className="text-sm text-status-alert">{errors.organizationName.message}</span>
             )}
           </div>
 

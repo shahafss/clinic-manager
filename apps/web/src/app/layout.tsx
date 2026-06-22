@@ -5,11 +5,11 @@ import '../styles/globals.css';
 
 export const metadata: Metadata = {
   title: {
-    default: 'Clinic Manager',
-    template: '%s · Clinic Manager',
+    default: 'SaaS Boilerplate',
+    template: '%s · SaaS Boilerplate',
   },
   description:
-    'All-in-one clinic management for independent practitioners — appointments, patients, WhatsApp reminders, invoicing.',
+    'A production-ready SaaS boilerplate with auth, multi-tenancy, mailer, and Heartwood UI.',
 };
 
 // Intentionally minimal: `<html lang dir>` is rendered by the nested

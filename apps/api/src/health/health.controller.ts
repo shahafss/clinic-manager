@@ -5,7 +5,7 @@ import { Public } from '../auth/decorators/public.decorator';
 
 import { HealthService } from './health.service';
 
-import type { health } from '@clinic/shared';
+import type { health } from '@repo/shared';
 
 @ApiTags('health')
 @Controller()

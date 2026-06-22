@@ -12,8 +12,8 @@ import { JwtService } from '@nestjs/jwt';
 import { PrismaService } from '../database/prisma.service';
 import { MailerService } from '../mailer/mailer.service';
 
-import type { auth } from '@clinic/shared';
 import type { RefreshToken, User } from '@prisma/client';
+import type { auth } from '@repo/shared';
 
 const BCRYPT_COST = 12;
 const MAX_FAILED_ATTEMPTS = 5;
@@ -58,33 +58,11 @@ export class AuthService {
     const passwordHash = await hashPassword(dto.password);
 
     const { user } = await this.prisma.$transaction(async (tx) => {
-      const clinic = await tx.clinic.create({
+      const org = await tx.organization.create({
         data: {
-          name: dto.clinicName,
+          name: dto.organizationName,
           timezone: dto.timezone,
           locale: dto.locale,
-          treatmentTypes: {
-            create: [
-              {
-                name: 'General consultation',
-                defaultDurationMin: 60,
-                colorHex: '#3B82F6',
-                defaultPriceCents: 30000,
-              },
-              {
-                name: 'Cosmetic',
-                defaultDurationMin: 45,
-                colorHex: '#A855F7',
-                defaultPriceCents: 50000,
-              },
-              {
-                name: 'Pain relief',
-                defaultDurationMin: 30,
-                colorHex: '#22C55E',
-                defaultPriceCents: 25000,
-              },
-            ],
-          },
         },
       });
       const user = await tx.user.create({
@@ -92,14 +70,14 @@ export class AuthService {
           email: dto.email,
           passwordHash,
           fullName: dto.fullName,
-          clinicId: clinic.id,
+          organizationId: org.id,
         },
       });
       return { user };
     });
 
     const refreshToken = await this.issueRefreshToken(user.id);
-    const authSuccess = this.buildAuthSuccess(user, user.clinicId);
+    const authSuccess = this.buildAuthSuccess(user, user.organizationId);
     return { authSuccess, refreshToken };
   }
 
@@ -134,7 +112,7 @@ export class AuthService {
     });
 
     const refreshToken = await this.issueRefreshToken(user.id);
-    const authSuccess = await this.buildAuthSuccess(user, user.clinicId);
+    const authSuccess = this.buildAuthSuccess(user, user.organizationId);
     return { authSuccess, refreshToken };
   }
 
@@ -184,7 +162,7 @@ export class AuthService {
         },
       });
 
-      const authSuccess = this.buildAuthSuccess(user, user.clinicId);
+      const authSuccess = this.buildAuthSuccess(user, user.organizationId);
       return { kind: 'ok' as const, authSuccess, refreshToken: newRawToken };
     });
 
@@ -218,7 +196,7 @@ export class AuthService {
       email: user.email,
       fullName: user.fullName,
       role: user.role,
-      clinicId: user.clinicId,
+      organizationId: user.organizationId,
     };
   }
 
@@ -306,37 +284,13 @@ export class AuthService {
       return { refreshToken };
     }
 
-    // 3. New user — create Clinic + User in a transaction (mirrors signup).
+    // 3. New user — create Organization + User in a transaction (mirrors signup).
     const { user } = await this.prisma.$transaction(async (tx) => {
-      const clinic = await tx.clinic.create({
-        data: {
-          name: `${fullName}'s Clinic`,
-          treatmentTypes: {
-            create: [
-              {
-                name: 'General consultation',
-                defaultDurationMin: 60,
-                colorHex: '#3B82F6',
-                defaultPriceCents: 30000,
-              },
-              {
-                name: 'Cosmetic',
-                defaultDurationMin: 45,
-                colorHex: '#A855F7',
-                defaultPriceCents: 50000,
-              },
-              {
-                name: 'Pain relief',
-                defaultDurationMin: 30,
-                colorHex: '#22C55E',
-                defaultPriceCents: 25000,
-              },
-            ],
-          },
-        },
+      const org = await tx.organization.create({
+        data: { name: `${fullName}'s Organization` },
       });
       const user = await tx.user.create({
-        data: { email, googleId, fullName, clinicId: clinic.id, passwordHash: null },
+        data: { email, googleId, fullName, organizationId: org.id, passwordHash: null },
       });
       return { user };
     });
@@ -363,13 +317,13 @@ export class AuthService {
     return token;
   }
 
-  buildAuthSuccess(user: User, clinicId: string): auth.AuthSuccess {
+  buildAuthSuccess(user: User, organizationId: string): auth.AuthSuccess {
     const ttlSeconds = Number(this.config.get('JWT_ACCESS_TTL_SECONDS') ?? 900);
     const payload = {
       sub: user.id,
       email: user.email,
       role: user.role,
-      clinicId,
+      organizationId,
       jti: randomBytes(8).toString('hex'),
     };
     const accessToken = this.jwt.sign(payload, { expiresIn: ttlSeconds });
@@ -381,7 +335,7 @@ export class AuthService {
         email: user.email,
         fullName: user.fullName,
         role: user.role,
-        clinicId,
+        organizationId,
       },
     };
   }

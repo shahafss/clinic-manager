@@ -1,4 +1,3 @@
-import { auth } from '@clinic/shared';
 import {
   Body,
   Controller,
@@ -14,6 +13,7 @@ import {
 import { AuthGuard } from '@nestjs/passport';
 import { ApiBearerAuth, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
+import { auth } from '@repo/shared';
 import { createZodDto } from 'nestjs-zod';
 
 import { AuthService } from './auth.service';

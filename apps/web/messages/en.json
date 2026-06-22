@@ -13,7 +13,7 @@
   "auth": {
     "login": {
       "title": "Welcome back",
-      "subtitle": "Sign in to your clinic account",
+      "subtitle": "Sign in to your account",
       "email": "Email",
       "password": "Password",
       "submit": "Sign in",
@@ -28,9 +28,9 @@
       "continueWithGoogle": "Continue with Google"
     },
     "signup": {
-      "title": "Create your clinic",
-      "subtitle": "Set up your account in under a minute",
-      "clinicName": "Clinic name",
+      "title": "Create your account",
+      "subtitle": "Set up your organization in under a minute",
+      "organizationName": "Organization name",
       "fullName": "Full name",
       "email": "Email",
       "password": "Password",
@@ -70,375 +70,100 @@
       }
     }
   },
-  "patients": {
-    "list": {
-      "title": "Patients",
-      "searchPlaceholder": "Search by name or phone…",
-      "add": "New patient",
-      "empty": "No patients found",
-      "loadingError": "Could not load patients.",
-      "loading": "Loading patients…",
-      "columns": {
-        "name": "Name",
-        "phone": "Phone",
-        "email": "Email",
-        "createdAt": "Added"
-      },
-      "pagination": {
-        "previous": "Previous",
-        "next": "Next"
-      }
-    },
-    "form": {
-      "fullName": "Full name",
-      "phone": "Phone",
-      "email": "Email (optional)",
-      "mainComplaint": "Main complaint (optional)",
-      "notes": "Notes (optional)",
-      "dateOfBirth": "Date of birth (optional)",
-      "submitCreate": "Save patient",
-      "submitEdit": "Update patient",
-      "submitting": "Saving…",
-      "loading": "Loading patient…",
-      "back": "← Back to patients",
-      "errors": {
-        "generic": "Failed to save patient."
-      }
-    },
-    "profile": {
-      "title": "Patient profile",
-      "edit": "Edit",
-      "delete": "Delete",
-      "deleteConfirm": "Delete this patient? Their record will be removed from the directory.",
-      "loading": "Loading patient…",
-      "notFound": "Patient not found.",
-      "details": {
-        "phone": "Phone",
-        "email": "Email",
-        "mainComplaint": "Main complaint",
-        "notes": "Notes",
-        "dateOfBirth": "Date of Birth",
-        "patientSince": "Patient since"
-      },
-      "history": {
-        "title": "Appointment history",
-        "empty": "No appointments yet.",
-        "loading": "Loading history…",
-        "addSoapNote": "Add SOAP Note",
-        "filterAll": "All Statuses",
-        "filterFrom": "From",
-        "filterTo": "To",
-        "filterClear": "Clear",
-        "noResults": "No appointments match this filter.",
-        "appointmentNotes": "Appointment Notes",
-        "soapNote": "SOAP Note"
-      },
-      "soap": {
-        "title": "SOAP notes",
-        "generalNotes": "General Notes",
-        "empty": "No SOAP notes.",
-        "addForAppointment": "Add note for appointment",
-        "addUnlinked": "Add note",
-        "loading": "Loading notes…",
-        "loadError": "Failed to load notes.",
-        "standaloneTitle": "Clinical Notes",
-        "newNote": "New Note",
-        "sections": {
-          "subjective": "Subjective",
-          "objective": "Objective",
-          "assessment": "Assessment",
-          "plan": "Plan"
-        },
-        "save": "Save note",
-        "saving": "Saving…",
-        "cancel": "Cancel",
-        "timestamps": {
-          "createdAt": "Created {date}",
-          "updatedAt": "Updated {date}"
-        }
-      },
-      "attachments": {
-        "title": "Attachments",
-        "documentsTitle": "Documents & Attachments",
-        "empty": "No attachments.",
-        "upload": "Upload file",
-        "addFile": "Add a file",
-        "selectFile": "Select file",
-        "noFileSelected": "No file selected",
-        "view": "View",
-        "download": "Download",
-        "loading": "Loading attachments…",
-        "loadingError": "Could not load attachments.",
-        "uploading": "Uploading…",
-        "uploadError": "Upload failed. Please try again.",
-        "preparing": "Preparing…",
-        "closeViewer": "Close viewer",
-        "loadError": "Could not load file: {error}",
-        "dropZone": "Drag & drop files here, or",
-        "browse": "Browse",
-        "fileTypes": "Accepts JPG, PNG, WEBP, GIF, PDF · Max 10 MB per file"
-      }
-    }
-  },
-  "calendar": {
-    "title": "Calendar",
-    "weekView": "Week",
-    "dayView": "Day",
-    "today": "Today",
-    "previous": "Previous",
-    "next": "Next",
-    "moreLink": "+{count} more",
-    "statusDotLabel": "Status: {status}",
-    "newAppointment": "New appointment",
-    "subtitleToday": "Today",
-    "subtitleThisWeek": "This week",
-    "agendaMode": "Agenda",
-    "columnsMode": "Columns",
-    "agendaNoEvents": "No appointments",
-    "agendaVisits": "visits",
-    "dayAtAGlance": "Day at a glance"
-  },
-  "appointments": {
-    "modal": {
-      "title": {
-        "create": "New appointment",
-        "edit": "Edit appointment"
-      },
-      "close": "Close",
-      "delete": "Delete appointment",
-      "viewPatientProfile": "Open patient profile"
-    },
-    "details": {
-      "title": "Appointment details",
-      "edit": "Edit appointment",
-      "time": "Time",
-      "duration": "Duration",
-      "durationValue": "{minutes} min",
-      "noNotes": "No notes"
-    },
-    "field": {
-      "patient": "Patient",
-      "treatmentType": "Treatment type",
-      "startsAt": "Date & time",
-      "duration": "Duration (minutes)",
-      "notes": "Notes",
-      "status": "Status",
-      "treatmentTypePlaceholder": "Select a treatment type…",
-      "durationUnit": "min"
-    },
-    "status": {
-      "SCHEDULED": "Scheduled",
-      "CONFIRMED": "Confirmed",
-      "COMPLETED": "Completed",
-      "CANCELLED": "Cancelled",
-      "NO_SHOW": "No-show"
-    },
-    "recurrence": {
-      "toggle": "Repeat weekly"
-    },
-    "submit": {
-      "create": "Save appointment",
-      "edit": "Update appointment",
-      "submitting": "Saving…"
-    },
-    "errors": {
-      "doubleBooking": "There is an overlapping appointment at this time.",
-      "invalidTransition": "Invalid status transition."
-    },
-    "newPatient": "New patient",
-    "backToAppointment": "Back to appointment",
-    "patientPicker": {
-      "placeholder": "Search patients…",
-      "createNew": "+ Create new patient"
-    }
-  },
-  "treatmentTypes": {
-    "presets": {
-      "cosmetic": "Cosmetic",
-      "massage": "Massage",
-      "deep_tissue_massage": "Deep Tissue Massage",
-      "physiotherapy": "Physiotherapy",
-      "checkup": "Checkup",
-      "follow_up": "Follow-up",
-      "consultation": "Consultation",
-      "acupuncture": "Acupuncture",
-      "reflexology": "Reflexology",
-      "dental_cleaning": "Dental Cleaning",
-      "initial_assessment": "Initial Assessment"
-    },
-    "form": {
-      "name": "Name",
-      "namePlaceholder": "e.g. Deep Tissue Massage",
-      "duration": "Duration (min)",
-      "color": "Color",
-      "price": "Default price (₪) — optional",
-      "pricePlaceholder": "e.g. 300",
-      "saving": "Saving…",
-      "submit": "Add Treatment Type"
-    },
-    "list": {
-      "empty": "No treatment types yet.",
-      "minutesUnit": "min",
-      "inactive": "Inactive",
-      "deactivate": "Deactivate"
-    },
-    "page": {
-      "kicker": "Clinic Settings",
-      "title": "Treatment Types",
-      "description": "Manage the services your clinic offers — duration, pricing, and the colors shown on the calendar.",
-      "addButton": "Add Treatment Type",
-      "showing": "Showing {count} of {total}",
-      "loading": "Loading…",
-      "loadError": "Failed to load treatment types. Please refresh."
-    },
-    "filter": {
-      "all": "All",
-      "active": "Active",
-      "inactive": "Inactive"
-    },
-    "listHeader": {
-      "treatment": "Treatment",
-      "duration": "Duration",
-      "price": "Price",
-      "status": "Status",
-      "actions": "Actions"
-    },
-    "emptyState": {
-      "title": "No treatments here",
-      "description": "Add a treatment type to start booking it on the calendar.",
-      "addButton": "Add Treatment Type"
-    },
-    "row": {
-      "calendarColor": "calendar color",
-      "active": "Active",
-      "inactive": "Inactive",
-      "editButton": "Edit",
-      "deactivateAriaLabel": "Deactivate {name}",
-      "activateAriaLabel": "Activate {name}"
-    },
-    "modal": {
-      "editKicker": "Edit Treatment",
-      "addKicker": "New Treatment",
-      "addTitle": "Add Treatment Type",
-      "description": "Set the service details and the color used on the calendar.",
-      "closeAriaLabel": "Close",
-      "nameLabel": "Treatment name",
-      "durationLabel": "Duration",
-      "priceLabel": "Default price",
-      "colorLabel": "Calendar color",
-      "previewLabel": "Preview",
-      "namePlaceholder": "e.g. Acupuncture",
-      "durationSuffix": "min",
-      "pricePrefix": "₪",
-      "previewSubLabel": "As it appears on the calendar",
-      "previewPerson": "Maya Patel · Room 2",
-      "editFooterNote": "Changes apply to future appointments.",
-      "addFooterNote": "New types appear when booking.",
-      "cancelButton": "Cancel",
-      "saveButton": "Save changes",
-      "createButton": "Create treatment",
-      "savingButton": "Saving…",
-      "errorName": "Give the treatment a name.",
-      "errorDuration": "Enter a valid duration in minutes.",
-      "errorPrice": "Enter a valid price (or leave blank).",
-      "colorCustomLabel": "Custom"
-    }
-  },
   "marketing": {
     "hero": {
-      "eyebrow": "For independent clinics",
-      "headline": "Run your clinic, not your spreadsheets.",
-      "tagline": "Clinic life, <accent>quietly organised</accent>.",
-      "subcopy": "Appointments, patient records, WhatsApp reminders, and invoicing — beautifully organised in one place for independent practitioners.",
+      "eyebrow": "For modern SaaS teams",
+      "headline": "Ship your product, not your boilerplate.",
+      "tagline": "Fast start, <accent>quietly organised</accent>.",
+      "subcopy": "Auth, multi-tenancy, mailer, and a clean UI — everything you need to launch a SaaS product without reinventing the wheel.",
       "cta": "Get started free",
       "dashboard": "Go to Dashboard",
       "tour": "Take the 2-minute tour",
       "proof": {
-        "rating": "4.9 · from 312 clinics",
-        "cities": "Therapists & GPs in <em>Tel Aviv, Berlin & London.</em>"
+        "rating": "Production-ready boilerplate",
+        "cities": "Built with <em>Next.js, NestJS & Prisma.</em>"
       },
       "composition": {
         "today": "Today",
-        "todayLabel": "Tuesday · 26 May",
-        "countSuffix": "appointments",
+        "todayLabel": "Ready to ship",
+        "countSuffix": "features",
         "rows": {
           "0": {
-            "time": "09:00",
-            "name": "Sara Mizrahi",
-            "subtitle": "Follow-up · 30 min",
-            "status": "held"
+            "time": "Auth",
+            "name": "Login / Signup",
+            "subtitle": "JWT · Google OAuth · Password reset",
+            "status": "done"
           },
           "1": {
-            "time": "10:30",
-            "name": "Daniel Katz",
-            "subtitle": "New patient · 45 min",
-            "status": "in room"
+            "time": "DB",
+            "name": "Multi-tenancy",
+            "subtitle": "Organization-scoped Prisma",
+            "status": "done"
           },
           "2": {
-            "time": "12:00",
-            "name": "Rachel Adler",
-            "subtitle": "Consult · 30 min",
-            "status": "tent."
+            "time": "UI",
+            "name": "Heartwood Design",
+            "subtitle": "Tailwind · RTL · i18n",
+            "status": "done"
           },
           "3": {
-            "time": "14:00",
-            "name": "Yael Levi",
-            "subtitle": "Treatment · 60 min",
-            "status": "held"
+            "time": "API",
+            "name": "NestJS + Mailer",
+            "subtitle": "Resend · Throttler · Sentry",
+            "status": "done"
           }
         },
         "soap": {
-          "eyebrow": "SOAP · Sara M.",
-          "date": "26.05",
-          "subjective": "Lower back stiffness, mornings only.",
-          "objective": "ROM L4–L5 reduced 15°.",
-          "foot": "Encrypted · auto-saved"
+          "eyebrow": "Boilerplate",
+          "date": "v1.0",
+          "subjective": "Fully extracted, domain-agnostic.",
+          "objective": "Type-safe end-to-end.",
+          "foot": "Open source · MIT"
         },
         "reminder": {
-          "title": "Reminder sent",
-          "subtitle": "24 patients · WhatsApp"
+          "title": "Deployed",
+          "subtitle": "Vercel + Railway"
         },
-        "seal": "CARE FIRST · CALM SOFTWARE · CARE FIRST · CALM SOFTWARE ·"
+        "seal": "SHIP FAST · STAY CLEAN · SHIP FAST · STAY CLEAN ·"
       }
     },
     "features": {
-      "title": "Everything your clinic needs",
+      "title": "Everything your SaaS needs",
       "cardCta": "Read more",
       "scheduling": {
-        "tag": "Smart calendar",
-        "title": "Smart scheduling",
-        "description": "Drag-and-drop appointments, recurring series, and double-booking prevention — so your calendar always makes sense."
+        "tag": "Auth",
+        "title": "Complete auth flow",
+        "description": "Email/password signup, Google OAuth, JWT refresh-token rotation with grace window, account lockout, and password reset via email."
       },
       "crm": {
-        "tag": "CRM",
-        "title": "Patient mini-CRM",
-        "description": "Searchable patient directory, detailed profiles, SOAP notes, and secure file attachments — everything in one place."
+        "tag": "Multi-tenancy",
+        "title": "Organization-scoped data",
+        "description": "Every user belongs to an organization. Tenant isolation is enforced at the Prisma layer so data never leaks between tenants."
       },
       "soapNotes": {
-        "tag": "Clinical notes",
-        "title": "SOAP notes worth writing",
-        "description": "Templates per modality, body-region tagging, and one-click previous-visit context."
+        "tag": "Design",
+        "title": "Heartwood UI",
+        "description": "A polished Tailwind design system with RTL support, dark-mode tokens, and reusable components ready to customize."
       },
       "vault": {
-        "tag": "Secure docs",
-        "title": "A vault, not a folder",
-        "description": "End-to-end encrypted files with patient-share links that expire and audit themselves."
+        "tag": "i18n",
+        "title": "Internationalization",
+        "description": "next-intl with English and Hebrew locales pre-configured. Add any locale in minutes."
       },
       "reminders": {
-        "tag": "Comms",
-        "title": "WhatsApp reminders",
-        "description": "Automated appointment reminders via WhatsApp that patients can confirm with a single reply — fewer no-shows, less chasing."
+        "tag": "Email",
+        "title": "Transactional email",
+        "description": "Resend-powered mailer with a production-ready password-reset template. Plug in your own templates."
       },
       "invoicing": {
-        "tag": "Finance",
-        "title": "Instant invoicing",
-        "description": "Generate receipts with one click and send them directly to patients through your existing accounting software."
+        "tag": "DevEx",
+        "title": "Type-safe monorepo",
+        "description": "pnpm workspaces + Turborepo, strict TypeScript, Zod schemas shared between frontend and backend, and E2E tests out of the box."
       }
     }
   },
   "header": {
     "signIn": "Sign in",
-    "searchPlaceholder": "Search patients, appointments, files…",
     "nav": {
       "label": "Main navigation",
       "labelMobile": "Mobile navigation",
@@ -448,11 +173,6 @@
     "cta": {
       "openDashboard": "Open the dashboard",
       "tour": "Take the 2-minute tour"
-    },
-    "search": {
-      "placeholder": "Search patient…",
-      "ariaLabel": "Search patients",
-      "resultsLabel": "Patient search results"
     },
     "menu": {
       "openMenu": "Open user menu",
@@ -473,112 +193,32 @@
     }
   },
   "dashboard": {
-    "brand": "Clinic Manager",
+    "brand": "SaaS Boilerplate",
     "role": {
-      "PRACTITIONER": "Practitioner",
-      "SYSTEM_ADMIN": "Administrator"
+      "MEMBER": "Member",
+      "ADMIN": "Administrator"
     },
     "nav": {
       "dashboard": "Dashboard",
-      "calendar": "Calendar",
-      "patients": "Patients",
-      "treatmentTypes": "Treatment Types"
+      "settings": "Settings"
     },
-    "hero": {
-      "greetingGeneric": "Welcome, {name}",
-      "greetingMorning": "Good morning, {name}",
-      "greetingAfternoon": "Good afternoon, {name}",
-      "greetingEvening": "Good evening, {name}",
-      "greetingNight": "Good night, {name}",
-      "todaySummary": "You have {count} appointments today"
-    },
-    "agenda": {
-      "title": "Today's Snapshot",
-      "subtitle": "Upcoming appointments",
-      "viewCalendar": "View calendar",
-      "empty": "No appointments scheduled for today.",
-      "errorRetry": "Could not load today's appointments.",
-      "status": {
-        "scheduled": "Scheduled",
-        "confirmed": "Confirmed",
-        "completed": "Completed",
-        "cancelled": "Cancelled",
-        "noShow": "No-show"
-      }
-    },
-    "activePatients": {
-      "title": "Active Patients"
-    },
-    "treatments": {
-      "title": "Treatments This Week",
-      "secondary": "This month"
-    },
+    "greeting": "Welcome back, {name}",
+    "greetingSubtitle": "Here's your dashboard.",
+    "emptyState": "Your domain modules will appear here. Start building!",
     "loading": "Loading…",
     "errorRetry": "Could not load data.",
     "retry": "Retry",
-    "treatmentMix": {
-      "title": "Treatment Mix",
-      "sub": "This month",
-      "centerLabel": "sessions",
-      "samples": {
-        "acupuncture": "Acupuncture",
-        "massage": "Massage & Bodywork",
-        "chiropractic": "Chiropractic",
-        "naturopathy": "Naturopathy",
-        "cupping": "Cupping & Other"
-      },
-      "empty": "No treatments this month"
-    },
-    "revenue": {
-      "title": "Revenue",
-      "monthly": "Monthly Revenue",
-      "toGoal": "to goal",
-      "ofExpected": "of {amount} expected"
-    },
-    "actionItems": {
-      "title": "Action Items",
-      "sub": "Needs attention",
-      "soapGapLabel": "Missing SOAP notes",
-      "scheduleGapLabel": "Schedule gaps",
-      "unconfirmedLabel": "Unconfirmed",
-      "ctaLabel": "Review",
-      "add": "Add note",
-      "book": "Book",
-      "empty": "All caught up! No action items.",
-      "errorRetry": "Could not load action items."
-    },
-    "birthdays": {
-      "title": "Birthdays",
-      "sub": "This week",
-      "turning": "turning {age}",
-      "today": "Today",
-      "tomorrow": "Tomorrow",
-      "inDays": "In {count} days",
-      "empty": "No upcoming birthdays.",
-      "errorRetry": "Could not load birthdays."
-    },
-    "followups": {
-      "title": "Follow-ups",
-      "sub": "No visit in 3+ months",
-      "weeksAgo": "{count} weeks ago",
-      "oneWeekAgo": "1 week ago",
-      "empty": "No follow-ups pending.",
-      "errorRetry": "Could not load follow-ups."
-    },
-    "activity": {
-      "title": "Recent Activity",
-      "subtitle": "Latest updates",
-      "patientAdded": "New patient",
-      "soapNote": "SOAP note",
-      "empty": "No recent activity.",
-      "errorRetry": "Could not load activity."
-    },
-    "search": "Search patients…",
     "bell": "Notifications",
-    "comingSoon": "Coming soon",
-    "quickActions": {
-      "newAppointment": "New Appointment",
-      "addPatient": "Add Patient"
+    "comingSoon": "Coming soon"
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Manage your account and organization settings.",
+    "profile": {
+      "title": "Your profile",
+      "name": "Name",
+      "email": "Email",
+      "role": "Role"
     }
   }
 }

@@ -2,7 +2,7 @@
 
 import clsx from 'clsx';
 
-import { Icon } from './Icon';
+import { Icon } from '@/components/ui/Icon/Icon';
 
 interface DeltaProps {
   value?: number;

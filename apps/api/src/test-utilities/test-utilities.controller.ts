@@ -1,6 +1,6 @@
-import { auth } from '@clinic/shared';
 import { Body, Controller, HttpCode, Post } from '@nestjs/common';
 import { ApiExcludeController } from '@nestjs/swagger';
+import { auth } from '@repo/shared';
 import { createZodDto } from 'nestjs-zod';
 
 import { AuthService } from '../auth/auth.service';

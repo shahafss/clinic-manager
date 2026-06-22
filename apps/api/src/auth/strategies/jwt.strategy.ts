@@ -16,7 +16,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   }
 
   validate(payload: JwtPayload): JwtPayload {
-    if (!payload.sub || !payload.clinicId) throw new UnauthorizedException();
+    if (!payload.sub || !payload.organizationId) throw new UnauthorizedException();
     return payload;
   }
 }

@@ -6,7 +6,7 @@ export interface JwtPayload {
   sub: string;
   email: string;
   role: string;
-  clinicId: string;
+  organizationId: string;
   iat?: number;
   exp?: number;
 }

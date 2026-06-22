@@ -13,8 +13,8 @@ describe('M1 Auth — signup → login → dashboard', () => {
     const email = UNIQUE_EMAIL();
 
     cy.visit('/signup');
-    cy.get('#clinicName').type('My Test Clinic');
-    cy.get('#fullName').type('Jane Practitioner');
+    cy.get('#organizationName').type('My Test Org');
+    cy.get('#fullName').type('Jane Member');
     cy.get('#email').type(email);
     cy.get('#password').type(VALID_PASSWORD);
 
@@ -26,12 +26,11 @@ describe('M1 Auth — signup → login → dashboard', () => {
   it('login flow: signup first, then log in via login page', () => {
     const email = UNIQUE_EMAIL();
 
-    // Signup via API (no UI required)
     cy.request({
       method: 'POST',
       url: `${API_URL}/auth/signup`,
       body: {
-        clinicName: 'Login Test Clinic',
+        organizationName: 'Login Test Org',
         fullName: 'Login User',
         email,
         password: VALID_PASSWORD,
@@ -53,7 +52,7 @@ describe('M1 Auth — signup → login → dashboard', () => {
       method: 'POST',
       url: `${API_URL}/auth/signup`,
       body: {
-        clinicName: 'Error Test Clinic',
+        organizationName: 'Error Test Org',
         fullName: 'Error User',
         email,
         password: VALID_PASSWORD,
@@ -81,7 +80,7 @@ describe('M1 Auth — signup → login → dashboard', () => {
       method: 'POST',
       url: `${API_URL}/auth/signup`,
       body: {
-        clinicName: 'LoginAs Test Clinic',
+        organizationName: 'LoginAs Test Org',
         fullName: 'LoginAs User',
         email,
         password: VALID_PASSWORD,

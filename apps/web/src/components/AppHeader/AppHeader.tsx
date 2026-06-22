@@ -5,17 +5,15 @@ import { useState } from 'react';
 import clsx from 'clsx';
 import { useLocale, useTranslations } from 'next-intl';
 
-import { type Locale } from '@clinic/shared';
-import { Button } from '@clinic/ui';
+import { type Locale } from '@repo/shared';
+import { Button } from '@repo/ui';
 
 import { Link, usePathname } from '@/i18n/routing';
 import { useCurrentUser } from '@/features/auth/api/useCurrentUser';
-import { GlobalPatientSearch } from '@/components/GlobalPatientSearch/GlobalPatientSearch';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher/LanguageSwitcher';
 import { UserMenu } from '@/components/UserMenu/UserMenu';
 import { MobileNavDrawer } from '@/components/AppHeader/MobileNavDrawer';
-import type { IconName } from '@/features/dashboard/atoms/Icon';
-import { Icon } from '@/features/dashboard/atoms/Icon';
+import { type IconName, Icon } from '@/components/ui/Icon/Icon';
 
 interface AppNavItem {
   href: string;
@@ -25,22 +23,9 @@ interface AppNavItem {
 
 const APP_NAV_ITEMS: readonly AppNavItem[] = [
   { href: '/dashboard', labelKey: 'nav.dashboard', icon: 'grid' },
-  { href: '/calendar', labelKey: 'nav.calendar', icon: 'calendar' },
-  { href: '/patients', labelKey: 'nav.patients', icon: 'users' },
-  { href: '/treatment-types', labelKey: 'nav.treatmentTypes', icon: 'leaf' },
+  { href: '/settings', labelKey: 'nav.settings', icon: 'note' },
 ];
 
-/**
- * Global, auth-aware application header. Replaces the former `SiteHeader` and
- * the dashboard-scoped `DashboardTopNav`, providing one consistent chrome
- * across every route.
- *
- * - Authenticated: app nav (Dashboard/Calendar/Patients/Treatment Types) with
- *   active state, the functional `GlobalPatientSearch`, a notification bell,
- *   the language toggle, and the `UserMenu` avatar dropdown.
- * - Guest: marketing nav (Features/About), the language toggle, and a sign-in
- *   call to action.
- */
 export function AppHeader(): JSX.Element {
   const { data: user, isLoading } = useCurrentUser();
   const tDash = useTranslations('dashboard');
@@ -64,7 +49,7 @@ export function AppHeader(): JSX.Element {
       className="sticky top-0 z-50 flex items-center gap-7 h-[var(--header-height)] box-border px-10 bg-[color-mix(in_srgb,var(--surface)_88%,transparent)] backdrop-saturate-150 backdrop-blur-[14px] [-webkit-backdrop-filter:saturate(150%)_blur(14px)] border-b border-line max-[900px]:px-5 max-[900px]:gap-[14px]"
       data-testid="site-header"
     >
-      {/* Brand — Heartwood dashboard mark (terra leaf + wordmark) */}
+      {/* Brand */}
       <div className="inline-flex items-center shrink-0" data-testid="logo-slot">
         <Link
           href="/"
@@ -84,7 +69,7 @@ export function AppHeader(): JSX.Element {
         </Link>
       </div>
 
-      {/* Primary nav (desktop) — hidden at ≤900px */}
+      {/* Primary nav (desktop) */}
       {isAuthenticated ? (
         <nav className="min-w-0 max-[900px]:hidden" aria-label={tDash('nav.dashboard')}>
           <ul className="flex gap-1 list-none m-0 p-0">
@@ -128,26 +113,20 @@ export function AppHeader(): JSX.Element {
         </nav>
       )}
 
-      {/* Right cluster — RTL-safe trailing alignment via ms-auto */}
+      {/* Right cluster */}
       <div className="ms-auto flex items-center gap-4 min-w-0">
         {isAuthenticated && (
-          <>
-            <div className="flex items-center min-w-0 max-[900px]:hidden">
-              <GlobalPatientSearch />
-            </div>
-            <button
-              type="button"
-              className="relative w-[42px] h-[42px] rounded-full border border-line bg-surface text-ink-2 flex items-center justify-center shrink-0 cm-lift focus-visible:outline focus-visible:outline-2 focus-visible:outline-terra focus-visible:outline-offset-2 max-[900px]:hidden"
-              aria-label={tDash('bell')}
-            >
-              <Icon name="bell" size={18} aria-hidden />
-              {/* RTL-safe indicator dot: top-[9px] end-[10px] */}
-              <span
-                className="absolute top-[9px] end-[10px] w-2 h-2 rounded-full bg-terra border-2 border-surface"
-                aria-hidden="true"
-              />
-            </button>
-          </>
+          <button
+            type="button"
+            className="relative w-[42px] h-[42px] rounded-full border border-line bg-surface text-ink-2 flex items-center justify-center shrink-0 cm-lift focus-visible:outline focus-visible:outline-2 focus-visible:outline-terra focus-visible:outline-offset-2 max-[900px]:hidden"
+            aria-label={tDash('bell')}
+          >
+            <Icon name="bell" size={18} aria-hidden />
+            <span
+              className="absolute top-[9px] end-[10px] w-2 h-2 rounded-full bg-terra border-2 border-surface"
+              aria-hidden="true"
+            />
+          </button>
         )}
 
         <div className="flex items-center max-[900px]:hidden">
@@ -163,7 +142,7 @@ export function AppHeader(): JSX.Element {
         {isAuthenticated && user && <UserMenu email={user.email} />}
       </div>
 
-      {/* Mobile hamburger — hidden on desktop, visible at ≤900px */}
+      {/* Mobile hamburger */}
       <button
         type="button"
         className="hidden w-[42px] h-[42px] rounded-full border border-line bg-surface text-ink items-center justify-center shrink-0 max-[900px]:flex focus-visible:outline focus-visible:outline-2 focus-visible:outline-terra focus-visible:outline-offset-2"

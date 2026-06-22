@@ -27,7 +27,7 @@ describe('Health (e2e)', () => {
     const response = await request(app.getHttpServer()).get('/healthz').expect(200);
     expect(response.body).toMatchObject({
       status: 'ok',
-      service: '@clinic/api',
+      service: '@repo/api',
     });
     expect(typeof response.body.timestamp).toBe('string');
     expect(() => new Date(response.body.timestamp).toISOString()).not.toThrow();

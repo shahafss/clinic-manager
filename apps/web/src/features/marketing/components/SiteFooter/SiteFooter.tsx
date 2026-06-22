@@ -1,4 +1,4 @@
-import { date } from '@clinic/utils';
+import { date } from '@repo/utils';
 
 import { Logo } from '@/components/Logo/Logo';
 
@@ -10,7 +10,7 @@ export function SiteFooter(): JSX.Element {
       <div className="max-w-[var(--section-max-width)] mx-auto flex items-center gap-4 flex-wrap max-sm:flex-col max-sm:items-start max-sm:gap-3">
         <Logo size="sm" />
         <p className="text-sm text-ink-2 m-0 flex-1">
-          &copy; {CURRENT_YEAR} Clinic Manager. All rights reserved.
+          &copy; {CURRENT_YEAR} SaaS Boilerplate. All rights reserved.
         </p>
         <nav className="flex gap-4" aria-label="Footer navigation">
           <a

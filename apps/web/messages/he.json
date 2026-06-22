@@ -13,7 +13,7 @@
   "auth": {
     "login": {
       "title": "ברוך הבא",
-      "subtitle": "התחבר לחשבון הקליניקה שלך",
+      "subtitle": "התחבר לחשבון שלך",
       "email": "אימייל",
       "password": "סיסמה",
       "submit": "כניסה",
@@ -28,9 +28,9 @@
       "continueWithGoogle": "המשך עם Google"
     },
     "signup": {
-      "title": "יצירת קליניקה",
-      "subtitle": "הגדר את החשבון שלך תוך פחות מדקה",
-      "clinicName": "שם הקליניקה",
+      "title": "יצירת חשבון",
+      "subtitle": "הגדר את הארגון שלך תוך פחות מדקה",
+      "organizationName": "שם הארגון",
       "fullName": "שם מלא",
       "email": "אימייל",
       "password": "סיסמה",
@@ -70,375 +70,100 @@
       }
     }
   },
-  "patients": {
-    "list": {
-      "title": "מטופלים",
-      "searchPlaceholder": "חיפוש לפי שם או טלפון…",
-      "add": "מטופל חדש",
-      "empty": "לא נמצאו מטופלים",
-      "loadingError": "לא ניתן לטעון מטופלים.",
-      "loading": "טוען מטופלים…",
-      "columns": {
-        "name": "שם",
-        "phone": "טלפון",
-        "email": "אימייל",
-        "createdAt": "תאריך הוספה"
-      },
-      "pagination": {
-        "previous": "הקודם",
-        "next": "הבא"
-      }
-    },
-    "form": {
-      "fullName": "שם מלא",
-      "phone": "טלפון",
-      "email": "אימייל (אופציונלי)",
-      "mainComplaint": "תלונה עיקרית (אופציונלי)",
-      "notes": "הערות (אופציונלי)",
-      "dateOfBirth": "תאריך לידה (אופציונלי)",
-      "submitCreate": "שמור מטופל",
-      "submitEdit": "עדכן מטופל",
-      "submitting": "שומר…",
-      "loading": "טוען מטופל…",
-      "back": "← חזרה למטופלים",
-      "errors": {
-        "generic": "שמירת המטופל נכשלה."
-      }
-    },
-    "profile": {
-      "title": "פרופיל מטופל",
-      "edit": "עריכה",
-      "delete": "מחק",
-      "deleteConfirm": "למחוק מטופל זה? הרשומה שלו תוסר מהספרייה.",
-      "loading": "טוען מטופל…",
-      "notFound": "מטופל לא נמצא.",
-      "details": {
-        "phone": "טלפון",
-        "email": "אימייל",
-        "mainComplaint": "תלונה עיקרית",
-        "notes": "הערות",
-        "dateOfBirth": "תאריך לידה",
-        "patientSince": "מטופל מאז"
-      },
-      "history": {
-        "title": "היסטוריית פגישות",
-        "empty": "אין פגישות עדיין.",
-        "loading": "טוען היסטוריה…",
-        "addSoapNote": "הוסף רשומת SOAP",
-        "filterAll": "כל הסטטוסים",
-        "filterFrom": "מ",
-        "filterTo": "עד",
-        "filterClear": "נקה",
-        "noResults": "אין פגישות התואמות לסינון.",
-        "appointmentNotes": "הערות פגישה",
-        "soapNote": "רשומת SOAP"
-      },
-      "soap": {
-        "title": "רשומות SOAP",
-        "generalNotes": "הערות כלליות",
-        "empty": "אין רשומות SOAP.",
-        "addForAppointment": "הוסף רשומה לפגישה",
-        "addUnlinked": "הוסף רשומה",
-        "loading": "טוען רשומות…",
-        "loadError": "טעינת הרשומות נכשלה.",
-        "standaloneTitle": "רשומות קליניות",
-        "newNote": "רשומה חדשה",
-        "sections": {
-          "subjective": "סובייקטיבי",
-          "objective": "אובייקטיבי",
-          "assessment": "הערכה",
-          "plan": "תוכנית"
-        },
-        "save": "שמור רשומה",
-        "saving": "שומר…",
-        "cancel": "ביטול",
-        "timestamps": {
-          "createdAt": "נוצר {date}",
-          "updatedAt": "עודכן {date}"
-        }
-      },
-      "attachments": {
-        "title": "קבצים מצורפים",
-        "documentsTitle": "מסמכים וקבצים מצורפים",
-        "empty": "אין קבצים מצורפים.",
-        "upload": "העלה קובץ",
-        "addFile": "הוסף קובץ",
-        "selectFile": "בחר קובץ",
-        "noFileSelected": "לא נבחר קובץ",
-        "view": "צפייה",
-        "download": "הורדה",
-        "loading": "טוען קבצים…",
-        "loadingError": "לא ניתן לטעון קבצים.",
-        "uploading": "מעלה…",
-        "uploadError": "ההעלאה נכשלה. נסה שנית.",
-        "preparing": "מכין…",
-        "closeViewer": "סגור תצוגה",
-        "loadError": "לא ניתן לטעון את הקובץ: {error}",
-        "dropZone": "גרור ושחרר קבצים כאן, או",
-        "browse": "עיון",
-        "fileTypes": "מקבל JPG, PNG, WEBP, GIF, PDF · מקסימום 10 MB לקובץ"
-      }
-    }
-  },
-  "calendar": {
-    "title": "לוח שנה",
-    "weekView": "שבוע",
-    "dayView": "יום",
-    "today": "היום",
-    "previous": "הקודם",
-    "next": "הבא",
-    "moreLink": "+{count} נוספים",
-    "statusDotLabel": "סטטוס: {status}",
-    "newAppointment": "פגישה חדשה",
-    "subtitleToday": "היום",
-    "subtitleThisWeek": "השבוע",
-    "agendaMode": "רשימה",
-    "columnsMode": "עמודות",
-    "agendaNoEvents": "אין פגישות",
-    "agendaVisits": "ביקורים",
-    "dayAtAGlance": "סקירת היום"
-  },
-  "appointments": {
-    "modal": {
-      "title": {
-        "create": "פגישה חדשה",
-        "edit": "עריכת פגישה"
-      },
-      "close": "סגור",
-      "delete": "מחק פגישה",
-      "viewPatientProfile": "פתח פרופיל מטופל"
-    },
-    "details": {
-      "title": "פרטי פגישה",
-      "edit": "עריכת פגישה",
-      "time": "שעה",
-      "duration": "משך",
-      "durationValue": "{minutes} דק׳",
-      "noNotes": "אין הערות"
-    },
-    "field": {
-      "patient": "מטופל",
-      "treatmentType": "סוג טיפול",
-      "startsAt": "תאריך ושעה",
-      "duration": "משך (דקות)",
-      "notes": "הערות",
-      "status": "סטטוס",
-      "treatmentTypePlaceholder": "בחר סוג טיפול…",
-      "durationUnit": "דק׳"
-    },
-    "status": {
-      "SCHEDULED": "מתוכנן",
-      "CONFIRMED": "מאושר",
-      "COMPLETED": "הושלם",
-      "CANCELLED": "בוטל",
-      "NO_SHOW": "לא הגיע"
-    },
-    "recurrence": {
-      "toggle": "חזרה שבועית"
-    },
-    "submit": {
-      "create": "שמור פגישה",
-      "edit": "עדכן פגישה",
-      "submitting": "שומר…"
-    },
-    "errors": {
-      "doubleBooking": "יש פגישה חופפת בזמן הזה.",
-      "invalidTransition": "מעבר סטטוס לא חוקי."
-    },
-    "newPatient": "מטופל חדש",
-    "backToAppointment": "חזרה לפגישה",
-    "patientPicker": {
-      "placeholder": "חיפוש מטופל…",
-      "createNew": "+ מטופל חדש"
-    }
-  },
-  "treatmentTypes": {
-    "presets": {
-      "cosmetic": "קוסמטיקה",
-      "massage": "עיסוי",
-      "deep_tissue_massage": "עיסוי רקמות עמוק",
-      "physiotherapy": "פיזיותרפיה",
-      "checkup": "בדיקה",
-      "follow_up": "מעקב",
-      "consultation": "ייעוץ",
-      "acupuncture": "דיקור",
-      "reflexology": "רפלקסולוגיה",
-      "dental_cleaning": "ניקוי שיניים",
-      "initial_assessment": "הערכה ראשונית"
-    },
-    "form": {
-      "name": "שם",
-      "namePlaceholder": "לדוג׳ עיסוי עמוק",
-      "duration": "משך (דקות)",
-      "color": "צבע",
-      "price": "מחיר ברירת מחדל (₪) — אופציונלי",
-      "pricePlaceholder": "לדוג׳ 300",
-      "saving": "שומר…",
-      "submit": "הוסף סוג טיפול"
-    },
-    "list": {
-      "empty": "אין סוגי טיפול עדיין.",
-      "minutesUnit": "דק׳",
-      "inactive": "לא פעיל",
-      "deactivate": "השבת"
-    },
-    "page": {
-      "kicker": "הגדרות קליניקה",
-      "title": "סוגי טיפול",
-      "description": "נהל את השירותים שהקליניקה שלך מציעה — משך, תמחור, והצבעים המוצגים בלוח השנה.",
-      "addButton": "הוסף סוג טיפול",
-      "showing": "מציג {count} מתוך {total}",
-      "loading": "טוען…",
-      "loadError": "טעינת סוגי הטיפול נכשלה. נא לרענן."
-    },
-    "filter": {
-      "all": "הכל",
-      "active": "פעיל",
-      "inactive": "לא פעיל"
-    },
-    "listHeader": {
-      "treatment": "טיפול",
-      "duration": "משך",
-      "price": "מחיר",
-      "status": "סטטוס",
-      "actions": "פעולות"
-    },
-    "emptyState": {
-      "title": "אין טיפולים כאן",
-      "description": "הוסף סוג טיפול כדי להתחיל להזמין אותו בלוח השנה.",
-      "addButton": "הוסף סוג טיפול"
-    },
-    "row": {
-      "calendarColor": "צבע לוח שנה",
-      "active": "פעיל",
-      "inactive": "לא פעיל",
-      "editButton": "עריכה",
-      "deactivateAriaLabel": "השבת {name}",
-      "activateAriaLabel": "הפעל {name}"
-    },
-    "modal": {
-      "editKicker": "עריכת טיפול",
-      "addKicker": "טיפול חדש",
-      "addTitle": "הוסף סוג טיפול",
-      "description": "הגדר את פרטי השירות והצבע המוצג בלוח השנה.",
-      "closeAriaLabel": "סגור",
-      "nameLabel": "שם הטיפול",
-      "durationLabel": "משך",
-      "priceLabel": "מחיר ברירת מחדל",
-      "colorLabel": "צבע לוח שנה",
-      "previewLabel": "תצוגה מקדימה",
-      "namePlaceholder": "לדוג׳ דיקור",
-      "durationSuffix": "דק׳",
-      "pricePrefix": "₪",
-      "previewSubLabel": "כפי שמופיע בלוח השנה",
-      "previewPerson": "מאיה פטל · חדר 2",
-      "editFooterNote": "השינויים יחולו על תורים עתידיים.",
-      "addFooterNote": "סוגים חדשים יופיעו בעת ההזמנה.",
-      "cancelButton": "ביטול",
-      "saveButton": "שמור שינויים",
-      "createButton": "צור טיפול",
-      "savingButton": "שומר…",
-      "errorName": "יש לתת לטיפול שם.",
-      "errorDuration": "יש להזין משך תקין בדקות.",
-      "errorPrice": "יש להזין מחיר תקין (או להשאיר ריק).",
-      "colorCustomLabel": "מותאם אישית"
-    }
-  },
   "marketing": {
     "hero": {
-      "eyebrow": "לקליניקות עצמאיות",
-      "headline": "נהל את הקליניקה שלך, לא את הגיליונות.",
-      "tagline": "חיי קליניקה, <accent>מאורגנים בשקט</accent>.",
-      "subcopy": "ניהול פגישות, רשומות מטופלים, תזכורות WhatsApp וחשבונות — מאורגן יפה במקום אחד לעוסקים עצמאיים.",
+      "eyebrow": "לצוותי SaaS מודרניים",
+      "headline": "שלח את המוצר, לא את הבסיס.",
+      "tagline": "התחלה מהירה, <accent>מאורגנת בשקט</accent>.",
+      "subcopy": "אימות, ריבוי דיירים, מיילר וממשק נקי — כל מה שצריך להשיק מוצר SaaS בלי להמציא מחדש את הגלגל.",
       "cta": "התחל בחינם",
       "dashboard": "עבור ללוח הבקרה",
       "tour": "סיור של 2 דקות",
       "proof": {
-        "rating": "4.9 · מ-312 קליניקות",
-        "cities": "מטפלים ורופאים ב-<em>תל אביב, ברלין ולונדון.</em>"
+        "rating": "בסיס מוכן לייצור",
+        "cities": "נבנה עם <em>Next.js, NestJS ו-Prisma.</em>"
       },
       "composition": {
         "today": "היום",
-        "todayLabel": "יום שלישי · 26 במאי",
-        "countSuffix": "פגישות",
+        "todayLabel": "מוכן לשליחה",
+        "countSuffix": "פיצ'רים",
         "rows": {
           "0": {
-            "time": "09:00",
-            "name": "שרה מזרחי",
-            "subtitle": "מעקב · 30 דק'",
-            "status": "התקיים"
+            "time": "Auth",
+            "name": "כניסה / הרשמה",
+            "subtitle": "JWT · Google OAuth · איפוס סיסמה",
+            "status": "בוצע"
           },
           "1": {
-            "time": "10:30",
-            "name": "דניאל כץ",
-            "subtitle": "מטופל חדש · 45 דק'",
-            "status": "בחדר"
+            "time": "DB",
+            "name": "ריבוי דיירים",
+            "subtitle": "Prisma מוגדר לארגון",
+            "status": "בוצע"
           },
           "2": {
-            "time": "12:00",
-            "name": "רחל אדלר",
-            "subtitle": "ייעוץ · 30 דק'",
-            "status": "טנט."
+            "time": "UI",
+            "name": "עיצוב Heartwood",
+            "subtitle": "Tailwind · RTL · i18n",
+            "status": "בוצע"
           },
           "3": {
-            "time": "14:00",
-            "name": "יעל לוי",
-            "subtitle": "טיפול · 60 דק'",
-            "status": "התקיים"
+            "time": "API",
+            "name": "NestJS + Mailer",
+            "subtitle": "Resend · Throttler · Sentry",
+            "status": "בוצע"
           }
         },
         "soap": {
-          "eyebrow": "SOAP · שרה מ.",
-          "date": "26.05",
-          "subjective": "נוקשות בגב תחתון, רק בבקרים.",
-          "objective": "טווח תנועה L4–L5 ירוד ב-15°.",
-          "foot": "מוצפן · נשמר אוטומטית"
+          "eyebrow": "Boilerplate",
+          "date": "v1.0",
+          "subjective": "מחולץ לחלוטין, ניטרלי לתחום.",
+          "objective": "Type-safe מקצה לקצה.",
+          "foot": "קוד פתוח · MIT"
         },
         "reminder": {
-          "title": "תזכורת נשלחה",
-          "subtitle": "24 מטופלים · WhatsApp"
+          "title": "פרוס",
+          "subtitle": "Vercel + Railway"
         },
-        "seal": "CARE FIRST · CALM SOFTWARE · CARE FIRST · CALM SOFTWARE ·"
+        "seal": "SHIP FAST · STAY CLEAN · SHIP FAST · STAY CLEAN ·"
       }
     },
     "features": {
-      "title": "כל מה שהקליניקה שלך צריכה",
+      "title": "כל מה שה-SaaS שלך צריך",
       "cardCta": "קרא עוד",
       "scheduling": {
-        "tag": "לוח חכם",
-        "title": "תזמון חכם",
-        "description": "פגישות בגרירה ושחרור, סדרות חוזרות ומניעת כפילויות — כדי שהלוח שנה שלך תמיד יהיה הגיוני."
+        "tag": "Auth",
+        "title": "זרימת אימות מלאה",
+        "description": "הרשמה באימייל/סיסמה, Google OAuth, סבב טוקן רענון עם חלון חסד, נעילת חשבון ואיפוס סיסמה באימייל."
       },
       "crm": {
-        "tag": "CRM",
-        "title": "CRM מטופלים",
-        "description": "ספרייה חיפוש של מטופלים, פרופילים מפורטים, רשומות SOAP וקבצים מצורפים מאובטחים — הכל במקום אחד."
+        "tag": "ריבוי דיירים",
+        "title": "נתונים מוגדרים לארגון",
+        "description": "כל משתמש שייך לארגון. בידוד דיירים נאכף בשכבת Prisma כך שנתונים לא דולפים בין דיירים."
       },
       "soapNotes": {
-        "tag": "תיעוד קליני",
-        "title": "רשומות SOAP שכדאי לכתוב",
-        "description": "תבניות לכל סוג טיפול, תיוג איזורי גוף, וגישה בלחיצה לרשומות הביקור הקודם."
+        "tag": "עיצוב",
+        "title": "Heartwood UI",
+        "description": "מערכת עיצוב Tailwind מלוטשת עם תמיכה ב-RTL, טוקני מצב כהה ורכיבים לשימוש חוזר."
       },
       "vault": {
-        "tag": "מסמכים מאובטחים",
-        "title": "כספת, לא תיקייה",
-        "description": "קבצים מוצפנים מקצה לקצה, קישורי שיתוף למטופל שפגים לבד ומבקרים את עצמם."
+        "tag": "i18n",
+        "title": "בינאום",
+        "description": "next-intl עם לוקאלים של אנגלית ועברית מוגדרים מראש. הוסף כל לוקאל תוך דקות."
       },
       "reminders": {
-        "tag": "תקשורת",
-        "title": "תזכורות WhatsApp",
-        "description": "תזכורות פגישות אוטומטיות דרך WhatsApp שמטופלים יכולים לאשר בתגובה אחת — פחות no-shows, פחות מרדף."
+        "tag": "אימייל",
+        "title": "אימייל טרנזקציונלי",
+        "description": "מיילר מבוסס Resend עם תבנית איפוס סיסמה מוכנה לייצור. חבר תבניות משלך."
       },
       "invoicing": {
-        "tag": "כספים",
-        "title": "חשבונות מיידיים",
-        "description": "צור קבלות בלחיצה אחת ושלח אותן ישירות למטופלים דרך תוכנת הנהלת החשבונות שלך."
+        "tag": "DevEx",
+        "title": "מונורפו type-safe",
+        "description": "pnpm workspaces + Turborepo, TypeScript קפדני, סכמות Zod משותפות בין frontend ו-backend, ובדיקות E2E כבר מובנות."
       }
     }
   },
   "header": {
     "signIn": "כניסה",
-    "searchPlaceholder": "חיפוש מטופלים, פגישות, קבצים…",
     "nav": {
       "label": "ניווט ראשי",
       "labelMobile": "ניווט מובייל",
@@ -448,11 +173,6 @@
     "cta": {
       "openDashboard": "פתח את לוח הבקרה",
       "tour": "סיור של 2 דקות"
-    },
-    "search": {
-      "placeholder": "חיפוש מטופל…",
-      "ariaLabel": "חיפוש מטופלים",
-      "resultsLabel": "תוצאות חיפוש מטופל"
     },
     "menu": {
       "openMenu": "פתח תפריט משתמש",
@@ -473,112 +193,32 @@
     }
   },
   "dashboard": {
-    "brand": "קליניקה",
+    "brand": "SaaS Boilerplate",
     "role": {
-      "PRACTITIONER": "מטפל/ת",
-      "SYSTEM_ADMIN": "מנהל/ת מערכת"
+      "MEMBER": "חבר/ת",
+      "ADMIN": "מנהל/ת"
     },
     "nav": {
       "dashboard": "לוח בקרה",
-      "calendar": "לוח שנה",
-      "patients": "מטופלים",
-      "treatmentTypes": "סוגי טיפול"
+      "settings": "הגדרות"
     },
-    "hero": {
-      "greetingGeneric": "שלום, {name}",
-      "greetingMorning": "בוקר טוב, {name}",
-      "greetingAfternoon": "צהריים טובים, {name}",
-      "greetingEvening": "ערב טוב, {name}",
-      "greetingNight": "לילה טוב, {name}",
-      "todaySummary": "יש לך {count} פגישות היום"
-    },
-    "agenda": {
-      "title": "תמונת מצב היום",
-      "subtitle": "פגישות קרובות",
-      "viewCalendar": "פתח לוח שנה",
-      "empty": "אין פגישות מתוכננות להיום.",
-      "errorRetry": "לא ניתן לטעון פגישות היום.",
-      "status": {
-        "scheduled": "מתוכנן",
-        "confirmed": "מאושר",
-        "completed": "הושלם",
-        "cancelled": "בוטל",
-        "noShow": "לא הגיע"
-      }
-    },
-    "activePatients": {
-      "title": "מטופלים פעילים"
-    },
-    "treatments": {
-      "title": "טיפולים השבוע",
-      "secondary": "החודש"
-    },
+    "greeting": "ברוך הבא, {name}",
+    "greetingSubtitle": "הנה לוח הבקרה שלך.",
+    "emptyState": "מודולי הדומיין שלך יופיעו כאן. התחל לבנות!",
     "loading": "טוען…",
     "errorRetry": "לא ניתן לטעון נתונים.",
     "retry": "נסה שנית",
-    "treatmentMix": {
-      "title": "מיקס טיפולים",
-      "sub": "החודש",
-      "centerLabel": "טיפולים",
-      "samples": {
-        "acupuncture": "דיקור",
-        "massage": "עיסוי וגוף",
-        "chiropractic": "כירופרקטיקה",
-        "naturopathy": "נטורופתיה",
-        "cupping": "כוסות רוח ואחר"
-      },
-      "empty": "אין טיפולים החודש"
-    },
-    "revenue": {
-      "title": "הכנסות",
-      "monthly": "הכנסה חודשית",
-      "toGoal": "מהיעד",
-      "ofExpected": "מתוך {amount} צפוי"
-    },
-    "actionItems": {
-      "title": "פריטים לטיפול",
-      "sub": "דורש תשומת לב",
-      "soapGapLabel": "רשומות SOAP חסרות",
-      "scheduleGapLabel": "פערים בלוח",
-      "unconfirmedLabel": "לא מאושרות",
-      "ctaLabel": "סקירה",
-      "add": "הוסף רשומה",
-      "book": "קבע",
-      "empty": "הכל מסודר! אין פריטים לטיפול.",
-      "errorRetry": "לא ניתן לטעון פריטים לטיפול."
-    },
-    "birthdays": {
-      "title": "ימי הולדת",
-      "sub": "השבוע",
-      "turning": "מלאו {age}",
-      "today": "היום",
-      "tomorrow": "מחר",
-      "inDays": "בעוד {count} ימים",
-      "empty": "אין ימי הולדת קרובים.",
-      "errorRetry": "לא ניתן לטעון ימי הולדת."
-    },
-    "followups": {
-      "title": "מעקבים",
-      "sub": "ללא ביקור 3+ חודשים",
-      "weeksAgo": "לפני {count} שבועות",
-      "oneWeekAgo": "לפני שבוע",
-      "empty": "אין מעקבים ממתינים.",
-      "errorRetry": "לא ניתן לטעון מעקבים."
-    },
-    "activity": {
-      "title": "פעילות אחרונה",
-      "subtitle": "עדכונים אחרונים",
-      "patientAdded": "מטופל חדש",
-      "soapNote": "רשומת SOAP",
-      "empty": "אין פעילות אחרונה.",
-      "errorRetry": "לא ניתן לטעון פעילות."
-    },
-    "search": "חיפוש מטופלים…",
     "bell": "התראות",
-    "comingSoon": "בקרוב",
-    "quickActions": {
-      "newAppointment": "פגישה חדשה",
-      "addPatient": "הוסף מטופל"
+    "comingSoon": "בקרוב"
+  },
+  "settings": {
+    "title": "הגדרות",
+    "subtitle": "נהל את הגדרות החשבון והארגון שלך.",
+    "profile": {
+      "title": "הפרופיל שלך",
+      "name": "שם",
+      "email": "אימייל",
+      "role": "תפקיד"
     }
   }
 }

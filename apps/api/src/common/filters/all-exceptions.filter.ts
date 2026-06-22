@@ -9,7 +9,7 @@ import {
 import { Prisma } from '@prisma/client';
 import * as Sentry from '@sentry/nestjs';
 
-import type { schemas } from '@clinic/shared';
+import type { schemas } from '@repo/shared';
 import type { Request, Response } from 'express';
 
 type ApiErrorDto = schemas.ApiErrorDto;

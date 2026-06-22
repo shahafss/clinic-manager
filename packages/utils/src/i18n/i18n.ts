@@ -5,7 +5,7 @@ import {
   SUPPORTED_LOCALES,
   type Dir,
   type Locale,
-} from '@clinic/shared';
+} from '@repo/shared';
 
 export function getDirForLocale(locale: Locale): Dir {
   return LOCALE_TO_DIR[locale];

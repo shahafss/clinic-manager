@@ -4,13 +4,13 @@ import { FeatureGrid } from '@/features/marketing/components/FeatureGrid/Feature
 import { Hero } from '@/features/marketing/components/Hero/Hero';
 
 export const metadata: Metadata = {
-  title: 'Clinic Manager — Run your clinic, not your spreadsheets',
+  title: 'SaaS Boilerplate — Ship your product, not your boilerplate',
   description:
-    'All-in-one clinic management for independent practitioners — appointments, patients, WhatsApp reminders, and invoicing.',
+    'A production-ready SaaS boilerplate with auth, multi-tenancy, mailer, and a polished Heartwood UI.',
   openGraph: {
-    title: 'Clinic Manager',
+    title: 'SaaS Boilerplate',
     description:
-      'Appointments, patient records, WhatsApp reminders, and invoicing beautifully organised in one place.',
+      'Auth, multi-tenancy, mailer, and a clean UI — everything you need to launch a SaaS product.',
     type: 'website',
   },
 };

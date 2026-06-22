@@ -1,5 +1,5 @@
 {
-  "name": "@clinic/ui",
+  "name": "@repo/ui",
   "version": "0.0.0",
   "private": true,
   "description": "Shared React UI primitives. Source-only — consumers transpile via Next.js `transpilePackages`.",
@@ -28,7 +28,7 @@
     "clsx": "^2.1.1"
   },
   "devDependencies": {
-    "@clinic/config": "workspace:*",
+    "@repo/config": "workspace:*",
     "@types/react": "^18.3.17",
     "@types/react-dom": "^18.3.5",
     "@typescript-eslint/eslint-plugin": "^7.18.0",

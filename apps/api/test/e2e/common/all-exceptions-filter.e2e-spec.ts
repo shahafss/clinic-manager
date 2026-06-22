@@ -8,7 +8,7 @@ import { AppModule } from '../../../src/app.module';
 import { Public } from '../../../src/auth/decorators/public.decorator';
 import { bootTestDatabase, type BootedTestDb } from '../../support/postgres-container';
 
-import type { schemas } from '@clinic/shared';
+import type { schemas } from '@repo/shared';
 
 type ApiErrorDto = schemas.ApiErrorDto;
 

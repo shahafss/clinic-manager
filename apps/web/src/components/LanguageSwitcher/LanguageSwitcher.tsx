@@ -3,7 +3,7 @@
 import { useCallback } from 'react';
 
 import clsx from 'clsx';
-import { LOCALE_LABELS, SUPPORTED_LOCALES, type Locale } from '@clinic/shared';
+import { LOCALE_LABELS, SUPPORTED_LOCALES, type Locale } from '@repo/shared';
 import { usePathname, useRouter } from '@/i18n/routing';
 
 interface LanguageSwitcherProps {

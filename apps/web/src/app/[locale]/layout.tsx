@@ -3,7 +3,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getMessages } from 'next-intl/server';
 import type { ReactNode } from 'react';
 
-import { LOCALE_TO_DIR, SUPPORTED_LOCALES } from '@clinic/shared';
+import { LOCALE_TO_DIR, SUPPORTED_LOCALES } from '@repo/shared';
 import '@/styles/dashboard.css';
 import { NavigationProgress } from '@/components/NavigationProgress/NavigationProgress';
 import { QueryProvider } from '@/components/QueryProvider/QueryProvider';

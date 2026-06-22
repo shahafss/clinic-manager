@@ -12,11 +12,11 @@ export class TenantInterceptor implements NestInterceptor {
 
   intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
     const req = context.switchToHttp().getRequest<{ user?: JwtPayload }>();
-    const clinicId = req.user?.clinicId;
-    if (!clinicId) return next.handle();
+    const organizationId = req.user?.organizationId;
+    if (!organizationId) return next.handle();
 
     return new Observable((subscriber) => {
-      this.tenantContext.run(clinicId, () => {
+      this.tenantContext.run(organizationId, () => {
         const subscription = next.handle().subscribe({
           next: (v) => subscriber.next(v),
           error: (e) => subscriber.error(e),

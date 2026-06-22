@@ -1,18 +1,11 @@
 // ─────────────────────────────────────────────────────────────
-// Clinic Manager — Prisma schema
+// SaaS Boilerplate — Prisma schema
 //
-// Models land per-milestone (see plan §3 / §4):
-//   M1   → Clinic, User, RefreshToken
-//   M3   → Patient, Attachment
-//   M4   → TreatmentType
-//   M5   → Appointment, RecurrenceRule
-//   M6   → SoapNote
-//   M6.1 → AuditLog, AuditAction (PHI-access audit, secure attachment viewer)
-//   M7   → ClinicNotificationConfig, WebhookEvent
-//   M8   → Invoice, InvoiceConfig
-//
-// Bootstrap is intentionally empty so the toolchain is exercised
-// before any domain code lands.
+// Core models:
+//   Organization  → multi-tenancy anchor (formerly Clinic)
+//   User          → auth, lockout, Google OAuth
+//   RefreshToken  → rotation + grace window
+//   PasswordResetToken → Resend-delivered reset
 // ─────────────────────────────────────────────────────────────
 
 generator client {
@@ -26,47 +19,37 @@ datasource db {
 
 // ───────── Tenancy ─────────
 
-model Clinic {
-  id             String          @id @default(cuid())
-  name           String
-  timezone       String          @default("Asia/Jerusalem")
-  locale         String          @default("he-IL")
-  createdAt      DateTime        @default(now())
-  users           User[]
-  patients        Patient[]
-  attachments     Attachment[]
-  treatmentTypes  TreatmentType[]
-  appointments    Appointment[]
-  recurrenceRules RecurrenceRule[]
-  auditLogs       AuditLog[]
-  soapNotes       SoapNote[]
+model Organization {
+  id        String   @id @default(cuid())
+  name      String
+  timezone  String   @default("UTC")
+  locale    String   @default("en-US")
+  createdAt DateTime @default(now())
+  users     User[]
 }
 
 model User {
-  id                   String               @id @default(cuid())
-  email                String               @unique
-  passwordHash         String?
-  googleId             String?              @unique
-  fullName             String
-  role                 UserRole             @default(PRACTITIONER)
-  clinicId             String
-  clinic               Clinic               @relation(fields: [clinicId], references: [id])
-  refreshTokens        RefreshToken[]
-  passwordResetTokens  PasswordResetToken[]
-  appointments         Appointment[]
-  authoredSoapNotes    SoapNote[]
-  auditLogs            AuditLog[]
-  failedLoginAttempts  Int                  @default(0)
-  lockedAt             DateTime?
-  createdAt            DateTime             @default(now())
-  updatedAt            DateTime             @updatedAt
+  id                  String               @id @default(cuid())
+  email               String               @unique
+  passwordHash        String?
+  googleId            String?              @unique
+  fullName            String
+  role                UserRole             @default(MEMBER)
+  organizationId      String
+  organization        Organization         @relation(fields: [organizationId], references: [id])
+  refreshTokens       RefreshToken[]
+  passwordResetTokens PasswordResetToken[]
+  failedLoginAttempts Int                  @default(0)
+  lockedAt            DateTime?
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
 
-  @@index([clinicId])
+  @@index([organizationId])
 }
 
 enum UserRole {
-  PRACTITIONER
-  SYSTEM_ADMIN
+  MEMBER
+  ADMIN
 }
 
 model RefreshToken {
@@ -88,7 +71,7 @@ model RefreshToken {
   @@index([userId])
 }
 
-// Single-use, time-bounded password-reset token (M12).
+// Single-use, time-bounded password-reset token.
 // Stores only the sha256 hash of the raw token — raw never persisted.
 model PasswordResetToken {
   id        String    @id @default(cuid())
@@ -100,157 +83,4 @@ model PasswordResetToken {
   createdAt DateTime  @default(now())
 
   @@index([userId])
-}
-
-// ───────── Patient mini-CRM (M3) ─────────
-
-model Patient {
-  id            String       @id @default(cuid())
-  clinicId      String
-  clinic        Clinic       @relation(fields: [clinicId], references: [id])
-  fullName      String
-  phoneE164     String
-  email         String?
-  mainComplaint String?
-  notes         String?
-  dateOfBirth   DateTime?    @db.Date
-  deletedAt     DateTime?
-  createdAt     DateTime     @default(now())
-  updatedAt     DateTime     @updatedAt
-  attachments   Attachment[]
-  appointments  Appointment[]
-  soapNotes     SoapNote[]
-
-  @@index([clinicId, fullName])
-  @@index([clinicId, phoneE164])
-}
-
-model Attachment {
-  id         String   @id @default(cuid())
-  clinicId   String
-  clinic     Clinic   @relation(fields: [clinicId], references: [id])
-  patientId  String
-  patient    Patient  @relation(fields: [patientId], references: [id])
-  fileName   String
-  storageKey String
-  mimeType   String
-  sizeBytes  Int
-  uploadedAt DateTime @default(now())
-
-  @@index([clinicId, patientId])
-  @@index([patientId])
-}
-
-// ───────── Treatment Types (M4) ─────────
-
-model TreatmentType {
-  id                 String        @id @default(cuid())
-  clinicId           String
-  clinic             Clinic        @relation(fields: [clinicId], references: [id])
-  name               String
-  defaultDurationMin Int
-  colorHex           String
-  defaultPriceCents  Int?
-  isActive           Boolean       @default(true)
-  createdAt          DateTime      @default(now())
-  updatedAt          DateTime      @updatedAt
-  appointments       Appointment[]
-
-  @@unique([clinicId, name])
-  @@index([clinicId, isActive])
-}
-
-// ───────── Appointments (M5) ─────────
-
-enum AppointmentStatus {
-  SCHEDULED
-  CONFIRMED
-  COMPLETED
-  CANCELLED
-  NO_SHOW
-}
-
-model RecurrenceRule {
-  id           String        @id @default(cuid())
-  clinicId     String
-  clinic       Clinic        @relation(fields: [clinicId], references: [id])
-  rrule        String
-  startsAt     DateTime
-  endsAt       DateTime?
-  appointments Appointment[]
-}
-
-model Appointment {
-  id               String            @id @default(cuid())
-  clinicId         String
-  clinic           Clinic            @relation(fields: [clinicId], references: [id])
-  practitionerId   String
-  practitioner     User              @relation(fields: [practitionerId], references: [id])
-  patientId        String
-  patient          Patient           @relation(fields: [patientId], references: [id])
-  treatmentTypeId  String
-  treatmentType    TreatmentType     @relation(fields: [treatmentTypeId], references: [id])
-  startsAt         DateTime
-  endsAt           DateTime
-  status           AppointmentStatus @default(SCHEDULED)
-  notes            String?
-  recurrenceRuleId String?
-  recurrenceRule   RecurrenceRule?   @relation(fields: [recurrenceRuleId], references: [id])
-  deletedAt        DateTime?
-  createdAt        DateTime          @default(now())
-  updatedAt        DateTime          @updatedAt
-  soapNote         SoapNote?
-
-  @@index([clinicId, startsAt])
-  @@index([practitionerId, startsAt])
-  @@index([patientId, startsAt])
-}
-
-// ───────── SOAP Notes (M6 + 009-A/B1) ─────────
-
-model SoapNote {
-  id            String      @id @default(cuid())
-  clinicId      String
-  clinic        Clinic      @relation(fields: [clinicId], references: [id])
-  patientId     String
-  patient       Patient     @relation(fields: [patientId], references: [id])
-  appointmentId String?     @unique
-  appointment   Appointment? @relation(fields: [appointmentId], references: [id])
-  authorId      String
-  author        User        @relation(fields: [authorId], references: [id])
-  subjective    String
-  objective     String
-  assessment    String
-  plan          String
-  createdAt     DateTime    @default(now())
-  updatedAt     DateTime    @updatedAt
-
-  @@index([clinicId, createdAt])
-  @@index([patientId, createdAt])
-}
-
-// ───────── PHI access audit (M6.1) ─────────
-
-enum AuditAction {
-  ATTACHMENT_VIEW
-  ATTACHMENT_DOWNLOAD
-}
-
-model AuditLog {
-  id           String      @id @default(cuid())
-  clinicId     String
-  clinic       Clinic      @relation(fields: [clinicId], references: [id])
-  userId       String
-  user         User        @relation(fields: [userId], references: [id])
-  action       AuditAction
-  // resourceType + resourceId are intentionally plain strings (NOT FK
-  // relations) so the audit row survives even if the target resource is
-  // later deleted — the audit trail must outlive the data it logs.
-  resourceType String
-  resourceId   String
-  metadata     Json?
-  createdAt    DateTime    @default(now())
-
-  @@index([clinicId, createdAt])
-  @@index([resourceType, resourceId, createdAt])
 }

@@ -23,7 +23,7 @@ describe('Password reset flow', () => {
 
     // Seed a user via the API.
     cy.request('POST', `${API_URL}/auth/signup`, {
-      clinicName: 'Reset Clinic',
+      organizationName: 'Reset Org',
       fullName: 'Reset User',
       email,
       password: VALID_PASSWORD,

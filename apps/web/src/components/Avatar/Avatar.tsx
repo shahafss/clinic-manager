@@ -1,4 +1,4 @@
-import { getEmailInitial, pickAvatarColorVariant } from '@clinic/utils/avatar';
+import { getEmailInitial, pickAvatarColorVariant } from '@repo/utils/avatar';
 
 const COLOR_CLASSES: Record<string, string> = {
   mint: 'bg-sage-soft',

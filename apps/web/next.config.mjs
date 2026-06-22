@@ -18,9 +18,9 @@ const nextConfig = {
   // packages/ui ships TS + CSS Module source. Next compiles it as if it were
   // local app code. CSS-in-JS libraries remain explicitly absent (plan §5.3).
   transpilePackages: [
-    '@clinic/ui',
-    '@clinic/shared',
-    '@clinic/utils',
+    '@repo/ui',
+    '@repo/shared',
+    '@repo/utils',
     '@fullcalendar/core',
     '@fullcalendar/react',
     '@fullcalendar/timegrid',

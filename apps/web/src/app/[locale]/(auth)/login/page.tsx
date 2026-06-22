@@ -8,7 +8,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import clsx from 'clsx';
 
-import { auth } from '@clinic/shared';
+import { auth } from '@repo/shared';
 import { apiFetch, ApiError } from '@/lib/api-client';
 import { CURRENT_USER_QUERY_KEY } from '@/features/auth/api/useCurrentUser';
 import { translateLoginError, type AuthErrorKey } from '@/features/auth/lib/translateAuthError';

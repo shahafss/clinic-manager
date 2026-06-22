@@ -1,6 +1,6 @@
 'use client';
 
-import { auth } from '@clinic/shared';
+import { auth } from '@repo/shared';
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 
 import { fetchCurrentUser } from '@/lib/dashboard-api';

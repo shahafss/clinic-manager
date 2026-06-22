@@ -21,7 +21,7 @@ module.exports = {
           { name: 'styled-components', message: 'CSS-in-JS forbidden. Use Tailwind CSS.' },
           { name: '@stitches/react', message: 'CSS-in-JS forbidden. Use Tailwind CSS.' },
           { name: '@prisma/client', message: 'Web must never import Prisma. Call the NestJS API.' },
-          { name: '@clinic/db', message: 'Web must never import @clinic/db. Call the NestJS API.' },
+          { name: '@repo/db', message: 'Web must never import @repo/db. Call the NestJS API.' },
         ],
         patterns: [
           { group: ['@emotion/*'], message: 'CSS-in-JS forbidden. Use Tailwind CSS.' },

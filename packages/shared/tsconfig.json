@@ -1,5 +1,5 @@
 {
-  "extends": "@clinic/config/tsconfig/lib",
+  "extends": "@repo/config/tsconfig/lib",
   "compilerOptions": {
     "outDir": "dist",
     "rootDir": "src",

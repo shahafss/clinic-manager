@@ -1,70 +1,34 @@
 'use client';
 
-import { DashboardHero } from './components/DashboardHero';
-import { AgendaTile } from './components/AgendaTile';
-import { KpiTile } from './components/KpiTile';
-import { TreatmentMixTile } from './components/TreatmentMixTile';
-import { ActionItemsTile } from './components/ActionItemsTile';
-import { ActivityTile } from './components/ActivityTile';
-import { BirthdaysTile } from './components/BirthdaysTile';
-import { FollowupsTile } from './components/FollowupsTile';
-import { enabledDashboardWidgets } from './widgetConfig';
+import { useTranslations } from 'next-intl';
+
+import { useCurrentUser } from '@/features/auth/api/useCurrentUser';
 
 export function DashboardPageClient(): JSX.Element {
+  const t = useTranslations('dashboard');
+  const { data: user } = useCurrentUser();
+
   return (
     <div className="cm-root w-full min-h-[calc(100vh-71px)] bg-canvas" data-testid="dashboard-page">
       <div className="pt-[26px] px-10 pb-9 flex flex-col gap-6 max-lg:pt-6 max-lg:px-6 max-lg:pb-8">
-        <DashboardHero />
+        <div className="flex flex-col gap-1">
+          <h1 className="text-2xl font-bold text-ink font-display">
+            {t('greeting', { name: user?.fullName?.split(' ')[0] ?? '' })}
+          </h1>
+          <p className="text-base text-ink-2">{t('greetingSubtitle')}</p>
+        </div>
 
-        <div
-          className="grid gap-[18px] [grid-template-columns:repeat(12,1fr)] [grid-template-rows:auto_auto_auto] [grid-template-areas:'snap_snap_snap_snap_snap_snap_mix_mix_mix_act_act_act'_'trt_trt_trt_pat_pat_pat_bday_bday_bday_foll_foll_foll'_'alog_alog_alog_alog_alog_alog_alog_alog_alog_alog_alog_alog'] max-lg:[grid-template-columns:1fr] max-lg:[grid-template-areas:'snap'_'trt'_'pat'_'mix'_'act'_'bday'_'foll'_'alog']"
-          data-testid="dashboard-grid"
-        >
-          {/* Backed tiles — always rendered */}
-          <div className="[grid-area:snap] min-w-0">
-            <AgendaTile />
+        <div className="flex items-center justify-center min-h-[40vh] rounded-2xl border border-line bg-surface text-center p-10">
+          <div className="flex flex-col items-center gap-3 max-w-sm">
+            <span
+              className="w-14 h-14 rounded-2xl bg-terra text-white flex items-center justify-center text-2xl"
+              aria-hidden="true"
+            >
+              🚀
+            </span>
+            <h2 className="text-lg font-semibold text-ink font-display">{t('brand')}</h2>
+            <p className="text-sm text-ink-2">{t('emptyState')}</p>
           </div>
-
-          <div className="[grid-area:trt] min-w-0">
-            <KpiTile widget="treatments" />
-          </div>
-
-          <div className="[grid-area:pat] min-w-0">
-            <KpiTile widget="activePatients" />
-          </div>
-
-          {/* Gap tiles — rendered only when their capability flag is enabled.
-              The single source of truth is `enabledDashboardWidgets`; no
-              per-tile conditional logic lives inside the tile components. */}
-          {enabledDashboardWidgets.has('treatmentMix') && (
-            <div className="[grid-area:mix] min-w-0">
-              <TreatmentMixTile />
-            </div>
-          )}
-
-          {enabledDashboardWidgets.has('actionItems') && (
-            <div className="[grid-area:act] min-w-0">
-              <ActionItemsTile />
-            </div>
-          )}
-
-          {enabledDashboardWidgets.has('birthdays') && (
-            <div className="[grid-area:bday] min-w-0">
-              <BirthdaysTile />
-            </div>
-          )}
-
-          {enabledDashboardWidgets.has('followups') && (
-            <div className="[grid-area:foll] min-w-0">
-              <FollowupsTile />
-            </div>
-          )}
-
-          {enabledDashboardWidgets.has('activity') && (
-            <div className="[grid-area:alog] min-w-0">
-              <ActivityTile />
-            </div>
-          )}
         </div>
       </div>
     </div>

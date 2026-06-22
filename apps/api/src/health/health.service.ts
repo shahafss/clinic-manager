@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
-import type { health } from '@clinic/shared';
+import type { health } from '@repo/shared';
 
 @Injectable()
 export class HealthService {
@@ -12,7 +12,7 @@ export class HealthService {
   snapshot(getNow: () => Date = () => new Date()): health.HealthResponse {
     return {
       status: 'ok',
-      service: '@clinic/api',
+      service: '@repo/api',
       timestamp: getNow().toISOString(),
     };
   }

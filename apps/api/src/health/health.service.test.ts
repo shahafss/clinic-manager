@@ -7,7 +7,7 @@ describe('HealthService', () => {
     const result = service.snapshot(() => fixedNow);
     expect(result).toEqual({
       status: 'ok',
-      service: '@clinic/api',
+      service: '@repo/api',
       timestamp: '2026-05-10T12:00:00.000Z',
     });
   });

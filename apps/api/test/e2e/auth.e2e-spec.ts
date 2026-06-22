@@ -24,12 +24,12 @@ const GOOGLE_CALLBACK_URL = '/auth/google/callback';
 let stubbedGoogleProfile: GoogleProfile | null = null;
 
 const validSignup = {
-  clinicName: 'Test Clinic',
+  organizationName: 'Test Organization',
   fullName: 'Alice Smith',
   email: 'alice@example.com',
   password: 'Str0ng!Pass99',
-  timezone: 'Asia/Jerusalem',
-  locale: 'he-IL',
+  timezone: 'UTC',
+  locale: 'en-US',
 };
 
 async function buildApp(db: BootedTestDb): Promise<INestApplication> {
@@ -78,8 +78,8 @@ describe('Auth (e2e)', () => {
       expect(res.body.expiresInSeconds).toBe(900);
       expect(res.body.user.email).toBe(validSignup.email);
       expect(res.body.user.fullName).toBe(validSignup.fullName);
-      expect(res.body.user.role).toBe('PRACTITIONER');
-      expect(res.body.user.clinicId).toBeDefined();
+      expect(res.body.user.role).toBe('MEMBER');
+      expect(res.body.user.organizationId).toBeDefined();
 
       const cookies = res.headers['set-cookie'] as string[] | undefined;
       expect(Array.isArray(cookies)).toBe(true);
@@ -357,7 +357,7 @@ describe('Auth (e2e)', () => {
         .expect(200);
 
       expect(res.body.email).toBe('me@example.com');
-      expect(res.body.role).toBe('PRACTITIONER');
+      expect(res.body.role).toBe('MEMBER');
     });
 
     it('guard probe: unauthenticated request returns 401', async () => {
@@ -512,7 +512,7 @@ describe('Auth (e2e)', () => {
       stubbedGoogleProfile = null;
     });
 
-    it('new user: creates clinic + user (no password), sets cookies, redirects to /dashboard', async () => {
+    it('new user: creates organization + user (no password), sets cookies, redirects to /dashboard', async () => {
       stubbedGoogleProfile = {
         googleId: 'google-new-001',
         email: 'google-new@example.com',
@@ -551,7 +551,7 @@ describe('Auth (e2e)', () => {
       expect(users).toHaveLength(1);
     });
 
-    it('links Google to an existing password account by verified email (no new clinic)', async () => {
+    it('links Google to an existing password account by verified email (no new organization)', async () => {
       const email = 'google-link@example.com';
       await request(app.getHttpServer())
         .post(SIGNUP_URL)
@@ -560,7 +560,7 @@ describe('Auth (e2e)', () => {
       const prisma = app.get(PrismaService);
       const before = await prisma.user.findUniqueOrThrow({ where: { email } });
       expect(before.googleId).toBeNull();
-      const clinicCountBefore = await prisma.clinic.count();
+      const orgCountBefore = await prisma.organization.count();
 
       stubbedGoogleProfile = { googleId: 'google-link-003', email, fullName: 'Linked User' };
       await request(app.getHttpServer()).get(GOOGLE_CALLBACK_URL).expect(302);
@@ -568,8 +568,8 @@ describe('Auth (e2e)', () => {
       const after = await prisma.user.findUniqueOrThrow({ where: { email } });
       expect(after.id).toBe(before.id);
       expect(after.googleId).toBe('google-link-003');
-      const clinicCountAfter = await prisma.clinic.count();
-      expect(clinicCountAfter).toBe(clinicCountBefore);
+      const orgCountAfter = await prisma.organization.count();
+      expect(orgCountAfter).toBe(orgCountBefore);
     });
 
     it('redirects to /login?error=oauth when the profile is unusable', async () => {
