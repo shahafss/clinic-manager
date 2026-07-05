@@ -77,14 +77,18 @@ specs/001-clinic-management-platform/plan.md
 The active phase is Phase 009 — Production-Readiness & Launch: see
 specs/009-production-readiness/plan.md (plan) and
 specs/009-production-readiness/proposal.md (audit findings + ROI priorities).
+Sub-phases 009-A (hardening) and 009-B (dashboard) are complete. 009-C
+(Twilio/WhatsApp reminders + in-app notification center) and 009-D (Heartwood
+re-skin + launch checklist) have not been started.
 
-Active UI sub-phase: Patient Profile page integration — see
-specs/011-patient-profile-ui/plan.md (plan) and
-specs/011-patient-profile-ui/tasks.md (tasks).
+010-treatment-types-ui and 011-patient-profile-ui are UI-complete on `dev` but
+still missing their Group G/H test suites (Jest unit, component, Cypress E2E) —
+see specs/010-treatment-types-ui/tasks.md and specs/011-patient-profile-ui/tasks.md.
+Writing those tests is the immediate next step; neither phase meets the §5/§7
+Definition of Done until they're green.
 
-Auth extensions (Google OAuth + password reset) — see
-specs/012-auth-extensions/plan.md (plan) and
-specs/012-auth-extensions/tasks.md (tasks).
+Auth extensions (Google OAuth + password reset) — specs/012-auth-extensions —
+are complete, including tests.
 
 <!-- SPECKIT END -->
 
