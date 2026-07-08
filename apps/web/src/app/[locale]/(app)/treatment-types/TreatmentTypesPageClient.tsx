@@ -9,7 +9,6 @@ import {
   useTreatmentTypeList,
   useToggleTreatmentTypeStatus,
 } from '@/features/calendar/api/useTreatmentTypes';
-import { TREATMENT_TYPE_PALETTE } from '@/features/treatment-types/constants';
 import { TreatmentTypeEmptyState } from '@/features/treatment-types/components/TreatmentTypeEmptyState/TreatmentTypeEmptyState';
 import {
   TreatmentTypeFilter,
@@ -18,6 +17,7 @@ import {
 import { TreatmentTypeListHeader } from '@/features/treatment-types/components/TreatmentTypeListHeader/TreatmentTypeListHeader';
 import { TreatmentTypeModal } from '@/features/treatment-types/components/TreatmentTypeModal/TreatmentTypeModal';
 import { TreatmentTypeRow } from '@/features/treatment-types/components/TreatmentTypeRow/TreatmentTypeRow';
+import { Button } from '@/features/treatment-types/primitives/Button/Button';
 
 type ModalState =
   | { mode: 'add'; initial?: undefined }
@@ -71,14 +71,12 @@ export function TreatmentTypesPageClient(): JSX.Element {
           </p>
         </div>
         {/* Desktop: labelled button */}
-        <button
-          type="button"
-          onClick={openAdd}
-          className="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 bg-terra text-white font-semibold text-md rounded-pill border-0 cursor-pointer transition-colors duration-fast hover:bg-terra-700"
-        >
-          <PlusIcon size={18} />
-          {t('addButton')}
-        </button>
+        <div className="hidden sm:block">
+          <Button variant="primary" size="lg" pill onClick={openAdd}>
+            <PlusIcon size={18} />
+            {t('addButton')}
+          </Button>
+        </div>
       </div>
 
       {/* Controls bar */}
@@ -86,14 +84,18 @@ export function TreatmentTypesPageClient(): JSX.Element {
         <div className="flex items-center justify-between w-full gap-2 m-3">
           <TreatmentTypeFilter value={filter} onChange={setFilter} counts={counts} />
           {/* Mobile: icon-only add button, sits next to the filter */}
-          <button
-            type="button"
-            onClick={openAdd}
-            aria-label={t('addButton')}
-            className="sm:hidden flex items-center justify-center w-9 h-9 bg-terra text-white rounded-pill border-0 cursor-pointer transition-colors duration-fast hover:bg-terra-700"
-          >
-            <PlusIcon size={18} />
-          </button>
+          <div className="sm:hidden">
+            <Button
+              variant="primary"
+              size="md"
+              pill
+              iconOnly
+              onClick={openAdd}
+              aria-label={t('addButton')}
+            >
+              <PlusIcon size={18} />
+            </Button>
+          </div>
         </div>
         <span className="text-sm text-ink-3 max-sm:hidden">
           {t('showing', { count: visibleRows.length, total: allTypes.length })}

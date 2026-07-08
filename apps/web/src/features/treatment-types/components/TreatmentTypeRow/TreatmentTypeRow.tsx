@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl';
 import { PencilIcon } from '@/components/ui/icons/PencilIcon';
 import { colorNameFromHex } from '@/features/treatment-types/constants';
 import { TreatmentTypeSwitch } from '@/features/treatment-types/components/TreatmentTypeSwitch/TreatmentTypeSwitch';
+import { Button } from '@/features/treatment-types/primitives/Button/Button';
 
 interface TreatmentTypeRowProps {
   treatmentType: schemas.TreatmentTypeResponse;
@@ -37,14 +38,10 @@ export function TreatmentTypeRow({
   );
 
   const editButton = (
-    <button
-      type="button"
-      onClick={() => onEdit(tt)}
-      className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-line rounded-md text-sm font-semibold text-ink-2 bg-surface cursor-pointer transition-colors duration-fast hover:bg-surface-2 hover:text-ink"
-    >
+    <Button variant="secondary" size="sm" onClick={() => onEdit(tt)}>
       <PencilIcon size={14} />
       {t('editButton')}
-    </button>
+    </Button>
   );
 
   const switchAriaLabel = tt.isActive
