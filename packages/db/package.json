@@ -33,16 +33,16 @@
   },
   "devDependencies": {
     "@clinic/config": "workspace:*",
-    "@types/node": "^20.17.10",
+    "@types/node": "^26.1.0",
     "@typescript-eslint/eslint-plugin": "^7.18.0",
     "@typescript-eslint/parser": "^7.18.0",
-    "eslint": "^8.57.1",
-    "eslint-config-prettier": "^9.1.0",
-    "eslint-plugin-boundaries": "^4.2.2",
+    "eslint": "^10.6.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-boundaries": "^7.0.0",
     "eslint-plugin-import": "^2.31.0",
-    "eslint-import-resolver-typescript": "^3.7.0",
+    "eslint-import-resolver-typescript": "^4.4.5",
     "tsx": "^4.19.2",
-    "typescript": "^5.7.2"
+    "typescript": "^6.0.3"
   },
   "prisma": {
     "schema": "prisma/schema.prisma",
