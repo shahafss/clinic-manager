@@ -24,7 +24,7 @@ const validPatient = {
   email: 'dana@example.com',
 };
 
-// 2026-09-01 is a future date well clear of today
+// Fixed date; no past-date validation exists
 const DAY = '2026-09-01';
 
 function at(hour: number, min = 0): string {
@@ -435,6 +435,81 @@ describe('Appointments (e2e)', () => {
       expect(res.body.rule.rrule).toBe('RRULE:FREQ=WEEKLY;COUNT=4');
       expect(Array.isArray(res.body.occurrences)).toBe(true);
       expect((res.body.occurrences as unknown[]).length).toBeGreaterThan(0);
+    });
+
+    it('rejects a recurring series whose 3rd occurrence conflicts → 409 and saves nothing', async () => {
+      // Existing appointment on the 3rd weekly slot (2026-11-15), overlapping 09:30–10:30
+      const blocker = await authed(app, 'post', '/appointments', tokenA)
+        .send({
+          patientId: patientAId,
+          treatmentTypeId: treatmentTypeAId,
+          startsAt: '2026-11-15T09:30:00.000Z',
+          durationMin: 60,
+        })
+        .expect(201);
+
+      // Series 2026-11-01, 11-08, 11-15, 11-22 at 09:00–10:00: the 3rd overlaps the blocker
+      await authed(app, 'post', '/appointments', tokenA)
+        .send({
+          patientId: patientAId,
+          treatmentTypeId: treatmentTypeAId,
+          startsAt: '2026-11-01T09:00:00.000Z',
+          durationMin: 60,
+          recurrence: 'RRULE:FREQ=WEEKLY;COUNT=4',
+        })
+        .expect(409);
+
+      const list = await authed(
+        app,
+        'get',
+        '/appointments?from=2026-10-31T00:00:00.000Z&to=2026-12-01T00:00:00.000Z',
+        tokenA,
+      ).expect(200);
+      const ids = (list.body as Array<{ id: string }>).map((a) => a.id);
+      expect(ids).toEqual([blocker.body.id as string]);
+
+      const ruleCount = await db.prisma.recurrenceRule.count({
+        where: {
+          rrule: 'RRULE:FREQ=WEEKLY;COUNT=4',
+          startsAt: new Date('2026-11-01T09:00:00.000Z'),
+        },
+      });
+      expect(ruleCount).toBe(0);
+    });
+
+    it('does not let a CANCELLED appointment block a recurring series → 201', async () => {
+      const cancelled = await authed(app, 'post', '/appointments', tokenA)
+        .send({
+          patientId: patientAId,
+          treatmentTypeId: treatmentTypeAId,
+          startsAt: '2026-12-15T09:30:00.000Z',
+          durationMin: 60,
+        })
+        .expect(201);
+      await authed(app, 'post', `/appointments/${cancelled.body.id as string}/status`, tokenA)
+        .send({ status: 'CANCELLED' })
+        .expect(200);
+
+      const res = await authed(app, 'post', '/appointments', tokenA)
+        .send({
+          patientId: patientAId,
+          treatmentTypeId: treatmentTypeAId,
+          startsAt: '2026-12-01T09:00:00.000Z',
+          durationMin: 60,
+          recurrence: 'RRULE:FREQ=WEEKLY;COUNT=4',
+        })
+        .expect(201);
+
+      expect((res.body.occurrences as unknown[]).length).toBe(4);
+
+      // 4 occurrences plus the untouched cancelled row
+      const list = await authed(
+        app,
+        'get',
+        '/appointments?from=2026-12-01T00:00:00.000Z&to=2026-12-23T00:00:00.000Z',
+        tokenA,
+      ).expect(200);
+      expect((list.body as unknown[]).length).toBe(5);
     });
   });
 });
