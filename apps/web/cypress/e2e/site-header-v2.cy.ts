@@ -22,7 +22,7 @@ describe('AppHeader — guest, desktop LTR', () => {
     cy.get('[data-testid="site-header"]').find('a[data-testid="logo"]').should('be.visible');
     cy.get('[data-testid="site-header"]').find('nav').should('be.visible');
     cy.get('[data-cy="language-switcher"]').should('be.visible');
-    cy.get('[data-testid="site-header"]').contains('Sign in').should('be.visible');
+    cy.get('[data-testid="site-header"] [data-testid="signin-cta"]').should('be.visible');
   });
 
   it('does NOT render a guest search pill (search is authenticated-only)', () => {

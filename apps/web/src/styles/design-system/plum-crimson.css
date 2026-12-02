@@ -1,0 +1,138 @@
+/* Plum & Crimson design system (constitution v1.4.0, Principle VII).
+ * Tokens are the source of truth for `pc` colours, shadows and the `font-pc`
+ * family in tailwind.config.ts. Introduced by feature 014-homepage-redesign. */
+:root {
+  --pc-plum: #3a2540;
+  --pc-body: #3b3640;
+  --pc-crimson: #c22450;
+  --pc-crimson-hover: #9e1a3f;
+  --pc-teal: #0c7c88;
+  --pc-teal-ink: #0a6470;
+  --pc-teal-soft: #d9f0f2;
+  --pc-ice: #e4f1f5;
+  --pc-lavender: #d8d2f2;
+  --pc-mint: #9bdcc6;
+  --pc-yellow: #f8e496;
+  --pc-pink: #f7bbd1;
+  --pc-hair: #e7e9ec;
+  --pc-quiet: #6a6470;
+  --pc-footer-text: #e9e2ec;
+  --pc-footer-muted: #cfc4d4;
+
+  /* Treatment-type tints (spec data-model §5). */
+  --pc-tint-1-bg: #d9f2e9;
+  --pc-tint-1-fg: #0c5a4b;
+  --pc-tint-2-bg: #ddeafb;
+  --pc-tint-2-fg: #1b4b86;
+  --pc-tint-3-bg: #e8e1fb;
+  --pc-tint-3-fg: #4a2f9e;
+  --pc-tint-4-bg: #fbebd2;
+  --pc-tint-4-fg: #7f4708;
+
+  /* Hero calendar: soft, short lift (a CSS `filter` value, follows the image's alpha). */
+  --pc-shadow-calendar: drop-shadow(0 1px 2px rgb(58 37 64 / 0.1))
+    drop-shadow(0 6px 12px rgb(58 37 64 / 0.08));
+  --pc-shadow-card: 0 0 0 1px rgba(17, 24, 39, 0.05), 0 2px 4px rgba(17, 24, 39, 0.04);
+  --pc-shadow-surface:
+    0 0 0 1px rgba(17, 24, 39, 0.05), 0 2px 4px rgba(17, 24, 39, 0.04),
+    0 18px 40px -18px rgba(17, 24, 39, 0.22);
+
+  --pc-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  /* Guest header height in the reference; anchors use it as scroll margin. */
+  --pc-header-h: 78px;
+}
+
+/* Marketing focus ring (the global terra outline stays for the app). */
+.pc-page :focus-visible,
+[data-testid='guest-header'] :focus-visible,
+[data-testid='mobile-nav-drawer'][data-guest] :focus-visible {
+  outline: 2px solid var(--pc-teal);
+  outline-offset: 3px;
+}
+
+/* Teal on plum is ~2.8:1 (FR-033): the footer ring is white. */
+.pc-page footer :focus-visible {
+  outline-color: #fff;
+}
+
+/* Scroll entrance (research R7, FR-035). The hidden "before" state exists only while
+ * ScrollEntrance has set `html.pc-sr`, and never for reduced motion. Sections slide in
+ * from their own side (`start` = right in RTL); stagger children rise and fade, the
+ * first after 220ms and each next 80ms later. Source: round4/scroll-entrance.html,
+ * option 5, Calm speed. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Scoped to pages with the marketing wrapper, so app pages keep instant scrolling. */
+  html:has(.pc-page) {
+    scroll-behavior: smooth;
+  }
+
+  html.pc-sr [data-entrance]:not(.pc-in) {
+    opacity: 0;
+  }
+
+  html[dir='rtl'].pc-sr [data-entrance='start']:not(.pc-in),
+  html[dir='ltr'].pc-sr [data-entrance='end']:not(.pc-in) {
+    transform: translateX(56px);
+  }
+
+  html[dir='ltr'].pc-sr [data-entrance='start']:not(.pc-in),
+  html[dir='rtl'].pc-sr [data-entrance='end']:not(.pc-in) {
+    transform: translateX(-56px);
+  }
+
+  html.pc-sr [data-entrance].pc-in {
+    transition:
+      opacity 810ms var(--pc-ease),
+      transform 810ms var(--pc-ease);
+  }
+
+  html.pc-sr [data-entrance-stagger] > :not(.pc-in) {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  html.pc-sr [data-entrance-stagger] > .pc-in {
+    transition:
+      opacity 650ms var(--pc-ease),
+      transform 650ms var(--pc-ease);
+    transition-delay: 220ms;
+  }
+
+  html.pc-sr [data-entrance-stagger] > .pc-in:nth-child(2) {
+    transition-delay: 300ms;
+  }
+
+  html.pc-sr [data-entrance-stagger] > .pc-in:nth-child(3) {
+    transition-delay: 380ms;
+  }
+
+  html.pc-sr [data-entrance-stagger] > .pc-in:nth-child(4) {
+    transition-delay: 460ms;
+  }
+
+  html.pc-sr [data-entrance-stagger] > .pc-in:nth-child(5) {
+    transition-delay: 540ms;
+  }
+
+  html.pc-sr [data-entrance-stagger] > .pc-in:nth-child(6) {
+    transition-delay: 620ms;
+  }
+
+  /* The mockup starts the security rows one step later than grid cards (the card itself
+   * is row 0): 300ms, 380ms, 460ms, 540ms. */
+  html.pc-sr [data-testid='section-security'] [data-entrance-stagger] > .pc-in:nth-child(1) {
+    transition-delay: 300ms;
+  }
+
+  html.pc-sr [data-testid='section-security'] [data-entrance-stagger] > .pc-in:nth-child(2) {
+    transition-delay: 380ms;
+  }
+
+  html.pc-sr [data-testid='section-security'] [data-entrance-stagger] > .pc-in:nth-child(3) {
+    transition-delay: 460ms;
+  }
+
+  html.pc-sr [data-testid='section-security'] [data-entrance-stagger] > .pc-in:nth-child(4) {
+    transition-delay: 540ms;
+  }
+}

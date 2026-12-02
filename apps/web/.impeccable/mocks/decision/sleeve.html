@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>עטיפת תקליט</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ground:#E2540A;--ground-2:#0B8F8C;--ink:#2A1002;--white:#FFFFFF;--warm:#F6DDB8;--skin:#C9875A;--hair:#3B1B0E;--tunic:#FFF7EA}
+*{box-sizing:border-box;margin:0;padding:0}
+html{zoom:tan(atan2(100vw,1440px))}
+html{background:var(--ground)}
+body{width:1440px;font-family:"Fredoka",system-ui,sans-serif;color:var(--ink);background:var(--ground);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+::selection{background:var(--white);color:var(--ground)}
+a{color:inherit;text-decoration:none}
+a:focus-visible{outline:3px solid var(--white);outline-offset:4px}
+.num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+
+.sleeve{position:relative;height:880px;padding:0 56px}
+.top{height:76px;display:flex;align-items:center;justify-content:space-between;font-size:18px;font-weight:500}
+.top nav{display:flex;gap:34px}
+.top a:hover{color:var(--white)}
+.top-actions{display:flex;align-items:center;gap:22px}
+.pill{display:inline-flex;align-items:center;justify-content:center;height:56px;padding:0 30px;border-radius:999px;background:var(--white);color:var(--ink);font-weight:600;font-size:20px;transition:transform .2s cubic-bezier(.2,.8,.2,1),background .2s cubic-bezier(.2,.8,.2,1)}
+.pill:hover{transform:translateY(-2px);background:var(--ink);color:var(--white)}
+.pill.small{height:42px;padding:0 20px;font-size:17px}
+
+/* the logotype at the head of the sleeve */
+.logotype{font-weight:700;font-size:236px;line-height:.86;letter-spacing:-.035em;color:var(--white);margin-top:2px;white-space:nowrap}
+
+.body{position:relative;margin-top:26px;display:grid;grid-template-columns:1fr 452px;gap:60px;align-items:start}
+h1{font-weight:600;font-size:84px;line-height:1.02;letter-spacing:-.025em;color:var(--white);text-wrap:balance}
+.sub{margin-top:20px;font-size:22px;line-height:1.45;font-weight:400;max-width:560px}
+.actions{margin-top:28px;display:flex;align-items:center;gap:26px}
+.link{font-size:20px;font-weight:600;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
+.link:hover{color:var(--white)}
+
+.portrait{position:relative;width:452px;height:452px;margin-top:-64px;background:var(--warm);overflow:hidden;box-shadow:0 26px 50px -22px rgba(42,16,2,.55)}
+.portrait svg{display:block;width:100%;height:100%}
+
+/* four tracks, tucked in the corner */
+.tracks{position:absolute;inset-inline-start:56px;bottom:34px;list-style:none;display:grid;grid-template-columns:repeat(2,auto);column-gap:44px;row-gap:6px;font-size:19px;font-weight:500}
+.tracks a{display:flex;gap:12px;align-items:baseline;padding:3px 0}
+.tracks a .num{font-weight:700;min-width:1.2em}
+.tracks a.on{color:var(--white);font-weight:700}
+.tracks a:hover{color:var(--white)}
+.side{position:absolute;inset-inline-end:56px;bottom:34px;font-size:17px;font-weight:500;text-align:left}
+
+.next{background:var(--ground-2);color:#062B2A;padding:76px 56px 96px;display:grid;grid-template-columns:1fr 1fr;gap:64px}
+.next h2{font-weight:600;font-size:58px;line-height:1.05;letter-spacing:-.02em;color:var(--white)}
+.next p{font-size:21px;line-height:1.55;max-width:60ch;color:#03201F}
+</style>
+</head>
+<body>
+
+<div class="sleeve">
+  <header class="top">
+    <nav aria-label="ניווט ראשי"><a href="#">מה בפנים</a><a href="#">למי זה מתאים</a><a href="#">שאלות</a></nav>
+    <div class="top-actions"><a href="#">כניסה</a><a class="pill small" href="#">פתחו חשבון</a></div>
+  </header>
+
+  <a class="logotype" href="#" aria-label="קליניקה, שם זמני">קליניקה</a>
+
+  <div class="body">
+    <div>
+      <h1>אתם מטפלים.<br>אנחנו על כל השאר.</h1>
+      <p class="sub">מערכת ניהול למטפלי רפואה סינית עצמאיים. דיקור, כוסות רוח, טווינא וצמחי מרפא, בלי יומן נייר ובלי גיליונות.</p>
+      <div class="actions"><a class="pill" href="#">פתחו חשבון</a><a class="link" href="#">לסיור של 2 דקות</a></div>
+    </div>
+
+    <figure class="portrait" aria-label="איור: מטפלת בקליניקה">
+      <svg viewBox="0 0 452 452" fill="none">
+        <rect width="452" height="452" fill="#F6DDB8"/>
+        <circle cx="352" cy="96" r="150" fill="#F0C98F"/>
+        <!-- tunic -->
+        <path d="M34 452c4-92 62-148 150-160h84c88 12 146 68 150 160z" fill="#FFF7EA"/>
+        <path d="M188 292l38 62 38-62" stroke="#E2540A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- neck -->
+        <path d="M194 236h64v62c0 20-64 20-64 0z" fill="#B97447"/>
+        <!-- hair back -->
+        <path d="M118 176c0-78 48-126 108-126s108 48 108 126c0 40-10 78-26 104H144c-16-26-26-64-26-104z" fill="#3B1B0E"/>
+        <!-- face -->
+        <path d="M152 170c0-52 32-86 74-86s74 34 74 86c0 56-32 96-74 96s-74-40-74-96z" fill="#C9875A"/>
+        <!-- fringe -->
+        <path d="M146 168c4-62 40-96 82-96 44 0 76 32 80 92-34-6-62-24-80-52-16 30-44 50-82 56z" fill="#3B1B0E"/>
+        <!-- bun -->
+        <circle cx="226" cy="42" r="30" fill="#3B1B0E"/>
+        <!-- features -->
+        <g stroke="#2A1002" stroke-width="5" stroke-linecap="round" fill="none">
+          <path d="M184 186c8 8 20 8 28 0"/><path d="M240 186c8 8 20 8 28 0"/>
+          <path d="M226 198v20"/><path d="M208 236c12 10 24 10 36 0"/>
+        </g>
+        <circle cx="178" cy="218" r="12" fill="#E2540A" opacity=".35"/><circle cx="274" cy="218" r="12" fill="#E2540A" opacity=".35"/>
+        <!-- hand with a needle -->
+        <path d="M352 452v-74c0-16 10-26 22-26s22 10 22 26v74z" fill="#C9875A"/>
+        <path d="M352 372c-10-10-12-28-2-36 8-6 18 0 24 12" fill="#C9875A"/>
+        <path d="M368 352V214" stroke="#2A1002" stroke-width="3" stroke-linecap="round"/>
+        <rect x="363" y="300" width="10" height="46" rx="5" fill="#E2540A"/>
+      </svg>
+    </figure>
+  </div>
+
+  <ol class="tracks" aria-label="מה בפנים">
+    <li><a class="on" href="#"><span class="num">1</span>יומן תורים</a></li>
+    <li><a href="#"><span class="num">3</span>תזכורות בוואטסאפ</a></li>
+    <li><a href="#"><span class="num">2</span>תיקי מטופלים וסיכומי טיפול</a></li>
+    <li><a href="#"><span class="num">4</span>קבלות ועוזר AI</a></li>
+  </ol>
+  <p class="side">צד א׳ · עברית מהשורה הראשונה</p>
+</div>
+
+<section class="next">
+  <h2>רצועה 1: יומן שמבין מה זה יום של טיפולים.</h2>
+  <p>גוררים תור למקום אחר, קובעים סדרת טיפולים שבועית, והמערכת לא נותנת לקבוע שני מטופלים על אותה שעה. לכל סוג טיפול יש צבע ומשך משלו, כך שהיום כולו נקרא במבט אחד.</p>
+</section>
+
+</body>
+</html>

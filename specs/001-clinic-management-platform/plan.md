@@ -61,6 +61,8 @@ before the dashboard and every later milestone shifts one more slot:
 
 Remaining roadmap after M7: **M7.5 (Design System Foundation & UI Polish, NEW 2026-05-26) → M8 (Dashboard) → M9 → M10 → M11 → M12**.
 
+> **Update 2026-12-02 (constitution v1.4.0):** Heartwood is DEPRECATED; new UI maps to the Plum & Crimson tokens (`--pc-*`, Tailwind `pc`, `font-pc`) introduced by feature 014. Where the note below says Heartwood, read it as applying only to screens not yet redesigned.
+>
 > **Styling Architecture (updated 2026-06-10 — supersedes all earlier styling guidance in this plan):**
 > **Tailwind CSS is the official, mandated styling architecture for ClinicManager's frontend.** New UI MUST be built with Tailwind utility classes mapped to the Heartwood design-system tokens (`apps/web/tailwind.config.ts` + `apps/web/src/styles/design-system/*`). **CSS Modules are DEPRECATED**: do not create new `*.module.css` files. Existing CSS-Modules pages and `apps/web/src/styles/tokens.css` remain in place and are migrated opportunistically — they are NOT rewritten wholesale. Any "CSS Modules only" wording in the historical milestone records below (M1–M7) reflects the policy at that time and is retained for provenance only. Infrastructure plan: `specs/006-tailwind-setup/plan.md`.
 

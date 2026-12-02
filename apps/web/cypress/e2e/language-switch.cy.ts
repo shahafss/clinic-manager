@@ -3,6 +3,11 @@
 export {};
 
 describe('M7 Language Switcher', () => {
+  // The guest header shows the language switcher from the lg breakpoint (1024px) up.
+  beforeEach(() => {
+    cy.viewport(1280, 800);
+  });
+
   it('renders with Hebrew (default locale) — no URL prefix, dir=rtl', () => {
     cy.visit('/');
     cy.get('html').should('have.attr', 'lang', 'he');
@@ -44,6 +49,8 @@ describe('M7 Language Switcher', () => {
 
   it('shows "Sign in" in English locale', () => {
     cy.visit('/en');
-    cy.get('[data-testid="site-header"]').contains('Sign in').should('be.visible');
+    cy.get('[data-testid="site-header"] [data-testid="signin-cta"]')
+      .should('be.visible')
+      .and('contain.text', 'Sign in');
   });
 });

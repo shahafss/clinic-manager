@@ -1,15 +1,48 @@
 'use client';
 
-import { useCallback } from 'react';
+import { Fragment, useCallback } from 'react';
 
 import clsx from 'clsx';
 import { LOCALE_LABELS, SUPPORTED_LOCALES, type Locale } from '@clinic/shared';
 import { usePathname, useRouter } from '@/i18n/routing';
 
+type LanguageSwitcherTone = 'default' | 'marketing' | 'onPlum';
+
 interface LanguageSwitcherProps {
   readonly currentLocale: Locale;
   readonly label: string;
+  /** `default` = signed-in header (Heartwood); `marketing`/`onPlum` = Plum & Crimson. */
+  readonly tone?: LanguageSwitcherTone;
+  /** Root `data-testid`/`data-cy`; chips are `${testId}-chip-${locale}`. */
+  readonly testId?: string;
 }
+
+const GROUP_CLASSES: Readonly<Record<LanguageSwitcherTone, string>> = {
+  default: 'inline-flex items-center bg-surface-3 rounded-pill p-[3px] gap-[2px]',
+  marketing: 'inline-flex items-center rounded-full p-[3px] gap-[2px] font-pc',
+  onPlum: 'inline-flex items-center gap-[14px] font-pc text-[15.5px]',
+};
+
+const CHIP_BASE_CLASSES: Readonly<Record<LanguageSwitcherTone, string>> = {
+  default:
+    'border-0 text-xs leading-none font-medium py-[7px] px-3 rounded-pill cursor-pointer transition-all duration-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-terra focus-visible:outline-offset-2',
+  marketing:
+    'border-0 text-[14px] leading-none py-[8px] px-3 rounded-full cursor-pointer transition-colors duration-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-pc-teal focus-visible:outline-offset-[3px]',
+  onPlum:
+    'border-0 bg-transparent p-0 text-[15.5px] leading-none cursor-pointer hover:underline hover:underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2',
+};
+
+const CHIP_ACTIVE_CLASSES: Readonly<Record<LanguageSwitcherTone, string>> = {
+  default: 'bg-surface text-ink shadow-sm',
+  marketing: 'bg-pc-teal-soft text-pc-teal-ink font-semibold',
+  onPlum: 'text-white font-semibold',
+};
+
+const CHIP_INACTIVE_CLASSES: Readonly<Record<LanguageSwitcherTone, string>> = {
+  default: 'bg-transparent text-ink-2 hover:text-ink',
+  marketing: 'bg-transparent text-pc-teal-ink font-normal hover:bg-pc-ice',
+  onPlum: 'text-pc-footer-muted font-normal',
+};
 
 /**
  * Chip-pair language switcher (M7.5 design — replaced the M7 dropdown).
@@ -20,7 +53,12 @@ interface LanguageSwitcherProps {
  * selector becomes `[data-cy="language-switcher-chip-<locale>"]` —
  * `language-switch.cy.ts` is retargeted in T237.
  */
-export function LanguageSwitcher({ currentLocale, label }: LanguageSwitcherProps): JSX.Element {
+export function LanguageSwitcher({
+  currentLocale,
+  label,
+  tone = 'default',
+  testId = 'language-switcher',
+}: LanguageSwitcherProps): JSX.Element {
   const router = useRouter();
   const pathname = usePathname();
 
@@ -34,28 +72,34 @@ export function LanguageSwitcher({ currentLocale, label }: LanguageSwitcherProps
 
   return (
     <div
-      className="inline-flex items-center bg-surface-3 rounded-pill p-[3px] gap-[2px]"
+      className={GROUP_CLASSES[tone]}
       role="group"
       aria-label={label}
-      data-cy="language-switcher"
-      data-testid="language-switcher"
+      data-cy={testId}
+      data-testid={testId}
     >
-      {SUPPORTED_LOCALES.map((locale) => {
+      {SUPPORTED_LOCALES.map((locale, index) => {
         const active = locale === currentLocale;
         return (
-          <button
-            key={locale}
-            type="button"
-            className={clsx(
-              'border-0 text-xs leading-none font-medium py-[7px] px-3 rounded-pill cursor-pointer transition-all duration-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-terra focus-visible:outline-offset-2',
-              active ? 'bg-surface text-ink shadow-sm' : 'bg-transparent text-ink-2 hover:text-ink',
-            )}
-            aria-pressed={active}
-            data-cy={`language-switcher-chip-${locale}`}
-            onClick={() => switchLocale(locale)}
-          >
-            {LOCALE_LABELS[locale]}
-          </button>
+          <Fragment key={locale}>
+            {tone === 'onPlum' && index > 0 ? (
+              <span aria-hidden="true" className="text-pc-footer-muted">
+                |
+              </span>
+            ) : null}
+            <button
+              type="button"
+              className={clsx(
+                CHIP_BASE_CLASSES[tone],
+                active ? CHIP_ACTIVE_CLASSES[tone] : CHIP_INACTIVE_CLASSES[tone],
+              )}
+              aria-pressed={active}
+              data-cy={`${testId}-chip-${locale}`}
+              onClick={() => switchLocale(locale)}
+            >
+              {LOCALE_LABELS[locale]}
+            </button>
+          </Fragment>
         );
       })}
     </div>

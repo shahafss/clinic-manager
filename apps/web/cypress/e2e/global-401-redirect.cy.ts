@@ -44,6 +44,7 @@ describe('M6 Global 401 Redirect', () => {
     // The homepage should render normally — no forced redirect to /login.
     cy.url({ timeout: 6_000 }).should('match', /\/$/);
     cy.get('[data-testid="site-header"]').should('exist');
-    cy.contains('Sign in').should('exist');
+    cy.get('[data-testid="guest-header"]').should('exist');
+    cy.get('[data-testid="signup-cta"]').should('exist');
   });
 });
