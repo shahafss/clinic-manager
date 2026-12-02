@@ -1,6 +1,42 @@
 <!--
 SYNC IMPACT REPORT
 ==================
+Version change: 1.3.0 → 1.4.0
+Bump rationale: MINOR — Principle VII's styling rule and the Technology Stack
+  "Styling" line are materially changed: the Heartwood design system is
+  DEPRECATED and the new "Plum & Crimson" design system (introduced by feature
+  014-homepage-redesign, owner decision 2026-12-02) becomes the target for new
+  UI. Not a principle removal or governance redefinition (which would be MAJOR);
+  consistent with the 1.2.0 → 1.3.0 precedent.
+
+Changed sections:
+  - Principle VII — Component & Styling Discipline: new UI maps to the Plum &
+    Crimson tokens (`--pc-*`, Tailwind `pc` colour group, `font-pc` = Rubik)
+    instead of Heartwood; Heartwood stays on not-yet-redesigned screens, is not
+    extended, and is migrated by re-skin features; each feature spec names the
+    screens it moves. Rationale updated.
+  - Technology Stack & Project Structure: "Styling" line updated.
+
+Templates reviewed for consistency:
+  ✅ .specify/templates/plan-template.md      — generic "Constitution Check"; no change required.
+  ✅ .specify/templates/spec-template.md      — no constitution-coupled sections.
+  ✅ .specify/templates/tasks-template.md     — generic; no change required.
+  ✅ .specify/templates/checklist-template.md — generic; no change required.
+  ⚠  .specify/templates/commands/*.md        — directory not present; nothing to review.
+
+Runtime guidance file: CLAUDE.md (project root) — UPDATED in lockstep (§2 Styling, §3 Next.js).
+Dependent artifact: specs/001-clinic-management-platform/plan.md Styling Architecture
+  note — UPDATED (pointer to v1.4.0). Feature 014 plan/tasks use the `pc` names.
+
+Follow-up TODOs: the `pc` tokens and `plum-crimson.css` are created by feature 014
+  (tasks T004/T005); until then the files named here do not exist yet.
+
+Previous version: 1.3.0 (2026-06-10).
+-->
+
+<!--
+SYNC IMPACT REPORT
+==================
 Version change: 1.2.0 → 1.3.0
 Bump rationale: MINOR — Principle VII (Component & Styling Discipline) and the
   Technology Stack "Styling" line are materially changed to adopt Tailwind CSS
@@ -237,9 +273,19 @@ Frontend code MUST follow these rules:
 - Tests (`[Name].cy.ts` or `[Name].test.tsx`) MUST be co-located with their
   component file.
 - Styling uses **Tailwind CSS** — the mandated styling architecture. New UI MUST
-  be built with Tailwind utility classes mapped to the Heartwood design-system
-  tokens (`apps/web/tailwind.config.ts` + `apps/web/src/styles/design-system/*`).
-  **CSS Modules are DEPRECATED**: new `*.module.css` files MUST NOT be created.
+  be built with Tailwind utility classes mapped to the **Plum & Crimson**
+  design-system tokens: the `--pc-*` CSS variables in
+  `apps/web/src/styles/design-system/plum-crimson.css`, exposed in
+  `apps/web/tailwind.config.ts` as the `pc` colour group and the `font-pc`
+  family (Rubik). Literal colour values in components are forbidden.
+- The **Heartwood** design system (its tokens in
+  `apps/web/src/styles/design-system/*` other than `plum-crimson.css`) is
+  **DEPRECATED**. It remains in place on screens that have not been redesigned
+  yet, MUST NOT be extended with new tokens, and is migrated screen by screen by
+  re-skin features. Each feature spec MUST state which screens it moves to Plum &
+  Crimson; a screen is either fully Heartwood or fully Plum & Crimson, never a mix
+  inside one component.
+- **CSS Modules are DEPRECATED**: new `*.module.css` files MUST NOT be created.
   Existing CSS-Modules code and `apps/web/src/styles/tokens.css` remain in place
   and are migrated to Tailwind opportunistically, not rewritten wholesale.
   Emotion, styled-components, and inline styles remain forbidden.
@@ -249,8 +295,10 @@ indexable while making the authenticated app a predictable client-side SPA —
 one data layer (React Query), no App Router cache reasoning. One component per
 file keeps the unit of change small and reviewable. A single styling system
 prevents inconsistent, hard-to-audit UI code; Tailwind (with design tokens as
-the source of truth) replaces CSS Modules to standardize new UI on the Heartwood
-design system and a utility-driven workflow.
+the source of truth) replaces CSS Modules. The product is moving from Heartwood
+to the owner-approved Plum & Crimson design system; naming the target system and
+freezing the old one keeps new work from deepening the legacy layer while the
+migration happens feature by feature.
 
 ## Technology Stack & Project Structure
 
@@ -264,8 +312,9 @@ The following stack is mandated and MUST be used as the default for all work:
   reused by both the API validation pipe and the web app's form resolvers.
 - **Utils (`packages/utils`)**: pure TypeScript functions for dates, money, and
   other pure logic.
-- **Styling**: Tailwind CSS — the mandated styling architecture (CSS Modules
-  deprecated; see Principle VII).
+- **Styling**: Tailwind CSS with the Plum & Crimson design-system tokens — the
+  mandated styling architecture (Heartwood and CSS Modules deprecated; see
+  Principle VII).
 
 Deviations from this stack require a constitution amendment (see Governance).
 
@@ -314,4 +363,4 @@ document, habit, or convenience conflicts with it, this constitution wins.
   unjustified violations block merge. The NON-NEGOTIABLE principles (II, IV, V)
   admit no exceptions.
 
-**Version**: 1.3.0 | **Ratified**: 2026-05-18 | **Last Amended**: 2026-06-10
+**Version**: 1.4.0 | **Ratified**: 2026-05-18 | **Last Amended**: 2026-12-02

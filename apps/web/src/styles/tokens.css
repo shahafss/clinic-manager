@@ -67,12 +67,6 @@
   --z-toast: 1200;
   --z-header: 900;
 
-  /* ─── Marketing / Landing (M2) ─── */
-  --color-marketing-bg: #faf9f7;
-  --color-marketing-surface: #ffffff;
-  --color-marketing-text: #1c1f26;
-  --color-marketing-text-muted: #6b7280;
-
   /* Pastel accent ramp — one token per AvatarColorVariant */
   --color-accent-mint: #a7f3d0;
   --color-accent-lavender: #c4b5fd;
@@ -202,13 +196,6 @@
 
   /* Motion extension */
   --motion-slow: 260ms;
-
-  /* Remap marketing aliases to the new palette so Hero / FeatureGrid pick
-   * up the look without touching authenticated-app modules. */
-  --color-marketing-bg: var(--color-bone);
-  --color-marketing-surface: var(--color-bone-soft);
-  --color-marketing-text: var(--color-ink);
-  --color-marketing-text-muted: var(--color-slate-500);
 }
 
 [data-theme='dark'] {

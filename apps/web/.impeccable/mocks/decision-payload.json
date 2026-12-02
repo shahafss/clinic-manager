@@ -1,0 +1,156 @@
+{
+  "title": "Choose the homepage direction",
+  "question": "Four mockups of the first screen, in Hebrew. Open each one full size with its expand chip, then lock one, steer, or ask for a new hand.",
+  "options": [
+    {
+      "id": "tray",
+      "kind": "assigned",
+      "label": "The Treatment Tray",
+      "kicker": "THE ROLL",
+      "lineage": "sterile needle packs and their colour-coded handles",
+      "thesis": "The day is a strip of sealed packs, each appointment in its treatment's colour.",
+      "palette": ["#EEF2F1", "#0D1B23", "#D42B1F", "#1B6BCB", "#6A3CC4", "#1B7F45", "#F4B315"],
+      "materials": ["pharma pack label", "perforated blister strip", "colour-coded caps"],
+      "viewport": "A boxed pack label holds the headline and contents list; a full-width strip of eight appointment packs runs under it.",
+      "risk": "Closest to Semble. Can read clinical and cold if the colour caps are toned down.",
+      "raised": [
+        {
+          "from": "collider",
+          "raise": "The first screen holds exactly one real day and nothing competes with it."
+        },
+        {
+          "from": "algorave",
+          "raise": "The next appointment is lit and lifted before it starts; done ones are visibly spent."
+        },
+        {
+          "from": "zine",
+          "raise": "Lower sections each take one treatment colour as their whole ground."
+        },
+        { "from": "versailles", "raise": "One long axis, the strip, organises the whole page." }
+      ],
+      "html": ".impeccable/mocks/decision/tray.html"
+    },
+    {
+      "id": "meridian",
+      "kind": "pick",
+      "label": "The Meridian Chart",
+      "kicker": "IMPECCABLE’S PICK",
+      "lineage": "the acupuncture wall chart every practitioner studied from",
+      "thesis": "Today's appointments are numbered points on one channel, read like a chart legend.",
+      "palette": ["#CF2A1B", "#FFFFFF", "#14100F", "#F2B705", "#1C4FB8", "#1A7D46"],
+      "materials": ["keyline anatomy plate", "leader lines", "Hebrew textbook serif"],
+      "viewport": "A full-height red plate with a back-view figure and its channel; leader lines run from each point to the day's schedule beside the headline.",
+      "risk": "The most literal Chinese Medicine reading, and a copy-beside-picture layout many sites use.",
+      "html": ".impeccable/mocks/decision/meridian.html"
+    },
+    {
+      "id": "build-steps",
+      "kind": "challenger",
+      "catalogId": "games-toys-physics-play-brick-build-instructions",
+      "label": "Build Instructions",
+      "verdict": "competitive",
+      "lineage": "numbered toy-brick instruction booklets",
+      "thesis": "Setting up a clinic shown as four numbered assembly steps, with a parts list up front.",
+      "palette": ["#79C4EC", "#0F1113", "#D32B21", "#FFD43B", "#FFFFFF"],
+      "materials": ["sky-blue page", "black keyline pieces", "red new part, dashed arrows"],
+      "viewport": "Headline and a yellow what's-in-the-box panel on top; four giant numbered steps below, each adding one red piece of the product.",
+      "case": "Wins on clarity: shows the product in pieces and how they fit. Weaker on identification with practitioners.",
+      "risk": "Mixes Cliniko's playfulness with Semble's product-in-pieces. Can feel toy-like for a medical tool.",
+      "html": ".impeccable/mocks/decision/build-steps.html",
+      "hero": "https://impeccable.style/worlds/cards/games-toys-physics-play-brick-build-instructions-hero.webp"
+    },
+    {
+      "id": "sleeve",
+      "kind": "challenger",
+      "catalogId": "posters-covers-sleeves-yeye-pop-sleeve",
+      "label": "The Pop Sleeve",
+      "verdict": "competitive",
+      "lineage": "1960s French pop record sleeves",
+      "thesis": "The solo practitioner is the star: one flat colour, a portrait, and the product as four tracks.",
+      "palette": ["#E2540A", "#FFFFFF", "#2A1002", "#F6DDB8", "#0B8F8C"],
+      "materials": ["one flat saturated ground", "rounded logotype", "flat illustrated portrait"],
+      "viewport": "A giant rounded wordmark across the top, an illustrated practitioner portrait, the headline, and four product tracks in the corner.",
+      "case": "Wins on identification: it is about the practitioner, with the most personality. Shows the least of the product.",
+      "risk": "Closest to Cliniko. Depends on real illustration; my drawing is a stand-in, and the name is a placeholder.",
+      "html": ".impeccable/mocks/decision/sleeve.html",
+      "hero": "https://impeccable.style/worlds/cards/posters-covers-sleeves-yeye-pop-sleeve-hero.webp"
+    },
+    {
+      "id": "algorave",
+      "kind": "challenger",
+      "catalogId": "medium-native-algorave-source-floor",
+      "label": "Live-Code Floor",
+      "verdict": "declined",
+      "lineage": "projected live code at an algorave",
+      "thesis": "The day's schedule as a code buffer on a dark stage.",
+      "palette": ["#050505", "#39FF88", "#FF3DBD", "#FFB000"],
+      "materials": ["projector black", "terminal type"],
+      "viewport": "A dark code buffer whose cursor line is the next appointment.",
+      "case": "Practitioners do not see themselves in code, and it hides what the product does.",
+      "kept": "Showing what is about to happen before it happens.",
+      "risk": "Wrong audience entirely.",
+      "hero": "https://impeccable.style/worlds/cards/medium-native-algorave-source-floor-hero.webp"
+    },
+    {
+      "id": "collider",
+      "kind": "challenger",
+      "catalogId": "scientific-notation-particle-detector-event-display",
+      "label": "Detector Event Display",
+      "verdict": "declined",
+      "lineage": "particle collider event displays",
+      "thesis": "One day shown as a single frozen event in concentric rings.",
+      "palette": ["#07090D", "#4A6A8A", "#F4D03F", "#22C7D6", "#E0362C"],
+      "materials": ["near-black ground", "concentric rings"],
+      "viewport": "A ring diagram with appointments as tracks leaving the centre.",
+      "case": "Impressive but unreadable as a clinic calendar, and foreign to the audience.",
+      "kept": "Holding one thing at a time.",
+      "risk": "Spectacle over clarity.",
+      "hero": "https://impeccable.style/worlds/cards/scientific-notation-particle-detector-event-display-hero.webp"
+    },
+    {
+      "id": "versailles",
+      "kind": "challenger",
+      "catalogId": "architecture-inhabitable-space-versailles-bosquet-vistas",
+      "label": "Garden Plan",
+      "verdict": "declined",
+      "lineage": "the axial garden plans of Versailles",
+      "thesis": "The product laid out as a formal garden plan along one axis.",
+      "palette": ["#2F5D3A", "#D8C7A0", "#B8923A", "#FFFFFF"],
+      "materials": ["engraved plan", "mirrored symmetry"],
+      "viewport": "A symmetric plan with product areas as garden rooms.",
+      "case": "Grand and ceremonial where the audience wants plain and practical.",
+      "kept": "One strict axis that organises everything.",
+      "risk": "Reads as luxury, not as a working tool.",
+      "hero": "https://impeccable.style/worlds/cards/architecture-inhabitable-space-versailles-bosquet-vistas-hero.webp"
+    },
+    {
+      "id": "zine",
+      "kind": "challenger",
+      "catalogId": "rw-copy-shop-zine-interior",
+      "label": "Copy-Shop Zine",
+      "verdict": "declined",
+      "lineage": "photocopied zines on coloured paper",
+      "thesis": "One typed column on a sheet of coloured copy paper.",
+      "palette": ["#F2B01E", "#151515", "#E4572E", "#7AA6D8"],
+      "materials": ["coloured copy stock", "typewriter face"],
+      "viewport": "A single typed column with a heading enlarged until it breaks up.",
+      "case": "Strong voice, but rough print undermines trust with patient records.",
+      "kept": "Colour as the whole sheet, never a small accent.",
+      "risk": "Looks unprofessional for health data.",
+      "hero": "https://impeccable.style/worlds/cards/rw-copy-shop-zine-interior-hero.webp"
+    }
+  ],
+  "reroll": { "registers": ["safer", "bolder"] },
+  "buildPath": { "value": "code", "toggle": false },
+  "canon": true,
+  "canonCard": {
+    "kind": "canon",
+    "label": "The category standard",
+    "thesis": "What Jane and Klinix ship: centred headline over a product screenshot, done very well.",
+    "palette": ["#FFFFFF", "#111827", "#0E7490"],
+    "materials": ["clean grid", "real product screenshots"],
+    "viewport": "Centred headline, two buttons, a large calendar screenshot, feature rows below.",
+    "risk": "Looks like every competitor, which is the problem you raised."
+  },
+  "steer": true
+}

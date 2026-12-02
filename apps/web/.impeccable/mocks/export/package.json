@@ -1,0 +1,9 @@
+{
+  "name": "clinic-mock-export",
+  "private": true,
+  "type": "module",
+  "description": "Design tooling (untracked): exports product-screen PNGs from the approved mockups.",
+  "devDependencies": {
+    "playwright": "1.49.1"
+  }
+}

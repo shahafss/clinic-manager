@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
 
-import { SiteFooter } from '@/features/marketing/components/SiteFooter/SiteFooter';
+import { MarketingFooter } from '@/features/marketing/components/MarketingFooter/MarketingFooter';
 
 export default function MarketingLayout({ children }: { children: ReactNode }): JSX.Element {
   return (
-    <>
+    <div className="pc-page overflow-x-clip bg-white font-pc text-pc-body">
       {children}
-      <SiteFooter />
-    </>
+      <MarketingFooter />
+    </div>
   );
 }

@@ -1,10 +1,12 @@
+import { hasLocale } from 'next-intl';
 import { getRequestConfig } from 'next-intl/server';
 
-import { LocaleSchema } from '@clinic/shared';
+import { routing } from './routing';
 
 export default getRequestConfig(async ({ requestLocale }) => {
-  const raw = await requestLocale;
-  const locale = LocaleSchema.parse(raw ?? 'he');
+  const requested = await requestLocale;
+  // An unknown segment must not throw here: the locale layout turns it into a 404.
+  const locale = hasLocale(routing.locales, requested) ? requested : routing.defaultLocale;
   const messages = (await import(`../../messages/${locale}.json`)).default as Record<
     string,
     unknown

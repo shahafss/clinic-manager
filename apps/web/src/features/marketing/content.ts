@@ -1,19 +1,55 @@
-export type FeatureKey = 'scheduling' | 'crm' | 'soapNotes' | 'vault' | 'reminders' | 'invoicing';
+/** Treatment-type example cards: keys match `marketing.types.items.*`; tint picks `--pc-tint-{n}-*`. */
+export type TreatmentTypeKey = 'acupuncture' | 'cupping' | 'tuina' | 'herbs';
 
-export type FeatureNumber = '01' | '02' | '03' | '04' | '05' | '06';
+export type TintIndex = 1 | 2 | 3 | 4;
 
-export interface FeatureEntry {
-  readonly icon: string;
-  readonly key: FeatureKey;
-  readonly n: FeatureNumber;
-  readonly wide?: boolean;
+export interface TreatmentTypeEntry {
+  readonly key: TreatmentTypeKey;
+  readonly tint: TintIndex;
 }
 
-export const FEATURE_ENTRIES: readonly FeatureEntry[] = [
-  { icon: 'calendar', key: 'scheduling', n: '01', wide: true },
-  { icon: 'users', key: 'crm', n: '02' },
-  { icon: 'note', key: 'soapNotes', n: '03' },
-  { icon: 'lock', key: 'vault', n: '04' },
-  { icon: 'bell', key: 'reminders', n: '05' },
-  { icon: 'receipt', key: 'invoicing', n: '06' },
-] as const;
+export const TREATMENT_TYPES: readonly TreatmentTypeEntry[] = [
+  { key: 'acupuncture', tint: 1 },
+  { key: 'cupping', tint: 2 },
+  { key: 'tuina', tint: 3 },
+  { key: 'herbs', tint: 4 },
+];
+
+export type CapabilityKey =
+  | 'calendar'
+  | 'records'
+  | 'summaries'
+  | 'reminders'
+  | 'receipts'
+  | 'assistant';
+
+/** Order and tint follow the approved reference (t1 t2 t3 t1 t4 t3). */
+export const CAPABILITY_KEYS: readonly { readonly key: CapabilityKey; readonly tint: TintIndex }[] =
+  [
+    { key: 'calendar', tint: 1 },
+    { key: 'records', tint: 2 },
+    { key: 'summaries', tint: 3 },
+    { key: 'reminders', tint: 1 },
+    { key: 'receipts', tint: 4 },
+    { key: 'assistant', tint: 3 },
+  ];
+
+export type SecurityKey = 'separation' | 'signIn' | 'documents' | 'connection';
+
+export const SECURITY_KEYS: readonly SecurityKey[] = [
+  'separation',
+  'signIn',
+  'documents',
+  'connection',
+];
+
+export type FaqKey = 'audience' | 'install' | 'hebrew' | 'reminders' | 'assistant' | 'access';
+
+export const FAQ_KEYS: readonly FaqKey[] = [
+  'audience',
+  'install',
+  'hebrew',
+  'reminders',
+  'assistant',
+  'access',
+];
