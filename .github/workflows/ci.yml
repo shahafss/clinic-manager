@@ -162,6 +162,17 @@ jobs:
           NODE_ENV: test
           API_PORT: 4000
 
+      # pnpm's store cache skips Cypress's postinstall, which is what normally
+      # downloads the binary into ~/.cache/Cypress. Cache that folder and run
+      # `cypress install` (a no-op when the cached binary matches).
+      - name: Cache Cypress binary
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/Cypress
+          key: cypress-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+      - name: Install Cypress binary
+        run: pnpm --filter @clinic/web exec cypress install
+
       - name: Cypress run
         uses: cypress-io/github-action@v7
         with:
