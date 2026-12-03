@@ -114,6 +114,22 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
+      # S3-compatible store for the attachment specs. minio/minio is no longer
+      # published on Docker Hub; bitnamilegacy/minio is the same server and
+      # starts it without extra arguments, so it can run as a service.
+      minio:
+        image: bitnamilegacy/minio:latest
+        env:
+          MINIO_ROOT_USER: minioadmin
+          MINIO_ROOT_PASSWORD: minioadmin
+          MINIO_DEFAULT_BUCKETS: clinic-attachments
+        ports:
+          - 9000:9000
+        options: >-
+          --health-cmd "curl -sf http://localhost:9000/minio/health/live"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     env:
       # CI-only throwaway values for the ephemeral database and API.
       DATABASE_URL: postgresql://clinic:clinic@localhost:5432/clinic_e2e_test
@@ -130,15 +146,6 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: 'pnpm'
       - run: pnpm install --frozen-lockfile
-
-      # MinIO needs a `server` start argument, which service containers can't
-      # take, so it runs as a plain container. Only the attachment specs use it;
-      # the API boots without it.
-      - name: Start MinIO
-        run: >-
-          docker run -d --name minio -p 9000:9000
-          -e MINIO_ROOT_USER=minioadmin -e MINIO_ROOT_PASSWORD=minioadmin
-          minio/minio server /data
 
       - name: Build API and web
         run: pnpm turbo run build --filter=@clinic/api --filter=@clinic/web
