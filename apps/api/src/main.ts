@@ -63,7 +63,6 @@ async function bootstrap(): Promise<void> {
 }
 
 bootstrap().catch((err) => {
-  // eslint-disable-next-line no-console
   console.error('Fatal error during bootstrap:', err);
   process.exit(1);
 });

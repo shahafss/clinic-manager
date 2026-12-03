@@ -127,7 +127,6 @@ export function CalendarView({
       initialCalendarViewRef.current = resolveConcreteView(intent, mobile, weekModeRef.current);
     }
     setIsMounted(true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Apply the responsive default whenever the breakpoint flips after mount.
@@ -140,7 +139,6 @@ export function CalendarView({
     // weekModeRef keeps the latest weekMode without adding it to deps — this
     // effect should only re-run on breakpoint change, not on mode toggle.
     api.changeView(resolveConcreteView(intent, isMobile, weekModeRef.current));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isMobile]);
 
   // When weekMode toggles on mobile week view, re-apply the FC view accordingly.

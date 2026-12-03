@@ -167,7 +167,6 @@ async function main(): Promise<void> {
     },
   });
 
-  // eslint-disable-next-line no-console
   console.warn(
     `[seed] created clinic "${clinic.name}" with 3 patients, 3 appointments, and 1 SOAP note (demo@clinic.test).`,
   );
@@ -175,7 +174,6 @@ async function main(): Promise<void> {
 
 main()
   .catch((err) => {
-    // eslint-disable-next-line no-console
     console.error(err);
     process.exit(1);
   })
