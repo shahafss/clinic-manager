@@ -26,9 +26,9 @@
   },
   "devDependencies": {
     "husky": "^9.1.7",
-    "lint-staged": "^15.2.11",
-    "prettier": "^3.9.4",
-    "turbo": "^2.10.3",
+    "lint-staged": "^15.5.2",
+    "prettier": "^3.10.2",
+    "turbo": "^2.11.13",
     "typescript": "^6.0.3"
   },
   "lint-staged": {
