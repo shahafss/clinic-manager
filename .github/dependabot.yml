@@ -6,34 +6,52 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    # Minor and patch updates arrive as two grouped PRs. Major updates are not
+    # grouped, so each one opens its own PR and is upgraded deliberately.
     groups:
       dependencies:
+        update-types:
+          - minor
+          - patch
         patterns:
           - '*'
         exclude-patterns:
           - '@types/*'
           - 'eslint*'
+          - '@eslint/*'
+          - 'typescript-eslint'
+          - '@typescript-eslint/*'
           - 'prettier*'
+          - 'stylelint*'
           - 'typescript'
           - 'turbo'
           - 'jest*'
           - '@jest/*'
           - 'ts-jest'
+          - '@swc/jest'
           - 'supertest'
           - 'cypress'
       dev-dependencies:
+        update-types:
+          - minor
+          - patch
         patterns:
           - '@types/*'
           - 'eslint*'
+          - '@eslint/*'
+          - 'typescript-eslint'
+          - '@typescript-eslint/*'
           - 'prettier*'
+          - 'stylelint*'
           - 'typescript'
           - 'turbo'
           - 'jest*'
           - '@jest/*'
           - 'ts-jest'
+          - '@swc/jest'
           - 'supertest'
           - 'cypress'
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 10
 
   - package-ecosystem: github-actions
     directory: /
