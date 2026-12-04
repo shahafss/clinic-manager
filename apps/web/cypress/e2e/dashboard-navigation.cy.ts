@@ -41,15 +41,24 @@ describe('Dashboard — loading.tsx Suspense boundary', () => {
   });
 
   it('renders the dashboard loading skeleton while the route segment is loading', () => {
-    // Start on another authenticated route.
-    cy.visit('/calendar');
-
-    // Delay the dashboard RSC payload so its loading.tsx boundary is observable.
-    cy.intercept({ method: 'GET', url: /\/dashboard(\?_rsc=|\?).*/ }, (req) => {
+    // The router shows loading.tsx instantly only once it has prefetched the dashboard
+    // segment; a click before that waits for the full navigation response instead. Next 16
+    // prefetches at low priority after hydration, so wait for that prefetch, and delay only
+    // the navigation fetch so the loading boundary is observable.
+    cy.intercept({ method: 'GET', url: /\/dashboard\?_rsc=/ }, (req) => {
+      if (req.headers['next-router-prefetch']) {
+        req.alias = 'dashboardPrefetch';
+        return;
+      }
+      req.alias = 'dashboardRsc';
       req.on('response', (res) => {
         res.setDelay(1200);
       });
-    }).as('dashboardRsc');
+    });
+
+    // Start on another authenticated route.
+    cy.visit('/calendar');
+    cy.wait('@dashboardPrefetch');
 
     cy.get('[data-testid="appnav-dashboard"]').click();
 
