@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מגש הטיפול</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Miriam+Libre:wght@400;700&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ground:#EEF2F1; --paper:#FFFFFF; --ink:#0D1B23; --ink-2:#3D4E57; --steel:#B9C5CA; --foil:#DCE3E5;
+  --red:#D42B1F; --blue:#1B6BCB; --violet:#6A3CC4; --green:#1B7F45; --amber:#F4B315;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{zoom:tan(atan2(100vw,1440px))}
+html{background:var(--ground)}
+body{width:1440px;font-family:"Assistant",system-ui,sans-serif;color:var(--ink);background:var(--ground);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+::selection{background:var(--ink);color:var(--paper)}
+a{color:inherit;text-decoration:none}
+a:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.num{font-family:"Miriam Libre",sans-serif;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+
+/* The pack label */
+.label{margin:24px 32px 0;border:2px solid var(--ink);background:var(--paper)}
+.label-top{height:68px;display:flex;align-items:center;justify-content:space-between;padding:0 28px;border-bottom:2px solid var(--ink)}
+.wordmark{font-family:"Miriam Libre",sans-serif;font-weight:700;font-size:26px;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+.wordmark i{display:block;width:18px;height:18px;border-radius:50%;background:var(--red)}
+.nav{display:flex;gap:36px;font-size:17px;font-weight:600}
+.nav a:hover{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
+.top-actions{display:flex;align-items:center;gap:24px;font-size:17px;font-weight:600}
+.btn{display:inline-flex;align-items:center;gap:10px;height:52px;padding:0 26px;background:var(--ink);color:var(--paper);font-family:"Miriam Libre",sans-serif;font-weight:700;font-size:18px;border:2px solid var(--ink);transition:background .18s cubic-bezier(.2,.8,.2,1),color .18s cubic-bezier(.2,.8,.2,1)}
+.btn:hover{background:var(--red);border-color:var(--red)}
+.btn.small{height:42px;padding:0 18px;font-size:16px}
+.btn svg{width:18px;height:18px}
+.label-body{display:grid;grid-template-columns:1fr 396px;height:434px}
+.claim{padding:44px 44px 0 40px;border-inline-end:2px solid var(--ink)}
+h1{font-family:"Miriam Libre",sans-serif;font-weight:700;font-size:82px;line-height:1.04;letter-spacing:-.025em;text-wrap:balance}
+h1 em{font-style:normal;color:var(--red)}
+.sub{margin-top:22px;font-size:21px;line-height:1.5;color:var(--ink-2);max-width:620px}
+.actions{margin-top:28px;display:flex;align-items:center;gap:28px}
+.link{font-weight:700;font-size:18px;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
+.link:hover{color:var(--red)}
+.specs{display:grid;grid-template-rows:1fr auto auto}
+.spec{padding:20px 26px;border-bottom:1px solid var(--ink)}
+.spec:last-child{border-bottom:0}
+.spec dt{font-size:14px;font-weight:700;color:var(--ink-2);margin-bottom:8px}
+.spec dd{font-size:18px;line-height:1.45;font-weight:600}
+.contents{list-style:none;display:grid;gap:9px}
+.contents li{display:flex;align-items:center;gap:12px;font-size:18px;font-weight:600}
+.contents li::before{content:"";width:22px;height:8px;border-radius:2px;background:var(--c,var(--ink))}
+.lot{display:flex;justify-content:space-between;align-items:baseline}
+.lot .num{font-size:28px;font-weight:700}
+
+/* The day, as a strip of sealed packs */
+.strip{margin-top:26px;display:grid;grid-template-columns:repeat(8,1fr);border-block:2px solid var(--ink);background:var(--paper)}
+.cell{position:relative;height:292px;border-inline-start:2px dashed var(--steel);display:flex;flex-direction:column}
+.cell:first-child{border-inline-start:0}
+.cap{height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:var(--c);color:#fff;font-weight:700;font-size:16px}
+.cap .num{font-size:15px;font-weight:400}
+.hole{position:absolute;top:70px;inset-inline-end:16px;width:14px;height:14px;border-radius:50%;background:var(--ground);box-shadow:inset 0 1px 2px rgba(13,27,35,.35)}
+.time{margin:26px 16px 0;font-size:46px;font-weight:700;line-height:1;text-align:right}
+.who{margin:14px 16px 0;font-size:20px;font-weight:700}
+.note{margin:4px 16px 0;font-size:15px;color:var(--ink-2)}
+.state{margin-top:auto;height:44px;display:flex;align-items:center;gap:7px;padding:0 14px;white-space:nowrap;font-size:14px;font-weight:700;border-top:1px solid var(--foil);color:var(--ink-2)}
+.state svg{width:16px;height:16px}
+.cell.done{background:var(--foil)}
+.cell.done .cap{background:var(--ink-2)}
+.cell.done .time,.cell.done .who{color:var(--ink-2)}
+.cell.done .state{border-top-color:var(--steel)}
+.cell.next{background:#FFF8E0;box-shadow:0 14px 28px -12px rgba(13,27,35,.45);z-index:1;transform:translateY(-10px);border-inline-start-style:solid;border-inline-start-color:var(--ink);outline:2px solid var(--ink)}
+.cell.next .state{background:var(--amber);color:var(--ink);border-top:2px solid var(--ink)}
+.demo{margin:10px 32px 0;font-size:14px;color:var(--ink-2)}
+
+.codes{margin:54px 32px 80px;display:grid;grid-template-columns:420px 1fr;gap:48px;align-items:start}
+.codes h2{font-family:"Miriam Libre",sans-serif;font-weight:700;font-size:44px;line-height:1.1;letter-spacing:-.02em}
+.codes p{font-size:20px;line-height:1.55;color:var(--ink-2);max-width:66ch}
+</style>
+</head>
+<body>
+
+<header class="label">
+  <div class="label-top">
+    <a class="wordmark" href="#"><i></i>קליניקה</a>
+    <nav class="nav" aria-label="ניווט ראשי">
+      <a href="#">יומן</a><a href="#">תיקי מטופלים</a><a href="#">תזכורות</a><a href="#">קבלות</a><a href="#">עוזר AI</a>
+    </nav>
+    <div class="top-actions"><a href="#">כניסה</a><a class="btn small" href="#">פתחו חשבון</a></div>
+  </div>
+
+  <div class="label-body">
+    <div class="claim">
+      <h1>הקליניקה שלכם, מסודרת כמו <em>מגש הטיפול</em>.</h1>
+      <p class="sub">כל תור ארוז במקומו, בצבע של הטיפול. יומן, תיקי מטופלים, סיכומי טיפול, תזכורות בוואטסאפ וקבלות, במערכת אחת למטפלי רפואה סינית עצמאיים.</p>
+      <div class="actions">
+        <a class="btn" href="#">פתחו חשבון
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+        </a>
+        <a class="link" href="#">לסיור של 2 דקות במערכת</a>
+      </div>
+    </div>
+
+    <dl class="specs">
+      <div class="spec">
+        <dt>תכולה</dt>
+        <dd>
+          <ul class="contents">
+            <li style="--c:var(--red)">יומן תורים</li>
+            <li style="--c:var(--blue)">תיקי מטופלים וסיכומי טיפול</li>
+            <li style="--c:var(--violet)">תזכורות בוואטסאפ</li>
+            <li style="--c:var(--green)">קבלות</li>
+            <li>עוזר AI על הרשומות שלכם</li>
+          </ul>
+        </dd>
+      </div>
+      <div class="spec">
+        <dt>מיועד ל</dt>
+        <dd>דיקור, כוסות רוח, טווינא וצמחי מרפא</dd>
+      </div>
+      <div class="spec">
+        <dt>היום במגש</dt>
+        <dd class="lot"><span>8 טיפולים, 3 בוצעו</span><span class="num">01.12</span></dd>
+      </div>
+    </dl>
+  </div>
+</header>
+
+<section class="strip" aria-label="היום בקליניקה, לדוגמה">
+  <article class="cell done" style="--c:var(--red)">
+    <div class="cap"><span>דיקור</span><span class="num">45′</span></div><span class="hole"></span>
+    <p class="time num">09:00</p><p class="who">שרה מזרחי</p><p class="note">טיפול המשך</p>
+    <p class="state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l6 6L20 6"/></svg>סיכום נשמר</p>
+  </article>
+  <article class="cell done" style="--c:var(--blue)">
+    <div class="cap"><span>כוסות רוח</span><span class="num">30′</span></div><span class="hole"></span>
+    <p class="time num">10:00</p><p class="who">דניאל כץ</p><p class="note">מטופל חדש</p>
+    <p class="state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l6 6L20 6"/></svg>קבלה נשלחה</p>
+  </article>
+  <article class="cell done" style="--c:var(--red)">
+    <div class="cap"><span>דיקור</span><span class="num">60′</span></div><span class="hole"></span>
+    <p class="time num">11:00</p><p class="who">רחל אדלר</p><p class="note">אבחון ראשוני</p>
+    <p class="state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l6 6L20 6"/></svg>סיכום נשמר</p>
+  </article>
+  <article class="cell next" style="--c:var(--violet)">
+    <div class="cap"><span>טווינא</span><span class="num">45′</span></div><span class="hole"></span>
+    <p class="time num">12:15</p><p class="who">יעל לוי</p><p class="note">כתף ימין, 4 מתוך 6</p>
+    <p class="state">הבא בתור, בעוד 12 דק׳</p>
+  </article>
+  <article class="cell" style="--c:var(--green)">
+    <div class="cap"><span>צמחי מרפא</span><span class="num">30′</span></div><span class="hole"></span>
+    <p class="time num">14:00</p><p class="who">נועם ברק</p><p class="note">התאמת פורמולה</p>
+    <p class="state">אישר בוואטסאפ</p>
+  </article>
+  <article class="cell" style="--c:var(--red)">
+    <div class="cap"><span>דיקור</span><span class="num">45′</span></div><span class="hole"></span>
+    <p class="time num">15:00</p><p class="who">מיכל אהרוני</p><p class="note">טיפול המשך</p>
+    <p class="state">אישרה בוואטסאפ</p>
+  </article>
+  <article class="cell" style="--c:var(--blue)">
+    <div class="cap"><span>כוסות רוח</span><span class="num">30′</span></div><span class="hole"></span>
+    <p class="time num">16:30</p><p class="who">אבי שושן</p><p class="note">גב תחתון</p>
+    <p class="state">תזכורת נשלחה</p>
+  </article>
+  <article class="cell" style="--c:var(--violet)">
+    <div class="cap"><span>טווינא</span><span class="num">60′</span></div><span class="hole"></span>
+    <p class="time num">17:30</p><p class="who">תמר גולן</p><p class="note">טיפול ראשון</p>
+    <p class="state">תזכורת נשלחה</p>
+  </article>
+</section>
+<p class="demo">נתוני הדגמה. השמות אינם של מטופלים אמיתיים.</p>
+
+<section class="codes">
+  <h2>צבע אחד לכל סוג טיפול, כמו במחטים.</h2>
+  <p>אתם כבר מזהים עובי מחט לפי צבע הידית. כאן זה עובד אותו דבר: מגדירים פעם אחת סוג טיפול, משך וצבע, והיומן כולו נקרא במבט אחד.</p>
+</section>
+
+</body>
+</html>

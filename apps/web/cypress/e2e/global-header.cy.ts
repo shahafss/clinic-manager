@@ -14,8 +14,9 @@ describe('M2 Global Header — unauthenticated', () => {
   });
 
   it('Sign in action navigates to /login', () => {
+    cy.viewport(1280, 800);
     cy.visit('/');
-    cy.get('[data-testid="site-header"]').contains('Sign in').click();
+    cy.get('[data-testid="site-header"] [data-testid="signin-cta"]').click();
     cy.url().should('include', '/login');
   });
 });

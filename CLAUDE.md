@@ -16,7 +16,7 @@
 - **Database (`packages/db`):** PostgreSQL 16 + Prisma 5.
 - **Shared (`packages/shared`):** Zod schemas and inferred TS types.
 - **Utils (`packages/utils`):** Pure TS functions for dates, money, pure logic.
-- **Styling:** **Tailwind CSS** is the mandated styling system for all NEW UI (design tokens live in `tailwind.config.ts` + `apps/web/src/styles/design-system/*`, sourced from the Heartwood design system). **CSS Modules are DEPRECATED** — do not create new `*.module.css` files. Existing CSS-Modules code remains in place and is migrated opportunistically, not rewritten wholesale. No Emotion, no styled-components, no inline styles.
+- **Styling:** **Tailwind CSS** is the mandated styling system for all NEW UI mapped to the **Plum & Crimson** design-system tokens (`--pc-*` in `apps/web/src/styles/design-system/plum-crimson.css`, Tailwind `pc` colours, `font-pc` = Rubik; introduced by feature 014). The **Heartwood** design system is **DEPRECATED**: it stays on screens not yet redesigned, is not extended, and is migrated by re-skin features (constitution v1.4.0, Principle VII). **CSS Modules are DEPRECATED** — do not create new `*.module.css` files. Existing CSS-Modules code remains in place and is migrated opportunistically, not rewritten wholesale. No Emotion, no styled-components, no inline styles.
 
 ## 3. Strict Coding Standards & Architecture (CRITICAL)
 
@@ -29,7 +29,7 @@
   - **The authenticated dashboard** — every route, layout, and component under `/dashboard` and in authenticated `features/*` — defaults to Client Components (`"use client"`). Each dashboard `page.tsx` is a thin Server Component shell that owns only `metadata`/route segment config and renders one `*PageClient` Client Component holding the route UI.
   - **Dashboard data fetching is React Query ONLY** — client-side calls to the NestJS API. Do NOT fetch dashboard data in Server Components and do NOT use Server Actions; this sidesteps Next.js App Router caching complexity.
   - **One Component Per File:** Strictly define only ONE React component per `.tsx` file. Do not declare multiple components in the same file.
-  - Co-locate tests (`[Name].cy.ts` or `[Name].test.tsx`) with the component file. **Styling for new components uses Tailwind utility classes**, not co-located CSS Modules (deprecated — see §2). When migrating an existing component, replace its `*.module.css` with Tailwind classes mapped to the design-system tokens.
+  - Co-locate tests (`[Name].cy.ts` or `[Name].test.tsx`) with the component file. **Styling for new components uses Tailwind utility classes**, not co-located CSS Modules (deprecated — see §2). When migrating an existing component, replace its `*.module.css` with Tailwind classes mapped to the Plum & Crimson tokens when the feature moves that screen to Plum & Crimson, otherwise to the existing Heartwood tokens.
 - **NestJS:** \* Controllers must only handle routing and DTO binding. All business logic goes into Services.
   - Services must use the request-scoped `TenantContext` to ensure multi-tenancy isolation (`clinicId`).
 
@@ -77,14 +77,24 @@ specs/001-clinic-management-platform/plan.md
 The active phase is Phase 009 — Production-Readiness & Launch: see
 specs/009-production-readiness/plan.md (plan) and
 specs/009-production-readiness/proposal.md (audit findings + ROI priorities).
+Sub-phases 009-A (hardening) and 009-B (dashboard) are complete. 009-C
+(Twilio/WhatsApp reminders + in-app notification center) and 009-D (Heartwood
+re-skin + launch checklist) have not been started.
 
-Active UI sub-phase: Patient Profile page integration — see
-specs/011-patient-profile-ui/plan.md (plan) and
-specs/011-patient-profile-ui/tasks.md (tasks).
+010-treatment-types-ui and 011-patient-profile-ui are UI-complete on `dev` but
+still missing their Group G/H test suites (Jest unit, component, Cypress E2E) —
+see specs/010-treatment-types-ui/tasks.md and specs/011-patient-profile-ui/tasks.md.
+Writing those tests is the immediate next step; neither phase meets the §5/§7
+Definition of Done until they're green.
 
-Auth extensions (Google OAuth + password reset) — see
-specs/012-auth-extensions/plan.md (plan) and
-specs/012-auth-extensions/tasks.md (tasks).
+Auth extensions (Google OAuth + password reset) — specs/012-auth-extensions —
+are complete, including tests.
+
+Feature 014-homepage-redesign (Plum & Crimson marketing homepage) is in
+planning: see specs/014-homepage-redesign/plan.md (plan) and spec.md (approved
+2026-12-02). It introduces the Plum & Crimson design system (`--pc-*`, Tailwind `pc`,
+Rubik) on the homepage, legal pages and guest header; other screens keep the
+deprecated Heartwood look until later re-skin features.
 
 <!-- SPECKIT END -->
 

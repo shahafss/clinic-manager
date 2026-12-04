@@ -1,9 +1,11 @@
-import { Bricolage_Grotesque, Hanken_Grotesk, Manrope, Newsreader } from 'next/font/google';
-import { NextIntlClientProvider } from 'next-intl';
+import { Bricolage_Grotesque, Hanken_Grotesk, Manrope, Newsreader, Rubik } from 'next/font/google';
+import { hasLocale, NextIntlClientProvider } from 'next-intl';
+import { notFound } from 'next/navigation';
 import { getMessages } from 'next-intl/server';
 import type { ReactNode } from 'react';
 
 import { LOCALE_TO_DIR, SUPPORTED_LOCALES } from '@clinic/shared';
+import { routing } from '@/i18n/routing';
 import '@/styles/dashboard.css';
 import { NavigationProgress } from '@/components/NavigationProgress/NavigationProgress';
 import { QueryProvider } from '@/components/QueryProvider/QueryProvider';
@@ -46,6 +48,16 @@ const hanken = Hanken_Grotesk({
   variable: '--font-hanken',
 });
 
+// Plum & Crimson typeface (feature 014). Exposed as Tailwind `font-pc`; loaded at
+// the locale layout because the guest header renders on every public route.
+const rubik = Rubik({
+  subsets: ['hebrew', 'latin'],
+  weight: 'variable',
+  display: 'swap',
+  variable: '--font-rubik',
+  adjustFontFallback: true,
+});
+
 export function generateStaticParams() {
   return SUPPORTED_LOCALES.map((locale) => ({ locale }));
 }
@@ -60,13 +72,15 @@ export default async function LocaleLayout({
   params,
 }: LocaleLayoutProps): Promise<JSX.Element> {
   const { locale } = await params;
+  // Any other segment (e.g. /favicon.ico, /xx) is not a locale: answer 404, never 500.
+  if (!hasLocale(routing.locales, locale)) notFound();
   const messages = await getMessages();
-  const dir = LOCALE_TO_DIR[locale as keyof typeof LOCALE_TO_DIR] ?? 'rtl';
+  const dir = LOCALE_TO_DIR[locale];
 
   return (
     <html lang={locale} dir={dir}>
       <body
-        className={`${displaySans.variable} ${newsreader.variable} ${bricolage.variable} ${hanken.variable}`}
+        className={`${displaySans.variable} ${newsreader.variable} ${bricolage.variable} ${hanken.variable} ${rubik.variable}`}
       >
         <NavigationProgress />
         <QueryProvider>

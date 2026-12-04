@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import { LeafIcon } from '@/components/ui/icons/LeafIcon';
 import { PlusIcon } from '@/components/ui/icons/PlusIcon';
+import { Button } from '@/features/treatment-types/primitives/Button/Button';
 
 interface TreatmentTypeEmptyStateProps {
   onAdd: () => void;
@@ -21,14 +22,10 @@ export function TreatmentTypeEmptyState({ onAdd }: TreatmentTypeEmptyStateProps)
       <p className="text-base text-ink-3 mt-1.5 mb-4 max-w-xs mx-auto leading-snug">
         {t('description')}
       </p>
-      <button
-        type="button"
-        onClick={onAdd}
-        className="inline-flex items-center gap-2 px-4 py-2 bg-terra text-white font-semibold text-sm rounded-pill border-0 cursor-pointer transition-colors duration-fast hover:bg-terra-700"
-      >
+      <Button variant="primary" size="md" pill onClick={onAdd}>
         <PlusIcon size={16} />
         {t('addButton')}
-      </button>
+      </Button>
     </div>
   );
 }

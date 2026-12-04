@@ -1,0 +1,239 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [".impeccable/mocks/decision/tray.html"],
+        "createdAt": "2026-12-01T10:18:07.760Z",
+        "reason": "agent: false positive, text is vertically centred in fixed-height flex/grid rows or inset by child margins; checked in rendered screenshots at 1440px"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [".impeccable/mocks/decision/meridian.html"],
+        "createdAt": "2026-12-01T10:18:07.778Z",
+        "reason": "agent: false positive, text is vertically centred in fixed-height flex/grid rows or inset by child margins; checked in rendered screenshots at 1440px"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [".impeccable/mocks/decision/build-steps.html"],
+        "createdAt": "2026-12-01T10:18:07.796Z",
+        "reason": "agent: false positive, text is vertically centred in fixed-height flex/grid rows or inset by child margins; checked in rendered screenshots at 1440px"
+      },
+      {
+        "rule": "undersized-ui-text",
+        "value": "*",
+        "files": [".impeccable/mocks/round2/a-product-in-pieces.html"],
+        "createdAt": "2026-12-01T10:28:24.888Z",
+        "reason": "agent: sanctioned exception, the flagged elements are a miniature illustration of the product UI inside a marketing mockup (same scale as the Semble reference), not page text; hour grid lines are functional"
+      },
+      {
+        "rule": "tiny-text",
+        "value": "*",
+        "files": [".impeccable/mocks/round2/a-product-in-pieces.html"],
+        "createdAt": "2026-12-01T10:28:24.908Z",
+        "reason": "agent: sanctioned exception, the flagged elements are a miniature illustration of the product UI inside a marketing mockup (same scale as the Semble reference), not page text; hour grid lines are functional"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [".impeccable/mocks/round2/a-product-in-pieces.html"],
+        "createdAt": "2026-12-01T10:28:24.931Z",
+        "reason": "agent: sanctioned exception, the flagged elements are a miniature illustration of the product UI inside a marketing mockup (same scale as the Semble reference), not page text; hour grid lines are functional"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [".impeccable/mocks/round2/a-product-in-pieces.html"],
+        "createdAt": "2026-12-01T10:28:24.949Z",
+        "reason": "agent: sanctioned exception, the flagged elements are a miniature illustration of the product UI inside a marketing mockup (same scale as the Semble reference), not page text; hour grid lines are functional"
+      },
+      {
+        "rule": "repeating-stripes-gradient",
+        "value": "*",
+        "files": [".impeccable/mocks/round2/a-product-in-pieces.html"],
+        "createdAt": "2026-12-01T10:28:24.967Z",
+        "reason": "agent: sanctioned exception, the flagged elements are a miniature illustration of the product UI inside a marketing mockup (same scale as the Semble reference), not page text; hour grid lines are functional"
+      },
+      {
+        "rule": "undersized-ui-text",
+        "value": "*",
+        "files": [".impeccable/mocks/round2/b-pastel-bands.html"],
+        "createdAt": "2026-12-01T10:28:24.985Z",
+        "reason": "agent: sanctioned exception, the flagged elements are a miniature illustration of the product UI inside a marketing mockup (same scale as the Semble reference), not page text; hour grid lines are functional"
+      },
+      {
+        "rule": "tiny-text",
+        "value": "*",
+        "files": [".impeccable/mocks/round2/b-pastel-bands.html"],
+        "createdAt": "2026-12-01T10:28:25.002Z",
+        "reason": "agent: sanctioned exception, the flagged elements are a miniature illustration of the product UI inside a marketing mockup (same scale as the Semble reference), not page text; hour grid lines are functional"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [".impeccable/mocks/round2/b-pastel-bands.html"],
+        "createdAt": "2026-12-01T10:28:25.020Z",
+        "reason": "agent: sanctioned exception, the flagged elements are a miniature illustration of the product UI inside a marketing mockup (same scale as the Semble reference), not page text; hour grid lines are functional"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [".impeccable/mocks/round2/b-pastel-bands.html"],
+        "createdAt": "2026-12-01T10:28:25.038Z",
+        "reason": "agent: sanctioned exception, the flagged elements are a miniature illustration of the product UI inside a marketing mockup (same scale as the Semble reference), not page text; hour grid lines are functional"
+      },
+      {
+        "rule": "repeating-stripes-gradient",
+        "value": "*",
+        "files": [".impeccable/mocks/round2/b-pastel-bands.html"],
+        "createdAt": "2026-12-01T10:28:25.059Z",
+        "reason": "agent: sanctioned exception, the flagged elements are a miniature illustration of the product UI inside a marketing mockup (same scale as the Semble reference), not page text; hour grid lines are functional"
+      },
+      {
+        "rule": "undersized-ui-text",
+        "value": "*",
+        "files": [".impeccable/mocks/round2/c-dark-hero.html"],
+        "createdAt": "2026-12-01T10:28:25.078Z",
+        "reason": "agent: sanctioned exception, the flagged elements are a miniature illustration of the product UI inside a marketing mockup (same scale as the Semble reference), not page text; hour grid lines are functional"
+      },
+      {
+        "rule": "tiny-text",
+        "value": "*",
+        "files": [".impeccable/mocks/round2/c-dark-hero.html"],
+        "createdAt": "2026-12-01T10:28:25.097Z",
+        "reason": "agent: sanctioned exception, the flagged elements are a miniature illustration of the product UI inside a marketing mockup (same scale as the Semble reference), not page text; hour grid lines are functional"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [".impeccable/mocks/round2/c-dark-hero.html"],
+        "createdAt": "2026-12-01T10:28:25.114Z",
+        "reason": "agent: sanctioned exception, the flagged elements are a miniature illustration of the product UI inside a marketing mockup (same scale as the Semble reference), not page text; hour grid lines are functional"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [".impeccable/mocks/round2/c-dark-hero.html"],
+        "createdAt": "2026-12-01T10:28:25.132Z",
+        "reason": "agent: sanctioned exception, the flagged elements are a miniature illustration of the product UI inside a marketing mockup (same scale as the Semble reference), not page text; hour grid lines are functional"
+      },
+      {
+        "rule": "repeating-stripes-gradient",
+        "value": "*",
+        "files": [".impeccable/mocks/round2/c-dark-hero.html"],
+        "createdAt": "2026-12-01T10:28:25.150Z",
+        "reason": "agent: sanctioned exception, the flagged elements are a miniature illustration of the product UI inside a marketing mockup (same scale as the Semble reference), not page text; hour grid lines are functional"
+      },
+      {
+        "rule": "undersized-ui-text",
+        "value": "*",
+        "files": [".impeccable/mocks/round2/b2-jade-coral.html"],
+        "createdAt": "2026-12-01T10:49:33.391Z",
+        "reason": "agent: sanctioned exception, flagged elements are the miniature product-UI illustration inside a marketing mockup, same as the other round2 files"
+      },
+      {
+        "rule": "tiny-text",
+        "value": "*",
+        "files": [".impeccable/mocks/round2/b2-jade-coral.html"],
+        "createdAt": "2026-12-01T10:49:33.411Z",
+        "reason": "agent: sanctioned exception, flagged elements are the miniature product-UI illustration inside a marketing mockup, same as the other round2 files"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [".impeccable/mocks/round2/b2-jade-coral.html"],
+        "createdAt": "2026-12-01T10:49:33.431Z",
+        "reason": "agent: sanctioned exception, flagged elements are the miniature product-UI illustration inside a marketing mockup, same as the other round2 files"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [".impeccable/mocks/round2/b2-jade-coral.html"],
+        "createdAt": "2026-12-01T10:49:33.452Z",
+        "reason": "agent: sanctioned exception, flagged elements are the miniature product-UI illustration inside a marketing mockup, same as the other round2 files"
+      },
+      {
+        "rule": "repeating-stripes-gradient",
+        "value": "*",
+        "files": [".impeccable/mocks/round2/b2-jade-coral.html"],
+        "createdAt": "2026-12-01T10:49:33.473Z",
+        "reason": "agent: sanctioned exception, flagged elements are the miniature product-UI illustration inside a marketing mockup, same as the other round2 files"
+      },
+      {
+        "rule": "undersized-ui-text",
+        "value": "*",
+        "files": [".impeccable/mocks/round2/b3-jade-coral-calm.html"],
+        "createdAt": "2026-12-01T10:49:33.492Z",
+        "reason": "agent: sanctioned exception, flagged elements are the miniature product-UI illustration inside a marketing mockup, same as the other round2 files"
+      },
+      {
+        "rule": "tiny-text",
+        "value": "*",
+        "files": [".impeccable/mocks/round2/b3-jade-coral-calm.html"],
+        "createdAt": "2026-12-01T10:49:33.512Z",
+        "reason": "agent: sanctioned exception, flagged elements are the miniature product-UI illustration inside a marketing mockup, same as the other round2 files"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [".impeccable/mocks/round2/b3-jade-coral-calm.html"],
+        "createdAt": "2026-12-01T10:49:33.531Z",
+        "reason": "agent: sanctioned exception, flagged elements are the miniature product-UI illustration inside a marketing mockup, same as the other round2 files"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [".impeccable/mocks/round2/b3-jade-coral-calm.html"],
+        "createdAt": "2026-12-01T10:49:33.551Z",
+        "reason": "agent: sanctioned exception, flagged elements are the miniature product-UI illustration inside a marketing mockup, same as the other round2 files"
+      },
+      {
+        "rule": "repeating-stripes-gradient",
+        "value": "*",
+        "files": [".impeccable/mocks/round2/b3-jade-coral-calm.html"],
+        "createdAt": "2026-12-01T10:49:33.571Z",
+        "reason": "agent: sanctioned exception, flagged elements are the miniature product-UI illustration inside a marketing mockup, same as the other round2 files"
+      },
+      {
+        "rule": "undersized-ui-text",
+        "value": "*",
+        "files": [".impeccable/mocks/round2/b4-plum-hero.html"],
+        "createdAt": "2026-12-02T07:01:52.377Z",
+        "reason": "agent: sanctioned exception, flagged elements are the miniature product-UI illustration inside a marketing mockup, same as the other round2 files"
+      },
+      {
+        "rule": "tiny-text",
+        "value": "*",
+        "files": [".impeccable/mocks/round2/b4-plum-hero.html"],
+        "createdAt": "2026-12-02T07:01:52.396Z",
+        "reason": "agent: sanctioned exception, flagged elements are the miniature product-UI illustration inside a marketing mockup, same as the other round2 files"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [".impeccable/mocks/round2/b4-plum-hero.html"],
+        "createdAt": "2026-12-02T07:01:52.414Z",
+        "reason": "agent: sanctioned exception, flagged elements are the miniature product-UI illustration inside a marketing mockup, same as the other round2 files"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [".impeccable/mocks/round2/b4-plum-hero.html"],
+        "createdAt": "2026-12-02T07:01:52.432Z",
+        "reason": "agent: sanctioned exception, flagged elements are the miniature product-UI illustration inside a marketing mockup, same as the other round2 files"
+      },
+      {
+        "rule": "repeating-stripes-gradient",
+        "value": "*",
+        "files": [".impeccable/mocks/round2/b4-plum-hero.html"],
+        "createdAt": "2026-12-02T07:01:52.450Z",
+        "reason": "agent: sanctioned exception, flagged elements are the miniature product-UI illustration inside a marketing mockup, same as the other round2 files"
+      }
+    ]
+  }
+}

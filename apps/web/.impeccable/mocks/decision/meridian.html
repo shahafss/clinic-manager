@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מפת המרידיאנים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--white:#FFFFFF;--ink:#14100F;--ink-2:#544A47;--rule:#D9D2CF;--red:#CF2A1B;--red-deep:#A81D10;--blue:#1C4FB8;--green:#1A7D46;--yellow:#F2B705;--violet:#6A3CC4}
+*{box-sizing:border-box;margin:0;padding:0}
+html{zoom:tan(atan2(100vw,1440px))}
+html{background:var(--white)}
+body{position:relative;width:1440px;font-family:"Assistant",system-ui,sans-serif;color:var(--ink);background:var(--white);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+::selection{background:var(--red);color:#fff}
+a{color:inherit;text-decoration:none}
+a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+
+.hero{position:relative;height:900px}
+/* The chart plate */
+.plate{position:absolute;left:0;top:0;width:500px;height:900px;background:var(--red)}
+.plate svg{display:block;width:500px;height:900px}
+.plate-title{position:absolute;left:28px;bottom:22px;color:#fff;font-size:15px;font-weight:600;direction:rtl}
+
+.main{position:absolute;left:500px;right:0;top:0;height:900px}
+.top{height:84px;display:flex;align-items:center;justify-content:space-between;padding:0 56px 0 48px}
+.wordmark{font-family:"Frank Ruhl Libre",serif;font-weight:900;font-size:30px}
+.nav{display:flex;gap:34px;font-size:17px;font-weight:600}
+.nav a:hover{color:var(--red)}
+.top-actions{display:flex;gap:22px;align-items:center;font-size:17px;font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:54px;padding:0 28px;background:var(--red);color:#fff;font-weight:700;font-size:19px;border-radius:999px;transition:background .18s cubic-bezier(.2,.8,.2,1)}
+.btn:hover{background:var(--ink)}
+.btn.small{height:42px;padding:0 20px;font-size:16px;background:var(--ink)}
+.btn.small:hover{background:var(--red)}
+
+.claim{padding:26px 56px 0 48px}
+h1{font-family:"Frank Ruhl Libre",serif;font-weight:900;font-size:88px;line-height:1;letter-spacing:-.02em;text-wrap:balance}
+.claim-row{margin-top:22px;display:flex;align-items:flex-end;justify-content:space-between;gap:40px}
+.sub{font-size:20px;line-height:1.5;color:var(--ink-2);max-width:500px}
+.actions{display:flex;align-items:center;gap:24px;flex:none}
+.link{font-weight:700;font-size:18px;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
+.link:hover{color:var(--red)}
+
+/* The legend: today's points */
+.legend{position:absolute;left:0;right:56px;top:410px;list-style:none}
+.pt{position:relative;height:60px;display:grid;grid-template-columns:96px 190px 1fr 190px;align-items:center;padding-inline-start:0;border-bottom:1px solid var(--ink)}
+.pt::after{content:"";position:absolute;left:-215px;width:215px;bottom:-1px;border-bottom:1px solid var(--ink)}
+.pt .t{font-family:"Frank Ruhl Libre",serif;font-weight:700;font-size:30px;text-align:right}
+.pt .n{font-size:20px;font-weight:700}
+.pt .d{font-size:16px;color:var(--ink-2)}
+.pt .k{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:700;justify-content:flex-start}
+.pt .k i{width:14px;height:14px;border-radius:50%;background:var(--c)}
+.pt.done .t,.pt.done .n{color:var(--ink-2)}
+.pt.next{background:var(--ink);color:#fff;border-bottom-color:var(--ink);padding-inline-start:16px;margin-inline-start:-16px}
+.pt.next .d{color:#D8CFCB}
+.pt.next .t{color:#fff}
+.demo{position:absolute;right:56px;bottom:-34px;font-size:14px;color:var(--ink-2)}
+
+.below{padding:80px 56px 90px;display:grid;grid-template-columns:1fr 1fr;gap:64px;border-top:2px solid var(--ink)}
+.below h2{font-family:"Frank Ruhl Libre",serif;font-weight:900;font-size:48px;line-height:1.08;letter-spacing:-.015em}
+.below p{font-size:20px;line-height:1.6;color:var(--ink-2);max-width:62ch}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="plate" aria-hidden="true">
+    <svg viewBox="0 0 500 900" fill="none">
+      <!-- back view figure, keyline -->
+      <g stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <ellipse cx="250" cy="118" rx="58" ry="70"/>
+        <path d="M222 182c0 26-4 44-40 56-58 18-98 40-108 96-10 60-18 190-22 300-2 70-6 180-8 266"/>
+        <path d="M278 182c0 26 4 44 40 56 58 18 98 40 108 96 10 60 18 190 22 300 2 70 6 180 8 266"/>
+        <path d="M128 372c6 80 20 150 36 220 14 60 8 150-6 308"/>
+        <path d="M372 372c-6 80-20 150-36 220-14 60-8 150 6 308"/>
+        <path d="M184 318c14 30 16 64 6 96" opacity=".7"/>
+        <path d="M316 318c-14 30-16 64-6 96" opacity=".7"/>
+      </g>
+      <path d="M250 196V900" stroke="#fff" stroke-width="1.5" stroke-dasharray="3 9" opacity=".8"/>
+      <!-- the channel -->
+      <path d="M214 250V900" stroke="#14100F" stroke-width="5"/>
+      <path d="M286 250V900" stroke="#14100F" stroke-width="5"/>
+      <g fill="#14100F">
+        <circle cx="214" cy="469" r="6"/><circle cx="214" cy="529" r="6"/><circle cx="214" cy="589" r="6"/><circle cx="214" cy="649" r="6"/>
+        <circle cx="214" cy="709" r="6"/><circle cx="214" cy="769" r="6"/><circle cx="214" cy="829" r="6"/><circle cx="214" cy="889" r="6"/>
+      </g>
+      <!-- today's points -->
+      <g stroke="#14100F" stroke-width="3">
+        <circle cx="286" cy="469" r="11" fill="#14100F"/>
+        <circle cx="286" cy="529" r="11" fill="#14100F"/>
+        <circle cx="286" cy="589" r="11" fill="#14100F"/>
+        <circle cx="286" cy="649" r="15" fill="#F2B705"/>
+        <circle cx="286" cy="709" r="11" fill="#fff"/>
+        <circle cx="286" cy="769" r="11" fill="#fff"/>
+        <circle cx="286" cy="829" r="11" fill="#fff"/>
+        <circle cx="286" cy="889" r="11" fill="#fff"/>
+      </g>
+      <g stroke="#14100F" stroke-width="1">
+        <path d="M297 469H500M297 529H500M297 589H500M301 649H500M297 709H500M297 769H500M297 829H500M297 889H500"/>
+      </g>
+    </svg>
+    <p class="plate-title">ערוץ היום, מבט אחורי</p>
+  </div>
+
+  <div class="main">
+    <header class="top">
+      <a class="wordmark" href="#">קליניקה</a>
+      <nav class="nav" aria-label="ניווט ראשי"><a href="#">יומן</a><a href="#">תיקי מטופלים</a><a href="#">תזכורות</a><a href="#">קבלות</a><a href="#">עוזר AI</a></nav>
+      <div class="top-actions"><a href="#">כניסה</a><a class="btn small" href="#">פתחו חשבון</a></div>
+    </header>
+
+    <div class="claim">
+      <h1>כל הנקודות של היום, על מרידיאן אחד.</h1>
+      <div class="claim-row">
+        <p class="sub">יומן, תיקי מטופלים, סיכומי טיפול, תזכורות בוואטסאפ וקבלות. מערכת ניהול למטפלי רפואה סינית עצמאיים, בעברית מהשורה הראשונה.</p>
+        <div class="actions"><a class="link" href="#">לסיור של 2 דקות</a><a class="btn" href="#">פתחו חשבון</a></div>
+      </div>
+    </div>
+
+    <ol class="legend" aria-label="היום בקליניקה, לדוגמה">
+      <li class="pt done" style="--c:var(--red)"><span class="t num">09:00</span><span class="n">שרה מזרחי</span><span class="d">טיפול המשך, הסיכום נשמר</span><span class="k"><i></i>דיקור · 45 דק׳</span></li>
+      <li class="pt done" style="--c:var(--blue)"><span class="t num">10:00</span><span class="n">דניאל כץ</span><span class="d">מטופל חדש, קבלה נשלחה</span><span class="k"><i></i>כוסות רוח · 30 דק׳</span></li>
+      <li class="pt done" style="--c:var(--red)"><span class="t num">11:00</span><span class="n">רחל אדלר</span><span class="d">אבחון ראשוני, הסיכום נשמר</span><span class="k"><i></i>דיקור · 60 דק׳</span></li>
+      <li class="pt next" style="--c:var(--yellow)"><span class="t num">12:15</span><span class="n">יעל לוי</span><span class="d">הבא בתור, בעוד 12 דקות</span><span class="k"><i></i>טווינא · 45 דק׳</span></li>
+      <li class="pt" style="--c:var(--green)"><span class="t num">14:00</span><span class="n">נועם ברק</span><span class="d">אישר בוואטסאפ</span><span class="k"><i></i>צמחי מרפא · 30 דק׳</span></li>
+      <li class="pt" style="--c:var(--red)"><span class="t num">15:00</span><span class="n">מיכל אהרוני</span><span class="d">אישרה בוואטסאפ</span><span class="k"><i></i>דיקור · 45 דק׳</span></li>
+      <li class="pt" style="--c:var(--blue)"><span class="t num">16:30</span><span class="n">אבי שושן</span><span class="d">תזכורת נשלחה</span><span class="k"><i></i>כוסות רוח · 30 דק׳</span></li>
+      <li class="pt" style="--c:var(--violet)"><span class="t num">17:30</span><span class="n">תמר גולן</span><span class="d">תזכורת נשלחה</span><span class="k"><i></i>טווינא · 60 דק׳</span></li>
+    </ol>
+  </div>
+</div>
+
+<section class="below">
+  <h2>אתם קוראים גוף כמו מפה. היומן שלכם צריך להיקרא באותה קלות.</h2>
+  <p>כל תור הוא נקודה על הערוץ של היום: מה בוצע, מי הבא בתור, מי כבר אישר בוואטסאפ. בלי גיליונות, בלי יומן נייר, בלי לרדוף אחרי מטופלים בין טיפול לטיפול. נתוני ההדגמה למעלה אינם של מטופלים אמיתיים.</p>
+</section>
+
+</body>
+</html>

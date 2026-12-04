@@ -87,9 +87,8 @@ export class AppointmentService {
     const durationMin = input.durationMin ?? treatmentType.defaultDurationMin;
     const endsAt = addMinutes(startsAt, durationMin);
 
-    await this.assertNoConflict({ id: '', practitionerId, startsAt, endsAt });
-
     if (input.recurrence) {
+      // Every occurrence (including the first) is conflict-checked inside createRecurring.
       return this.createRecurring(
         clinicId,
         practitionerId,
@@ -99,6 +98,8 @@ export class AppointmentService {
         input.recurrence,
       );
     }
+
+    await this.assertNoConflict(this.db, { id: '', practitionerId, startsAt, endsAt });
 
     const row = await this.db.appointment.create({
       data: {
@@ -127,7 +128,7 @@ export class AppointmentService {
     const endsAt = addMinutes(startsAt, input.durationMin ?? currentDurationMin);
 
     if (input.startsAt ?? input.durationMin) {
-      await this.assertNoConflict({
+      await this.assertNoConflict(this.db, {
         id,
         practitionerId: existing.practitionerId,
         startsAt,
@@ -181,10 +182,6 @@ export class AppointmentService {
     firstEndsAt: Date,
     rruleString: string,
   ): Promise<schemas.RecurringAppointmentResponse> {
-    const rule = await this.db.recurrenceRule.create({
-      data: { clinicId, rrule: rruleString, startsAt: firstStartsAt },
-    });
-
     const dtstart = firstStartsAt.toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
     const fullRRule = `DTSTART:${dtstart}\n${rruleString}`;
 
@@ -194,23 +191,75 @@ export class AppointmentService {
     const occurrenceDates = expandRRule(fullRRule, { from: firstStartsAt, to: horizon });
     const durationMin = Math.round((firstEndsAt.getTime() - firstStartsAt.getTime()) / 60_000);
 
-    const occurrences: Appointment[] = [];
-    for (const oStartsAt of occurrenceDates) {
-      const oEndsAt = addMinutes(oStartsAt, durationMin);
-      const row = await this.db.appointment.create({
-        data: {
-          clinicId,
-          practitionerId,
-          patientId: input.patientId,
-          treatmentTypeId: input.treatmentTypeId,
-          startsAt: oStartsAt,
-          endsAt: oEndsAt,
-          notes: input.notes ?? null,
-          recurrenceRuleId: rule.id,
-        },
-      });
-      occurrences.push(row);
-    }
+    const slots = occurrenceDates.map((oStartsAt, index) => ({
+      id: `occurrence-${index}`,
+      practitionerId,
+      startsAt: oStartsAt,
+      endsAt: addMinutes(oStartsAt, durationMin),
+    }));
+    const lastEndsAt = slots.reduce(
+      (latest, slot) => (slot.endsAt > latest ? slot.endsAt : latest),
+      firstEndsAt,
+    );
+
+    // Check every occurrence and create the series in one transaction: if any
+    // occurrence conflicts, nothing (rule or appointments) is persisted.
+    // The timeout is raised because a long series needs many sequential inserts.
+    const { rule, occurrences } = await this.db.$transaction(
+      async (tx) => {
+        const existingRows = await tx.appointment.findMany({
+          where: {
+            practitionerId,
+            startsAt: { lt: lastEndsAt },
+            endsAt: { gt: firstStartsAt },
+          },
+          select: { id: true, practitionerId: true, startsAt: true, endsAt: true, status: true },
+        });
+        const existing = existingRows.map((a) => ({
+          id: a.id,
+          practitionerId: a.practitionerId,
+          startsAt: a.startsAt,
+          endsAt: a.endsAt,
+          status: a.status as schemas.AppointmentStatus,
+        }));
+
+        slots.forEach((slot, index) => {
+          // Against saved appointments, and against the series' own earlier occurrences.
+          const conflicts = findConflictingAppointments({ ...slot, id: '' }, [
+            ...existing,
+            ...slots.slice(0, index),
+          ]);
+          if (conflicts.length > 0) {
+            throw new ConflictException(
+              `Recurring series overlaps an existing appointment on ${slot.startsAt.toISOString()}`,
+            );
+          }
+        });
+
+        const createdRule = await tx.recurrenceRule.create({
+          data: { clinicId, rrule: rruleString, startsAt: firstStartsAt },
+        });
+
+        const created: Appointment[] = [];
+        for (const oStartsAt of occurrenceDates) {
+          const row = await tx.appointment.create({
+            data: {
+              clinicId,
+              practitionerId,
+              patientId: input.patientId,
+              treatmentTypeId: input.treatmentTypeId,
+              startsAt: oStartsAt,
+              endsAt: addMinutes(oStartsAt, durationMin),
+              notes: input.notes ?? null,
+              recurrenceRuleId: createdRule.id,
+            },
+          });
+          created.push(row);
+        }
+        return { rule: createdRule, occurrences: created };
+      },
+      { timeout: 15_000 },
+    );
 
     return {
       rule: toRecurrenceRuleResponse(rule),
@@ -218,13 +267,17 @@ export class AppointmentService {
     };
   }
 
-  private async assertNoConflict(candidate: {
-    id: string;
-    practitionerId: string;
-    startsAt: Date;
-    endsAt: Date;
-  }): Promise<void> {
-    const rows = await this.db.appointment.findMany({
+  private async assertNoConflict(
+    client: Pick<TenantPrismaClient, 'appointment'>,
+    candidate: {
+      id: string;
+      practitionerId: string;
+      startsAt: Date;
+      endsAt: Date;
+    },
+    message = 'This time slot overlaps an existing appointment',
+  ): Promise<void> {
+    const rows = await client.appointment.findMany({
       where: {
         practitionerId: candidate.practitionerId,
         startsAt: { lt: candidate.endsAt },
@@ -251,7 +304,7 @@ export class AppointmentService {
     );
 
     if (conflicts.length > 0) {
-      throw new ConflictException('This time slot overlaps an existing appointment');
+      throw new ConflictException(message);
     }
   }
 

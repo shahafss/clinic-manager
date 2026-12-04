@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>הוראות הרכבה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Secular+One&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--sky:#79C4EC;--sky-deep:#4FA9DA;--ink:#0F1113;--white:#FFFFFF;--red:#D32B21;--yellow:#FFD43B;--ghost:rgba(15,17,19,.38)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{zoom:tan(atan2(100vw,1440px))}
+html{background:var(--sky)}
+body{width:1440px;font-family:"Rubik",system-ui,sans-serif;color:var(--ink);background:var(--sky);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+::selection{background:var(--ink);color:var(--yellow)}
+a{color:inherit;text-decoration:none}
+a:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+.num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+.k{border:3px solid var(--ink);background:var(--white)}
+
+.top{height:80px;display:flex;align-items:center;justify-content:space-between;padding:0 48px}
+.wordmark{font-family:"Secular One",sans-serif;font-size:30px;display:flex;align-items:center;gap:10px}
+.wordmark i{width:26px;height:18px;background:var(--red);border:3px solid var(--ink);position:relative}
+.top nav{display:flex;gap:34px;font-size:17px;font-weight:500}
+.top a:hover{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:3px}
+.top-actions{display:flex;gap:22px;align-items:center;font-size:17px;font-weight:500}
+.btn{display:inline-flex;align-items:center;gap:12px;height:60px;padding:0 30px;background:var(--red);color:#fff;border:3px solid var(--ink);font-family:"Secular One",sans-serif;font-size:22px;transition:background .16s cubic-bezier(.2,.8,.2,1),transform .16s cubic-bezier(.2,.8,.2,1)}
+.btn:hover{background:var(--ink);transform:translateY(-2px)}
+.btn.small{height:44px;padding:0 18px;font-size:18px;background:var(--ink)}
+.btn.small:hover{background:var(--red)}
+
+.head{display:grid;grid-template-columns:1fr 430px;gap:56px;padding:18px 48px 0;align-items:start}
+h1{font-family:"Secular One",sans-serif;font-weight:400;font-size:88px;line-height:1;letter-spacing:-.02em;text-wrap:balance}
+.sub{margin-top:18px;font-size:21px;line-height:1.5;max-width:640px}
+.actions{margin-top:24px;display:flex;align-items:center;gap:26px}
+.link{font-size:19px;font-weight:700;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:3px}
+
+/* parts inventory */
+.inv{background:var(--yellow);border:3px solid var(--ink);padding:18px 22px 20px;clip-path:polygon(0 0,100% 0,100% 100%,26px 100%,0 calc(100% - 26px))}
+.inv h2{font-family:"Secular One",sans-serif;font-weight:400;font-size:22px;margin-bottom:12px}
+.inv ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:10px 18px}
+.inv li{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:500}
+.inv li b{font-family:"Secular One",sans-serif;font-weight:400;font-size:18px}
+.piece{flex:none;width:34px;height:22px;border:3px solid var(--ink);background:var(--white)}
+.piece.r{border-radius:11px}
+.piece.t{height:28px;width:24px}
+
+/* the four steps */
+.steps{margin-top:34px;display:grid;grid-template-columns:repeat(4,1fr);border-top:3px solid var(--ink);border-bottom:3px solid var(--ink)}
+.step{position:relative;height:440px;padding:22px 26px 0;border-inline-start:3px solid var(--ink)}
+.step:first-child{border-inline-start:0}
+.step .n{font-family:"Secular One",sans-serif;font-size:112px;line-height:.8;display:block}
+.step h3{margin-top:14px;font-family:"Secular One",sans-serif;font-weight:400;font-size:27px;line-height:1.1}
+.stage{position:absolute;left:26px;right:26px;bottom:26px;height:216px}
+.new{background:var(--red)!important;color:#fff}
+.ghost{border-color:var(--ghost)!important;border-style:dashed!important;background:transparent!important;color:rgba(15,17,19,.74)}
+.arrow{position:absolute;width:44px;height:64px}
+
+.chip{position:absolute;height:44px;padding:0 16px;display:flex;align-items:center;font-size:17px;font-weight:700;white-space:nowrap}
+.card{position:absolute;display:flex;align-items:center;gap:12px;padding:0 14px;height:60px;font-size:17px;font-weight:700}
+.card i{flex:none;width:32px;height:32px;border-radius:50%;border:3px solid currentColor}
+.grid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:30px repeat(4,1fr)}
+.grid span{border-inline-start:2px solid var(--ink);border-top:2px solid var(--ink);font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.grid span:nth-child(5n+1){border-inline-start:0}
+.grid span:nth-child(-n+5){border-top:0}
+.slot{position:absolute;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700}
+.bubble{position:absolute;padding:12px 14px;font-size:16px;line-height:1.35;font-weight:500;border-radius:16px}
+
+.after{padding:72px 48px 90px;display:grid;grid-template-columns:1fr 1fr;gap:64px;background:var(--white)}
+.after h2{font-family:"Secular One",sans-serif;font-weight:400;font-size:52px;line-height:1.05}
+.after p{font-size:20px;line-height:1.6;max-width:62ch}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="wordmark" href="#"><i></i>קליניקה</a>
+  <nav aria-label="ניווט ראשי"><a href="#">יומן</a><a href="#">תיקי מטופלים</a><a href="#">תזכורות</a><a href="#">קבלות</a><a href="#">עוזר AI</a></nav>
+  <div class="top-actions"><a href="#">כניסה</a><a class="btn small" href="#">פתחו חשבון</a></div>
+</header>
+
+<div class="head">
+  <div>
+    <h1>קליניקה מסודרת, בארבעה צעדים.</h1>
+    <p class="sub">מערכת ניהול למטפלי רפואה סינית עצמאיים. מרכיבים פעם אחת, והיומן, התזכורות והקבלות עובדים בשבילכם.</p>
+    <div class="actions">
+      <a class="btn" href="#">התחילו בצעד 1
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+      </a>
+      <a class="link" href="#">לסיור של 2 דקות</a>
+    </div>
+  </div>
+
+  <aside class="inv" aria-label="מה בקופסה">
+    <h2>מה בקופסה</h2>
+    <ul>
+      <li><span class="piece"></span><b class="num">1×</b>יומן תורים</li>
+      <li><span class="piece t"></span><b class="num">1×</b>תיקי מטופלים</li>
+      <li><span class="piece r"></span><b class="num">1×</b>תזכורות</li>
+      <li><span class="piece t"></span><b class="num">1×</b>קבלות</li>
+      <li><span class="piece"></span><b class="num">1×</b>סיכומי טיפול</li>
+      <li><span class="piece r"></span><b class="num">1×</b>עוזר AI</li>
+    </ul>
+  </aside>
+</div>
+
+<ol class="steps" style="list-style:none">
+  <li class="step">
+    <span class="n num">1</span>
+    <h3>מגדירים את סוגי הטיפול</h3>
+    <div class="stage" aria-hidden="true">
+      <span class="chip k new" style="right:0;top:0">דיקור · 45 דק׳</span>
+      <svg class="arrow" style="right:150px;top:-6px" viewBox="0 0 44 64" fill="none" stroke="#0F1113" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M22 4v48" stroke-dasharray="2 8"/><path d="M10 44l12 14 12-14"/></svg>
+      <span class="chip k" style="right:0;top:76px">כוסות רוח · 30 דק׳</span>
+      <span class="chip k" style="right:0;top:132px">טווינא · 60 דק׳</span>
+      <span class="chip k ghost" style="right:170px;top:132px">צמחי מרפא</span>
+    </div>
+  </li>
+
+  <li class="step">
+    <span class="n num">2</span>
+    <h3>מכניסים את המטופלים</h3>
+    <div class="stage" aria-hidden="true">
+      <span class="card k new" style="right:0;left:40px;top:0"><i></i>יעל לוי · טווינא</span>
+      <svg class="arrow" style="left:0;top:8px" viewBox="0 0 44 64" fill="none" stroke="#0F1113" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M22 4v48" stroke-dasharray="2 8"/><path d="M10 44l12 14 12-14"/></svg>
+      <span class="card k" style="right:0;left:0;top:78px"><i></i>שרה מזרחי · דיקור</span>
+      <span class="card k" style="right:0;left:0;top:148px"><i></i>דניאל כץ · כוסות רוח</span>
+    </div>
+  </li>
+
+  <li class="step">
+    <span class="n num">3</span>
+    <h3>קובעים תורים, בגרירה</h3>
+    <div class="stage" aria-hidden="true">
+      <div class="grid k">
+        <span>א׳</span><span>ב׳</span><span>ג׳</span><span>ד׳</span><span>ה׳</span>
+        <span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <span class="slot k" style="right:8px;top:38px;width:48px;height:84px">09:00</span>
+      <span class="slot k" style="right:117px;top:84px;width:48px;height:42px">11:00</span>
+      <span class="slot k new" style="right:171px;top:-30px;width:50px;height:88px;transform:rotate(-5deg)">12:15</span>
+      <svg class="arrow" style="right:226px;top:-22px" viewBox="0 0 44 64" fill="none" stroke="#0F1113" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M22 4v48" stroke-dasharray="2 8"/><path d="M10 44l12 14 12-14"/></svg>
+    </div>
+  </li>
+
+  <li class="step">
+    <span class="n num">4</span>
+    <h3>התזכורת יוצאת לבד</h3>
+    <div class="stage" aria-hidden="true">
+      <p class="bubble k" style="right:0;top:0;width:236px">היי יעל, מזכירים: טווינא מחר ב־12:15. מגיעה?</p>
+      <p class="bubble k new" style="left:0;top:112px;width:150px">כן, מגיעה</p>
+      <p class="bubble k ghost" style="right:0;top:168px;width:200px">קבלה נשלחה</p>
+    </div>
+  </li>
+</ol>
+
+<section class="after">
+  <h2>בלי חוברת של 80 עמודים.</h2>
+  <p>ההגדרה לוקחת ערב אחד. מכאן היומן נקרא לפי צבע הטיפול, המטופלים מאשרים הגעה בוואטסאפ, והסיכום של הטיפול הקודם מחכה לכם לפני שהמטופל נכנס. השמות בדוגמאות אינם של מטופלים אמיתיים.</p>
+</section>
+
+</body>
+</html>

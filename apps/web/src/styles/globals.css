@@ -10,6 +10,10 @@
 @import './design-system/animations.css';
 @import './design-system/utilities.css';
 
+/* Plum & Crimson design-system tokens (constitution v1.4.0): new UI uses these;
+ * Heartwood above is deprecated and not extended. */
+@import './design-system/plum-crimson.css';
+
 /* FullCalendar vendor overrides — must be global (FullCalendar owns its DOM). */
 @import './vendor/fullcalendar.css';
 

@@ -61,7 +61,8 @@ describe('CalendarAgendaView — mobile Agenda↔Columns (US4)', () => {
     cy.get('[data-cy="calendar-view-week"]').click();
     cy.get('[data-cy="calendar-weekmode-columns"]').click();
 
-    cy.get('[data-cy="calendar-agenda"]').should('not.be.visible');
+    // Columns mode unmounts the agenda list rather than hiding it.
+    cy.get('[data-cy="calendar-agenda"]').should('not.exist');
     cy.get('.fc-timegrid').should('be.visible');
   });
 

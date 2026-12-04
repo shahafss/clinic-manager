@@ -19,7 +19,6 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
     return super.canActivate(context);
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   override handleRequest<T>(err: Error | null, user: T): T {
     if (err || !user) throw err ?? new UnauthorizedException();
     return user;

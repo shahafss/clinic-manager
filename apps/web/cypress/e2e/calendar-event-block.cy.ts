@@ -1,6 +1,13 @@
 /// <reference types="cypress" />
 
-import { API_URL, VALID_PASSWORD } from '../support/constants';
+import {
+  createAppointment,
+  createPatient,
+  firstTreatmentType,
+  setAppointmentStatus,
+  signupFreshClinic,
+  todayAt,
+} from '../support/seedHelpers';
 
 /**
  * CalendarEventBlock — Redesign spec (US2)
@@ -11,42 +18,46 @@ import { API_URL, VALID_PASSWORD } from '../support/constants';
  * - Treatment color is applied via inline style (tinted fill + accent stripe)
  * - Cancelled events appear with muted styling
  * - data-cy hooks are preserved
+ *
+ * Seeds one scheduled and one cancelled appointment for today so both appear
+ * in the default (current) week.
  */
 describe('CalendarEventBlock — Heartwood redesign (US2)', () => {
   beforeEach(() => {
-    cy.resetDb();
-
-    const email = `eventblock-test+${Date.now()}@example.com`;
-
-    cy.request({
-      method: 'POST',
-      url: `${API_URL}/auth/signup`,
-      body: {
-        clinicName: 'EventBlock Test Clinic',
-        fullName: 'EventBlock Practitioner',
-        email,
-        password: VALID_PASSWORD,
-        timezone: 'Asia/Jerusalem',
-        locale: 'en-US',
-      },
+    signupFreshClinic('eventblock').then(({ accessToken }) => {
+      createPatient(accessToken, 'Block Patient', '054-100-2001').then((patientId) => {
+        firstTreatmentType(accessToken).then(({ id: treatmentTypeId }) => {
+          createAppointment(accessToken, {
+            patientId,
+            treatmentTypeId,
+            startsAt: todayAt(10),
+          });
+          createAppointment(accessToken, {
+            patientId,
+            treatmentTypeId,
+            startsAt: todayAt(13),
+          }).then((cancelledId) => {
+            setAppointmentStatus(accessToken, cancelledId, 'CANCELLED');
+          });
+        });
+      });
     });
-
-    cy.loginAs(email, VALID_PASSWORD);
   });
 
   it('event blocks render with a tinted background-color inline style', () => {
     cy.visit('/en/calendar');
 
     cy.get('[data-cy="calendar-event-block"]')
+      .not('.opacity-60')
       .first()
       .should('have.attr', 'style')
-      .and('match', /color-mix|background-color/);
+      .and('match', /background-color/);
   });
 
   it('event blocks contain patient name text', () => {
     cy.visit('/en/calendar');
 
-    cy.get('[data-cy="calendar-event-block"]').first().should('not.be.empty');
+    cy.get('[data-cy="calendar-event-block"]').first().should('contain.text', 'Block Patient');
   });
 
   it('status dot is present on tall-enough event blocks', () => {
@@ -54,27 +65,27 @@ describe('CalendarEventBlock — Heartwood redesign (US2)', () => {
 
     // The redesigned block conveys status via a colored dot in the time row
     // (the old textual status pill was removed to match the prototype).
-    cy.get('[data-cy="calendar-event-status-dot"]').should('exist');
+    cy.get('[data-cy="calendar-event-status-dot"]')
+      .should('exist')
+      .and('have.attr', 'aria-label', 'Status: Scheduled');
   });
 
   it('cancelled events carry the muted opacity class', () => {
     cy.visit('/en/calendar');
 
-    // If any cancelled block exists, it should carry the opacity utility token.
-    cy.get('[data-cy="calendar-event-block"]').each(($el) => {
-      if ($el.hasClass('opacity-60')) {
-        expect($el).to.have.class('opacity-60');
-      }
-    });
+    cy.get('[data-cy="calendar-event-block"]').should('have.length', 2);
+    cy.get('[data-cy="calendar-event-block"].opacity-60').should('have.length', 1);
   });
 
   it('navigating does not break event block rendering', () => {
     cy.visit('/en/calendar');
+    cy.get('[data-cy="calendar-event-block"]').should('have.length', 2);
 
     cy.get('[data-cy="calendar-nav-next"]').click();
     cy.get('[data-cy="calendar-container"]').should('be.visible');
 
     cy.get('[data-cy="calendar-nav-prev"]').click();
     cy.get('[data-cy="calendar-container"]').should('be.visible');
+    cy.get('[data-cy="calendar-event-block"]').should('have.length', 2);
   });
 });

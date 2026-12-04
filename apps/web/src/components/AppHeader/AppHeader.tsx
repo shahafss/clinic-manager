@@ -6,13 +6,15 @@ import clsx from 'clsx';
 import { useLocale, useTranslations } from 'next-intl';
 
 import { type Locale } from '@clinic/shared';
-import { Button } from '@clinic/ui';
+import { isAppRoute } from '@clinic/utils/marketing';
 
 import { Link, usePathname } from '@/i18n/routing';
+import { APP_ROUTE_SEGMENTS } from '@/lib/routes';
 import { useCurrentUser } from '@/features/auth/api/useCurrentUser';
 import { GlobalPatientSearch } from '@/components/GlobalPatientSearch/GlobalPatientSearch';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher/LanguageSwitcher';
 import { UserMenu } from '@/components/UserMenu/UserMenu';
+import { GuestHeader } from '@/components/AppHeader/GuestHeader';
 import { MobileNavDrawer } from '@/components/AppHeader/MobileNavDrawer';
 import type { IconName } from '@/features/dashboard/atoms/Icon';
 import { Icon } from '@/features/dashboard/atoms/Icon';
@@ -38,8 +40,10 @@ const APP_NAV_ITEMS: readonly AppNavItem[] = [
  * - Authenticated: app nav (Dashboard/Calendar/Patients/Treatment Types) with
  *   active state, the functional `GlobalPatientSearch`, a notification bell,
  *   the language toggle, and the `UserMenu` avatar dropdown.
- * - Guest: marketing nav (Features/About), the language toggle, and a sign-in
- *   call to action.
+ * - Guest: the Plum & Crimson marketing header (`GuestHeader`). While the
+ *   session is loading on an app route the Heartwood app header is shown
+ *   without the user-specific controls, so a signed-in visitor never sees the
+ *   marketing header flash.
  */
 export function AppHeader(): JSX.Element {
   const { data: user, isLoading } = useCurrentUser();
@@ -52,12 +56,28 @@ export function AppHeader(): JSX.Element {
 
   const isAuthenticated = !isLoading && Boolean(user);
 
+  const isLoadingOnAppRoute = isLoading && isAppRoute(pathname, APP_ROUTE_SEGMENTS);
+  const isAppChrome = isAuthenticated || isLoadingOnAppRoute;
+  const isGuestView = !isAppChrome;
+
   const isActive = (href: string): boolean => pathname === href || pathname.startsWith(`${href}/`);
 
-  const marketingLinks = [
-    { href: '/#features', label: tHeader('nav.features') },
-    { href: '/#about', label: tHeader('nav.about') },
-  ] as const;
+  if (isGuestView) {
+    return (
+      <header
+        className="sticky top-0 z-50 box-border h-[78px] border-0 border-b border-solid border-pc-hair bg-white"
+        data-testid="site-header"
+      >
+        <GuestHeader onOpenMenu={() => setDrawerOpen(true)} isMenuOpen={drawerOpen} />
+        <MobileNavDrawer
+          open={drawerOpen}
+          onClose={() => setDrawerOpen(false)}
+          currentLocale={currentLocale}
+          isAuthenticated={false}
+        />
+      </header>
+    );
+  }
 
   return (
     <header
@@ -85,48 +105,31 @@ export function AppHeader(): JSX.Element {
       </div>
 
       {/* Primary nav (desktop) — hidden at ≤900px */}
-      {isAuthenticated ? (
-        <nav className="min-w-0 max-[900px]:hidden" aria-label={tDash('nav.dashboard')}>
-          <ul className="flex gap-1 list-none m-0 p-0">
-            {APP_NAV_ITEMS.map((item) => {
-              const active = isActive(item.href);
-              return (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    className={clsx(
-                      'flex items-center gap-2 py-[9px] px-[14px] border-0 rounded-pill text-base font-medium no-underline whitespace-nowrap transition-[background,color] duration-[180ms] ease-in-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-terra focus-visible:outline-offset-2',
-                      active
-                        ? 'bg-ink text-white font-bold hover:bg-ink'
-                        : 'bg-transparent text-ink-2 hover:bg-surface-2',
-                    )}
-                    aria-current={active ? 'page' : undefined}
-                    data-testid={`appnav-${item.href.slice(1)}`}
-                  >
-                    <Icon name={item.icon} size={17} stroke={active ? 2 : 1.7} aria-hidden />
-                    <span>{tDash(item.labelKey)}</span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-      ) : (
-        <nav className="min-w-0 max-[900px]:hidden" aria-label={tHeader('nav.label')}>
-          <ul className="flex gap-1 list-none m-0 p-0">
-            {marketingLinks.map(({ href, label }) => (
-              <li key={href}>
+      <nav className="min-w-0 max-[900px]:hidden" aria-label={tDash('nav.dashboard')}>
+        <ul className="flex gap-1 list-none m-0 p-0">
+          {APP_NAV_ITEMS.map((item) => {
+            const active = isActive(item.href);
+            return (
+              <li key={item.href}>
                 <Link
-                  href={href}
-                  className="flex items-center gap-2 py-[9px] px-[14px] border-0 rounded-pill text-base font-medium bg-transparent text-ink-2 no-underline whitespace-nowrap hover:bg-surface-2 transition-[background,color] duration-[180ms] ease-in-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-terra focus-visible:outline-offset-2"
+                  href={item.href}
+                  className={clsx(
+                    'flex items-center gap-2 py-[9px] px-[14px] border-0 rounded-pill text-base font-medium no-underline whitespace-nowrap transition-[background,color] duration-[180ms] ease-in-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-terra focus-visible:outline-offset-2',
+                    active
+                      ? 'bg-ink text-white font-bold hover:bg-ink'
+                      : 'bg-transparent text-ink-2 hover:bg-surface-2',
+                  )}
+                  aria-current={active ? 'page' : undefined}
+                  data-testid={`appnav-${item.href.slice(1)}`}
                 >
-                  <span>{label}</span>
+                  <Icon name={item.icon} size={17} stroke={active ? 2 : 1.7} aria-hidden />
+                  <span>{tDash(item.labelKey)}</span>
                 </Link>
               </li>
-            ))}
-          </ul>
-        </nav>
-      )}
+            );
+          })}
+        </ul>
+      </nav>
 
       {/* Right cluster — RTL-safe trailing alignment via ms-auto */}
       <div className="ms-auto flex items-center gap-4 min-w-0">
@@ -154,12 +157,6 @@ export function AppHeader(): JSX.Element {
           <LanguageSwitcher currentLocale={currentLocale} label={tLang('label')} />
         </div>
 
-        {!isLoading && !isAuthenticated && (
-          <Link href="/login" data-testid="signin-cta" className="no-underline max-[900px]:hidden">
-            <Button variant="secondary">{tHeader('signIn')}</Button>
-          </Link>
-        )}
-
         {isAuthenticated && user && <UserMenu email={user.email} />}
       </div>
 
@@ -179,7 +176,7 @@ export function AppHeader(): JSX.Element {
         open={drawerOpen}
         onClose={() => setDrawerOpen(false)}
         currentLocale={currentLocale}
-        isAuthenticated={isAuthenticated}
+        isAuthenticated
       />
     </header>
   );
