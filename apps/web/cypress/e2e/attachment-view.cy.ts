@@ -133,6 +133,13 @@ describe('M6.1 Secure Medical Attachment Viewer', () => {
       .should('exist')
       .and('have.attr', 'open');
 
+    // Wait for the file to load: the blob: URL (and so the revoke) only exists
+    // once the iframe renders. Closing earlier aborts the fetch and leaves
+    // nothing to revoke, which would make this test race the download.
+    cy.get('[data-cy="attachment-viewer-iframe"]', { timeout: 8_000 })
+      .should('have.attr', 'src')
+      .and('match', /^blob:/);
+
     // Backdrop click: the native <dialog> fires a click event with target === the
     // dialog element itself (NOT the inner content). Our handler intercepts that
     // and calls dlg.close(), which dispatches the close event the modal listens
