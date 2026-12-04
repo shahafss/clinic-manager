@@ -17,7 +17,7 @@
     "@clinic/shared": "workspace:*",
     "@clinic/ui": "workspace:*",
     "@clinic/utils": "workspace:*",
-    "@fullcalendar/core": "^6.1.22",
+    "@fullcalendar/core": "^7.1.5",
     "@fullcalendar/interaction": "^6.1.22",
     "@fullcalendar/react": "^6.1.22",
     "@fullcalendar/timegrid": "^6.1.22",
