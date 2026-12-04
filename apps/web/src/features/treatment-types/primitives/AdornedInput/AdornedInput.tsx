@@ -1,4 +1,4 @@
-import { type InputHTMLAttributes } from 'react';
+import { type InputHTMLAttributes, type JSX } from 'react';
 
 interface AdornedInputProps extends InputHTMLAttributes<HTMLInputElement> {
   prefix?: string;

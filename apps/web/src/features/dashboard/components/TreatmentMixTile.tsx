@@ -1,5 +1,4 @@
 'use client';
-
 import { useTranslations } from 'next-intl';
 
 import { TreatmentMixTileSkeleton } from '../skeletons/TreatmentMixTileSkeleton';
@@ -7,6 +6,8 @@ import { useDashboardMetrics } from '../hooks/useDashboardMetrics';
 import { Donut } from './charts/Donut';
 import { Legend } from './Legend';
 import { SectionHead } from './SectionHead';
+
+import type { JSX } from 'react';
 
 export function TreatmentMixTile(): JSX.Element {
   const t = useTranslations('dashboard') as unknown as (key: string) => string;

@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type JSX } from 'react';
 
 import { CheckIcon } from '@/components/ui/icons/CheckIcon';
 import { TREATMENT_TYPE_PALETTE } from '@/features/treatment-types/constants';

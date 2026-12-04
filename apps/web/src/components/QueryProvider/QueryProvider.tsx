@@ -1,7 +1,7 @@
 'use client';
 
 import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode, type JSX } from 'react';
 
 import { CURRENT_USER_QUERY_KEY } from '@/features/auth/api/useCurrentUser';
 import { UnauthorizedError, clearSessionAndRedirect, onTokenRefresh } from '@/lib/dashboard-api';

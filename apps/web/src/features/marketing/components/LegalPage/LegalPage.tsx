@@ -1,5 +1,7 @@
 import type { LegalDocument } from '../../legalSchema';
 
+import type { JSX } from 'react';
+
 interface LegalPageProps {
   readonly document: LegalDocument;
 }

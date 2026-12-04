@@ -1,5 +1,4 @@
 'use client';
-
 import { useTranslations, useFormatter } from 'next-intl';
 
 import { initials, splitFullName } from '@clinic/utils/dashboard';
@@ -10,6 +9,8 @@ import type { ActionItem } from '../hooks/useActionItems';
 import { SectionHead } from './SectionHead';
 import { ActionGroup } from './ActionGroup';
 import type { ActionGroupItem } from './ActionGroup';
+
+import type { JSX } from 'react';
 
 export function ActionItemsTile(): JSX.Element {
   const t = useTranslations('dashboard') as unknown as (key: string) => string;

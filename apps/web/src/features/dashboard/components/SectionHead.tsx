@@ -1,9 +1,10 @@
 'use client';
-
 import { useTranslations } from 'next-intl';
 
 import type { IconName } from '../atoms/Icon';
 import { Icon } from '../atoms/Icon';
+
+import type { JSX } from 'react';
 
 interface SectionHeadProps {
   /** i18n key relative to the 'dashboard' namespace, e.g. 'agenda.title' */

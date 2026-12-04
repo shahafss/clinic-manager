@@ -1,5 +1,4 @@
 'use client';
-
 import { useTranslations, useFormatter } from 'next-intl';
 
 import { isoToDate, todayIsoDate } from '@clinic/utils/date';
@@ -8,6 +7,8 @@ import { initials, splitFullName } from '@clinic/utils/dashboard';
 import { useBirthdays } from '../hooks/useBirthdays';
 import { SectionHead } from './SectionHead';
 import { Avatar } from '../atoms/Avatar';
+
+import type { JSX } from 'react';
 
 function relativeLabel(
   nextBirthday: string,

@@ -5,6 +5,8 @@ import { RICH_TEXT_TAGS } from '../../richText';
 import { AngledShapes } from '../AngledShapes/AngledShapes';
 import { FaqItem } from './FaqItem';
 
+import type { JSX } from 'react';
+
 /** Six questions in an 820px disclosure list; the first is open. */
 export async function Faq(): Promise<JSX.Element> {
   const t = await getTranslations('marketing.faq');

@@ -7,7 +7,7 @@ if (process.env.VERCEL_ENV === 'production' && !process.env.API_PROXY_TARGET) {
   );
 }
 
-import { withSentryConfig } from '@sentry/nextjs';
+import { withSentryConfig } from '@sentry/nextjs/config';
 import createNextIntlPlugin from 'next-intl/plugin';
 
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
@@ -26,9 +26,7 @@ const nextConfig = {
     '@fullcalendar/timegrid',
     '@fullcalendar/interaction',
   ],
-  experimental: {
-    typedRoutes: true,
-  },
+  typedRoutes: true,
   async headers() {
     const securityHeaders = [
       { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
@@ -85,11 +83,10 @@ const nextConfig = {
 export default withSentryConfig(withNextIntl(nextConfig), {
   // Suppress Sentry build-time output unless there is an actual upload.
   silent: true,
-  // Upload source maps so Sentry can de-minify stack traces.
-  hideSourceMaps: false,
   // Disable the Sentry tunnel route to keep the API proxy simple.
   tunnelRoute: undefined,
   // Only upload source maps in production (Vercel CI has SENTRY_AUTH_TOKEN).
-  disableClientWebpackPlugin: !process.env.SENTRY_AUTH_TOKEN,
-  disableServerWebpackPlugin: !process.env.SENTRY_AUTH_TOKEN,
+  sourcemaps: {
+    disable: !process.env.SENTRY_AUTH_TOKEN,
+  },
 });

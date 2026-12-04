@@ -5,6 +5,8 @@ import { RICH_TEXT_TAGS } from '../../richText';
 import { AngledShapes } from '../AngledShapes/AngledShapes';
 import { CapabilityCard } from './CapabilityCard';
 
+import type { JSX } from 'react';
+
 /** Six-card capabilities overview, the target of the "features" anchor. */
 export async function Capabilities(): Promise<JSX.Element> {
   const t = await getTranslations('marketing.capabilities');

@@ -1,10 +1,11 @@
 'use client';
-
 import { useTranslations } from 'next-intl';
 
 import { PatientSearch } from '@/features/patients/components/PatientSearch/PatientSearch';
 import { PatientTable } from '@/features/patients/components/PatientTable/PatientTable';
 import { Link } from '@/i18n/routing';
+
+import type { JSX } from 'react';
 
 export function PatientsPageClient(): JSX.Element {
   const t = useTranslations('patients.list');

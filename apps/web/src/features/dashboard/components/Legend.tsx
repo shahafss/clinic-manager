@@ -1,4 +1,5 @@
 'use client';
+import type { JSX } from 'react';
 
 interface LegendItem {
   /** Literal CSS color token or hex, e.g. 'var(--terra)' or '#c97b5a'. */

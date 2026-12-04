@@ -1,11 +1,12 @@
 'use client';
-
 import clsx from 'clsx';
 import { useTranslations } from 'next-intl';
 
 import { Link } from '@/i18n/routing';
 import type { IconName } from '../atoms/Icon';
 import { Icon } from '../atoms/Icon';
+
+import type { JSX } from 'react';
 
 interface QuickActionButtonProps {
   icon: IconName;

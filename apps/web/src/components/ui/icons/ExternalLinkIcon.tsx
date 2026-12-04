@@ -1,4 +1,4 @@
-import type { SVGProps } from 'react';
+import type { SVGProps, JSX } from 'react';
 
 interface ExternalLinkIconProps extends SVGProps<SVGSVGElement> {
   size?: number;

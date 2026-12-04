@@ -2,7 +2,7 @@ import { Bricolage_Grotesque, Hanken_Grotesk, Manrope, Newsreader, Rubik } from 
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { notFound } from 'next/navigation';
 import { getMessages } from 'next-intl/server';
-import type { ReactNode } from 'react';
+import type { ReactNode, JSX } from 'react';
 
 import { LOCALE_TO_DIR, SUPPORTED_LOCALES } from '@clinic/shared';
 import { routing } from '@/i18n/routing';

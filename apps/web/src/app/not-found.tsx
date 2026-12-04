@@ -1,5 +1,7 @@
 import Link from 'next/link';
 
+import type { JSX } from 'react';
+
 /**
  * Root 404, rendered when the `[locale]` layout rejects an unknown segment (for example
  * `/xx`). The root layout is a pass-through, so this page supplies `<html>` and `<body>`.

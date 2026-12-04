@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useState, type JSX } from 'react';
 
 import { FileEditIcon } from '@/components/ui/icons/FileEditIcon';
 import { PlusIcon } from '@/components/ui/icons/PlusIcon';

@@ -2,6 +2,8 @@ import { notFound } from 'next/navigation';
 
 import { ClientThrower } from './ClientThrower';
 
+import type { JSX } from 'react';
+
 // Read ENABLE_TEST_ROUTES per request, not at build time.
 export const dynamic = 'force-dynamic';
 

@@ -4,7 +4,7 @@ import { schemas } from '@clinic/shared';
 import { formatBytes } from '@clinic/utils/attachment';
 import { isInlineViewableMime } from '@clinic/utils/attachment';
 import { useTranslations } from 'next-intl';
-import { useId, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
+import { useId, useRef, useState, type ChangeEvent, type DragEvent, type JSX } from 'react';
 
 import { ChevronDownIcon } from '@/components/ui/icons/ChevronDownIcon';
 import { DownloadIcon } from '@/components/ui/icons/DownloadIcon';

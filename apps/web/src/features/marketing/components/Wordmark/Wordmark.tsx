@@ -1,6 +1,8 @@
 import clsx from 'clsx';
 import { useTranslations } from 'next-intl';
 
+import type { JSX } from 'react';
+
 interface WordmarkProps {
   readonly tone: 'light' | 'onPlum';
   /** Smaller mark and text below `sm` (phone header). */

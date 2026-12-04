@@ -1,6 +1,6 @@
 'use client';
 
-import { Fragment, useCallback } from 'react';
+import { Fragment, useCallback, type JSX } from 'react';
 
 import clsx from 'clsx';
 import { LOCALE_LABELS, SUPPORTED_LOCALES, type Locale } from '@clinic/shared';

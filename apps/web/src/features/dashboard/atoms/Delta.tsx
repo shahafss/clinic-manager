@@ -1,8 +1,9 @@
 'use client';
-
 import clsx from 'clsx';
 
 import { Icon } from './Icon';
+
+import type { JSX } from 'react';
 
 interface DeltaProps {
   value?: number;

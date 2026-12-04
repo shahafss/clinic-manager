@@ -1,6 +1,6 @@
 'use client';
 
-import type { CSSProperties } from 'react';
+import type { CSSProperties, JSX } from 'react';
 
 const ROWS = [0, 1, 2, 3, 4];
 

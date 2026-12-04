@@ -46,7 +46,7 @@ No Israeli ID number (ת.ז.) field exists today. Every clinical field is stored
 | 1 | **Railway** | Hosts `apps/api` and (per the owner's description) Postgres | Everything: the full database, plus all API traffic in clear text after TLS termination | Live | `docs/adr/0001-cross-origin-session-architecture.md:12`; `.env.example:68-71` (`API_PROXY_TARGET` "the Railway API URL"). DB host itself is not named in the repo — **unverified** |
 | 2 | **Vercel** | Hosts `apps/web`; proxies every `/api/*` call to Railway | All API requests and responses pass through Vercel's servers (patient lists, SOAP notes, etc.) | Live | `docs/adr/0001-cross-origin-session-architecture.md:11,54-58`; `apps/web/next.config.mjs:74-80` (rewrite `/api/:path*` → `API_PROXY_TARGET`) |
 | 3 | **Cloudflare R2** | S3-compatible object storage for patient attachments | Uploaded files (scans, test results, images). Browser uploads/downloads go directly to R2 via presigned URLs | Live | `.env.example:53` ("Cloudflare R2 in prod"); `apps/api/src/common/storage/storage.service.ts:29-34`; `packages/utils/src/storage/presignS3Url.ts:79-83` |
-| 4 | **Sentry** | Error monitoring for API (Node), web server, web edge and browser | Stack traces, request URLs and headers, breadcrumbs. Request bodies are stripped (see §2.7), but URLs/query strings are not | Live when `SENTRY_DSN` set | `apps/api/src/main.ts:17-29`; `apps/web/sentry.client.config.ts`, `sentry.server.config.ts`, `sentry.edge.config.ts`; `apps/api/src/common/filters/all-exceptions.filter.ts:86-89` |
+| 4 | **Sentry** | Error monitoring for API (Node), web server, web edge and browser | Stack traces, request URLs and headers, breadcrumbs. Web: bodies, cookies, query strings and all but allow-listed headers are stripped; API: only bodies are stripped, URLs/query strings are not (see §2.7) | Live when `SENTRY_DSN` set (web server/edge loaded via `apps/web/src/instrumentation.ts`) | `apps/api/src/main.ts:17-29`; `apps/web/src/instrumentation.ts`, `apps/web/src/instrumentation-client.ts`, `apps/web/src/sentry.server.config.ts`, `apps/web/src/sentry.edge.config.ts`, `apps/web/src/lib/sentry/privacy.ts`; `apps/api/src/common/filters/all-exceptions.filter.ts:86-89` |
 | 5 | **Google (OAuth)** | Practitioner sign-in | Practitioner identity only — no patient data | Live | `.env.example:79-82`; `docs/adr/0001-cross-origin-session-architecture.md:110-118` |
 | 6 | **Resend** | Transactional email | Practitioner password-reset emails — no patient data in current code | Live | `.env.example:85`; `apps/api/src/mailer/mailer.service.ts:3,25` |
 | 7 | **Anthropic (Claude API)** | LLM behind the AI assistant | The practitioner's questions plus tool results, which include **SOAP-note text and patient summaries**. Name, phone, email and date of birth are replaced by tokens first; **clinical content is sent as-is** | Not on `dev` (013 branch), off by default | `013-ai-assistant:apps/api/src/ai-assistant/llm/llm-client.ts:1,86-90`; `013-ai-assistant:.env.example:71-82`; redaction kinds `013-ai-assistant:packages/utils/src/redaction/types.ts:20` (`NAME`/`PHONE`/`EMAIL`/`DOB` only) |
@@ -152,12 +152,17 @@ Notes for the lawyer:
 
 ### 2.7 Sentry scrubbing
 
-- API strips `request.data` — `apps/api/src/main.ts:22-27` (cookies are **not** stripped here).
-- Web server and browser strip `request.data` and `request.cookies` —
-  `apps/web/sentry.server.config.ts:8-14`, `apps/web/sentry.client.config.ts:10-16`.
-- **Edge config has no `beforeSend`** — `apps/web/sentry.edge.config.ts:4-8`.
-- None of the configs scrub URLs/query strings or breadcrumbs, and none set
-  `sendDefaultPii: false` explicitly (it defaults to false in current SDKs — confirm).
+- Web (browser, server and edge) share one policy — `apps/web/src/lib/sentry/privacy.ts`:
+  `dataCollection` turns off user info, cookies, request/response bodies, URL query params,
+  database query data and stack-frame variables, and keeps only the `user-agent`,
+  `content-type` and `accept-language` request headers. `beforeSend` also drops
+  `request.data`, cookies and query strings and re-applies the header allow-list;
+  `beforeBreadcrumb` strips query strings from fetch/xhr/navigation breadcrumb URLs
+  (patient search `?q=`, password-reset `?token=`).
+- Before 2026-12-04 the web server and edge configs were never loaded (no
+  `instrumentation.ts`), so server-side web errors were not reported at all.
+- **API still only strips `request.data`** — it keeps cookies, URLs/query strings and
+  breadcrumbs (`apps/api/src/main.ts:22-27`).
 - Traces sampled at 10% on all four (`tracesSampleRate: 0.1`).
 
 ### 2.8 Data pruning
@@ -271,8 +276,8 @@ Severity is a technical judgement of exposure, not a legal classification.
 
 | Finding | Evidence | Note |
 |---|---|---|
-| Patient names in URLs → logs/Sentry | `patient.controller.ts:38-39`, `patient.ts:45-46` | Move search to POST body or scrub `q` in pino serializers and Sentry `beforeSend` |
-| Sentry edge config has no scrubbing; API config keeps cookies | `sentry.edge.config.ts:4-8`, `main.ts:22-27` | Align all four configs; scrub URLs and breadcrumbs |
+| Patient names in URLs → logs/Sentry | `patient.controller.ts:38-39`, `patient.ts:45-46` | Web Sentry now strips query strings (`apps/web/src/lib/sentry/privacy.ts`); API logs and API Sentry still need it — move search to POST body or scrub `q` in pino serializers and the API `beforeSend` |
+| API Sentry config keeps cookies, URLs and breadcrumbs | `main.ts:22-27` | Apply the web policy (`apps/web/src/lib/sentry/privacy.ts`) to the API config |
 | CSP still report-only | `next.config.mjs:41-61` | Planned flip in 009-D |
 | No MFA for practitioners | `auth.service.ts` | Common expectation for health data at higher security levels |
 | No hard delete / retention policy / clinic export | `patient.service.ts:127-129` | Needed for end-of-contract deletion under a DPA and for data-subject requests |

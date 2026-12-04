@@ -1,6 +1,7 @@
 'use client';
-
 import { useTranslations } from 'next-intl';
+
+import type { JSX } from 'react';
 
 export type TreatmentTypeFilterValue = 'all' | 'active' | 'inactive';
 

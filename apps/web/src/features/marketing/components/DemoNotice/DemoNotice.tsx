@@ -1,5 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 
+import type { JSX } from 'react';
+
 /** Small notice that the product screens show fictional demo data. */
 export async function DemoNotice(): Promise<JSX.Element> {
   const t = await getTranslations('marketing');
