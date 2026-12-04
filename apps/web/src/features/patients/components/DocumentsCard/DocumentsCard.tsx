@@ -176,6 +176,7 @@ export function DocumentsCard({ patientId }: DocumentsCardProps): JSX.Element {
                       <LinkButton
                         icon={<EyeIcon size={13} />}
                         onClick={() => setViewingAttachment(att)}
+                        data-cy="attachment-view"
                       >
                         {t('view')}
                       </LinkButton>
@@ -184,6 +185,7 @@ export function DocumentsCard({ patientId }: DocumentsCardProps): JSX.Element {
                       icon={<DownloadIcon size={13} />}
                       onClick={() => void handleDownload(att.id)}
                       disabled={pendingDownloadId === att.id}
+                      data-cy="attachment-download"
                     >
                       {pendingDownloadId === att.id ? t('preparing') : t('download')}
                     </LinkButton>

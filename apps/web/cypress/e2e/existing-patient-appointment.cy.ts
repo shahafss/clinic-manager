@@ -1,6 +1,7 @@
 /// <reference types="cypress" />
 
 import { API_URL, VALID_PASSWORD } from '../support/constants';
+import { todayAt, toDatetimeLocal } from '../support/seedHelpers';
 
 /**
  * PRD Flow #3 — booking for an existing patient with treatment-type auto-fill.
@@ -76,7 +77,9 @@ describe('M5 PRD Flow #3 — Book appointment for existing patient with auto-fil
       });
 
     // Set the start time and submit
-    cy.get('[data-cy="appointment-starts-at"]').clear().type('2026-09-03T10:00');
+    cy.get('[data-cy="appointment-starts-at"]')
+      .clear()
+      .type(toDatetimeLocal(todayAt(10)));
     cy.get('[data-cy="appointment-modal-submit"]').click();
 
     // A color-coded block appears on the calendar

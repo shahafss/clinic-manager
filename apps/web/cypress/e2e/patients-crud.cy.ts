@@ -21,7 +21,7 @@ describe('M3 Patient Mini-CRM — create → search → profile → edit → att
   });
 
   it('runs the full patient lifecycle', () => {
-    cy.visit('/patients');
+    cy.visit('/en/patients');
 
     // ── Create ──
     cy.get('[data-cy="new-patient"]').click();
@@ -44,9 +44,10 @@ describe('M3 Patient Mini-CRM — create → search → profile → edit → att
     cy.get('[data-cy="patient-profile"]').should('contain.text', 'Dana Mizrahi');
 
     // ── Edit ──
+    // The profile edits in place (011 redesign) rather than reopening PatientForm.
     cy.get('[data-cy="edit-patient"]').click();
-    cy.get('#mainComplaint').clear().type('Neck and shoulder pain');
-    cy.get('[data-cy="patient-form-submit"]').click();
+    cy.get('#profile-mainComplaint').clear().type('Neck and shoulder pain');
+    cy.get('[data-cy="save-patient-edit"]').click();
     cy.get('[data-cy="patient-profile"]').should('contain.text', 'Neck and shoulder pain');
 
     // ── Upload an attachment ──
@@ -62,6 +63,7 @@ describe('M3 Patient Mini-CRM — create → search → profile → edit → att
 
     // ── Soft delete ──
     cy.get('[data-cy="delete-patient"]').click();
+    cy.get('[data-cy="confirm-delete-patient"]').click();
     cy.url({ timeout: 10_000 }).should('match', /\/patients$/);
     cy.get('[data-cy="patient-search"]').type('mizrahi');
     cy.contains('No patients found').should('be.visible');

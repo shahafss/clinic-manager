@@ -185,23 +185,23 @@ export function CalendarView({
   }
 
   function handleDatesSet(arg: DatesSetArg) {
-    const api = calendarRef.current?.getApi();
-    if (api) {
-      const isDayView = arg.view.type === 'timeGridDay';
-      // Day view: integrate the weekday into the toolbar ("Thursday Jun 11")
-      // instead of FC's bare "June 11, 2026" + a redundant column header.
-      // Week/3-day views keep FC's native range title.
-      setToolbarTitle(isDayView ? formatCalendarDayTitle(arg.start, locale) : api.view.title);
-      const containsToday = rangeContainsToday(arg.start, arg.end);
-      setIsToday(containsToday);
-      setToolbarSubtitle(
-        containsToday
-          ? isDayView
-            ? t('subtitleToday')
-            : t('subtitleThisWeek')
-          : formatCalendarMonthYear(arg.start, locale),
-      );
-    }
+    // Read everything from `arg`, not calendarRef: FullCalendar fires the
+    // initial datesSet from its own componentDidMount, before React attaches
+    // the ref, so the ref is still null on first load.
+    const isDayView = arg.view.type === 'timeGridDay';
+    // Day view: integrate the weekday into the toolbar ("Thursday Jun 11")
+    // instead of FC's bare "June 11, 2026" + a redundant column header.
+    // Week/3-day views keep FC's native range title.
+    setToolbarTitle(isDayView ? formatCalendarDayTitle(arg.start, locale) : arg.view.title);
+    const containsToday = rangeContainsToday(arg.start, arg.end);
+    setIsToday(containsToday);
+    setToolbarSubtitle(
+      containsToday
+        ? isDayView
+          ? t('subtitleToday')
+          : t('subtitleThisWeek')
+        : formatCalendarMonthYear(arg.start, locale),
+    );
     setAgendaRange({ start: arg.start, end: arg.end });
     onDatesSet?.(arg);
   }

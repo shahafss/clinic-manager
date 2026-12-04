@@ -1,10 +1,12 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { usePathname, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import type { ChangeEvent } from 'react';
 
-import { useRouter } from '@/i18n/routing';
+// usePathname comes from next-intl: it returns the path without the locale
+// prefix, which next-intl's router adds back (next/navigation's would double it).
+import { usePathname, useRouter } from '@/i18n/routing';
 
 /** Search box for the patient directory — keeps the query term in the URL. */
 export function PatientSearch(): JSX.Element {

@@ -175,6 +175,10 @@ jobs:
 
       - name: Cypress run
         uses: cypress-io/github-action@v7
+        env:
+          # Serves the test-only /test-throw route (error-boundary spec)
+          # from the production build; real deployments never set this.
+          ENABLE_TEST_ROUTES: '1'
         with:
           working-directory: apps/web
           install: false

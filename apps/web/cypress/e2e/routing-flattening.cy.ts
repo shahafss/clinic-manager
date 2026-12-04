@@ -1,13 +1,18 @@
 /// <reference types="cypress" />
 
 import { API_URL, VALID_PASSWORD } from '../support/constants';
+import { createPatient } from '../support/seedHelpers';
 
 const EMAIL = `routing+${Date.now()}@example.com`;
 
 describe('M6 Routing Flattening', () => {
+  // Closure variable, not an alias: Cypress test isolation clears aliases
+  // between tests, so an alias set in before() is gone by the second test.
+  let patientId: string;
+
   before(() => {
     cy.resetDb();
-    cy.request({
+    cy.request<{ accessToken: string }>({
       method: 'POST',
       url: `${API_URL}/auth/signup`,
       body: {
@@ -16,19 +21,10 @@ describe('M6 Routing Flattening', () => {
         email: EMAIL,
         password: VALID_PASSWORD,
       },
-    });
-
-    // Seed a patient so /patients/[id] can be tested
-    cy.loginAs(EMAIL, VALID_PASSWORD);
-    cy.window().then((win) => {
-      const token = (win as unknown as Record<string, unknown>).__ACCESS_TOKEN__ as string;
-      cy.request({
-        method: 'POST',
-        url: `${API_URL}/patients`,
-        headers: { Authorization: `Bearer ${token}` },
-        body: { fullName: 'Routing Patient', phone: '054-300-4000' },
-      }).then((res) => {
-        cy.wrap(res.body.id as string).as('patientId');
+    }).then((res) => {
+      // Seed a patient so /patients/[id] can be tested
+      createPatient(res.body.accessToken, 'Routing Patient', '054-300-4000').then((id) => {
+        patientId = id;
       });
     });
   });
@@ -62,12 +58,10 @@ describe('M6 Routing Flattening', () => {
       cy.url().should('include', '/treatment-types');
     });
 
-    it('/patients/[id] renders the patient profile', function () {
-      cy.get('@patientId').then((patientId) => {
-        cy.visit(`/patients/${patientId as unknown as string}`);
-        cy.get('[data-cy="patient-profile"]', { timeout: 8_000 }).should('exist');
-        cy.url().should('include', `/patients/${patientId as unknown as string}`);
-      });
+    it('/patients/[id] renders the patient profile', () => {
+      cy.visit(`/patients/${patientId}`);
+      cy.get('[data-cy="patient-profile"]', { timeout: 8_000 }).should('exist');
+      cy.url().should('include', `/patients/${patientId}`);
     });
   });
 

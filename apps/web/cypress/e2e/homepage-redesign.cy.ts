@@ -222,11 +222,24 @@ describe('014 homepage — responsive layout (US3)', () => {
               [...SECTION_IDS, 'signup-cta'].map((id) => `[data-testid="${id}"]`).join(','),
             );
             expect(boxes.length, 'checked elements').to.equal(SECTION_IDS.length + 1);
+            // In RTL documents Chromium draws the vertical scrollbar on the LEFT,
+            // so the visible content area starts after it instead of at x = 0.
+            const scrollbarWidth = win.innerWidth - root.clientWidth;
+            const isRtl = win.getComputedStyle(root).direction === 'rtl';
+            const contentLeft = isRtl ? scrollbarWidth : 0;
+            const contentRight = contentLeft + root.clientWidth;
             boxes.forEach((box) => {
               const rect = box.getBoundingClientRect();
+              // Sections not yet entered are painted ±56px off their slot by the
+              // scroll-entrance transform (clipped by the page, covered by the
+              // scrollWidth check above). Measure the laid-out box instead.
+              const entranceShiftX = new win.DOMMatrixReadOnly(win.getComputedStyle(box).transform)
+                .m41;
+              const left = rect.left - entranceShiftX;
+              const right = rect.right - entranceShiftX;
               const id = box.getAttribute('data-testid');
-              expect(rect.left, `${id} left edge`).to.be.at.least(-ROUNDING_PX);
-              expect(rect.right, `${id} right edge`).to.be.at.most(root.clientWidth + ROUNDING_PX);
+              expect(left, `${id} left edge`).to.be.at.least(contentLeft - ROUNDING_PX);
+              expect(right, `${id} right edge`).to.be.at.most(contentRight + ROUNDING_PX);
             });
           });
         };

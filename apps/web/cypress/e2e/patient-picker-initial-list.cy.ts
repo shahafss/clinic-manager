@@ -40,11 +40,8 @@ describe('M6 PatientPicker — initial list', () => {
   it('shows existing patients immediately when the dropdown opens with no search text', () => {
     cy.visit('/calendar');
 
-    // Open a New Appointment modal — exact opener varies by page, but the
-    // modal always exposes the patient-picker input under data-cy.
-    cy.contains('button', /new|create/i, { timeout: 8_000 })
-      .first()
-      .click();
+    // Open a New Appointment modal via the toolbar's icon-only "+" button.
+    cy.get('[data-cy="open-create-appointment"]', { timeout: 8_000 }).click();
     cy.get('[data-cy="appointment-modal"]', { timeout: 8_000 }).should('exist');
 
     // Focus the picker; do NOT type anything.

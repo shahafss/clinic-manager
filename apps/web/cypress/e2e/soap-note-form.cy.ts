@@ -1,66 +1,53 @@
 /// <reference types="cypress" />
 
-import { API_URL, VALID_PASSWORD } from '../support/constants';
+import {
+  createAppointment,
+  createPatient,
+  createSoapNote,
+  firstTreatmentType,
+  signupFreshClinic,
+} from '../support/seedHelpers';
 
-const EMAIL = `soap+${Date.now()}@example.com`;
-
+/**
+ * SOAP notes on the redesigned (011) patient profile:
+ * - a note linked to an appointment lives inside that appointment's
+ *   collapsible history row (expand the row to add/see/edit it);
+ * - unlinked notes live in the standalone notes card as `soap-note-item`s.
+ *
+ * Each test seeds its own data so tests do not depend on one another.
+ */
 describe('M6 SOAP Notes — add, edit, validate', () => {
-  before(() => {
-    cy.resetDb();
-    cy.request({
-      method: 'POST',
-      url: `${API_URL}/auth/signup`,
-      body: {
-        clinicName: 'SOAP Clinic',
-        fullName: 'SOAP Practitioner',
-        email: EMAIL,
-        password: VALID_PASSWORD,
-      },
-    });
-    cy.loginAs(EMAIL, VALID_PASSWORD);
+  let accessToken: string;
+  let patientId: string;
+  let appointmentId: string;
 
-    // Seed a patient and an appointment
-    cy.window().then((win) => {
-      const token = (win as unknown as Record<string, unknown>).__ACCESS_TOKEN__ as string;
-      cy.request({
-        method: 'POST',
-        url: `${API_URL}/patients`,
-        headers: { Authorization: `Bearer ${token}` },
-        body: { fullName: 'SOAP Test Patient', phone: '054-111-9999' },
-      }).then((patRes) => {
-        const patientId = patRes.body.id as string;
-        cy.wrap(patientId).as('patientId');
-
-        cy.request({
-          method: 'GET',
-          url: `${API_URL}/treatment-types`,
-          headers: { Authorization: `Bearer ${token}` },
-        }).then((ttRes) => {
-          const treatmentTypeId = ttRes.body[0].id as string;
-          cy.request({
-            method: 'POST',
-            url: `${API_URL}/appointments`,
-            headers: { Authorization: `Bearer ${token}` },
-            body: {
-              patientId,
-              treatmentTypeId,
-              startsAt: '2026-08-01T09:00:00.000Z',
-              durationMin: 60,
-            },
+  beforeEach(() => {
+    signupFreshClinic('soap').then((session) => {
+      accessToken = session.accessToken;
+      createPatient(accessToken, 'SOAP Test Patient', '054-111-9999').then((id) => {
+        patientId = id;
+        firstTreatmentType(accessToken).then(({ id: treatmentTypeId }) => {
+          createAppointment(accessToken, {
+            patientId: id,
+            treatmentTypeId,
+            startsAt: new Date('2026-08-01T09:00:00.000Z'),
+          }).then((apptId) => {
+            appointmentId = apptId;
           });
         });
       });
     });
   });
 
-  it('adds a SOAP note from an appointment history row, reloads, and asserts the note persists', function () {
-    cy.get('@patientId').then((patientId) => {
-      cy.visit(`/patients/${patientId as unknown as string}`);
-    });
-
+  function openFirstHistoryRow(): void {
     cy.get('[data-testid="patient-appointment-history"]', { timeout: 10_000 }).should('exist');
+    cy.get('[data-testid="appointment-history-row-toggle"]').first().click();
+  }
 
-    // Click "Add SOAP Note" on the first appointment row
+  it('adds a SOAP note from an appointment history row, reloads, and asserts the note persists', () => {
+    cy.visit(`/en/patients/${patientId}`);
+    openFirstHistoryRow();
+
     cy.get('[data-testid="add-soap-note"]').first().click();
 
     cy.get('[data-testid="soap-note-form"]', { timeout: 5_000 }).should('be.visible');
@@ -70,43 +57,75 @@ describe('M6 SOAP Notes — add, edit, validate', () => {
     cy.get('[data-testid="soap-plan"]').type('Ice and rest, follow-up in 2 weeks');
     cy.get('[data-testid="soap-save"]').click();
 
-    // After save the form should close and the note should render
-    cy.get('[data-testid="soap-note-item"]', { timeout: 8_000 }).should('exist');
-    cy.get('[data-testid="soap-note-item"]').should('contain.text', 'Patellofemoral syndrome');
+    // After save the form closes and the linked note renders inside the row
+    cy.get('[data-testid="soap-note-form"]').should('not.exist');
+    cy.get('[data-testid="appointment-history-row"]')
+      .first()
+      .should('contain.text', 'Patellofemoral syndrome');
 
     // Reload and assert persistence
     cy.reload();
-    cy.get('[data-testid="soap-note-item"]', { timeout: 10_000 }).should('exist');
-    cy.get('[data-testid="soap-note-item"]').should('contain.text', 'Patellofemoral syndrome');
+    openFirstHistoryRow();
+    cy.get('[data-testid="appointment-history-row"]')
+      .first()
+      .should('contain.text', 'Patellofemoral syndrome');
   });
 
-  it('edits an existing SOAP note and asserts the updated content persists', function () {
-    cy.get('@patientId').then((patientId) => {
-      cy.visit(`/patients/${patientId as unknown as string}`);
+  it('edits an existing linked SOAP note and asserts the updated content persists', () => {
+    createSoapNote(accessToken, patientId, {
+      appointmentId,
+      subjective: 'Original subjective content',
+      objective: 'Objective content',
+      assessment: 'Assessment content',
+      plan: 'Plan content',
     });
 
-    cy.get('[data-testid="soap-note-item"]', { timeout: 10_000 }).first().as('note');
-    cy.get('@note').find('[data-testid="edit-soap-note"]').click();
+    cy.visit(`/en/patients/${patientId}`);
+    openFirstHistoryRow();
+    cy.get('[data-testid="edit-linked-soap-note"]').click();
 
     cy.get('[data-testid="soap-subjective"]').clear().type('Updated subjective content');
     cy.get('[data-testid="soap-save"]').click();
 
-    cy.get('[data-testid="soap-note-item"]', { timeout: 8_000 }).should(
-      'contain.text',
-      'Updated subjective content',
-    );
+    cy.get('[data-testid="soap-note-form"]').should('not.exist');
+    cy.get('[data-testid="appointment-history-row"]')
+      .first()
+      .should('contain.text', 'Updated subjective content');
 
+    cy.reload();
+    openFirstHistoryRow();
+    cy.get('[data-testid="appointment-history-row"]')
+      .first()
+      .should('contain.text', 'Updated subjective content');
+  });
+
+  it('edits an unlinked SOAP note from the standalone notes card', () => {
+    createSoapNote(accessToken, patientId, {
+      subjective: 'Standalone subjective',
+      objective: 'Objective content',
+      assessment: 'Standalone assessment',
+      plan: 'Plan content',
+    });
+
+    cy.visit(`/en/patients/${patientId}`);
+    cy.get('[data-testid="soap-note-item"]', { timeout: 10_000 })
+      .should('have.length', 1)
+      .find('[data-testid="edit-soap-note"]')
+      .click();
+
+    cy.get('[data-testid="soap-assessment"]').clear().type('Revised assessment');
+    cy.get('[data-testid="soap-save"]').click();
+
+    cy.get('[data-testid="soap-note-item"]').should('contain.text', 'Revised assessment');
     cy.reload();
     cy.get('[data-testid="soap-note-item"]', { timeout: 10_000 }).should(
       'contain.text',
-      'Updated subjective content',
+      'Revised assessment',
     );
   });
 
-  it('shows an inline validation error when subjective is empty', function () {
-    cy.get('@patientId').then((patientId) => {
-      cy.visit(`/patients/${patientId as unknown as string}`);
-    });
+  it('shows an inline validation error when subjective is empty', () => {
+    cy.visit(`/en/patients/${patientId}`);
 
     cy.get('[data-testid="add-unlinked-soap-note"]', { timeout: 10_000 }).click();
     cy.get('[data-testid="soap-note-form"]').should('be.visible');

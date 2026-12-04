@@ -65,6 +65,8 @@ export function AppointmentRow({
       <button
         type="button"
         onClick={() => onToggle(appt.id)}
+        aria-expanded={expanded}
+        data-testid="appointment-history-row-toggle"
         className="w-full flex items-center gap-3 py-3 px-4 bg-surface border-none cursor-pointer text-start hover:bg-surface-2 transition-colors"
       >
         <div className="flex-1 min-w-0">
@@ -96,7 +98,11 @@ export function AppointmentRow({
             <div className="flex items-center justify-between mb-3">
               <Kicker>{t('soapNote')}</Kicker>
               {linkedNote && !soapEditing && (
-                <GhostButton icon={<PencilIcon size={12} />} onClick={() => setSoapEditing(true)}>
+                <GhostButton
+                  icon={<PencilIcon size={12} />}
+                  onClick={() => setSoapEditing(true)}
+                  data-testid="edit-linked-soap-note"
+                >
                   {tCommon('edit')}
                 </GhostButton>
               )}

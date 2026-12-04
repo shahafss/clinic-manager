@@ -37,6 +37,10 @@ describe('M1 Auth — signup → login → dashboard', () => {
         password: VALID_PASSWORD,
       },
     });
+    // Signup goes through the same-origin /api proxy, so it also signs the
+    // browser in (first-party session cookies) and /login would redirect to
+    // the dashboard. Start the login flow signed out.
+    cy.clearCookies();
 
     cy.visit('/login');
     cy.get('#email').type(email);
@@ -59,8 +63,13 @@ describe('M1 Auth — signup → login → dashboard', () => {
         password: VALID_PASSWORD,
       },
     });
+    // Signup goes through the same-origin /api proxy, so it also signs the
+    // browser in (first-party session cookies) and /login would redirect to
+    // the dashboard. Start the login flow signed out.
+    cy.clearCookies();
 
-    cy.visit('/login');
+    // English locale so the error copy below matches (bare /login is Hebrew).
+    cy.visit('/en/login');
     cy.get('#email').type(email);
     cy.get('#password').type('WrongPassword99');
     cy.get('button[type="submit"]').click();
