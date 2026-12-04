@@ -1,5 +1,4 @@
 'use client';
-
 import clsx from 'clsx';
 import { useLocale, useTranslations } from 'next-intl';
 
@@ -9,6 +8,8 @@ import { Link, usePathname } from '@/i18n/routing';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher/LanguageSwitcher';
 import { Wordmark } from '@/features/marketing/components/Wordmark/Wordmark';
 import { Icon } from '@/features/dashboard/atoms/Icon';
+
+import type { JSX } from 'react';
 
 interface GuestHeaderProps {
   readonly onOpenMenu: () => void;

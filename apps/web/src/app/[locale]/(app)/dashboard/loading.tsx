@@ -1,6 +1,8 @@
 import { AgendaTileSkeleton } from '@/features/dashboard/skeletons/AgendaTileSkeleton';
 import { KpiTileSkeleton } from '@/features/dashboard/skeletons/KpiTileSkeleton';
 
+import type { JSX } from 'react';
+
 const SHIMMER_STYLE = {
   background:
     'linear-gradient(90deg, rgba(180,140,110,0.22) 25%, rgba(220,190,160,0.32) 50%, rgba(180,140,110,0.22) 75%) 200% center / 200% 100%',

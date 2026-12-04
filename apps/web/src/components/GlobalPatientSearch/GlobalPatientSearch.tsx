@@ -3,7 +3,7 @@
 import { schemas } from '@clinic/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { useId, useRef, useState } from 'react';
+import { useId, useRef, useState, type JSX } from 'react';
 
 import { fetchWithAuth } from '@/lib/dashboard-api';
 import { useDebouncedValue } from '@/lib/useDebouncedValue';

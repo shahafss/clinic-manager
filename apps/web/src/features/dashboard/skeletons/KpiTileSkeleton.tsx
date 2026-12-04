@@ -1,4 +1,5 @@
 'use client';
+import type { JSX } from 'react';
 
 export function KpiTileSkeleton(): JSX.Element {
   return (

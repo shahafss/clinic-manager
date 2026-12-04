@@ -4,7 +4,7 @@ import { schemas } from '@clinic/shared';
 import { fullNameInitials } from '@clinic/utils/dashboard';
 import { formatDobWithAge, isoToLocalDate } from '@clinic/utils/date';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useState, type JSX } from 'react';
 
 import { PencilIcon } from '@/components/ui/icons/PencilIcon';
 import { TrashIcon } from '@/components/ui/icons/TrashIcon';

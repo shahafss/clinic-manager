@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useId } from 'react';
+import { useEffect, useRef, useId, type JSX } from 'react';
 
 import { sparklinePoints, sparklinePath } from '@clinic/utils/dashboard';
 

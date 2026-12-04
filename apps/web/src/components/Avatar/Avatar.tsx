@@ -1,5 +1,7 @@
 import { getEmailInitial, pickAvatarColorVariant } from '@clinic/utils/avatar';
 
+import type { JSX } from 'react';
+
 const COLOR_CLASSES: Record<string, string> = {
   mint: 'bg-sage-soft',
   lavender: 'bg-mist-soft',

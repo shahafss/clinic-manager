@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
-import type { ChangeEvent } from 'react';
+import type { ChangeEvent, JSX } from 'react';
 
 // usePathname comes from next-intl: it returns the path without the locale
 // prefix, which next-intl's router adds back (next/navigation's would double it).

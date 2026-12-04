@@ -1,8 +1,9 @@
 'use client';
-
 import { useTranslations } from 'next-intl';
 
 import { Avatar } from '../atoms/Avatar';
+
+import type { JSX } from 'react';
 
 export interface ActionGroupItem {
   id: string;

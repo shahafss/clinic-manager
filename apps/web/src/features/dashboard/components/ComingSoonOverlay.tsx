@@ -1,8 +1,9 @@
 'use client';
-
 import { useTranslations } from 'next-intl';
 
 import { Icon } from '../atoms/Icon';
+
+import type { JSX } from 'react';
 
 /**
  * A sleek corner badge marking a tile as showing placeholder (not yet live)

@@ -8,7 +8,7 @@ import {
   parsePriceToCents,
 } from '@clinic/utils/treatment-type';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useState, type JSX } from 'react';
 
 import { CheckIcon } from '@/components/ui/icons/CheckIcon';
 import { CloseIcon } from '@/components/ui/icons/CloseIcon';

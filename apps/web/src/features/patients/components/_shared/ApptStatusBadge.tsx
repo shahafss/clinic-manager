@@ -1,7 +1,8 @@
 'use client';
-
 import { type schemas } from '@clinic/shared';
 import { useTranslations } from 'next-intl';
+
+import type { JSX } from 'react';
 
 const PILL_CLASSES: Record<schemas.AppointmentStatus, string> = {
   SCHEDULED: 'bg-mist-soft text-mist',

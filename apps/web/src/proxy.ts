@@ -6,7 +6,7 @@ import { authGuard } from './middleware-auth';
 
 const intl = createIntlMiddleware(routing);
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const intlResponse = intl(request);
 
   // If next-intl wants to redirect (locale normalisation), let it.

@@ -6,6 +6,8 @@ import { DEFAULT_LOCALE, LocaleSchema } from '@clinic/shared';
 import { LegalPage } from '@/features/marketing/components/LegalPage/LegalPage';
 import { loadLegalDocument } from '@/features/marketing/loadLegalDocument';
 
+import type { JSX } from 'react';
+
 interface PrivacyPageProps {
   readonly params: Promise<{ locale: string }>;
 }

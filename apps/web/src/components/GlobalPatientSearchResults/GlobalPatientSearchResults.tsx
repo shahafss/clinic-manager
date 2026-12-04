@@ -1,10 +1,11 @@
 'use client';
-
 import clsx from 'clsx';
 import { schemas } from '@clinic/shared';
 import { useTranslations } from 'next-intl';
 
 import { useRouter } from '@/i18n/routing';
+
+import type { JSX } from 'react';
 
 interface GlobalPatientSearchResultsProps {
   results: schemas.PatientResponse[];

@@ -4,6 +4,8 @@ import { RICH_TEXT_TAGS } from '../../richText';
 import { AngledShapes } from '../AngledShapes/AngledShapes';
 import { HeroCalendar } from './HeroCalendar';
 
+import type { JSX } from 'react';
+
 /*
  * Calendar placement (assets/geometry.json). The hero calendar images carry no baked
  * shadow and no transparent padding: they are the visible calendar only (week 774x549

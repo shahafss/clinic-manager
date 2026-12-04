@@ -4,6 +4,8 @@ import { TREATMENT_TYPES } from '../../content';
 import { RICH_TEXT_TAGS } from '../../richText';
 import { TreatmentTypeCard } from './TreatmentTypeCard';
 
+import type { JSX } from 'react';
+
 /** Example treatment types: name, kind and duration in four tinted cards. */
 export async function TreatmentTypes(): Promise<JSX.Element> {
   const t = await getTranslations('marketing.types');

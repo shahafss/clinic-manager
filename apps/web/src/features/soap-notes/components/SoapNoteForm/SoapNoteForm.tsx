@@ -1,11 +1,12 @@
 'use client';
-
 import { schemas } from '@clinic/shared';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 
 import { useCreateSoapNote, useUpdateSoapNote } from '../../api/useSoapNotes';
+
+import type { JSX } from 'react';
 
 const LABEL_CLASS = 'text-sm font-semibold text-ink';
 const TEXTAREA_CLASS =

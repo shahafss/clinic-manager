@@ -3,7 +3,7 @@
 import { schemas } from '@clinic/shared';
 import { compareByIsoDesc, daysFromNowIso, epochIso } from '@clinic/utils/date';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useState, type JSX } from 'react';
 
 import { CalendarIcon } from '@/components/ui/icons/CalendarIcon';
 import { useAppointmentList } from '@/features/appointments/api/useAppointments';

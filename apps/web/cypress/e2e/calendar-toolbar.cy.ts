@@ -36,6 +36,19 @@ describe('CalendarViewToolbar — Heartwood redesign (US1)', () => {
 
     cy.loginAs(email, VALID_PASSWORD);
     cy.visit('/en/calendar');
+
+    // Wait until the calendar is interactive before any test clicks the toolbar:
+    // - The page streams in behind the calendar loading.tsx boundary, and React 19
+    //   reveals streamed content in batches. Until that runs, a hidden server copy of
+    //   the toolbar (inside `<div hidden id="S:0">`) can sit next to the live one, so
+    //   `cy.get` matches two elements.
+    // - The toolbar buttons drive FullCalendar through a ref, and FullCalendar mounts
+    //   only after hydration. A click before that is a no-op. The title is set from
+    //   FullCalendar's datesSet, so a non-empty title means the buttons are wired up.
+    cy.get('[data-cy="calendar-toolbar-title"]')
+      .should('have.length', 1)
+      .invoke('text')
+      .should('not.be.empty');
   });
 
   it('renders the toolbar with a title after FC initialises', () => {

@@ -1,10 +1,11 @@
 'use client';
-
 import { useTranslations } from 'next-intl';
 
 import { LeafIcon } from '@/components/ui/icons/LeafIcon';
 import { PlusIcon } from '@/components/ui/icons/PlusIcon';
 import { Button } from '@/features/treatment-types/primitives/Button/Button';
+
+import type { JSX } from 'react';
 
 interface TreatmentTypeEmptyStateProps {
   onAdd: () => void;

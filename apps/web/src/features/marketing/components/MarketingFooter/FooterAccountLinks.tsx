@@ -1,9 +1,10 @@
 'use client';
-
 import { useTranslations } from 'next-intl';
 
 import { useCurrentUser } from '@/features/auth/api/useCurrentUser';
 import { Link } from '@/i18n/routing';
+
+import type { JSX } from 'react';
 
 const LINK_CLASSES = 'text-pc-footer-text no-underline hover:underline hover:underline-offset-4';
 

@@ -1,6 +1,6 @@
 'use client';
 
-import type { CSSProperties } from 'react';
+import type { CSSProperties, JSX } from 'react';
 import type { schemas } from '@clinic/shared';
 
 import { Avatar } from '../atoms/Avatar';

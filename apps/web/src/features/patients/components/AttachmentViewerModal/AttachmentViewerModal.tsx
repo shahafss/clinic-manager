@@ -2,7 +2,7 @@
 
 import { type schemas } from '@clinic/shared';
 import { useTranslations } from 'next-intl';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type JSX } from 'react';
 
 import { useObjectUrlForBlob } from '@/lib/useObjectUrlForBlob';
 

@@ -1,4 +1,5 @@
 'use client';
+import type { JSX } from 'react';
 
 // Heartwood line-icon set. Each path is a single <path d="..."> on a
 // 24×24 viewBox with round linecap/linejoin. Decorative icons receive

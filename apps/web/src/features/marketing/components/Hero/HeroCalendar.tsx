@@ -3,6 +3,8 @@ import { getImageProps } from 'next/image';
 import phoneCalendar from '../../assets/hero-calendar-phone.png';
 import weekCalendar from '../../assets/hero-calendar-week.png';
 
+import type { JSX } from 'react';
+
 interface HeroCalendarProps {
   readonly alt: string;
 }

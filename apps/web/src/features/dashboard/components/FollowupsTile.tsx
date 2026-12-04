@@ -1,5 +1,4 @@
 'use client';
-
 import { useTranslations } from 'next-intl';
 
 import { initials, splitFullName } from '@clinic/utils/dashboard';
@@ -7,6 +6,8 @@ import { initials, splitFullName } from '@clinic/utils/dashboard';
 import { useFollowUps } from '../hooks/useFollowUps';
 import { SectionHead } from './SectionHead';
 import { Avatar } from '../atoms/Avatar';
+
+import type { JSX } from 'react';
 
 export function FollowupsTile(): JSX.Element {
   const t = useTranslations('dashboard') as unknown as (

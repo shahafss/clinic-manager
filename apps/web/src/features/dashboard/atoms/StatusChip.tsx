@@ -1,10 +1,11 @@
 'use client';
-
 import clsx from 'clsx';
 import { useTranslations } from 'next-intl';
 import { schemas } from '@clinic/shared';
 
 import { appointmentStatusToChip } from '@clinic/utils/dashboard';
+
+import type { JSX } from 'react';
 
 const TONE_CLS: Record<string, string> = {
   neutral: 'text-ink-3 bg-surface-3',
