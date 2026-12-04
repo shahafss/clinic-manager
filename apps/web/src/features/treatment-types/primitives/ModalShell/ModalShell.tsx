@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, type ReactNode, type JSX } from 'react';
 
 interface ModalShellProps {
   onClose: () => void;

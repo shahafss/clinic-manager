@@ -1,5 +1,4 @@
 'use client';
-
 import { useTranslations, useFormatter } from 'next-intl';
 
 import { initials, splitFullName } from '@clinic/utils/dashboard';
@@ -9,6 +8,8 @@ import { useDashboardActivity } from '../hooks/useDashboardActivity';
 import { ActivityTileSkeleton } from '../skeletons/ActivityTileSkeleton';
 import { SectionHead } from './SectionHead';
 import { Avatar } from '../atoms/Avatar';
+
+import type { JSX } from 'react';
 
 export function ActivityTile(): JSX.Element {
   const t = useTranslations('dashboard') as unknown as (key: string) => string;

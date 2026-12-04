@@ -2,7 +2,7 @@
 
 import { type schemas } from '@clinic/shared';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useState, type JSX } from 'react';
 
 import { PlusIcon } from '@/components/ui/icons/PlusIcon';
 import {
@@ -20,8 +20,7 @@ import { TreatmentTypeRow } from '@/features/treatment-types/components/Treatmen
 import { Button } from '@/features/treatment-types/primitives/Button/Button';
 
 type ModalState =
-  | { mode: 'add'; initial?: undefined }
-  | { mode: 'edit'; initial: schemas.TreatmentTypeResponse };
+  { mode: 'add'; initial?: undefined } | { mode: 'edit'; initial: schemas.TreatmentTypeResponse };
 
 export function TreatmentTypesPageClient(): JSX.Element {
   const t = useTranslations('treatmentTypes.page');

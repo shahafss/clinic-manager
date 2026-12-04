@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, type JSX } from 'react';
 import * as Sentry from '@sentry/nextjs';
 
 interface ErrorPageProps {

@@ -1,3 +1,4 @@
+import type { JSX } from 'react';
 export function RouteLoadingSpinner(): JSX.Element {
   return (
     <div className="flex items-center justify-center min-h-[calc(100vh-71px)] bg-canvas cm-root">

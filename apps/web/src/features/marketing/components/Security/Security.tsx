@@ -11,6 +11,8 @@ import { RICH_TEXT_TAGS } from '../../richText';
 import { AngledShapes } from '../AngledShapes/AngledShapes';
 import { SecurityPoint } from './SecurityPoint';
 
+import type { JSX } from 'react';
+
 /** Security and privacy: text column beside a white card of four points. */
 export async function Security(): Promise<JSX.Element> {
   const t = await getTranslations('marketing.security');

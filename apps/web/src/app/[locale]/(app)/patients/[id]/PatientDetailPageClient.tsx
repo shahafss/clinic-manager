@@ -1,5 +1,4 @@
 'use client';
-
 import { useTranslations } from 'next-intl';
 
 import { ChevronRightIcon } from '@/components/ui/icons/ChevronRightIcon';
@@ -9,6 +8,8 @@ import { PatientProfile } from '@/features/patients/components/PatientProfile/Pa
 import { usePatient } from '@/features/patients/api/usePatients';
 import { StandaloneNotesCard } from '@/features/soap-notes/components/StandaloneNotesCard/StandaloneNotesCard';
 import { Link } from '@/i18n/routing';
+
+import type { JSX } from 'react';
 
 interface PatientDetailPageClientProps {
   readonly patientId: string;

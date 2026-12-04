@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type JSX } from 'react';
 
 import clsx from 'clsx';
 import { useLocale, useTranslations } from 'next-intl';

@@ -3,7 +3,7 @@
 import { schemas } from '@clinic/shared';
 import { isoToLocalDate } from '@clinic/utils/date';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useState, type JSX } from 'react';
 
 import { SoapNoteForm } from '../SoapNoteForm/SoapNoteForm';
 

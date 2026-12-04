@@ -1,9 +1,10 @@
 'use client';
-
 import { useTranslations } from 'next-intl';
 
 import { useSoapNoteList } from '../../api/useSoapNotes';
 import { SoapNoteItem } from '../SoapNoteItem/SoapNoteItem';
+
+import type { JSX } from 'react';
 
 interface SoapNoteListProps {
   patientId: string;

@@ -1,5 +1,4 @@
 'use client';
-
 import { DashboardHero } from './components/DashboardHero';
 import { AgendaTile } from './components/AgendaTile';
 import { KpiTile } from './components/KpiTile';
@@ -9,6 +8,8 @@ import { ActivityTile } from './components/ActivityTile';
 import { BirthdaysTile } from './components/BirthdaysTile';
 import { FollowupsTile } from './components/FollowupsTile';
 import { enabledDashboardWidgets } from './widgetConfig';
+
+import type { JSX } from 'react';
 
 export function DashboardPageClient(): JSX.Element {
   return (

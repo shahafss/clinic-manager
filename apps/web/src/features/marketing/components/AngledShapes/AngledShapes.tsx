@@ -1,11 +1,6 @@
+import type { JSX } from 'react';
 export type ShapePlacement =
-  | 'hero'
-  | 'record'
-  | 'reminders'
-  | 'types'
-  | 'capabilities'
-  | 'security'
-  | 'faq';
+  'hero' | 'record' | 'reminders' | 'types' | 'capabilities' | 'security' | 'faq';
 
 /*
  * Geometry is the COMPUTED result in round3/homepage-approved.html with section

@@ -1,4 +1,5 @@
 'use client';
+import type { JSX } from 'react';
 
 export function TreatmentMixTileSkeleton(): JSX.Element {
   return (

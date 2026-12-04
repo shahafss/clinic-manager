@@ -1,5 +1,7 @@
 import type { TintIndex } from '../../content';
 
+import type { JSX } from 'react';
+
 const TINT_CLASSES: Readonly<
   Record<TintIndex, { readonly card: string; readonly header: string }>
 > = {

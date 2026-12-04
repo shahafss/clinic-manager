@@ -1,5 +1,7 @@
 import Link from 'next/link';
 
+import type { JSX } from 'react';
+
 export default function NotFound(): JSX.Element {
   return (
     <div className="flex min-h-screen items-center justify-center bg-[var(--canvas)] px-4">

@@ -1,6 +1,6 @@
 'use client';
 
-import { type ButtonHTMLAttributes } from 'react';
+import { type ButtonHTMLAttributes, type JSX } from 'react';
 
 type ButtonVariant = 'primary' | 'secondary' | 'ghost';
 type ButtonSize = 'sm' | 'md' | 'lg';

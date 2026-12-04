@@ -1,5 +1,4 @@
 'use client';
-
 import { useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 
@@ -7,6 +6,8 @@ import { usePatientList } from '@/features/patients/api/usePatients';
 // usePathname comes from next-intl: it returns the path without the locale
 // prefix, which next-intl's router adds back (next/navigation's would double it).
 import { Link, usePathname, useRouter } from '@/i18n/routing';
+
+import type { JSX } from 'react';
 
 const PAGE_SIZE = 20;
 

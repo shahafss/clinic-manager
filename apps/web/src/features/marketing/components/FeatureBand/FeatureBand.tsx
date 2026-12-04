@@ -1,6 +1,6 @@
 import clsx from 'clsx';
 import Image, { type StaticImageData } from 'next/image';
-import type { ReactNode } from 'react';
+import type { ReactNode, JSX } from 'react';
 
 import { AngledShapes, type ShapePlacement } from '../AngledShapes/AngledShapes';
 

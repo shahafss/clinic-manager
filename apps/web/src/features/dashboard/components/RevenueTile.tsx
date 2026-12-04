@@ -1,5 +1,4 @@
 'use client';
-
 import { useTranslations, useFormatter } from 'next-intl';
 
 import { progressFraction } from '@clinic/utils/dashboard';
@@ -10,6 +9,8 @@ import { SectionHead } from './SectionHead';
 import { Delta } from '../atoms/Delta';
 import { ComingSoonOverlay } from './ComingSoonOverlay';
 import { PLACEHOLDER_REVENUE } from '../placeholderData';
+
+import type { JSX } from 'react';
 
 export function RevenueTile(): JSX.Element {
   const t = useTranslations('dashboard');

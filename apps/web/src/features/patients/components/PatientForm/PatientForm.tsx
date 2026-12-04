@@ -5,7 +5,7 @@ import { todayIsoDate } from '@clinic/utils/date';
 import { zodResolver } from '@hookform/resolvers/zod';
 import clsx from 'clsx';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useState, type JSX } from 'react';
 import { useForm } from 'react-hook-form';
 
 import {

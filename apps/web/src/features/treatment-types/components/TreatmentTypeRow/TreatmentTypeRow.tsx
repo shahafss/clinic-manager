@@ -1,5 +1,4 @@
 'use client';
-
 import { type schemas } from '@clinic/shared';
 import { formatDurationMin, formatPriceCents } from '@clinic/utils/treatment-type';
 import { useTranslations } from 'next-intl';
@@ -8,6 +7,8 @@ import { PencilIcon } from '@/components/ui/icons/PencilIcon';
 import { colorNameFromHex } from '@/features/treatment-types/constants';
 import { TreatmentTypeSwitch } from '@/features/treatment-types/components/TreatmentTypeSwitch/TreatmentTypeSwitch';
 import { Button } from '@/features/treatment-types/primitives/Button/Button';
+
+import type { JSX } from 'react';
 
 interface TreatmentTypeRowProps {
   treatmentType: schemas.TreatmentTypeResponse;

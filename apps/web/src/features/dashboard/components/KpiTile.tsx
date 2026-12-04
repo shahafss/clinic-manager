@@ -1,11 +1,12 @@
 'use client';
-
 import { useTranslations, useFormatter } from 'next-intl';
 
 import { useDashboardMetrics } from '../hooks/useDashboardMetrics';
 import { useCountUp } from '../hooks/useCountUp';
 import { KpiTileSkeleton } from '../skeletons/KpiTileSkeleton';
 import { SectionHead } from './SectionHead';
+
+import type { JSX } from 'react';
 
 type KpiWidget = 'activePatients' | 'treatments';
 

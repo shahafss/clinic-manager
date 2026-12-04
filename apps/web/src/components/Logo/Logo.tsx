@@ -1,5 +1,7 @@
 import { Link } from '@/i18n/routing';
 
+import type { JSX } from 'react';
+
 interface LogoProps {
   readonly size?: 'sm' | 'md' | 'lg';
 }

@@ -1,6 +1,7 @@
 'use client';
-
 import NextTopLoader from 'nextjs-toploader';
+
+import type { JSX } from 'react';
 
 // Heartwood terracotta: matches --terra (#c97b5a) from styles/dashboard.css.
 // The hex literal is intentional — nextjs-toploader processes this value for

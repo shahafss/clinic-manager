@@ -1,4 +1,5 @@
 'use client';
+import type { JSX } from 'react';
 
 interface KickerProps {
   children: React.ReactNode;

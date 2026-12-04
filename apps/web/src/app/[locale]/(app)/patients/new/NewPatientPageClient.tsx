@@ -1,9 +1,10 @@
 'use client';
-
 import { useTranslations } from 'next-intl';
 
 import { PatientForm } from '@/features/patients/components/PatientForm/PatientForm';
 import { Link } from '@/i18n/routing';
+
+import type { JSX } from 'react';
 
 export function NewPatientPageClient(): JSX.Element {
   const t = useTranslations('patients.form');

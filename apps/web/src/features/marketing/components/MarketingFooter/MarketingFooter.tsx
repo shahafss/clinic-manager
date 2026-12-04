@@ -11,6 +11,8 @@ import { LEGAL_PAGES_AVAILABLE } from '../../legal';
 import { Wordmark } from '../Wordmark/Wordmark';
 import { FooterAccountLinks } from './FooterAccountLinks';
 
+import type { JSX } from 'react';
+
 const LINK_CLASSES = 'text-pc-footer-text no-underline hover:underline hover:underline-offset-4';
 
 /** Plum footer: wordmark, anchors and account links, language switcher, copyright and legal links. */

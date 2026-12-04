@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, JSX } from 'react';
 
 import type { SecurityKey } from '../../content';
 import { MarketingIcon } from '../MarketingIcon/MarketingIcon';

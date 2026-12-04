@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import type { ReactNode } from 'react';
+import type { ReactNode, JSX } from 'react';
 
 import '../styles/globals.css';
 

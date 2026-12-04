@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, type ReactNode } from 'react';
+import { useState, useEffect, type ReactNode, type JSX } from 'react';
 
 import { donutSegments } from '@clinic/utils/dashboard';
 

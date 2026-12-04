@@ -3,7 +3,7 @@
 import { schemas } from '@clinic/shared';
 import { formatTimeRange, isoToLocalDate } from '@clinic/utils/date';
 import { useLocale, useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useState, type JSX } from 'react';
 
 import { ChevronDownIcon } from '@/components/ui/icons/ChevronDownIcon';
 import { PencilIcon } from '@/components/ui/icons/PencilIcon';

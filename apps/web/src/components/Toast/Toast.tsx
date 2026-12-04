@@ -1,7 +1,8 @@
 'use client';
-
 import clsx from 'clsx';
 import styles from './Toast.module.css';
+
+import type { JSX } from 'react';
 
 export type ToastVariant = 'success' | 'error' | 'info';
 

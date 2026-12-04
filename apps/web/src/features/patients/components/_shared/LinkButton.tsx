@@ -1,6 +1,6 @@
 'use client';
 
-import type { ButtonHTMLAttributes } from 'react';
+import type { ButtonHTMLAttributes, JSX } from 'react';
 
 interface LinkButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   children: React.ReactNode;

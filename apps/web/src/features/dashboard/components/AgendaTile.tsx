@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, type JSX } from 'react';
 import { useTranslations, useFormatter } from 'next-intl';
 
 import { initials, minutesBetween } from '@clinic/utils/dashboard';

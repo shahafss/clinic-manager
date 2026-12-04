@@ -15,6 +15,8 @@ import { Security } from '@/features/marketing/components/Security/Security';
 import { TreatmentTypes } from '@/features/marketing/components/TreatmentTypes/TreatmentTypes';
 import { RICH_TEXT_TAGS } from '@/features/marketing/richText';
 
+import type { JSX } from 'react';
+
 const OPEN_GRAPH_LOCALES: Readonly<Record<Locale, string>> = {
   he: 'he_IL',
   en: 'en_US',

@@ -1,3 +1,4 @@
+import type { JSX } from 'react';
 /** Calendar skeleton — mirrors the toolbar/grid silhouette while data loads. */
 export default function CalendarLoading(): JSX.Element {
   return (
