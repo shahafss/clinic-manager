@@ -53,15 +53,18 @@ describe('Calendar grid chrome — Heartwood redesign (US3)', () => {
     cy.get('.fc-timegrid-slot').should('have.length.gte', 1);
   });
 
-  it('RTL (he locale): calendar container has direction attribute', () => {
+  it('RTL (he locale): calendar renders in RTL direction', () => {
     cy.visit('/he/calendar');
     cy.get('[data-cy="calendar-container"]').should('be.visible');
-    // FC sets dir="rtl" on its root element for RTL locales
-    cy.get('.fc').should('have.attr', 'dir', 'rtl');
+    // FullCalendar 6 marks direction with a class on its root (no dir attribute);
+    // the document itself carries dir="rtl" from the locale layout.
+    cy.get('.fc').should('have.class', 'fc-direction-rtl');
+    cy.get('html').should('have.attr', 'dir', 'rtl');
   });
 
   it('LTR (en locale): calendar container does not leak rtl direction', () => {
     cy.visit('/en/calendar');
-    cy.get('.fc').should('not.have.attr', 'dir', 'rtl');
+    cy.get('.fc').should('have.class', 'fc-direction-ltr');
+    cy.get('.fc').should('not.have.class', 'fc-direction-rtl');
   });
 });

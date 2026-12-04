@@ -110,10 +110,14 @@ export function PatientProfile({ patientId }: { patientId: string }): JSX.Elemen
         </div>
         {!edit && !del && (
           <div className="flex gap-0.5 shrink-0">
-            <GhostButton icon={<PencilIcon size={14} />} onClick={enterEdit}>
+            <GhostButton icon={<PencilIcon size={14} />} onClick={enterEdit} data-cy="edit-patient">
               {t('edit')}
             </GhostButton>
-            <GhostButton icon={<TrashIcon size={14} />} onClick={() => setDel(true)}>
+            <GhostButton
+              icon={<TrashIcon size={14} />}
+              onClick={() => setDel(true)}
+              data-cy="delete-patient"
+            >
               {t('delete')}
             </GhostButton>
           </div>
@@ -177,59 +181,77 @@ export function PatientProfile({ patientId }: { patientId: string }): JSX.Elemen
         <div className="flex flex-col gap-3.5">
           <div className="grid grid-cols-2 gap-x-6 gap-y-3.5">
             <div className="flex flex-col gap-1">
-              <label className="text-sm font-semibold text-ink-2">{tForm('fullName')}</label>
+              <label htmlFor="profile-fullName" className="text-sm font-semibold text-ink-2">
+                {tForm('fullName')}
+              </label>
               <input
                 className={INPUT_CLASS}
+                id="profile-fullName"
                 value={form.fullName ?? ''}
                 onChange={(e) => setField('fullName', e.target.value)}
                 required
               />
             </div>
             <div className="flex flex-col gap-1">
-              <label className="text-sm font-semibold text-ink-2">{tForm('phone')}</label>
+              <label htmlFor="profile-phone" className="text-sm font-semibold text-ink-2">
+                {tForm('phone')}
+              </label>
               <input
                 type="tel"
                 className={INPUT_CLASS}
+                id="profile-phone"
                 value={form.phone ?? ''}
                 onChange={(e) => setField('phone', e.target.value)}
                 required
               />
             </div>
             <div className="flex flex-col gap-1">
-              <label className="text-sm font-semibold text-ink-2">{tForm('email')}</label>
+              <label htmlFor="profile-email" className="text-sm font-semibold text-ink-2">
+                {tForm('email')}
+              </label>
               <input
                 type="email"
                 className={INPUT_CLASS}
+                id="profile-email"
                 value={form.email ?? ''}
                 onChange={(e) => setField('email', e.target.value)}
               />
             </div>
             <div className="flex flex-col gap-1">
-              <label className="text-sm font-semibold text-ink-2">{tForm('dateOfBirth')}</label>
+              <label htmlFor="profile-dateOfBirth" className="text-sm font-semibold text-ink-2">
+                {tForm('dateOfBirth')}
+              </label>
               <input
                 type="date"
                 className={INPUT_CLASS}
+                id="profile-dateOfBirth"
                 value={form.dateOfBirth ?? ''}
                 onChange={(e) => setField('dateOfBirth', e.target.value)}
               />
             </div>
           </div>
           <div className="flex flex-col gap-1">
-            <label className="text-sm font-semibold text-ink-2">{tForm('mainComplaint')}</label>
+            <label htmlFor="profile-mainComplaint" className="text-sm font-semibold text-ink-2">
+              {tForm('mainComplaint')}
+            </label>
             <textarea
               rows={2}
               maxLength={2000}
               className={TEXTAREA_CLASS}
+              id="profile-mainComplaint"
               value={form.mainComplaint ?? ''}
               onChange={(e) => setField('mainComplaint', e.target.value)}
             />
           </div>
           <div className="flex flex-col gap-1">
-            <label className="text-sm font-semibold text-ink-2">{tForm('notes')}</label>
+            <label htmlFor="profile-notes" className="text-sm font-semibold text-ink-2">
+              {tForm('notes')}
+            </label>
             <textarea
               rows={4}
               maxLength={5000}
               className={TEXTAREA_CLASS}
+              id="profile-notes"
               value={form.notes ?? ''}
               onChange={(e) => setField('notes', e.target.value)}
             />

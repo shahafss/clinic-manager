@@ -56,7 +56,7 @@ export default function LoginPage(): JSX.Element {
         <h1 className="text-xl font-bold text-ink mb-1">{t('auth.login.title')}</h1>
         <p className="text-sm text-ink-2 mb-6">{t('auth.login.subtitle')}</p>
 
-        {/* Google OAuth — full-page navigation (OAuth requires a real browser redirect) */}
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- Google OAuth needs a full-page navigation to the API route (a real browser redirect), not client-side routing */}
         <a
           href="/api/auth/google"
           className="flex items-center justify-center gap-3 w-full py-2.5 px-4 bg-surface border border-line-2 rounded-md text-sm font-medium text-ink shadow-sm hover:bg-surface-2 hover:border-ink-3 transition-colors duration-fast"

@@ -1,40 +1,36 @@
 /// <reference types="cypress" />
 
-import { API_URL, VALID_PASSWORD } from '../support/constants';
+import {
+  createAppointment,
+  createPatient,
+  firstTreatmentType,
+  signupFreshClinic,
+  todayAt,
+} from '../support/seedHelpers';
 
-const mockTreatmentTypes = [
-  { name: 'General consultation', defaultDurationMin: 60, colorHex: '#3B82F6' },
-  { name: 'Cosmetic', defaultDurationMin: 45, colorHex: '#A855F7' },
-  { name: 'Pain relief', defaultDurationMin: 30, colorHex: '#22C55E' },
-];
-
+/**
+ * Seeds one appointment for today. The original M4 spec relied on hard-coded
+ * mock events in CalendarView; M5 replaced those with real API data.
+ */
 describe('M4 Calendar Foundation — color-coded blocks render at correct local times', () => {
-  let accessToken: string;
+  let treatmentTypeName: string;
 
   beforeEach(() => {
-    cy.resetDb();
-
-    const email = `cal-practitioner+${Date.now()}@example.com`;
-
-    cy.request({
-      method: 'POST',
-      url: `${API_URL}/auth/signup`,
-      body: {
-        clinicName: 'Calendar Test Clinic',
-        fullName: 'Calendar Practitioner',
-        email,
-        password: VALID_PASSWORD,
-        timezone: 'Asia/Jerusalem',
-        locale: 'he-IL',
-      },
-    }).then((signupRes) => {
-      accessToken = signupRes.body.accessToken as string;
+    signupFreshClinic('cal-practitioner', 'he-IL').then(({ accessToken }) => {
+      createPatient(accessToken, 'Calendar Patient', '054-100-2002').then((patientId) => {
+        firstTreatmentType(accessToken).then((treatmentType) => {
+          treatmentTypeName = treatmentType.name;
+          createAppointment(accessToken, {
+            patientId,
+            treatmentTypeId: treatmentType.id,
+            startsAt: todayAt(10),
+          });
+        });
+      });
     });
-
-    cy.loginAs(email, VALID_PASSWORD);
   });
 
-  it('renders the weekly calendar view with mocked color-coded event blocks', () => {
+  it('renders the weekly calendar view with color-coded event blocks', () => {
     cy.visit('/calendar');
 
     // The FullCalendar container must be present
@@ -43,8 +39,7 @@ describe('M4 Calendar Foundation — color-coded blocks render at correct local 
     // The week view toggle button exists (toolbar redesign — no view-label span)
     cy.get('[data-cy="calendar-view-week"]').should('exist');
 
-    // Mock event blocks appear — at least one block from seeded treatment types
-    cy.get('[data-cy="calendar-event-block"]').should('have.length.gte', 1);
+    cy.get('[data-cy="calendar-event-block"]').should('have.length', 1);
   });
 
   it('renders event blocks with the treatment type colorHex as their background', () => {
@@ -62,15 +57,18 @@ describe('M4 Calendar Foundation — color-coded blocks render at correct local 
     cy.get('[data-cy="calendar-view-day"]').click();
 
     cy.get('[data-cy="calendar-container"]').should('be.visible');
-    // Toolbar redesign: confirm active segment is the Day button, not a view-label span
-    cy.get('[data-cy="calendar-view-day"]').should('exist');
+    cy.get('[data-cy="calendar-view-day"]').should('have.class', 'font-bold');
+    // Today's appointment is still on screen in Day view
+    cy.get('[data-cy="calendar-event-block"]').should('have.length', 1);
   });
 
   it('event blocks display the treatment type name', () => {
     cy.visit('/calendar');
 
-    // Each mock block should contain some descriptive text
-    cy.get('[data-cy="calendar-event-block"]').first().should('not.be.empty');
+    cy.get('[data-cy="calendar-event-block"]')
+      .first()
+      .should('contain.text', 'Calendar Patient')
+      .and('contain.text', treatmentTypeName);
   });
 
   it('navigates to the next week without breaking the calendar layout', () => {

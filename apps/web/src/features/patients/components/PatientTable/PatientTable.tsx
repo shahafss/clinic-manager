@@ -1,10 +1,12 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { usePathname, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 
 import { usePatientList } from '@/features/patients/api/usePatients';
-import { Link, useRouter } from '@/i18n/routing';
+// usePathname comes from next-intl: it returns the path without the locale
+// prefix, which next-intl's router adds back (next/navigation's would double it).
+import { Link, usePathname, useRouter } from '@/i18n/routing';
 
 const PAGE_SIZE = 20;
 

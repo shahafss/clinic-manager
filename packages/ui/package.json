@@ -17,7 +17,7 @@
   "scripts": {
     "build": "echo 'No build — source-only package' && exit 0",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "lint": "eslint . --ext .ts,.tsx",
+    "lint": "eslint .",
     "test": "echo 'No unit tests yet' && exit 0"
   },
   "peerDependencies": {
@@ -31,18 +31,9 @@
     "@clinic/config": "workspace:*",
     "@types/react": "^18.3.17",
     "@types/react-dom": "^18.3.5",
-    "@typescript-eslint/eslint-plugin": "^7.18.0",
-    "@typescript-eslint/parser": "^7.18.0",
-    "eslint": "^8.57.1",
-    "eslint-config-prettier": "^9.1.0",
-    "eslint-plugin-boundaries": "^4.2.2",
-    "eslint-plugin-import": "^2.31.0",
-    "eslint-import-resolver-typescript": "^3.7.0",
-    "eslint-plugin-jsx-a11y": "^6.10.2",
-    "eslint-plugin-react": "^7.37.2",
-    "eslint-plugin-react-hooks": "^5.1.0",
+    "eslint": "^10.6.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "typescript": "^5.7.2"
+    "typescript": "^6.0.3"
   }
 }

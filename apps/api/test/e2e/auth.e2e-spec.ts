@@ -217,7 +217,6 @@ describe('Auth (e2e)', () => {
     it('reuse-detection: replaying a cookie revoked outside the grace window revokes the family', async () => {
       // Age this user's already-rotated tokens past the grace window to simulate
       // a genuine stale replay (token theft), then replay the original cookie.
-      const { PrismaService } = await import('../../src/database/prisma.service');
       const prisma = app.get(PrismaService);
       const refreshUser = await prisma.user.findUniqueOrThrow({
         where: { email: 'refresh@example.com' },
@@ -263,7 +262,6 @@ describe('Auth (e2e)', () => {
       expect(responses.every((r) => r.status === 200)).toBe(true);
 
       // The session is intact: at least one live token remains for the user.
-      const { PrismaService } = await import('../../src/database/prisma.service');
       const prisma = app.get(PrismaService);
       const user = await prisma.user.findUniqueOrThrow({
         where: { email: 'concurrent@example.com' },
@@ -322,7 +320,6 @@ describe('Auth (e2e)', () => {
         .expect(401);
 
       // Back-date lockedAt past the 15-minute window directly in the DB
-      const { PrismaService } = await import('../../src/database/prisma.service');
       const prismaToken = app.get(PrismaService);
       await prismaToken.user.update({
         where: { email },
