@@ -6,8 +6,9 @@ updates:
     schedule:
       interval: weekly
       day: monday
-    # Minor and patch updates arrive as two grouped PRs. Major updates are not
-    # grouped, so each one opens its own PR and is upgraded deliberately.
+    # Minor and patch updates arrive as two grouped PRs. Major updates of
+    # packages that must move together arrive as one PR per family; any other
+    # major opens its own PR. A dependency joins the first group that matches.
     groups:
       dependencies:
         update-types:
@@ -51,7 +52,50 @@ updates:
           - '@swc/jest'
           - 'supertest'
           - 'cypress'
-    open-pull-requests-limit: 10
+      nestjs-major:
+        update-types:
+          - major
+        patterns:
+          - '@nestjs/*'
+      next-react-major:
+        update-types:
+          - major
+        patterns:
+          - 'next'
+          - 'eslint-config-next'
+          - '@next/*'
+          - 'react'
+          - 'react-dom'
+          - '@types/react'
+          - '@types/react-dom'
+      fullcalendar-major:
+        update-types:
+          - major
+        patterns:
+          - '@fullcalendar/*'
+      prisma-major:
+        update-types:
+          - major
+        patterns:
+          - 'prisma'
+          - '@prisma/*'
+      sentry-major:
+        update-types:
+          - major
+        patterns:
+          - '@sentry/*'
+    # Majors that are planned migrations of their own, not drop-in bumps.
+    # Remove an entry when that migration is scheduled.
+    ignore:
+      - dependency-name: 'tailwindcss'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'typescript'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'prisma'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@prisma/*'
+        update-types: ['version-update:semver-major']
+    open-pull-requests-limit: 5
 
   - package-ecosystem: github-actions
     directory: /

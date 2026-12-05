@@ -12,7 +12,10 @@
 // Default routes through the web app's same-origin /api proxy (baseUrl :3000 →
 // Next.js rewrite → API), so cookies set during setup are first-party on the
 // app origin, matching the production architecture (docs/adr/0001). Override
-// with CYPRESS_API_URL to hit the API directly (e.g. cross-origin debugging).
-export const API_URL = (Cypress.env('API_URL') as string) ?? '/api';
+// with CYPRESS_API_URL to hit the API directly (e.g. cross-origin debugging);
+// cypress.config.ts exposes it as the public `API_URL` value.
+const exposedApiUrl: unknown = Cypress.expose('API_URL');
+export const API_URL =
+  typeof exposedApiUrl === 'string' && exposedApiUrl !== '' ? exposedApiUrl : '/api';
 
 export const VALID_PASSWORD = 'Str0ng!Pass99';

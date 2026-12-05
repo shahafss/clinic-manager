@@ -294,23 +294,32 @@ describe('014 homepage — localisation (US4)', () => {
 });
 
 describe('014 homepage — signed in (US5)', () => {
-  const emailEnv: unknown = Cypress.env('HOMEPAGE_TEST_EMAIL');
-  const passwordEnv: unknown = Cypress.env('HOMEPAGE_TEST_PASSWORD');
-  const configuredEmail = typeof emailEnv === 'string' ? emailEnv : undefined;
-  const configuredPassword = typeof passwordEnv === 'string' ? passwordEnv : undefined;
-
   beforeEach(() => {
-    // Use a pre-created local account when provided; otherwise sign up a disposable one.
-    const email = configuredEmail ?? `homepage-014+${Date.now()}@example.com`;
-    const password = configuredPassword ?? VALID_PASSWORD;
-    if (!configuredEmail) {
-      cy.request({
-        method: 'POST',
-        url: `${API_URL}/auth/signup`,
-        body: { clinicName: 'Homepage Test Clinic', fullName: 'Homepage Tester', email, password },
-      });
-    }
-    cy.loginAs(email, password);
+    // Use a pre-created local account when CYPRESS_HOMEPAGE_TEST_EMAIL/_PASSWORD
+    // are set; otherwise sign up a disposable one. The password is a secret, so it
+    // is read with cy.env() rather than exposed to the browser via Cypress.expose().
+    cy.env(['HOMEPAGE_TEST_EMAIL', 'HOMEPAGE_TEST_PASSWORD']).then((vars) => {
+      const emailEnv: unknown = vars.HOMEPAGE_TEST_EMAIL;
+      const passwordEnv: unknown = vars.HOMEPAGE_TEST_PASSWORD;
+      const configuredEmail = typeof emailEnv === 'string' ? emailEnv : undefined;
+      const configuredPassword = typeof passwordEnv === 'string' ? passwordEnv : undefined;
+
+      const email = configuredEmail ?? `homepage-014+${Date.now()}@example.com`;
+      const password = configuredPassword ?? VALID_PASSWORD;
+      if (!configuredEmail) {
+        cy.request({
+          method: 'POST',
+          url: `${API_URL}/auth/signup`,
+          body: {
+            clinicName: 'Homepage Test Clinic',
+            fullName: 'Homepage Tester',
+            email,
+            password,
+          },
+        });
+      }
+      cy.loginAs(email, password);
+    });
   });
 
   it('shows no guest header and a dashboard footer link instead of sign-in/sign-up', () => {
