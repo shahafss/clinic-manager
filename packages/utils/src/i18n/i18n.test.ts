@@ -1,4 +1,9 @@
-import { getDirForLocale, isSupportedLocale, resolveLocaleFromHeader } from './i18n';
+import {
+  getDirForLocale,
+  isSupportedLocale,
+  resolveLocaleFromHeader,
+  stripLocalePrefix,
+} from './i18n';
 
 describe('getDirForLocale', () => {
   it('returns rtl for he', () => {
@@ -83,5 +88,43 @@ describe('resolveLocaleFromHeader', () => {
 
   it('handles language subtags by stripping the region', () => {
     expect(resolveLocaleFromHeader('he-IL')).toBe('he');
+  });
+});
+
+describe('stripLocalePrefix', () => {
+  it('strips a non-default locale prefix', () => {
+    expect(stripLocalePrefix('/en/patients/123')).toBe('/patients/123');
+  });
+
+  it('strips the default locale prefix too', () => {
+    expect(stripLocalePrefix('/he/dashboard')).toBe('/dashboard');
+  });
+
+  it('turns a bare locale path into the root path', () => {
+    expect(stripLocalePrefix('/en')).toBe('/');
+    expect(stripLocalePrefix('/en/')).toBe('/');
+  });
+
+  it('leaves an unprefixed pathname unchanged', () => {
+    expect(stripLocalePrefix('/patients')).toBe('/patients');
+    expect(stripLocalePrefix('/')).toBe('/');
+  });
+
+  it('does not strip a segment that only starts with a locale code', () => {
+    expect(stripLocalePrefix('/english/patients')).toBe('/english/patients');
+  });
+
+  it('only strips the first segment', () => {
+    expect(stripLocalePrefix('/patients/en')).toBe('/patients/en');
+  });
+
+  it('leaves a pathname without a leading slash unchanged', () => {
+    expect(stripLocalePrefix('en/patients')).toBe('en/patients');
+    expect(stripLocalePrefix('')).toBe('');
+  });
+
+  it('uses the locales it is given', () => {
+    expect(stripLocalePrefix('/fr/patients', ['fr'])).toBe('/patients');
+    expect(stripLocalePrefix('/en/patients', ['fr'])).toBe('/en/patients');
   });
 });

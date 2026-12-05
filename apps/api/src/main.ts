@@ -1,8 +1,9 @@
+// Must stay the first import: Sentry has to initialise before the modules it instruments load.
+import './instrument';
 import 'reflect-metadata';
 
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import * as Sentry from '@sentry/nestjs';
 import compression from 'compression';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
@@ -11,23 +12,6 @@ import { ZodValidationPipe } from 'nestjs-zod';
 
 import { AppModule } from './app.module';
 import { corsOptions } from './config/cors.config';
-
-// Initialize Sentry before creating the NestJS application so instrumentation
-// wraps all modules. Guarded by DSN presence so local/test runs are unaffected.
-if (process.env.SENTRY_DSN) {
-  Sentry.init({
-    dsn: process.env.SENTRY_DSN,
-    environment: process.env.NODE_ENV ?? 'development',
-    tracesSampleRate: 0.1,
-    beforeSend: (event) => {
-      // Never attach request bodies — they may contain PHI or credentials.
-      if (event.request) {
-        delete event.request.data;
-      }
-      return event;
-    },
-  });
-}
 
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule, { bufferLogs: true });

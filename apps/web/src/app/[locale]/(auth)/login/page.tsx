@@ -9,11 +9,13 @@ import { useTranslations } from 'next-intl';
 import clsx from 'clsx';
 
 import { auth } from '@clinic/shared';
+import { resolveNextPath } from '@clinic/utils/navigation';
 import { apiFetch, ApiError } from '@/lib/api-client';
 import { CURRENT_USER_QUERY_KEY } from '@/features/auth/api/useCurrentUser';
 import { translateLoginError, type AuthErrorKey } from '@/features/auth/lib/translateAuthError';
 import { GoogleIcon } from '@/features/auth/components/GoogleIcon';
 import { useRouter } from '@/i18n/routing';
+import { HOME_PATH } from '@/lib/routes';
 
 type FormValues = auth.LoginRequest;
 
@@ -42,7 +44,9 @@ export default function LoginPage(): JSX.Element {
         body: JSON.stringify(values),
       });
       await queryClient.invalidateQueries({ queryKey: CURRENT_USER_QUERY_KEY });
-      router.push('/dashboard');
+      // Return to the page the auth guard or an expired session sent the user away from.
+      const next = new URLSearchParams(window.location.search).get('next');
+      router.push(resolveNextPath(next, HOME_PATH));
     } catch (err) {
       if (err instanceof ApiError) {
         setErrorKey(translateLoginError(err.status));
