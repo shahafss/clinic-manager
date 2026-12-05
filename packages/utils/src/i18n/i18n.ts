@@ -46,3 +46,18 @@ export function resolveLocaleFromHeader(
 
   return fallback;
 }
+
+/**
+ * Removes a leading locale segment from a pathname (`/en/patients` → `/patients`,
+ * `/en` → `/`). With `localePrefix: 'as-needed'` non-default locales carry that
+ * prefix, so route checks run on the stripped path. A pathname that does not start
+ * with `/` or a supported locale is returned unchanged.
+ */
+export function stripLocalePrefix(
+  pathname: string,
+  locales: readonly string[] = SUPPORTED_LOCALES,
+): string {
+  if (!pathname.startsWith('/')) return pathname;
+  const [, first = '', ...rest] = pathname.split('/');
+  return locales.includes(first) ? `/${rest.join('/')}` : pathname;
+}

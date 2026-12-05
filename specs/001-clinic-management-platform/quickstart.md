@@ -5,7 +5,7 @@ already complete, so the commands below operate on a working repository.
 
 ## Prerequisites
 
-- Node 20 LTS (see `.nvmrc`)
+- Node 24 LTS (see `.nvmrc`)
 - pnpm (repo uses pnpm workspaces + Turborepo)
 - Docker (for local PostgreSQL, Mailpit, and the E2E stack)
 

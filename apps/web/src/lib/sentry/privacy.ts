@@ -31,9 +31,13 @@ export const SENTRY_DATA_COLLECTION: SentryDataCollection = {
   },
   httpBodies: [],
   urlQueryParams: false,
+  graphQL: { document: false, variables: false },
   genAI: { inputs: false, outputs: false },
+  mcp: { inputs: false, outputs: false },
   databaseQueryData: false,
+  queues: false,
   stackFrameVariables: false,
+  frameContextLines: 5,
 };
 
 /**

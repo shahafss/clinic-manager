@@ -1,1 +1,6 @@
-export { getDirForLocale, isSupportedLocale, resolveLocaleFromHeader } from './i18n';
+export {
+  getDirForLocale,
+  isSupportedLocale,
+  resolveLocaleFromHeader,
+  stripLocalePrefix,
+} from './i18n';

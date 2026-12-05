@@ -29,7 +29,7 @@ describe('M6 Global 401 Redirect', () => {
     cy.resetDb();
 
     // Force a fresh authed API call; the global QueryCache onError sees
-    // UnauthorizedError and hard-redirects to /login?next=/calendar.
+    // UnauthorizedError and redirects to /login?next=/calendar.
     cy.reload();
 
     cy.url({ timeout: 10_000 }).should('include', '/login');

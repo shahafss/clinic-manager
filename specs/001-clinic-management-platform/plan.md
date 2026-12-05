@@ -68,7 +68,7 @@ Remaining roadmap after M7: **M7.5 (Design System Foundation & UI Polish, NEW 20
 
 ## Technical Context
 
-**Language/Version**: TypeScript (strict mode) on Node 20 LTS
+**Language/Version**: TypeScript (strict mode) on Node 24 LTS
 
 **Primary Dependencies**:
 
