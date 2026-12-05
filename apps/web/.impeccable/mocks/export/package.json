@@ -4,6 +4,6 @@
   "type": "module",
   "description": "Design tooling (untracked): exports product-screen PNGs from the approved mockups.",
   "devDependencies": {
-    "playwright": "1.49.1"
+    "playwright": "1.55.1"
   }
 }
