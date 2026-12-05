@@ -1,4 +1,5 @@
 import { auth } from '@clinic/shared';
+import { stripLocalePrefix } from '@clinic/utils/i18n';
 
 import { apiFetch, apiFetchAuthed, ApiError } from './api-client';
 import { APP_ROUTE_SEGMENTS, LOGIN_PATH } from './routes';
@@ -174,8 +175,10 @@ export async function clearSession(): Promise<string | null> {
   if (typeof window === 'undefined') return null;
 
   const pathname = window.location.pathname;
-  if (pathname === LOGIN_PATH) return null;
-  if (!isOnProtectedRoute(pathname)) return null;
+  // Non-default locales carry a prefix (/en/patients); route checks use the bare path.
+  const routePath = stripLocalePrefix(pathname);
+  if (routePath === LOGIN_PATH) return null;
+  if (!isOnProtectedRoute(routePath)) return null;
 
   // Only call serverLogout when actually redirecting — avoids a spurious
   // POST /auth/logout on every public-page load when the user is logged out.
