@@ -115,7 +115,7 @@ ClinicManager/
 ├── pnpm-workspace.yaml
 ├── package.json
 ├── .env.example
-├── .nvmrc                    Node 20 LTS
+├── .nvmrc                    Node 24 LTS
 └── docker-compose.yml        Postgres + Mailpit for local dev
 ```
 
@@ -142,7 +142,7 @@ ClinicManager/
    only their own subset (no leakage).
 8. Husky + lint-staged: pre-commit runs `eslint --fix`, `prettier --write`,
    `tsc --noEmit` (incremental), and blocks commit on failure.
-9. GitHub Actions: matrix on Node 20; jobs for `lint`, `typecheck`, `test`,
+9. GitHub Actions: matrix on Node 24; jobs for `lint`, `typecheck`, `test`,
    `prisma:validate`, `build`. Required checks before merge to `main`.
 
 **Branch strategy:** trunk-based with short-lived feature branches; PRs require
