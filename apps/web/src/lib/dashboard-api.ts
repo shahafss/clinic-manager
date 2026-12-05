@@ -160,28 +160,29 @@ function isOnProtectedRoute(pathname: string): boolean {
 }
 
 /**
- * Clears in-memory + server-side auth state and, when the user is currently
- * inside the protected app shell, hard-redirects them to `/login?next=…`.
+ * Clears in-memory + server-side auth state. When the user is currently inside
+ * the protected app shell, returns the `/login?next=…` path to send them to;
+ * the caller navigates with the Next.js router so the app is not reloaded.
  *
  * Public-route callers (e.g. the SiteHeader's `useCurrentUser` on `/`) get
- * the state cleared but no redirect — a 401 from a public page is normal.
+ * the state cleared and `null` back — a 401 from a public page is normal.
  */
-export async function clearSessionAndRedirect(): Promise<void> {
+export async function clearSession(): Promise<string | null> {
   tokenStore.value = null;
   clearLoggedInCookie();
 
-  if (typeof window === 'undefined') return;
+  if (typeof window === 'undefined') return null;
 
   const pathname = window.location.pathname;
-  if (pathname === LOGIN_PATH) return;
-  if (!isOnProtectedRoute(pathname)) return;
+  if (pathname === LOGIN_PATH) return null;
+  if (!isOnProtectedRoute(pathname)) return null;
 
   // Only call serverLogout when actually redirecting — avoids a spurious
   // POST /auth/logout on every public-page load when the user is logged out.
   await serverLogout();
 
   const next = pathname + window.location.search;
-  window.location.href = `${LOGIN_PATH}?next=${encodeURIComponent(next)}`;
+  return `${LOGIN_PATH}?next=${encodeURIComponent(next)}`;
 }
 
 /**
