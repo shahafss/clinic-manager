@@ -1,7 +1,7 @@
 /*
  * Design tokens — all design constants live here, referenced via CSS custom
  * properties from every component module (plan §5.3).
- * Raw hex / px values are forbidden in *.module.css files (enforced by stylelint).
+ * Use these tokens instead of raw hex / px values in *.module.css files.
  */
 :root {
   /* ─── Color ─── */
