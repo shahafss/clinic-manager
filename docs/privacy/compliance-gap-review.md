@@ -46,7 +46,7 @@ No Israeli ID number (ת.ז.) field exists today. Every clinical field is stored
 | 1 | **Railway** | Hosts `apps/api` and (per the owner's description) Postgres | Everything: the full database, plus all API traffic in clear text after TLS termination | Live | `docs/adr/0001-cross-origin-session-architecture.md:12`; `.env.example:68-71` (`API_PROXY_TARGET` "the Railway API URL"). DB host itself is not named in the repo — **unverified** |
 | 2 | **Vercel** | Hosts `apps/web`; proxies every `/api/*` call to Railway | All API requests and responses pass through Vercel's servers (patient lists, SOAP notes, etc.) | Live | `docs/adr/0001-cross-origin-session-architecture.md:11,54-58`; `apps/web/next.config.mjs:74-80` (rewrite `/api/:path*` → `API_PROXY_TARGET`) |
 | 3 | **Cloudflare R2** | S3-compatible object storage for patient attachments | Uploaded files (scans, test results, images). Browser uploads/downloads go directly to R2 via presigned URLs | Live | `.env.example:53` ("Cloudflare R2 in prod"); `apps/api/src/common/storage/storage.service.ts:29-34`; `packages/utils/src/storage/presignS3Url.ts:79-83` |
-| 4 | **Sentry** | Error monitoring for API (Node), web server, web edge and browser | Stack traces, request URLs and headers, breadcrumbs. Web: bodies, cookies, query strings and all but allow-listed headers are stripped; API: only bodies are stripped, URLs/query strings are not (see §2.7) | Live when `SENTRY_DSN` set (web server/edge loaded via `apps/web/src/instrumentation.ts`) | `apps/api/src/main.ts:17-29`; `apps/web/src/instrumentation.ts`, `apps/web/src/instrumentation-client.ts`, `apps/web/src/sentry.server.config.ts`, `apps/web/src/sentry.edge.config.ts`, `apps/web/src/lib/sentry/privacy.ts`; `apps/api/src/common/filters/all-exceptions.filter.ts:86-89` |
+| 4 | **Sentry** | Error monitoring for API (Node), web server, web edge and browser | Stack traces, request URLs and headers, breadcrumbs. Web and API apply the same policy: bodies, cookies, query strings and all but allow-listed headers are stripped (see §2.7) | Live when `SENTRY_DSN` set (web server/edge loaded via `apps/web/src/instrumentation.ts`) | `apps/api/src/instrument.ts`; `apps/web/src/instrumentation.ts`, `apps/web/src/instrumentation-client.ts`, `apps/web/src/sentry.server.config.ts`, `apps/web/src/sentry.edge.config.ts`, `apps/web/src/lib/sentry/privacy.ts`; `apps/api/src/common/filters/all-exceptions.filter.ts:86-89` |
 | 5 | **Google (OAuth)** | Practitioner sign-in | Practitioner identity only — no patient data | Live | `.env.example:79-82`; `docs/adr/0001-cross-origin-session-architecture.md:110-118` |
 | 6 | **Resend** | Transactional email | Practitioner password-reset emails — no patient data in current code | Live | `.env.example:85`; `apps/api/src/mailer/mailer.service.ts:3,25` |
 | 7 | **Anthropic (Claude API)** | LLM behind the AI assistant | The practitioner's questions plus tool results, which include **SOAP-note text and patient summaries**. Name, phone, email and date of birth are replaced by tokens first; **clinical content is sent as-is** | Not on `dev` (013 branch), off by default | `013-ai-assistant:apps/api/src/ai-assistant/llm/llm-client.ts:1,86-90`; `013-ai-assistant:.env.example:71-82`; redaction kinds `013-ai-assistant:packages/utils/src/redaction/types.ts:20` (`NAME`/`PHONE`/`EMAIL`/`DOB` only) |
@@ -138,14 +138,17 @@ Notes for the lawyer:
 
 ### 2.6 Log redaction
 
-- pino redacts `authorization`, cookies, `set-cookie`, and any `password` / `accessToken` /
-  `refreshToken` field — `apps/api/src/logger/pino.config.ts:6-16`, wired in
-  `apps/api/src/app.module.ts:41-52`.
+- pino redacts `authorization`, cookies, `referer`, `set-cookie`, and any `password` /
+  `accessToken` / `refreshToken` field — `apps/api/src/logger/pino.config.ts:8-20`, wired in
+  `apps/api/src/app.module.ts:41-54`.
 - Request bodies are not logged by pino-http by default, so SOAP-note text should not reach
-  logs. However, **request URLs are logged**, and patient search sends the name/phone as a
-  query string (`GET /patients?q=…` — `apps/api/src/patients/patient.controller.ts:38-39`,
-  `packages/shared/src/schemas/patient.ts:45-46`). Patient names typed into search therefore
-  land in Railway logs (and in Sentry if an error occurs on that request).
+  logs. Patient search sends the name/phone as a query string (`GET /patients?q=…` —
+  `apps/api/src/patients/patient.controller.ts:38-39`,
+  `packages/shared/src/schemas/patient.ts:45-46`). Since 2026-12-05 the pino `req` serializer
+  logs the path without its query string and drops the parsed query
+  (`apps/api/src/logger/pino.config.ts:28-35`), and `referer` is redacted because same-origin
+  calls through the web proxy send the page URL in it. Before that, names typed into search
+  landed in Railway logs.
 - Unhandled exceptions and Prisma errors are logged with the full error object —
   `apps/api/src/common/filters/all-exceptions.filter.ts:73-85`. Prisma error metadata can
   include field values (e.g. a unique-constraint value).
@@ -161,8 +164,18 @@ Notes for the lawyer:
   (patient search `?q=`, password-reset `?token=`).
 - Before 2026-12-04 the web server and edge configs were never loaded (no
   `instrumentation.ts`), so server-side web errors were not reported at all.
-- **API still only strips `request.data`** — it keeps cookies, URLs/query strings and
-  breadcrumbs (`apps/api/src/main.ts:22-27`).
+- API — `apps/api/src/instrument.ts`, imported first by `main.ts` so instrumentation wraps
+  every module — applies the same policy since 2026-12-05. `dataCollection` sets every
+  category explicitly (also GraphQL and gen-AI data off). `beforeSend` and
+  `beforeSendTransaction` keep only the request URL without its query string, the method and
+  the allow-listed headers; `beforeBreadcrumb` drops console breadcrumbs and strips query
+  strings from outgoing-request breadcrumbs (including signed storage URLs). The helpers are
+  shared and unit-tested in `packages/utils/src/privacy/`. The exception filter's
+  `Sentry.captureException` (`apps/api/src/common/filters/all-exceptions.filter.ts:86-89`)
+  goes through the same hooks. Verified against a local capture server with a throwing
+  request carrying `?q=<name>&token=<secret>`, a `refresh_token` cookie, an `Authorization`
+  header and a `Referer` with `?q=`: none appeared in the error or transaction envelopes;
+  before the change all of them did.
 - Traces sampled at 10% on all four (`tracesSampleRate: 0.1`).
 
 ### 2.8 Data pruning
@@ -276,8 +289,8 @@ Severity is a technical judgement of exposure, not a legal classification.
 
 | Finding | Evidence | Note |
 |---|---|---|
-| Patient names in URLs → logs/Sentry | `patient.controller.ts:38-39`, `patient.ts:45-46` | Web Sentry now strips query strings (`apps/web/src/lib/sentry/privacy.ts`); API logs and API Sentry still need it — move search to POST body or scrub `q` in pino serializers and the API `beforeSend` |
-| API Sentry config keeps cookies, URLs and breadcrumbs | `main.ts:22-27` | Apply the web policy (`apps/web/src/lib/sentry/privacy.ts`) to the API config |
+| ~~Patient names in URLs → logs/Sentry~~ (fixed 2026-12-05) | `patient.controller.ts:38-39`, `patient.ts:45-46` | Web and API Sentry strip query strings; the API pino serializer logs paths without them and redacts `referer` (§2.6, §2.7). Search still uses `GET ?q=`, so any new log sink or proxy must strip query strings too |
+| ~~API Sentry config keeps cookies, URLs and breadcrumbs~~ (fixed 2026-12-05) | `apps/api/src/instrument.ts` | Same policy as the web app (§2.7) |
 | CSP still report-only | `next.config.mjs:41-61` | Planned flip in 009-D |
 | No MFA for practitioners | `auth.service.ts` | Common expectation for health data at higher security levels |
 | No hard delete / retention policy / clinic export | `patient.service.ts:127-129` | Needed for end-of-contract deletion under a DPA and for data-subject requests |
