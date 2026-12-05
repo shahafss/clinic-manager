@@ -2,7 +2,7 @@
   "name": "@clinic/config",
   "version": "0.0.0",
   "private": true,
-  "description": "Shared lint / format / TS / Jest / Stylelint configs for the monorepo.",
+  "description": "Shared lint / format / TS / Jest configs for the monorepo.",
   "main": "index.js",
   "files": [
     "tsconfig.base.json",
@@ -12,8 +12,7 @@
     "eslint.base.cjs",
     "eslint.node.cjs",
     "eslint.react.cjs",
-    "jest.preset.cjs",
-    "stylelint.config.cjs"
+    "jest.preset.cjs"
   ],
   "exports": {
     "./tsconfig/base": "./tsconfig.base.json",
@@ -23,8 +22,7 @@
     "./eslint/base": "./eslint.base.cjs",
     "./eslint/node": "./eslint.node.cjs",
     "./eslint/react": "./eslint.react.cjs",
-    "./jest": "./jest.preset.cjs",
-    "./stylelint": "./stylelint.config.cjs"
+    "./jest": "./jest.preset.cjs"
   },
   "peerDependencies": {
     "eslint": "^10.0.0",
