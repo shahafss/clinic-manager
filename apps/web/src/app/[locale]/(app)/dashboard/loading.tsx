@@ -12,7 +12,7 @@ const shimmerCls = 'rounded-sm animate-cm-shimmer motion-reduce:animate-none';
 
 export default function DashboardLoading(): JSX.Element {
   return (
-    <div className="w-full min-h-[calc(100vh-71px)] bg-canvas cm-root">
+    <div className="w-full min-h-[var(--page-height)] bg-canvas cm-root">
       <div className="pt-[26px] px-10 pb-9 flex flex-col gap-6 max-lg:pt-6 max-lg:px-6 max-lg:pb-8">
         {/* Hero skeleton — same gradient as DashboardHero for a seamless transition */}
         <div

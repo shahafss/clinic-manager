@@ -1,4 +1,11 @@
-export const APP_ROUTE_SEGMENTS = ['dashboard', 'calendar', 'patients', 'treatment-types'] as const;
+export const APP_ROUTE_SEGMENTS = [
+  'dashboard',
+  'calendar',
+  'patients',
+  'treatment-types',
+  'reminders',
+  'receipts',
+] as const;
 
 export type AppRouteSegment = (typeof APP_ROUTE_SEGMENTS)[number];
 

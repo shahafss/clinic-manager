@@ -15,7 +15,6 @@
   },
   "dependencies": {
     "@clinic/shared": "workspace:*",
-    "@clinic/ui": "workspace:*",
     "@clinic/utils": "workspace:*",
     "@fullcalendar/core": "^6.1.22",
     "@fullcalendar/interaction": "^6.1.22",

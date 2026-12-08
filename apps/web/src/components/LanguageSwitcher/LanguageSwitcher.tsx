@@ -11,21 +11,21 @@ type LanguageSwitcherTone = 'default' | 'marketing' | 'onPlum';
 interface LanguageSwitcherProps {
   readonly currentLocale: Locale;
   readonly label: string;
-  /** `default` = signed-in header (Heartwood); `marketing`/`onPlum` = Plum & Crimson. */
+  /** `default` = signed-in header (Plum & Crimson); `marketing`/`onPlum` = Plum & Crimson. */
   readonly tone?: LanguageSwitcherTone;
   /** Root `data-testid`/`data-cy`; chips are `${testId}-chip-${locale}`. */
   readonly testId?: string;
 }
 
 const GROUP_CLASSES: Readonly<Record<LanguageSwitcherTone, string>> = {
-  default: 'inline-flex items-center bg-surface-3 rounded-pill p-[3px] gap-[2px]',
+  default: 'inline-flex items-center gap-[2px] rounded-pc-md bg-pc-fill p-[3px] font-pc',
   marketing: 'inline-flex items-center rounded-full p-[3px] gap-[2px] font-pc',
   onPlum: 'inline-flex items-center gap-[14px] font-pc text-[15.5px]',
 };
 
 const CHIP_BASE_CLASSES: Readonly<Record<LanguageSwitcherTone, string>> = {
   default:
-    'border-0 text-xs leading-none font-medium py-[7px] px-3 rounded-pill cursor-pointer transition-all duration-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-terra focus-visible:outline-offset-2',
+    'border-0 font-pc text-[13px] leading-none py-[7px] px-[12px] rounded-pc-sm cursor-pointer transition-colors duration-150 active:bg-pc-fill-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-pc-teal focus-visible:outline-offset-[3px]',
   marketing:
     'border-0 text-[14px] leading-none py-[8px] px-3 rounded-full cursor-pointer transition-colors duration-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-pc-teal focus-visible:outline-offset-[3px]',
   onPlum:
@@ -33,13 +33,13 @@ const CHIP_BASE_CLASSES: Readonly<Record<LanguageSwitcherTone, string>> = {
 };
 
 const CHIP_ACTIVE_CLASSES: Readonly<Record<LanguageSwitcherTone, string>> = {
-  default: 'bg-surface text-ink shadow-sm',
+  default: 'bg-white text-pc-plum font-medium shadow-pc-chip',
   marketing: 'bg-pc-teal-soft text-pc-teal-ink font-semibold',
   onPlum: 'text-white font-semibold',
 };
 
 const CHIP_INACTIVE_CLASSES: Readonly<Record<LanguageSwitcherTone, string>> = {
-  default: 'bg-transparent text-ink-2 hover:text-ink',
+  default: 'bg-transparent text-pc-quiet font-normal hover:text-pc-plum',
   marketing: 'bg-transparent text-pc-teal-ink font-normal hover:bg-pc-ice',
   onPlum: 'text-pc-footer-muted font-normal',
 };

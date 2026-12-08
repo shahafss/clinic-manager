@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
 import { stripLocalePrefix } from '@clinic/utils/i18n';
+import { isGuestOnlyPath } from '@clinic/utils/marketing';
 
 import { APP_ROUTE_SEGMENTS, GUEST_PATHS, HOME_PATH, LOGIN_PATH } from '@/lib/routes';
 
@@ -30,9 +31,18 @@ export function authGuard(request: NextRequest): NextResponse {
     return NextResponse.next();
   }
 
-  const isGuest = GUEST_PATHS.some((p) => strippedPath === p || strippedPath.startsWith(`${p}/`));
+  // The marketing homepage is for signed-out visitors: a holder of the session
+  // cookie goes to the dashboard, in the request's language (`/` → `/dashboard`,
+  // `/en` → `/en/dashboard`). Legal pages and every other path are untouched.
+  if (strippedPath === '/' && hasRefreshToken) {
+    const homeUrl = request.nextUrl.clone();
+    const localePrefix = strippedPath === pathname ? '' : `/${pathname.split('/')[1]}`;
+    homeUrl.pathname = `${localePrefix}${HOME_PATH}`;
+    return NextResponse.redirect(homeUrl);
+  }
 
-  if (isGuest) {
+  // (`isGuestOnlyPath` also matches `/`; a signed-in visitor was handled above.)
+  if (isGuestOnlyPath(strippedPath, GUEST_PATHS)) {
     if (hasRefreshToken) {
       return NextResponse.redirect(new URL(HOME_PATH, request.url));
     }

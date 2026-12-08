@@ -4,10 +4,6 @@ import type { ReactNode, JSX } from 'react';
 import '../styles/globals.css';
 
 export const metadata: Metadata = {
-  title: {
-    default: 'Clinic Manager',
-    template: '%s · Clinic Manager',
-  },
   description:
     'All-in-one clinic management for independent practitioners — appointments, patients, WhatsApp reminders, invoicing.',
 };

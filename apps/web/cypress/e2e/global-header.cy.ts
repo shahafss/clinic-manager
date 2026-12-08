@@ -2,6 +2,12 @@
 
 import { API_URL, VALID_PASSWORD } from '../support/constants';
 
+// next-intl's locale detection could send an unprefixed path to /en for a browser that sends
+// Accept-Language: en; pin Hebrew so the exact-path assertions hold. A prefixed path still wins.
+beforeEach(() => {
+  cy.setCookie('NEXT_LOCALE', 'he');
+});
+
 describe('M2 Global Header — unauthenticated', () => {
   it('renders SiteHeader on the marketing homepage (/)', () => {
     cy.visit('/');
@@ -44,8 +50,15 @@ describe('M2 Global Header — authenticated', () => {
     cy.loginAs(email, VALID_PASSWORD);
   });
 
+  // FR-044: a signed-in visit to `/` ends on `/dashboard`, so the header checks run there.
+  it('sends a signed-in visit to / on to /dashboard', () => {
+    cy.visit('/');
+    cy.location('pathname').should('eq', '/dashboard');
+  });
+
   it('replaces Sign in with a circular avatar showing the first letter of the email', () => {
     cy.visit('/');
+    cy.location('pathname').should('eq', '/dashboard');
     cy.get('[data-testid="site-header"]').contains('Sign in').should('not.exist');
     cy.get('[data-testid="user-avatar"]')
       .should('be.visible')
@@ -54,12 +67,14 @@ describe('M2 Global Header — authenticated', () => {
 
   it('opens UserMenu popover on avatar click', () => {
     cy.visit('/');
+    cy.location('pathname').should('eq', '/dashboard');
     cy.get('[data-testid="user-avatar"]').click();
     cy.get('[data-testid="user-menu"]').should('be.visible');
   });
 
   it('closes UserMenu popover on Escape', () => {
     cy.visit('/');
+    cy.location('pathname').should('eq', '/dashboard');
     cy.get('[data-testid="user-avatar"]').click();
     cy.get('[data-testid="user-menu"]').should('be.visible');
     cy.get('body').type('{esc}');
@@ -67,10 +82,11 @@ describe('M2 Global Header — authenticated', () => {
   });
 
   it('closes UserMenu popover on outside click', () => {
-    cy.visit('/');
+    // The homepage is no longer reachable signed in (FR-044), so the outside click lands on the dashboard.
+    cy.visit('/dashboard');
     cy.get('[data-testid="user-avatar"]').click();
     cy.get('[data-testid="user-menu"]').should('be.visible');
-    cy.get('[data-testid="marketing-home"]').click({ force: true });
+    cy.get('body').click(5, 400);
     cy.get('[data-testid="user-menu"]').should('not.exist');
   });
 

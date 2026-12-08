@@ -28,6 +28,48 @@
   --pc-tint-3-fg: #4a2f9e;
   --pc-tint-4-bg: #fbebd2;
   --pc-tint-4-fg: #7f4708;
+  /* Tints 5-8 (feature 015). The same hex pairs are the constant in
+   * packages/utils/src/treatment-type/treatmentTint.ts: keep both in step. */
+  --pc-tint-5-bg: #fbe1ec;
+  --pc-tint-5-fg: #8e1f4f;
+  --pc-tint-6-bg: #d9f0f2;
+  --pc-tint-6-fg: #0a5560;
+  --pc-tint-7-bg: #fce4dc;
+  --pc-tint-7-fg: #8a3319;
+  --pc-tint-8-bg: #eceef1;
+  --pc-tint-8-fg: #3a4350;
+
+  /* Neutrals (feature 015, data-model 1.1). */
+  --pc-ground: #f6f6f8;
+  --pc-fill: #f4f4f7;
+  --pc-fill-2: #ececf1;
+  --pc-line: #dadce2;
+  --pc-field: #8a8e98;
+  --pc-nav: #4c4652;
+  --pc-overlay: rgb(40 28 46 / 0.42);
+
+  /* Meaning pairs; each is shown with an icon and text, never by colour alone. */
+  --pc-ok: #17694a;
+  --pc-ok-bg: #ddf3e8;
+  --pc-warn: #7f4708;
+  --pc-warn-bg: #fbebd2;
+  --pc-err: #b3261e;
+  --pc-err-bg: #fce8e6;
+  --pc-info: #1b4b86;
+  --pc-info-bg: #ddeafb;
+  --pc-soon-ink: #3f2e78;
+
+  /* Appointment status (tokens only in 015). */
+  --pc-status-scheduled: #7b7f89;
+  --pc-status-confirmed: #17694a;
+  --pc-status-completed: #6b4a78;
+  --pc-status-cancelled: #b3261e;
+  --pc-status-no-show: #a15c00;
+
+  --pc-shadow-pop:
+    0 0 0 1px rgb(17 24 39 / 0.06), 0 4px 10px rgb(17 24 39 / 0.06),
+    0 18px 40px -16px rgb(17 24 39 / 0.28);
+  --pc-shadow-chip: 0 1px 2px rgb(17 24 39 / 0.12);
 
   /* Hero calendar: soft, short lift (a CSS `filter` value, follows the image's alpha). */
   --pc-shadow-calendar: drop-shadow(0 1px 2px rgb(58 37 64 / 0.1))
@@ -38,16 +80,88 @@
     0 18px 40px -18px rgba(17, 24, 39, 0.22);
 
   --pc-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
-  /* Guest header height in the reference; anchors use it as scroll margin. */
+  /* The single source of the site header's height: the header frame, the page
+   * height (--header-height in tokens.css) and the homepage anchors all read it. */
   --pc-header-h: 78px;
 }
 
 /* Marketing focus ring (the global terra outline stays for the app). */
-.pc-page :focus-visible,
-[data-testid='guest-header'] :focus-visible,
-[data-testid='mobile-nav-drawer'][data-guest] :focus-visible {
+.pc-page :focus-visible {
   outline: 2px solid var(--pc-teal);
   outline-offset: 3px;
+}
+
+/* Scope class of the redesigned app (feature 015, data-model 1.4): Rubik, body colour
+ * and one teal focus ring. */
+.pc-ui {
+  font-family: var(--font-rubik), system-ui, sans-serif;
+  color: var(--pc-body);
+}
+
+/* Preflight is off and inputs do not inherit the typeface. */
+.pc-ui input,
+.pc-ui textarea,
+.pc-ui select {
+  font-family: inherit;
+}
+
+.pc-ui:focus-visible,
+.pc-ui :focus-visible {
+  outline: 2px solid var(--pc-teal);
+  outline-offset: 2px;
+}
+
+/* One ring for both header sets and both drawers (the drawer dialog is a descendant of
+ * the header); placed after the .pc-ui rule so its 3px offset wins. */
+[data-testid='site-header'] :focus-visible {
+  outline: 2px solid var(--pc-teal);
+  outline-offset: 3px;
+}
+
+/* Full-height header links (app nav, guest nav, sign-in) span the whole header, so an outside
+ * ring would leave the viewport at the top. Draw it inside the link instead. The extra
+ * attribute selector gives specificity (0,3,0) against the rule above (0,2,0), so the order
+ * of this file against Tailwind's utilities does not matter. */
+[data-testid='site-header'] [data-header-ring='inset']:focus-visible {
+  outline-offset: -3px;
+}
+
+/* Text fields show an inset teal edge instead, so they never get two indicators. */
+.pc-ui input:focus-visible,
+.pc-ui textarea:focus-visible,
+.pc-ui select:focus-visible {
+  outline: none;
+}
+
+/* Browser autofill stays readable: body text on a white ground. The 1000px white
+   inset is the last shadow layer, and each state keeps TextField's own edge on top
+   of it (the plain rule would otherwise beat the field's edge utilities). The rest
+   rule is 0,2,1; the hover, focus and error rules are 0,3,1, so source order decides
+   among them: hover first, then focus (teal wins on focus plus hover), then error
+   (red wins on focus or hover, as in TextField). */
+.pc-ui input:-webkit-autofill {
+  -webkit-text-fill-color: var(--pc-body);
+  box-shadow:
+    inset 0 0 0 1px var(--pc-field),
+    0 0 0 1000px #fff inset;
+}
+
+.pc-ui input:-webkit-autofill:hover {
+  box-shadow:
+    inset 0 0 0 1px var(--pc-plum),
+    0 0 0 1000px #fff inset;
+}
+
+.pc-ui input:-webkit-autofill:focus {
+  box-shadow:
+    inset 0 0 0 2px var(--pc-teal),
+    0 0 0 1000px #fff inset;
+}
+
+.pc-ui input:-webkit-autofill[aria-invalid='true'] {
+  box-shadow:
+    inset 0 0 0 2px var(--pc-err),
+    0 0 0 1000px #fff inset;
 }
 
 /* Teal on plum is ~2.8:1 (FR-033): the footer ring is white. */

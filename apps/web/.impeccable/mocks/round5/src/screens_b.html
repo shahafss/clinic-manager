@@ -1,0 +1,203 @@
+<!-- ============ calendar ============ -->
+<section class="screen" data-s="cal">
+  {{HDR:calendar}}
+  <div class="calpage"><div class="calbox">
+    <div class="caltools">
+      <h1 class="view w">29 בנוב׳ – 5 בדצמ׳ 2026</h1><h1 class="view d">יום ג׳, 1 בדצמבר 2026</h1><h1 class="view m">דצמבר 2026</h1>
+      <span class="sp"></span>
+      <button class="ibtn" aria-label="הקודם">{{I:right}}</button><button class="ibtn" aria-label="הבא">{{I:left}}</button>
+      <span class="btn sec">היום</span>
+      <span class="seg" role="radiogroup" aria-label="תצוגה">
+        <input class="sr" type="radio" name="cv" id="cv-d"><label for="cv-d">יום</label>
+        <input class="sr" type="radio" name="cv" id="cv-w" checked><label for="cv-w">שבוע</label>
+        <input class="sr" type="radio" name="cv" id="cv-m"><label for="cv-m">חודש</label>
+      </span>
+      <label class="btn" for="s-appt">{{I:plus}}תור חדש</label>
+    </div>
+    <div class="view w">{{CAL:week}}</div>
+    <div class="view d">{{CAL:day}}</div>
+    <div class="view m">{{MONTH}}</div>
+  </div></div>
+  <div class="note" style="margin-top:4px"><b>כלל התור:</b> שם וסוג טיפול תמיד. טווח השעות ונקודת הסטטוס מוצגים רק בתור של 30 דקות ומעלה (נועם ברק, 20 דקות: בלי שעה ובלי נקודה). המתגים יום / שבוע / חודש פעילים.
+    <span class="badge"><i class="st"></i>מתוכנן</span><span class="badge"><i class="st conf"></i>אושר</span><span class="badge"><i class="st done"></i>הושלם</span><span class="badge"><i class="st noshow"></i>לא הגיע</span></div>
+</section>
+
+<!-- ============ appointment dialogs ============ -->
+<section class="screen" data-s="appt">
+  {{HDR:calendar}}
+  <div class="stage">
+    <div class="dlg" role="dialog" aria-label="תור חדש">
+      <header><h2>תור חדש</h2><button class="ibtn" aria-label="סגירה">{{I:x}}</button></header>
+      <div class="db">
+        <div class="fld"><label>מטופל</label><div class="in foc"><span class="av sm t3">יל</span>יעל לוי<span class="sp">{{I:x:15}}</span></div></div>
+        <div class="fld"><label>סוג טיפול</label><div class="in"><i class="sq t3"></i>טווינא<span class="sp">{{I:down:16}}</span></div></div>
+        <div class="row3">
+          <div class="fld"><label>תאריך</label><div class="in"><span class="num">01/12/2026</span><span class="sp">{{I:cal:16}}</span></div></div>
+          <div class="fld"><label>שעה</label><div class="in"><span class="num">12:15</span><span class="sp">{{I:clock:16}}</span></div></div>
+          <div class="fld"><label>משך (דקות)</label><div class="in num" style="justify-content:flex-end">60</div></div>
+        </div>
+        <div class="fld"><label>הערות <em>(לא חובה)</em></label><div class="in area ph">למשל: להביא צילום קודם</div></div>
+        <span class="chk on"><i>{{I:check:13}}</i>חוזר כל שבוע</span>
+        <div class="msg warn">{{I:alert}}<span>ביום ג׳ הבא, 8 בדצמבר, כבר קבוע תור בשעה 12:15.</span></div>
+      </div>
+      <footer><label class="btn sec" for="s-cal">ביטול</label><label class="btn" for="s-cal">שמירת תור</label></footer>
+    </div>
+
+    <div class="dlg" role="dialog" aria-label="פרטי תור" style="width:440px">
+      <header><span class="av t3">יל</span><div><h2>יעל לוי</h2><span class="quiet" style="font-size:13.5px">טווינא · 60 דקות</span></div><button class="ibtn" aria-label="סגירה">{{I:x}}</button></header>
+      <div class="db">
+        <dl class="dl" style="grid-template-columns:110px 1fr">
+          <dt>תאריך</dt><dd>יום ג׳, 1 בדצמבר 2026</dd>
+          <dt>שעה</dt><dd class="num" style="text-align:end">12:15–13:15</dd>
+          <dt>הערות</dt><dd class="quiet">אין הערות</dd>
+        </dl>
+        <div class="fld"><span class="lbl">סטטוס</span>
+          <span class="seg" style="width:100%;justify-content:space-between"><span><i class="st"></i>מתוכנן</span><span class="on"><i class="st conf"></i>אושר</span><span><i class="st done"></i>הושלם</span><span><i class="st canc"></i>בוטל</span><span><i class="st noshow"></i>לא הגיע</span></span>
+        </div>
+      </div>
+      <footer><label class="btn ghost sp" for="s-pt">{{I:out:16}}לתיק המטופל</label><span class="btn sec">{{I:pencil:16}}עריכה</span></footer>
+    </div>
+  </div>
+</section>
+
+<!-- ============ patients list ============ -->
+<section class="screen" data-s="pts">
+  {{HDR:patients}}
+  <div class="page"><div class="inner">
+    <div class="ptop"><div><h1>מטופלים</h1><p>11 מטופלים</p></div><span class="sp"></span>
+      <div class="in" style="width:300px">{{I:search:17}}<span class="quiet">חיפוש לפי שם או טלפון…</span></div>
+      <label class="btn" for="s-new">{{I:plus}}מטופל חדש</label></div>
+    <div class="card"><table class="tbl">
+      <thead><tr><th>שם</th><th>טלפון</th><th>אימייל</th><th></th></tr></thead>
+      <tbody>
+        <tr><td><label class="who" for="s-pt"><span class="av t1">מא</span>מיכל אהרוני</label></td><td class="num" style="text-align:end">052-555-021</td><td class="num" style="text-align:end">michal@example.com</td><td class="end quiet">{{I:left:16}}</td></tr>
+        <tr><td><label class="who" for="s-pt"><span class="av t1">רא</span>רחל אדלר</label></td><td class="num" style="text-align:end">050-555-018</td><td class="quiet">—</td><td class="end quiet">{{I:left:16}}</td></tr>
+        <tr class="hov"><td><label class="who" for="s-pt"><span class="av t3">יל</span>יעל לוי</label></td><td class="num" style="text-align:end">054-555-014</td><td class="num" style="text-align:end">yael@example.com</td><td class="end quiet">{{I:left:16}}</td></tr>
+        <tr><td><label class="who" for="s-pt"><span class="av t4">נב</span>נועם ברק</label></td><td class="num" style="text-align:end">053-555-027</td><td class="quiet">—</td><td class="end quiet">{{I:left:16}}</td></tr>
+        <tr><td><label class="who" for="s-pt"><span class="av t3">תג</span>תמר גולן</label></td><td class="num" style="text-align:end">058-555-011</td><td class="num" style="text-align:end">tamar@example.com</td><td class="end quiet">{{I:left:16}}</td></tr>
+        <tr><td><label class="who" for="s-pt"><span class="av t2">דכ</span>דניאל כץ</label></td><td class="num" style="text-align:end">052-555-033</td><td class="num" style="text-align:end">daniel@example.com</td><td class="end quiet">{{I:left:16}}</td></tr>
+        <tr><td><label class="who" for="s-pt"><span class="av t1">שמ</span>שרה מזרחי</label></td><td class="num" style="text-align:end">050-555-029</td><td class="quiet">—</td><td class="end quiet">{{I:left:16}}</td></tr>
+      </tbody>
+    </table></div>
+    <p class="cap" style="margin-inline:0">מצב ריק (חשבון חדש) ומצב טעינה</p>
+    <div class="two">
+      <div class="card"><div class="cb" style="padding:34px 18px;text-align:center;display:grid;justify-items:center;gap:10px">
+        <h2 style="display:flex;align-items:center;gap:8px">{{I:people:20}}עדיין אין מטופלים</h2><p class="quiet">מטופל ראשון מוסיפים כאן, ואפשר גם מתוך קביעת תור.</p><label class="btn" for="s-new">{{I:plus}}מטופל חדש</label>
+      </div></div>
+      <div class="card"><div class="cb" style="display:grid;gap:16px;padding-top:20px">
+        <div style="display:flex;gap:12px;align-items:center"><div class="sk" style="width:36px;height:36px;border-radius:9px"></div><div class="sk" style="height:16px;width:38%"></div><div class="sk" style="height:16px;width:22%;margin-inline-start:auto"></div></div>
+        <div style="display:flex;gap:12px;align-items:center"><div class="sk" style="width:36px;height:36px;border-radius:9px"></div><div class="sk" style="height:16px;width:30%"></div><div class="sk" style="height:16px;width:22%;margin-inline-start:auto"></div></div>
+        <div style="display:flex;gap:12px;align-items:center"><div class="sk" style="width:36px;height:36px;border-radius:9px"></div><div class="sk" style="height:16px;width:44%"></div><div class="sk" style="height:16px;width:22%;margin-inline-start:auto"></div></div>
+      </div></div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ============ new patient form ============ -->
+<section class="screen" data-s="new">
+  {{HDR:patients}}
+  <div class="page"><div class="inner" style="max-width:640px">
+    <div class="crumbs"><label for="s-pts">מטופלים</label>{{I:left:14}}<span>מטופל חדש</span></div>
+    <div class="ptop"><h1>מטופל חדש</h1></div>
+    <div class="card"><div class="cb" style="display:grid;gap:16px;padding-top:20px">
+      <div class="row2">
+        <div class="fld"><label>שם מלא</label><div class="in">אורי לוין</div></div>
+        <div class="fld"><label>טלפון</label><div class="in bad num" style="justify-content:flex-end">052-555</div><span class="errt">{{I:alert:15}}מספר הטלפון קצר מדי</span></div>
+      </div>
+      <div class="row2">
+        <div class="fld"><label>אימייל <em>(לא חובה)</em></label><div class="in ph">name@example.com</div></div>
+        <div class="fld"><label>תאריך לידה <em>(לא חובה)</em></label><div class="in ph"><span class="num">dd/mm/yyyy</span><span class="sp">{{I:cal:16}}</span></div></div>
+      </div>
+      <div class="fld"><label>סיבת הפנייה <em>(לא חובה)</em></label><div class="in area">כאבי גב תחתון, מחמירים בישיבה ממושכת</div></div>
+      <div class="fld"><label>הערות <em>(לא חובה)</em></label><div class="in area ph">רגישויות, תרופות קבועות, כל דבר שכדאי לזכור</div></div>
+    </div>
+    <footer style="display:flex;gap:10px;justify-content:flex-end;padding:14px 18px;border-top:1px solid var(--hair)"><label class="btn sec" for="s-pts">ביטול</label><span class="btn">שמירת מטופל</span></footer></div>
+  </div></div>
+</section>
+
+<!-- ============ patient page ============ -->
+<section class="screen" data-s="pt">
+  {{HDR:patients}}
+  <div class="note" style="margin-top:12px"><b>תכונות שעדיין לא קיימות:</b>
+    <input class="sr" type="radio" name="pm" id="pm-soon" checked><label for="pm-soon">״בקרוב״ (זה מה שנבנה)</label>
+    <input class="sr" type="radio" name="pm" id="pm-full"><label for="pm-full">הצעה למסך מלא (לא נבנה עכשיו)</label>
+    <span>נקודות דיקור, לשון ודופק, סדרת טיפולים, מרשמי צמחים, קבלות.</span></div>
+  <div class="page" style="padding-top:20px"><div class="inner w">
+    <div class="crumbs"><label for="s-pts">מטופלים</label>{{I:left:14}}<span>יעל לוי</span></div>
+    <div class="pthead">
+      <span class="av lg t3">יל</span>
+      <div><h1>יעל לוי</h1><p>בת 41 · מטופלת מאז מרץ 2025</p></div>
+      <div class="sp"><span class="btn sec">{{I:note:16}}סיכום</span><label class="btn" for="s-appt">{{I:cal:16}}תור</label><span class="btn sec">{{I:pencil:16}}עריכה</span><button class="ibtn" aria-label="עוד פעולות (מחיקה)">{{I:more}}</button></div>
+    </div>
+    <div class="ptgrid">
+      <nav class="side" aria-label="חלקי התיק">
+        <a class="on" href="#">תקציר</a>
+        <a href="#">טיפולים<span class="badge">8</span></a>
+        <a href="#">סיכומי טיפול<span class="badge">6</span></a>
+        <a class="soon" href="#">מרשמי צמחים<span class="badge soon only-soon">בקרוב</span></a>
+        <a href="#">מסמכים<span class="badge">2</span></a>
+        <a class="soon" href="#">קבלות<span class="badge soon only-soon">בקרוב</span></a>
+      </nav>
+      <div class="stack">
+        <div class="card"><div class="ch"><h2>פרטים</h2></div><div class="cb">
+          <dl class="dl">
+            <dt>טלפון</dt><dd class="num" style="text-align:end">054-555-014</dd>
+            <dt>אימייל</dt><dd class="num" style="text-align:end">yael@example.com</dd>
+            <dt>תאריך לידה</dt><dd><span class="num">14/05/1985</span> · בת 41</dd>
+            <dt>סיבת הפנייה</dt><dd>כאב בכתף ימין</dd>
+            <dt>הטיפול הבא</dt><dd>היום, <span class="num">12:15</span> · <span class="badge tint t3">טווינא</span></dd>
+            <dt>הערות</dt><dd>רגישה ללחץ חזק באזור השכמה.</dd>
+          </dl>
+        </div></div>
+
+        <div class="two">
+          <div class="card"><div class="ch"><h2>נקודות בטיפול האחרון</h2><span class="badge soon only-soon">בקרוב</span></div><div class="cb">
+            <div class="soonbox only-soon"><span class="si">{{I:pulse}}</span>כאן יופיעו הנקודות שנבחרו בכל טיפול.</div>
+            <div class="pts only-full"><i>LI4</i><i>LI11</i><i>GB21</i><i>SI9</i></div>
+          </div></div>
+          <div class="card"><div class="ch"><h2>אבחון</h2><span class="badge soon only-soon">בקרוב</span></div><div class="cb">
+            <div class="soonbox only-soon"><span class="si">{{I:eye}}</span>כאן יופיעו ממצאי לשון ודופק.</div>
+            <dl class="dl only-full" style="grid-template-columns:70px 1fr"><dt>לשון</dt><dd>חיוורת, חיפוי דק</dd><dt>דופק</dt><dd>מתוח</dd></dl>
+          </div></div>
+        </div>
+
+        <div class="card"><div class="ch"><h2>סדרת טיפולים</h2><span class="badge soon only-soon">בקרוב</span></div><div class="cb">
+          <div class="soonbox only-soon"><span class="si">{{I:refresh}}</span>כאן אפשר יהיה לעקוב אחרי סדרה, למשל טיפול 4 מתוך 6.</div>
+          <div class="only-full"><div class="arow"><span class="badge tint t3">טווינא</span><b>טיפול 4 מתוך 6</b><span class="sp quiet">נותרו 2 טיפולים</span></div>
+            <div class="mixbar" style="margin:12px 0 0"><i class="t3" style="flex:4;opacity:1"></i><i style="flex:2;background:var(--fill2);opacity:1"></i></div></div>
+        </div></div>
+
+        <div class="card"><div class="ch"><h2>טיפולים</h2><span class="badge">8</span><span class="sp"></span>
+          <div class="in" style="min-height:32px;font-size:13.5px">כל הסטטוסים<span class="sp">{{I:down:15}}</span></div></div><div class="cb">
+          <div class="arow"><span class="num" style="width:150px;text-align:end">01/12/2026 · 12:15</span><span class="badge tint t3">טווינא</span><span class="sp badge"><i class="st conf"></i>אושר</span></div>
+          <div class="arow"><span class="num" style="width:150px;text-align:end">24/11/2026 · 12:15</span><span class="badge tint t3">טווינא</span><span class="sp badge"><i class="st done"></i>הושלם</span></div>
+          <div class="arow"><span class="num" style="width:150px;text-align:end">17/11/2026 · 12:15</span><span class="badge tint t3">טווינא</span><span class="sp badge"><i class="st done"></i>הושלם</span></div>
+          <div class="arow"><span class="num" style="width:150px;text-align:end">10/11/2026 · 09:00</span><span class="badge tint t1">דיקור</span><span class="sp badge"><i class="st canc"></i>בוטל</span></div>
+        </div></div>
+
+        <div class="card"><div class="ch"><h2>סיכומי טיפול</h2><span class="badge">6</span><span class="sp"></span><span class="btn sm">{{I:plus:15}}סיכום חדש</span></div><div class="cb">
+          <div class="notei"><div style="display:flex;gap:10px;align-items:center"><b style="color:var(--ink);font-weight:500" class="num">24/11/2026</b><span class="badge tint t3">טווינא</span><span class="sp" style="margin-inline-start:auto"></span><span class="btn ghost sm">{{I:pencil:15}}עריכה</span></div>
+            <div class="soap"><b>S</b><span>שיפור בטווח התנועה, עדיין כאב בהרמת היד מעל הראש.</span><b>O</b><span>מתח בשריר הטרפז הימני, רגישות בנקודת השכמה.</span><b>A</b><span>תגובה טובה לטיפול; ממשיכים באותו כיוון.</span><b>P</b><span>טווינא לכתף ולשכמה, תרגילי מתיחה בבית.</span></div></div>
+          <div class="notei"><div style="display:flex;gap:10px;align-items:center"><b style="color:var(--ink);font-weight:500" class="num">17/11/2026</b><span class="badge tint t3">טווינא</span></div>
+            <p class="quiet" style="margin-top:6px">כאב בכתף ימין מזה שלושה שבועות, מחמיר בלילה…</p></div>
+        </div></div>
+
+        <div class="card"><div class="ch"><h2>מרשמי צמחים</h2><span class="badge soon only-soon">בקרוב</span></div><div class="cb">
+          <div class="soonbox only-soon"><span class="si">{{I:leaf}}</span>כאן יישמרו הפורמולות שהתאמתם למטופלת.</div>
+          <div class="only-full"><div class="arow"><b>Xiao Yao San</b><span class="quiet">3 גרם, פעמיים ביום · 14 יום</span><span class="sp num quiet">17/11/2026</span></div></div>
+        </div></div>
+
+        <div class="card"><div class="ch"><h2>מסמכים</h2><span class="badge">2</span></div><div class="cb" style="display:grid;gap:12px">
+          <div class="drop">{{I:upload:22}}<span>גררו קבצים לכאן או <b>בחרו קובץ</b><small>תמונות או <bdi>PDF</bdi>, עד <bdi>10MB</bdi> לקובץ</small></span></div>
+          <div><div class="arow">{{I:file}}<b>הפניה מאורתופד.pdf</b><span class="quiet num">212 KB</span><span class="sp" style="display:flex;gap:2px"><button class="ibtn" aria-label="צפייה">{{I:eye}}</button><button class="ibtn" aria-label="הורדה">{{I:download}}</button><button class="ibtn" aria-label="מחיקה">{{I:trash}}</button></span></div>
+          <div class="arow">{{I:image}}<b>צילום כתף.jpg</b><span class="quiet num">1.4 MB</span><span class="sp" style="display:flex;gap:2px"><button class="ibtn" aria-label="צפייה">{{I:eye}}</button><button class="ibtn" aria-label="הורדה">{{I:download}}</button><button class="ibtn" aria-label="מחיקה">{{I:trash}}</button></span></div></div>
+        </div></div>
+
+        <div class="card"><div class="ch"><h2>קבלות</h2><span class="badge soon only-soon">בקרוב</span></div><div class="cb">
+          <div class="soonbox only-soon"><span class="si">{{I:receipt}}</span>כאן יופיעו הקבלות שהופקו למטופלת.</div>
+          <div class="only-full"><div class="arow"><b class="num">קבלה 0142</b><span class="quiet">טווינא</span><span class="sp num">₪320 · 24/11/2026</span></div></div>
+        </div></div>
+      </div>
+    </div>
+  </div></div>
+</section>

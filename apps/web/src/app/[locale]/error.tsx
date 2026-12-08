@@ -1,7 +1,12 @@
 'use client';
 
-import { useEffect, type JSX } from 'react';
 import * as Sentry from '@sentry/nextjs';
+import { useTranslations } from 'next-intl';
+import { useEffect, type JSX } from 'react';
+
+import { Button } from '@/components/ui/Button/Button';
+import { CenteredMessage } from '@/components/ui/CenteredMessage/CenteredMessage';
+import { Icon } from '@/components/ui/Icon/Icon';
 
 interface ErrorPageProps {
   error: Error & { digest?: string };
@@ -9,34 +14,35 @@ interface ErrorPageProps {
 }
 
 export default function LocaleError({ error, reset }: ErrorPageProps): JSX.Element {
+  const t = useTranslations('system.error');
+
   useEffect(() => {
     Sentry.captureException(error);
   }, [error]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[var(--canvas)] px-4">
-      <div
-        className="w-full max-w-md rounded-2xl bg-[var(--surface)] p-8 text-center shadow-sm"
-        data-testid="error-boundary"
+    <div
+      className="pc-ui flex min-h-[var(--page-height)] w-full items-center justify-center bg-pc-ground px-[16px] py-[28px] sm:px-[40px]"
+      data-testid="error-boundary"
+    >
+      <CenteredMessage
+        icon={<Icon name="alert" size={36} className="text-pc-err" />}
+        title={t('title')}
+        actions={
+          <Button size="lg" onClick={reset} data-testid="error-boundary-retry">
+            {t('retry')}
+          </Button>
+        }
+        footnote={
+          error.digest ? (
+            <bdi dir="ltr" data-testid="error-reference">
+              {error.digest}
+            </bdi>
+          ) : undefined
+        }
       >
-        <p className="mb-2 text-3xl">⚠️</p>
-        <h1 className="mb-2 text-xl font-semibold text-[var(--ink)]">Something went wrong</h1>
-        <p className="mb-6 text-sm text-[var(--ink-2)]">
-          An unexpected error occurred. Your data is safe — please try again.
-          {error.digest && (
-            <span className="mt-1 block text-xs text-[var(--ink-3)]">
-              Reference: {error.digest}
-            </span>
-          )}
-        </p>
-        <button
-          onClick={reset}
-          className="rounded-lg bg-[var(--terra)] px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[var(--terra-700)]"
-          data-testid="error-boundary-retry"
-        >
-          Try again
-        </button>
-      </div>
+        {t('body')}
+      </CenteredMessage>
     </div>
   );
 }

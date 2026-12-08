@@ -1,0 +1,201 @@
+<!-- ============ dashboard ============ -->
+<section class="screen" data-s="dash">
+  {{HDR:dashboard}}
+  <div class="note" style="margin-top:12px"><b>פריסת לוח הבקרה:</b>
+    <input class="sr" type="radio" name="dl" id="dl-a" checked><label for="dl-a">א · התורים של היום למעלה</label>
+    <input class="sr" type="radio" name="dl" id="dl-b"><label for="dl-b">ב · מספרים למעלה</label>
+    <span>אותם אריחים, סדר אחר.</span></div>
+  <div class="page"><div class="inner w">
+    <div class="ptop"><div><h1>צהריים טובים, נועה</h1><p>יום ג׳, 1 בדצמבר · יש לך 7 תורים היום</p></div><span class="sp"></span>
+      <label class="btn sec" for="s-new">{{I:user:16}}מטופל חדש</label><label class="btn" for="s-appt">{{I:plus}}תור חדש</label></div>
+    <div class="dgrid">
+      <div class="card" style="grid-area:ag"><div class="ch"><h2>התורים של היום</h2><span class="sp"></span><label class="btn ghost sm" for="s-cal">פתח לוח שנה</label></div><div class="cb">
+        <div class="arow"><span class="num quiet" style="width:48px">11:00</span><span class="av sm t1">רא</span><b>רחל אדלר</b><span class="badge tint t1">דיקור</span><span class="sp badge"><i class="st conf"></i>אושר</span></div>
+        <div class="arow"><span class="num" style="width:48px;color:var(--ink);font-weight:600">12:15</span><span class="av sm t3">יל</span><b>יעל לוי</b><span class="badge tint t3">טווינא</span><span class="badge info">התור הבא</span><span class="sp badge"><i class="st conf"></i>אושר</span></div>
+        <div class="arow"><span class="num quiet" style="width:48px">14:00</span><span class="av sm t4">נב</span><b>נועם ברק</b><span class="badge tint t4">צמחי מרפא</span><span class="sp badge"><i class="st"></i>מתוכנן</span></div>
+        <div class="arow"><span class="num quiet" style="width:48px">15:00</span><span class="av sm t1">מא</span><b>מיכל אהרוני</b><span class="badge tint t1">דיקור</span><span class="sp badge"><i class="st conf"></i>אושר</span></div>
+        <div class="arow"><span class="num quiet" style="width:48px">16:30</span><span class="av sm t3">תג</span><b>תמר גולן</b><span class="badge tint t3">טווינא</span><span class="sp badge"><i class="st"></i>מתוכנן</span></div>
+      </div></div>
+
+      <div class="card kpi" style="grid-area:k1"><div class="cb" style="padding-top:16px"><h2>טיפולים השבוע</h2><b class="num" style="text-align:end">24</b><small><span class="num">91</span> החודש</small></div></div>
+      <div class="card kpi" style="grid-area:k2"><div class="cb" style="padding-top:16px"><h2>מטופלים פעילים</h2><b class="num" style="text-align:end">38</b><small>טופלו בשלושת החודשים האחרונים</small></div></div>
+
+      <div class="card" style="grid-area:mx"><div class="ch"><h2>תמהיל טיפולים</h2><span class="quiet" style="font-size:13.500px">החודש</span></div><div class="cb">
+        <div class="mixbar"><i class="t1" style="flex:44"></i><i class="t3" style="flex:26"></i><i class="t2" style="flex:14"></i><i class="t4" style="flex:7"></i></div>
+        <div class="leg"><div><i class="sq t1"></i>דיקור<span class="num">44</span></div><div><i class="sq t3"></i>טווינא<span class="num">26</span></div><div><i class="sq t2"></i>כוסות רוח<span class="num">14</span></div><div><i class="sq t4"></i>צמחי מרפא<span class="num">7</span></div></div>
+      </div></div>
+
+      <div class="sdcol" style="grid-area:sd">
+        <div class="card"><div class="ch"><h2>דורש תשומת לב</h2><span class="badge warn">2</span></div><div class="cb">
+          <div class="arow"><span class="av sm t3">הס</span><span><b>הילה סבג</b><br><span class="quiet" style="font-size:13.500px">לא הגיעה ביום א׳ · אין תור המשך</span></span><span class="sp btn sec sm">קבע</span></div>
+          <div class="arow"><span class="av sm t4">נב</span><span><b>נועם ברק</b><br><span class="quiet" style="font-size:13.500px">התור היום ב־<span class="num">14:00</span> לא אושר</span></span><span class="sp btn sec sm">פתח</span></div>
+        </div></div>
+        <div class="card"><div class="ch"><h2>מעקבים</h2><span class="quiet" style="font-size:13.500px">ללא ביקור 3 חודשים ומעלה</span></div><div class="cb">
+          <div class="arow"><span class="av sm">אל</span><b>אורי לוין</b><span class="sp quiet">ביקור אחרון: אוגוסט</span></div>
+          <div class="arow"><span class="av sm">גש</span><b>גילי שחר</b><span class="sp quiet">ביקור אחרון: יולי</span></div>
+        </div></div>
+        <div class="card"><div class="ch"><h2>ימי הולדת</h2><span class="quiet" style="font-size:13.500px">השבוע</span></div><div class="cb">
+          <div class="soonbox" style="padding:0"><span class="si">{{I:cake}}</span>אין ימי הולדת השבוע.</div>
+        </div></div>
+      </div>
+
+      <div class="card" style="grid-area:lg"><div class="ch"><h2>פעילות אחרונה</h2></div><div class="cb">
+        <div class="arow">{{I:check}}<span><b>דניאל כץ</b> · התור הושלם</span><span class="sp quiet num">10:32</span></div>
+        <div class="arow">{{I:note}}<span><b>שרה מזרחי</b> · נוסף סיכום טיפול</span><span class="sp quiet num">09:51</span></div>
+        <div class="arow">{{I:cal}}<span><b>עידו פרץ</b> · נקבע תור ליום ד׳</span><span class="sp quiet">אתמול</span></div>
+      </div></div>
+
+      <div class="card" style="grid-area:rv"><div class="ch"><h2>הכנסה חודשית</h2><span class="badge soon">בקרוב</span></div><div class="cb">
+        <div class="soonbox"><span class="si">{{I:receipt}}</span>כאן יופיע סיכום ההכנסות, אחרי שהקבלות ייכנסו למערכת.</div>
+      </div></div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ============ treatment types ============ -->
+<section class="screen" data-s="types">
+  {{HDR:types}}
+  <div class="page"><div class="inner">
+    <div class="ptop"><div><h1>סוגי טיפול</h1><p>השם, המשך, המחיר והצבע של כל טיפול. הצבע הוא מה שרואים בלוח השנה.</p></div><span class="sp"></span><span class="btn">{{I:plus}}הוספת סוג טיפול</span></div>
+    <div style="margin-bottom:14px"><span class="seg"><span class="on">הכל <small class="num">5</small></span><span>פעילים <small class="num">4</small></span><span>לא פעילים <small class="num">1</small></span></span></div>
+    <div class="card"><table class="tbl">
+      <thead><tr><th>טיפול</th><th>משך</th><th>מחיר</th><th>סטטוס</th><th></th></tr></thead>
+      <tbody>
+        <tr><td><span class="who"><span class="av t1" aria-hidden="true"></span>דיקור</span></td><td>45 דקות</td><td class="num" style="text-align:end">₪280</td><td><span style="display:flex;align-items:center;gap:9px"><span class="sw on"></span>פעיל</span></td><td class="end"><span class="btn sec sm">{{I:pencil:15}}עריכה</span></td></tr>
+        <tr><td><span class="who"><span class="av t3" aria-hidden="true"></span>טווינא</span></td><td>60 דקות</td><td class="num" style="text-align:end">₪320</td><td><span style="display:flex;align-items:center;gap:9px"><span class="sw on"></span>פעיל</span></td><td class="end"><span class="btn sec sm">{{I:pencil:15}}עריכה</span></td></tr>
+        <tr><td><span class="who"><span class="av t2" aria-hidden="true"></span>כוסות רוח</span></td><td>30 דקות</td><td class="num" style="text-align:end">₪180</td><td><span style="display:flex;align-items:center;gap:9px"><span class="sw on"></span>פעיל</span></td><td class="end"><span class="btn sec sm">{{I:pencil:15}}עריכה</span></td></tr>
+        <tr><td><span class="who"><span class="av t4" aria-hidden="true"></span>צמחי מרפא</span></td><td>20 דקות</td><td class="num" style="text-align:end">₪150</td><td><span style="display:flex;align-items:center;gap:9px"><span class="sw on"></span>פעיל</span></td><td class="end"><span class="btn sec sm">{{I:pencil:15}}עריכה</span></td></tr>
+        <tr><td><span class="who" style="color:var(--quiet)"><span class="av t8" aria-hidden="true"></span>ייעוץ טלפוני</span></td><td class="quiet">15 דקות</td><td class="num quiet" style="text-align:end">₪90</td><td><span class="quiet" style="display:flex;align-items:center;gap:9px"><span class="sw"></span>לא פעיל</span></td><td class="end"><span class="btn sec sm">{{I:pencil:15}}עריכה</span></td></tr>
+      </tbody>
+    </table></div>
+  </div></div>
+  <p class="cap">דיאלוג עריכה: בוחר צבע חדש ותצוגה מקדימה של התור כפי שהוא נראה בלוח השנה</p>
+  <div class="stage" style="min-height:0">
+    <div class="dlg" role="dialog" aria-label="עריכת סוג טיפול">
+      <header><h2>עריכת סוג טיפול</h2><button class="ibtn" aria-label="סגירה">{{I:x}}</button></header>
+      <div class="db">
+        <div class="fld"><label>שם הטיפול</label><div class="in">טווינא</div></div>
+        <div class="row2">
+          <div class="fld"><label>משך (דקות)</label><div class="in num" style="justify-content:flex-end">60</div></div>
+          <div class="fld"><label>מחיר ברירת מחדל</label><div class="in"><span class="num">320</span><span class="sp">₪</span></div></div>
+        </div>
+        <div class="fld"><span class="lbl">צבע בלוח השנה</span>
+          <div class="sw-row"><div class="swatch t1">Aa</div><div class="swatch t2">Aa</div><div class="swatch t3 sel">{{I:check:16}}</div><div class="swatch t4">Aa</div><div class="swatch t5">Aa</div><div class="swatch t6">Aa</div><div class="swatch t7">Aa</div><div class="swatch t8">Aa</div></div>
+          <div class="rowf" style="margin-top:4px"><span class="hint">או צבע משלכם:</span><div class="in ph" style="width:150px;min-height:34px"><span class="num">#</span><span class="num">7A5AE0</span></div></div>
+        </div>
+        <div class="fld"><span class="lbl">כך זה ייראה בלוח השנה</span>
+          <div style="position:relative;height:74px;background:#fff;border:1px solid var(--hair);border-radius:8px"><div class="ev t3" style="top:5px;height:62px;inset-inline:6px 45%"><b>שם המטופל</b><span class="m">טווינא · <span class="num">12:15–13:15</span><i class="st conf"></i></span></div></div>
+        </div>
+      </div>
+      <footer><span class="btn sec">ביטול</span><span class="btn">שמירת שינויים</span></footer>
+    </div>
+  </div>
+</section>
+
+<!-- ============ auth ============ -->
+<section class="screen" data-s="auth">
+  {{HDR:guest}}
+  <div class="note" style="margin:12px 40px"><b>פריסת עמוד הכניסה:</b>
+    <input class="sr" type="radio" name="al" id="al-a" checked><label for="al-a">א · כרטיס במרכז</label>
+    <input class="sr" type="radio" name="al" id="al-b"><label for="al-b">ב · טופס לצד פס צבע</label></div>
+  <div class="band only-a">
+    <svg class="shapes" viewBox="0 0 1440 720" preserveAspectRatio="none" aria-hidden="true"><polygon fill="#D8D2F2" points="0,0 250,0 120,720 0,720"/><polygon fill="#9BDCC6" points="0,600 190,555 150,720 0,720"/><polygon fill="#F8E496" points="1250,0 1440,0 1440,170 1320,125"/><polygon fill="#F7BBD1" points="1340,720 1440,590 1440,720"/></svg>
+    <div class="acard">
+      <h1>כניסה לחשבון</h1><p>ברוכים השבים.</p>
+      <a class="gbtn" href="#"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.5 12.300c0-.800-.100-1.500-.200-2.300H12v4.300h5.900a5 5 0 01-2.200 3.300v2.800h3.600c2.100-1.900 3.200-4.700 3.200-8.100z"/><path fill="#34A853" d="M12 23c3 0 5.500-1 7.300-2.700l-3.600-2.800c-1 .700-2.300 1.100-3.700 1.100-2.900 0-5.300-1.900-6.200-4.500H2.100v2.900A11 11 0 0012 23z"/><path fill="#FBBC05" d="M5.800 14.100a6.600 6.600 0 010-4.200V7H2.100a11 11 0 000 10z"/><path fill="#EA4335" d="M12 5.400c1.600 0 3.100.600 4.200 1.700l3.200-3.200A11 11 0 002.100 7l3.700 2.900C6.700 7.300 9.100 5.400 12 5.400z"/></svg>המשך עם Google</a>
+      <div class="or">או</div>
+      <div class="fld"><label>אימייל</label><div class="in num" style="justify-content:flex-end">noa@clinic.example</div></div>
+      <div class="fld"><label>סיסמה</label><div class="in foc">••••••••••</div></div>
+      <label class="btn crim lg wide" for="s-dash">כניסה</label>
+      <p class="alinks" style="margin:0"><a href="#">שכחתי סיסמה</a> · <a href="#">פתיחת חשבון</a></p>
+    </div>
+  </div>
+  <div class="split only-b">
+    <div class="lhs"><div class="acard">
+      <h1>כניסה לחשבון</h1><p>ברוכים השבים.</p>
+      <a class="gbtn" href="#"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.5 12.300c0-.800-.100-1.500-.200-2.300H12v4.300h5.900a5 5 0 01-2.200 3.300v2.800h3.600c2.100-1.900 3.200-4.700 3.200-8.100z"/><path fill="#34A853" d="M12 23c3 0 5.500-1 7.300-2.700l-3.600-2.800c-1 .700-2.300 1.100-3.700 1.100-2.900 0-5.300-1.900-6.200-4.500H2.100v2.900A11 11 0 0012 23z"/><path fill="#FBBC05" d="M5.800 14.100a6.600 6.600 0 010-4.200V7H2.100a11 11 0 000 10z"/><path fill="#EA4335" d="M12 5.400c1.600 0 3.100.600 4.200 1.700l3.200-3.200A11 11 0 002.100 7l3.700 2.900C6.700 7.300 9.100 5.400 12 5.400z"/></svg>המשך עם Google</a>
+      <div class="or">או</div>
+      <div class="fld"><label>אימייל</label><div class="in num" style="justify-content:flex-end">noa@clinic.example</div></div>
+      <div class="fld"><label>סיסמה</label><div class="in foc">••••••••••</div></div>
+      <label class="btn crim lg wide" for="s-dash">כניסה</label>
+      <p class="alinks" style="margin:0"><a href="#">שכחתי סיסמה</a> · <a href="#">פתיחת חשבון</a></p>
+    </div></div>
+    <div class="rhs">
+      <svg class="shapes" style="position:absolute;inset:0;width:100%;height:100%" viewBox="0 0 720 720" preserveAspectRatio="none" aria-hidden="true"><polygon fill="#D8D2F2" points="0,0 470,0 600,720 0,720"/><polygon fill="#9BDCC6" points="0,520 380,450 330,720 0,720"/><polygon fill="#F8E496" points="430,0 640,0 580,130 460,100"/></svg>
+      <div><h2>אתם מטפלים.<br>אנחנו על כל השאר.</h2><p>יומן תורים, תיקי מטופלים וסיכומי טיפול, מסודרים במקום אחד ובעברית.</p></div>
+    </div>
+  </div>
+  <p class="cap">מצב שגיאה, וטופס ״שכחתי סיסמה״ אחרי שליחה</p>
+  <div class="band" style="min-height:0;display:flex;gap:36px;justify-content:center;align-items:flex-start">
+    <div class="acard">
+      <h1>כניסה לחשבון</h1>
+      <div class="msg err">{{I:alert}}<span>האימייל או הסיסמה שגויים. נסו שוב או אפסו את הסיסמה.</span></div>
+      <div class="fld"><label>אימייל</label><div class="in bad">noa@clinic</div><span class="errt">{{I:alert:15}}כתובת האימייל אינה תקינה</span></div>
+      <div class="fld"><label>סיסמה</label><div class="in ph">הסיסמה שלכם</div></div>
+      <span class="btn crim lg wide"><i class="spin"></i>נכנסים…</span>
+    </div>
+    <div class="acard">
+      <h1>איפוס סיסמה</h1>
+      <div class="msg ok">{{I:check}}<span>אם יש חשבון עם האימייל הזה, שלחנו אליו קישור לאיפוס הסיסמה.</span></div>
+      <p class="alinks" style="margin:0;text-align:start"><a href="#">חזרה לכניסה</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ coming soon ============ -->
+<section class="screen" data-s="soon">
+  {{HDR:reminders}}
+  <div class="band">
+    <svg class="shapes" viewBox="0 0 1440 720" preserveAspectRatio="none" aria-hidden="true"><polygon fill="#D8D2F2" points="0,0 260,0 130,720 0,720"/><polygon fill="#F8E496" points="1230,0 1440,0 1440,180 1300,130"/><polygon fill="#9BDCC6" points="1290,720 1440,540 1440,720"/></svg>
+    <div class="center">
+      <span class="big">{{I:chat:38}}</span>
+      <span class="badge soon">בקרוב</span>
+      <h1>תזכורות בוואטסאפ</h1>
+      <p>התכונה עדיין לא זמינה. כשהיא תיפתח, מטופלים יקבלו תזכורת לפני התור ויאשרו הגעה בהודעה, והאישור יסומן בלוח השנה.</p>
+      <label class="btn sec" for="s-dash">חזרה ללוח הבקרה</label>
+    </div>
+  </div>
+  <p class="cap">אותו מבנה לעמוד ״קבלות״</p>
+</section>
+
+<!-- ============ errors ============ -->
+<section class="screen" data-s="err">
+  {{HDR:guest}}
+  <div class="band" style="min-height:520px">
+    <svg class="shapes" viewBox="0 0 1440 520" preserveAspectRatio="none" aria-hidden="true"><polygon fill="#F7BBD1" points="0,0 230,0 110,520 0,520"/><polygon fill="#D8D2F2" points="1250,0 1440,0 1440,520 1340,520"/></svg>
+    <div class="center"><span class="code num">404</span><h1>הדף לא נמצא</h1><p>ייתכן שהקישור ישן או שהכתובת הוקלדה לא נכון.</p><span class="btn">חזרה לדף הבית</span></div>
+  </div>
+  <p class="cap">שגיאה בתוך האפליקציה</p>
+  {{HDR:patients}}
+  <div class="page" style="min-height:420px;display:grid;place-items:center">
+    <div class="center"><span class="big" style="color:var(--err)">{{I:alert:36}}</span><h1>משהו השתבש</h1><p>לא הצלחנו לטעון את הדף. הנתונים שלכם לא נפגעו.</p>
+      <div style="display:flex;gap:10px"><span class="btn">נסו שוב</span><label class="btn sec" for="s-dash">חזרה ללוח הבקרה</label></div></div>
+  </div>
+</section>
+
+<!-- ============ AI assistant ============ -->
+<section class="screen" data-s="ai">
+  {{HDR:patients}}
+  <div class="note" style="margin-top:12px"><b>עוזר AI:</b> מצויר כאן כדי לקבוע את המראה. ייבנה אחרי מיזוג פיצ׳ר 013.</div>
+  <div class="aiwrap" style="margin-top:12px;border-top:1px solid var(--hair)">
+    <div style="position:relative;padding:28px 40px">
+      <div class="sk" style="width:240px;height:30px;animation:none"></div>
+      <div class="sk" style="height:180px;margin-top:22px;border-radius:12px;animation:none"></div>
+      <div class="sk" style="height:260px;margin-top:18px;border-radius:12px;animation:none"></div>
+      <span class="fab">{{I:spark}}עוזר AI</span>
+    </div>
+    <aside class="aipanel" aria-label="עוזר AI">
+      <header>{{I:spark:20}}<h2>עוזר AI</h2><span class="badge">קריאה בלבד</span><span class="sp"><button class="ibtn" aria-label="שיחות קודמות">{{I:history}}</button><button class="ibtn" aria-label="סגירה">{{I:x}}</button></span></header>
+      <div class="aimsgs">
+        <div class="bub u">מה עשינו בטיפול האחרון של יעל לוי?</div>
+        <div class="tool">{{I:search:15}}חיפוש בסיכומי הטיפול של יעל לוי</div>
+        <div class="bub a">בטיפול האחרון, ב־<span class="num">24/11/2026</span>, בוצע טווינא לכתף ולשכמה. נרשם שיפור בטווח התנועה, ועדיין כאב בהרמת היד מעל הראש. ההמלצה הייתה תרגילי מתיחה בבית.<br><a href="#" style="color:var(--accent-ink);text-decoration:underline;text-underline-offset:3px">לסיכום המלא</a></div>
+        <div class="bub u">ומתי התור הבא שלה?</div>
+        <div class="tool"><i class="spin" style="border-color:var(--fill2);border-top-color:var(--quiet)"></i>בודק בלוח השנה…</div>
+      </div>
+      <div class="aiin">שאלו על המטופלים והסיכומים שלכם…<span class="btn" aria-label="שליחה">{{I:send:16}}</span></div>
+      <p class="aifoot">העוזר קורא רק את הנתונים של הקליניקה שלכם, ואינו משנה דבר.</p>
+    </aside>
+  </div>
+</section>
+

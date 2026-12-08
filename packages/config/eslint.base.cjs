@@ -62,7 +62,6 @@ module.exports = [
         { type: 'utils', pattern: 'packages/utils/**' },
         { type: 'shared', pattern: 'packages/shared/**' },
         { type: 'db', pattern: 'packages/db/**' },
-        { type: 'ui', pattern: 'packages/ui/**' },
         { type: 'api', pattern: 'apps/api/**' },
         { type: 'web', pattern: 'apps/web/**' },
       ],
@@ -97,12 +96,12 @@ module.exports = [
           policies: [
             {
               from: { element: { types: 'utils' } },
-              disallow: { to: { element: { types: { anyOf: ['api', 'web', 'db', 'ui'] } } } },
-              message: 'packages/utils must remain pure — no imports from apps or db/ui.',
+              disallow: { to: { element: { types: { anyOf: ['api', 'web', 'db'] } } } },
+              message: 'packages/utils must remain pure — no imports from apps or db.',
             },
             {
               from: { element: { types: 'shared' } },
-              disallow: { to: { element: { types: { anyOf: ['api', 'web', 'db', 'ui'] } } } },
+              disallow: { to: { element: { types: { anyOf: ['api', 'web', 'db'] } } } },
               message: 'packages/shared is contract-only; cannot import runtime code.',
             },
             {
