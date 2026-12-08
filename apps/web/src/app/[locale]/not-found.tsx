@@ -1,27 +1,33 @@
-import Link from 'next/link';
+import { getTranslations } from 'next-intl/server';
+
+import { ButtonLink } from '@/components/ui/ButtonLink/ButtonLink';
+import { CenteredMessage } from '@/components/ui/CenteredMessage/CenteredMessage';
+import { PastelBand } from '@/components/ui/PastelBand/PastelBand';
 
 import type { JSX } from 'react';
 
-export default function NotFound(): JSX.Element {
+export default async function NotFound(): Promise<JSX.Element> {
+  const t = await getTranslations('system.notFound');
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[var(--canvas)] px-4">
-      <div
-        className="w-full max-w-md rounded-2xl bg-[var(--surface)] p-8 text-center shadow-sm"
-        data-testid="not-found-page"
+    <PastelBand
+      as="main"
+      shapes="notFound"
+      minHeight="page"
+      className="pc-ui"
+      data-testid="not-found-page"
+    >
+      <CenteredMessage
+        eyebrow={t('code')}
+        title={t('title')}
+        actions={
+          <ButtonLink href="/" size="lg" data-testid="not-found-home-link">
+            {t('home')}
+          </ButtonLink>
+        }
       >
-        <p className="mb-2 text-5xl font-bold text-[var(--terra)]">404</p>
-        <h1 className="mb-2 text-xl font-semibold text-[var(--ink)]">Page not found</h1>
-        <p className="mb-6 text-sm text-[var(--ink-2)]">
-          The page you are looking for doesn&apos;t exist or has been moved.
-        </p>
-        <Link
-          href="/dashboard"
-          className="inline-block rounded-lg bg-[var(--terra)] px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[var(--terra-700)]"
-          data-testid="not-found-home-link"
-        >
-          Go to dashboard
-        </Link>
-      </div>
-    </div>
+        {t('body')}
+      </CenteredMessage>
+    </PastelBand>
   );
 }

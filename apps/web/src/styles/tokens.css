@@ -7,24 +7,15 @@
   /* ─── Color ─── */
   --color-bg: #ffffff;
   --color-surface: #f7f7f9;
-  --color-surface-hover: #eceef3;
   --color-border: #d8dbe2;
   --color-text: #1c1f26;
   --color-text-muted: #5b6172;
 
   --color-primary-500: #2563eb;
   --color-primary-600: #1d4ed8;
-  --color-button-fg: #ffffff;
-  --color-button-bg: var(--color-primary-500);
-  --color-button-bg-hover: var(--color-primary-600);
 
   --color-danger-500: #dc2626;
   --color-danger-600: #b91c1c;
-  --color-danger-fg: #ffffff;
-  --color-danger-bg: var(--color-danger-500);
-  --color-danger-bg-hover: var(--color-danger-600);
-
-  --color-focus: #2563eb;
 
   /* Appointment status colors — used by the calendar event blocks (M5). */
   --color-status-scheduled: #94a3b8;
@@ -76,7 +67,9 @@
   --color-accent-sage: #bbf7d0;
 
   /* Header / layout tokens */
-  --header-height: 4rem;
+  /* Legacy alias of the one header height (--pc-header-h); read by the Heartwood
+     calendar and deleted with it. */
+  --header-height: var(--pc-header-h);
   /* Usable height below the sticky AppHeader — for full-bleed app pages
      (e.g. the calendar) that must fill the viewport without scrolling the
      window. dvh tracks mobile browser chrome; see CalendarPageClient for the
@@ -157,8 +150,8 @@
    * M2 pastel tokens above remain for back-compat with the authenticated
    * surfaces (Avatar / Calendar / Patient list); the marketing surface
    * + global SiteHeader consume the new palette below.
-   * --font-serif and --font-sans-display are populated by next/font in
-   * apps/web/src/app/[locale]/layout.tsx — NOT declared here.
+   * --font-sans-display is populated by next/font (definitions in
+   * apps/web/src/app/fonts.ts, applied in the locale layout) — NOT declared here.
    * ============================================================ */
 
   /* Surfaces — warm bone palette */
@@ -201,7 +194,6 @@
 [data-theme='dark'] {
   --color-bg: #0f1115;
   --color-surface: #16181d;
-  --color-surface-hover: #1e2128;
   --color-border: #2a2e36;
   --color-text: #e7e9ef;
   --color-text-muted: #9ba1ad;

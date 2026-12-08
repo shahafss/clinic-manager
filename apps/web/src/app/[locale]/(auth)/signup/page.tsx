@@ -1,24 +1,23 @@
 'use client';
 
-import Link from 'next/link';
 import { useState, type JSX } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { z } from 'zod';
-import clsx from 'clsx';
 
 import { auth } from '@clinic/shared';
 import { apiFetch, ApiError } from '@/lib/api-client';
 import { CURRENT_USER_QUERY_KEY } from '@/features/auth/api/useCurrentUser';
 import { translateSignupError, type AuthErrorKey } from '@/features/auth/lib/translateAuthError';
-import { useRouter } from '@/i18n/routing';
+import { Link, useRouter } from '@/i18n/routing';
+import { Button } from '@/components/ui/Button/Button';
+import { TextField } from '@/components/ui/TextField/TextField';
+import { TEXT_LINK_CLASSES } from '@/components/ui/TextLink/textLinkClasses';
+import { AuthShell } from '@/features/auth/components/AuthShell';
 
 type FormValues = z.input<typeof auth.SignupRequest>;
-
-const inputBase =
-  'w-full py-2 px-3 border rounded-md text-base text-ink bg-surface transition-[border-color] duration-fast focus:outline-none focus:border-terra focus:shadow-focus';
 
 export default function SignupPage(): JSX.Element {
   const router = useRouter();
@@ -52,101 +51,63 @@ export default function SignupPage(): JSX.Element {
   }
 
   return (
-    <div className="flex min-h-[calc(100dvh-var(--header-height)-1px)] items-center justify-center bg-canvas px-4 py-6">
-      <div className="w-full max-w-[26rem] bg-surface border border-line rounded-lg py-8 px-6 shadow-md">
-        <h1 className="text-xl font-bold text-ink mb-1">{t('auth.signup.title')}</h1>
-        <p className="text-sm text-ink-2 mb-6">{t('auth.signup.subtitle')}</p>
-
-        <form className="flex flex-col gap-4" onSubmit={handleSubmit(onSubmit)} noValidate>
-          {errorKey && (
-            <p className="p-3 bg-[#fef2f2] border border-[#fecaca] rounded-md text-sm text-[#b91c1c]">
-              {t(errorKey)}
-            </p>
-          )}
-
-          <div className="flex flex-col gap-1">
-            <label className="text-sm font-medium text-ink" htmlFor="clinicName">
-              {t('auth.signup.clinicName')}
-            </label>
-            <input
-              id="clinicName"
-              type="text"
-              autoComplete="organization"
-              className={clsx(inputBase, errors.clinicName ? 'border-status-alert' : 'border-line')}
-              {...register('clinicName')}
-            />
-            {errors.clinicName && (
-              <span className="text-sm text-status-alert">{errors.clinicName.message}</span>
-            )}
-          </div>
-
-          <div className="flex flex-col gap-1">
-            <label className="text-sm font-medium text-ink" htmlFor="fullName">
-              {t('auth.signup.fullName')}
-            </label>
-            <input
-              id="fullName"
-              type="text"
-              autoComplete="name"
-              className={clsx(inputBase, errors.fullName ? 'border-status-alert' : 'border-line')}
-              {...register('fullName')}
-            />
-            {errors.fullName && (
-              <span className="text-sm text-status-alert">{errors.fullName.message}</span>
-            )}
-          </div>
-
-          <div className="flex flex-col gap-1">
-            <label className="text-sm font-medium text-ink" htmlFor="email">
-              {t('auth.signup.email')}
-            </label>
-            <input
-              id="email"
-              type="email"
-              autoComplete="email"
-              className={clsx(inputBase, errors.email ? 'border-status-alert' : 'border-line')}
-              {...register('email')}
-            />
-            {errors.email && (
-              <span className="text-sm text-status-alert">{errors.email.message}</span>
-            )}
-          </div>
-
-          <div className="flex flex-col gap-1">
-            <label className="text-sm font-medium text-ink" htmlFor="password">
-              {t('auth.signup.password')}
-            </label>
-            <input
-              id="password"
-              type="password"
-              autoComplete="new-password"
-              className={clsx(inputBase, errors.password ? 'border-status-alert' : 'border-line')}
-              {...register('password')}
-            />
-            {errors.password && (
-              <span className="text-sm text-status-alert">{errors.password.message}</span>
-            )}
-          </div>
-
-          <input type="hidden" {...register('timezone')} />
-          <input type="hidden" {...register('locale')} />
-
-          <button
-            type="submit"
-            className="w-full py-3 px-4 bg-terra text-surface border-0 rounded-md text-base font-semibold cursor-pointer transition-[background-color] duration-fast hover:[&:not(:disabled)]:bg-terra-700 disabled:opacity-60 disabled:cursor-not-allowed"
-            disabled={isSubmitting}
-          >
-            {isSubmitting ? t('auth.signup.submitting') : t('auth.signup.submit')}
-          </button>
-        </form>
-
-        <div className="mt-5 text-center text-sm text-ink-2">
+    <AuthShell
+      title={t('auth.signup.title')}
+      subtitle={t('auth.signup.subtitle')}
+      formError={errorKey ? t(errorKey) : undefined}
+      footer={
+        <>
           {t('auth.signup.alreadyHaveAccount')}{' '}
-          <Link href="/login" className="text-terra font-medium hover:underline">
+          <Link href="/login" className={TEXT_LINK_CLASSES}>
             {t('auth.signup.signIn')}
           </Link>
-        </div>
-      </div>
-    </div>
+        </>
+      }
+    >
+      <form className="grid gap-[16px]" onSubmit={handleSubmit(onSubmit)} noValidate>
+        <TextField
+          id="clinicName"
+          type="text"
+          autoComplete="organization"
+          label={t('auth.signup.clinicName')}
+          error={errors.clinicName?.message}
+          {...register('clinicName')}
+        />
+
+        <TextField
+          id="fullName"
+          type="text"
+          autoComplete="name"
+          label={t('auth.signup.fullName')}
+          error={errors.fullName?.message}
+          {...register('fullName')}
+        />
+
+        <TextField
+          id="email"
+          type="email"
+          autoComplete="email"
+          label={t('auth.signup.email')}
+          error={errors.email?.message}
+          {...register('email')}
+        />
+
+        <TextField
+          id="password"
+          type="password"
+          autoComplete="new-password"
+          label={t('auth.signup.password')}
+          error={errors.password?.message}
+          {...register('password')}
+        />
+
+        <input type="hidden" {...register('timezone')} />
+        <input type="hidden" {...register('locale')} />
+
+        <Button type="submit" variant="crimson" size="lg" fullWidth loading={isSubmitting}>
+          {isSubmitting ? t('auth.signup.submitting') : t('auth.signup.submit')}
+        </Button>
+      </form>
+    </AuthShell>
   );
 }

@@ -82,6 +82,35 @@ const config: Config = {
           'tint-3-fg': 'var(--pc-tint-3-fg)',
           'tint-4-bg': 'var(--pc-tint-4-bg)',
           'tint-4-fg': 'var(--pc-tint-4-fg)',
+          ground: 'var(--pc-ground)',
+          fill: 'var(--pc-fill)',
+          'fill-2': 'var(--pc-fill-2)',
+          line: 'var(--pc-line)',
+          field: 'var(--pc-field)',
+          nav: 'var(--pc-nav)',
+          overlay: 'var(--pc-overlay)',
+          ok: 'var(--pc-ok)',
+          'ok-bg': 'var(--pc-ok-bg)',
+          warn: 'var(--pc-warn)',
+          'warn-bg': 'var(--pc-warn-bg)',
+          err: 'var(--pc-err)',
+          'err-bg': 'var(--pc-err-bg)',
+          info: 'var(--pc-info)',
+          'info-bg': 'var(--pc-info-bg)',
+          'soon-ink': 'var(--pc-soon-ink)',
+          'status-scheduled': 'var(--pc-status-scheduled)',
+          'status-confirmed': 'var(--pc-status-confirmed)',
+          'status-completed': 'var(--pc-status-completed)',
+          'status-cancelled': 'var(--pc-status-cancelled)',
+          'status-no-show': 'var(--pc-status-no-show)',
+          'tint-5-bg': 'var(--pc-tint-5-bg)',
+          'tint-5-fg': 'var(--pc-tint-5-fg)',
+          'tint-6-bg': 'var(--pc-tint-6-bg)',
+          'tint-6-fg': 'var(--pc-tint-6-fg)',
+          'tint-7-bg': 'var(--pc-tint-7-bg)',
+          'tint-7-fg': 'var(--pc-tint-7-fg)',
+          'tint-8-bg': 'var(--pc-tint-8-bg)',
+          'tint-8-fg': 'var(--pc-tint-8-fg)',
         },
         status: {
           ok: 'var(--status-ok)',
@@ -149,6 +178,11 @@ const config: Config = {
         lg: 'var(--r-lg)',
         xl: 'var(--r-xl)',
         pill: 'var(--r-pill)',
+        'pc-sm': '6px',
+        'pc-md': '8px',
+        'pc-lg': '10px',
+        'pc-xl': '12px',
+        'pc-2xl': '14px',
       },
       boxShadow: {
         sm: 'var(--shadow-sm)',
@@ -157,6 +191,8 @@ const config: Config = {
         focus: 'var(--shadow-focus)',
         'pc-card': 'var(--pc-shadow-card)',
         'pc-surface': 'var(--pc-shadow-surface)',
+        'pc-pop': 'var(--pc-shadow-pop)',
+        'pc-chip': 'var(--pc-shadow-chip)',
       },
       zIndex: {
         base: 'var(--z-base)',
@@ -183,24 +219,25 @@ const config: Config = {
           '0%': { backgroundPosition: '-200% center' },
           '100%': { backgroundPosition: '200% center' },
         },
-        // Mobile nav drawer — slides in from the logical end (RTL-safe translateX)
-        'cm-drawer-in': {
-          from: { opacity: '0', transform: 'translateX(8%)' },
+        // Plum & Crimson (feature 015)
+        'pc-spin': {
+          to: { transform: 'rotate(360deg)' },
+        },
+        'pc-drawer-in-left': {
+          from: { opacity: '0', transform: 'translateX(-24px)' },
           to: { opacity: '1', transform: 'none' },
         },
-        // Spinner — 0.75 s rotation for RouteLoadingSpinner
-        'cm-spin': {
-          to: { transform: 'rotate(360deg)' },
+        'pc-drawer-in-right': {
+          from: { opacity: '0', transform: 'translateX(24px)' },
+          to: { opacity: '1', transform: 'none' },
         },
-        // Hero composition — pulsing dot (scale + opacity)
-        'cm-pulse-dot': {
-          '0%, 100%': { transform: 'scale(1)', opacity: '1' },
-          '50%': { transform: 'scale(1.5)', opacity: '0.5' },
+        'pc-toast-in': {
+          from: { opacity: '0', transform: 'translateY(8px)' },
+          to: { opacity: '1', transform: 'none' },
         },
-        // Hero composition — slow continuous rotation (seal ornament)
-        'cm-spin-slow': {
-          from: { transform: 'rotate(0deg)' },
-          to: { transform: 'rotate(360deg)' },
+        'pc-toast-out': {
+          from: { opacity: '1', transform: 'none' },
+          to: { opacity: '0', transform: 'translateY(8px)' },
         },
         'tt-pop': {
           from: { opacity: '0', transform: 'translateY(10px) scale(0.985)' },
@@ -212,16 +249,18 @@ const config: Config = {
         'cm-fade': 'cm-fade .8s ease both',
         'cm-pulse': 'cm-pulse 2s ease-in-out infinite',
         'cm-shimmer': 'cm-shimmer 1.6s linear infinite',
-        'cm-drawer-in': 'cm-drawer-in 240ms cubic-bezier(0.2,0.8,0.2,1) both',
-        'cm-spin': 'cm-spin 0.75s linear infinite',
-        'cm-pulse-dot': 'cm-pulse-dot 1.8s ease-in-out infinite',
-        'cm-spin-slow': 'cm-spin-slow 24s linear infinite',
+        'pc-spin': 'pc-spin 0.8s linear infinite',
+        'pc-drawer-in-left': 'pc-drawer-in-left 240ms var(--pc-ease) both',
+        'pc-drawer-in-right': 'pc-drawer-in-right 240ms var(--pc-ease) both',
+        'pc-toast-in': 'pc-toast-in 180ms var(--pc-ease) both',
+        'pc-toast-out': 'pc-toast-out 220ms var(--pc-ease) forwards',
         'tt-pop': 'tt-pop var(--dur-slow) var(--ease-out-expo) both',
       },
       transitionTimingFunction: {
         'out-expo': 'var(--ease-out-expo)',
         'out-cubic': 'var(--ease-out-cubic)',
         spring: 'var(--ease-spring)',
+        pc: 'var(--pc-ease)',
       },
       transitionDuration: {
         fast: 'var(--dur-fast)',

@@ -14,7 +14,6 @@ import { createPortal } from 'react-dom';
 
 import { Toast } from './Toast';
 import type { ToastItem, ToastVariant } from './Toast';
-import styles from './Toast.module.css';
 
 const AUTO_DISMISS_MS = 4_000;
 
@@ -66,7 +65,12 @@ export function ToastProvider({ children }: ToastProviderProps): JSX.Element {
       {children}
       {mounted &&
         createPortal(
-          <div className={styles.container} aria-live="polite" aria-atomic="false">
+          <div
+            data-testid="toast-container"
+            className="pc-ui pointer-events-none fixed bottom-[16px] end-[16px] start-[16px] z-[9999] flex flex-col gap-[8px] sm:bottom-[24px] sm:end-[24px] sm:start-auto"
+            aria-live="polite"
+            aria-atomic="false"
+          >
             {toasts.map((t) => (
               <Toast key={t.id} item={t} onDismiss={dismiss} />
             ))}

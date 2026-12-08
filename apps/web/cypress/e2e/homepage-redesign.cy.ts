@@ -4,7 +4,8 @@ import { API_URL, VALID_PASSWORD } from '../support/constants';
 
 /**
  * 014 homepage redesign — signed-out structure and navigation (US1), copy rules
- * (US2), responsive layout (US3), localisation (US4) and signed-in footer (US5).
+ * (US2), responsive layout (US3), localisation (US4) and the signed-in redirect (US5): a
+ * signed-in visit to `/` or `/en` ends on the dashboard (015, FR-044).
  *
  * The entrance animation hides sections until they scroll into view. Tests that
  * assert visibility either scroll to the page end first (the entrance safety net
@@ -37,6 +38,12 @@ const LOCALES = [
 const DESKTOP = { width: 1440, height: 900 } as const;
 const HEADER_HEIGHT_PX = 78;
 const ROUNDING_PX = 1;
+
+// next-intl's locale detection could send an unprefixed path to /en for a browser that sends
+// Accept-Language: en; pin Hebrew so the exact-path assertions hold. A prefixed path still wins.
+beforeEach(() => {
+  cy.setCookie('NEXT_LOCALE', 'he');
+});
 
 function visitWithoutMotion(path: string): void {
   cy.visit(path, {
@@ -134,14 +141,17 @@ describe('014 homepage — signed out (US1)', () => {
     });
   });
 
-  it('privacy and terms return 404 and no legal links render while none are published', () => {
+  it('privacy and terms return 404 while none are published, and the footer links to both', () => {
     ['/privacy', '/terms', '/en/privacy', '/en/terms'].forEach((path) => {
       cy.request({ url: path, failOnStatusCode: false }).its('status').should('eq', 404);
     });
+    // T065c: the footer always shows both legal links, in both languages.
     visitWithoutMotion('/');
-    cy.get('[data-testid="footer-privacy"]').should('not.exist');
-    cy.get('[data-testid="footer-terms"]').should('not.exist');
-    cy.get('a[href*="privacy"], a[href*="terms"]').should('not.exist');
+    cy.get('[data-testid="footer-privacy"]').should('have.attr', 'href', '/privacy');
+    cy.get('[data-testid="footer-terms"]').should('have.attr', 'href', '/terms');
+    visitWithoutMotion('/en');
+    cy.get('[data-testid="footer-privacy"]').should('have.attr', 'href', '/en/privacy');
+    cy.get('[data-testid="footer-terms"]').should('have.attr', 'href', '/en/terms');
   });
 
   LOCALES.forEach(({ locale, path }) => {
@@ -322,16 +332,15 @@ describe('014 homepage — signed in (US5)', () => {
     });
   });
 
-  it('shows no guest header and a dashboard footer link instead of sign-in/sign-up', () => {
+  // The signed-in `footer-dashboard` check is removed: a signed-in user can no longer reach a page
+  // with the marketing footer until the legal pages are published (FR-044).
+  it('sends a signed-in visit to / (and /en) on to the dashboard, with no guest header', () => {
     cy.viewport(DESKTOP.width, DESKTOP.height);
     cy.visit('/');
+    cy.location('pathname').should('eq', '/dashboard');
     cy.get('[data-testid="user-avatar"]').should('be.visible');
     cy.get('[data-testid="guest-header"]').should('not.exist');
-    cy.get('[data-testid="footer-dashboard"]')
-      .should('exist')
-      .and('have.attr', 'href')
-      .and('match', /\/dashboard$/);
-    cy.get('[data-testid="footer-signup"]').should('not.exist');
-    cy.get('[data-testid="footer-signin"]').should('not.exist');
+    cy.visit('/en');
+    cy.location('pathname').should('eq', '/en/dashboard');
   });
 });

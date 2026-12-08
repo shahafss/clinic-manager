@@ -34,7 +34,7 @@ describe('M7.5 Design tokens — :root exposes the Phase 7.5 token set', () => {
     '--motion-slow',
   ] as const;
 
-  const FONT_TOKENS_ON_BODY = ['--font-serif', '--font-sans-display'] as const;
+  const FONT_TOKENS_ON_BODY = ['--font-sans-display'] as const;
 
   beforeEach(() => {
     cy.visit('/');

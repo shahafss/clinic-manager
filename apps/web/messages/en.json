@@ -489,13 +489,9 @@
     }
   },
   "header": {
-    "searchPlaceholder": "Search patients, appointments, files…",
     "nav": {
       "label": "Main navigation",
       "labelMobile": "Mobile navigation"
-    },
-    "cta": {
-      "openDashboard": "Open the dashboard"
     },
     "search": {
       "placeholder": "Search patient…",
@@ -510,6 +506,7 @@
     },
     "mobile": {
       "openMenu": "Open menu",
+      "dialogLabel": "Menu",
       "closeMenu": "Close menu"
     },
     "guest": {
@@ -530,7 +527,6 @@
     }
   },
   "dashboard": {
-    "brand": "Clinic Manager",
     "role": {
       "PRACTITIONER": "Practitioner",
       "SYSTEM_ADMIN": "Administrator"
@@ -539,7 +535,9 @@
       "dashboard": "Dashboard",
       "calendar": "Calendar",
       "patients": "Patients",
-      "treatmentTypes": "Treatment Types"
+      "treatmentTypes": "Treatment Types",
+      "reminders": "Reminders",
+      "receipts": "Receipts"
     },
     "hero": {
       "greetingGeneric": "Welcome, {name}",
@@ -637,5 +635,33 @@
       "newAppointment": "New Appointment",
       "addPatient": "Add Patient"
     }
+  },
+  "comingSoon": {
+    "badge": "Coming soon",
+    "back": "Back to dashboard",
+    "reminders": {
+      "title": "WhatsApp reminders",
+      "body": "This feature is not available yet."
+    },
+    "receipts": {
+      "title": "Receipts",
+      "body": "This feature is not available yet."
+    }
+  },
+  "system": {
+    "notFound": {
+      "code": "404",
+      "title": "Page not found",
+      "body": "The page you are looking for doesn't exist or has been moved.",
+      "home": "Back to the home page"
+    },
+    "error": {
+      "title": "Something went wrong",
+      "body": "An unexpected error occurred. Your data is safe — please try again.",
+      "retry": "Try again"
+    }
+  },
+  "toast": {
+    "dismiss": "Dismiss notification"
   }
 }

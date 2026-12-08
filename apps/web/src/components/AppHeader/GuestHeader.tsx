@@ -6,8 +6,8 @@ import { DEFAULT_LOCALE, LocaleSchema } from '@clinic/shared';
 
 import { Link, usePathname } from '@/i18n/routing';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher/LanguageSwitcher';
-import { Wordmark } from '@/features/marketing/components/Wordmark/Wordmark';
-import { Icon } from '@/features/dashboard/atoms/Icon';
+import { HeaderBrand } from '@/components/AppHeader/HeaderBrand';
+import { HeaderMenuButton } from '@/components/AppHeader/HeaderMenuButton';
 
 import type { JSX } from 'react';
 
@@ -37,7 +37,6 @@ const NAV_LINK_CLASSES =
  */
 export function GuestHeader({ onOpenMenu, isMenuOpen }: GuestHeaderProps): JSX.Element {
   const tHeader = useTranslations('header');
-  const tMarketing = useTranslations('marketing');
   const tLang = useTranslations('languageSwitcher');
   const currentLocale = LocaleSchema.safeParse(useLocale()).data ?? DEFAULT_LOCALE;
   const pathname = usePathname();
@@ -47,14 +46,7 @@ export function GuestHeader({ onOpenMenu, isMenuOpen }: GuestHeaderProps): JSX.E
       className="mx-auto flex h-full w-full max-w-[1240px] items-center gap-[10px] px-[16px] font-pc sm:gap-[30px] sm:px-[24px]"
       data-testid="guest-header"
     >
-      <Link
-        href="/#top"
-        className="inline-flex shrink-0 items-center no-underline"
-        data-testid="logo"
-        aria-label={tHeader('guest.homeAria', { brand: tMarketing('wordmark') })}
-      >
-        <Wordmark tone="light" compactOnPhone />
-      </Link>
+      <HeaderBrand href="/#top" compactOnPhone />
 
       <nav
         className="hidden min-w-0 self-stretch lg:ms-auto lg:flex"
@@ -68,6 +60,7 @@ export function GuestHeader({ onOpenMenu, isMenuOpen }: GuestHeaderProps): JSX.E
                 className={NAV_LINK_CLASSES}
                 aria-current={key === 'home' && pathname === '/' ? 'page' : undefined}
                 data-testid={`guest-nav-${key}`}
+                data-header-ring="inset"
               >
                 {tHeader(`guest.${key}`)}
               </Link>
@@ -82,6 +75,7 @@ export function GuestHeader({ onOpenMenu, isMenuOpen }: GuestHeaderProps): JSX.E
           href="/login"
           className={clsx(NAV_LINK_CLASSES, 'self-stretch whitespace-nowrap')}
           data-testid="signin-cta"
+          data-header-ring="inset"
         >
           {tHeader('guest.signIn')}
         </Link>
@@ -97,16 +91,7 @@ export function GuestHeader({ onOpenMenu, isMenuOpen }: GuestHeaderProps): JSX.E
         </Link>
       </div>
 
-      <button
-        type="button"
-        className="inline-flex h-[40px] w-[40px] shrink-0 sm:h-[44px] sm:w-[44px] cursor-pointer items-center justify-center rounded-full border border-solid border-pc-hair bg-white text-pc-teal-ink lg:hidden"
-        data-testid="mobile-menu-button"
-        aria-label={tHeader('mobile.openMenu')}
-        aria-expanded={isMenuOpen}
-        onClick={onOpenMenu}
-      >
-        <Icon name="menu" size={22} aria-hidden />
-      </button>
+      <HeaderMenuButton onClick={onOpenMenu} isOpen={isMenuOpen} className="lg:hidden" />
     </div>
   );
 }

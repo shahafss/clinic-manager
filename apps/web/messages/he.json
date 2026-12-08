@@ -489,13 +489,9 @@
     }
   },
   "header": {
-    "searchPlaceholder": "חיפוש מטופלים, פגישות, קבצים…",
     "nav": {
       "label": "ניווט ראשי",
       "labelMobile": "ניווט מובייל"
-    },
-    "cta": {
-      "openDashboard": "פתח את לוח הבקרה"
     },
     "search": {
       "placeholder": "חיפוש מטופל…",
@@ -510,6 +506,7 @@
     },
     "mobile": {
       "openMenu": "פתח תפריט",
+      "dialogLabel": "תפריט",
       "closeMenu": "סגור תפריט"
     },
     "guest": {
@@ -530,7 +527,6 @@
     }
   },
   "dashboard": {
-    "brand": "קליניקה",
     "role": {
       "PRACTITIONER": "מטפל/ת",
       "SYSTEM_ADMIN": "מנהל/ת מערכת"
@@ -539,7 +535,9 @@
       "dashboard": "לוח בקרה",
       "calendar": "לוח שנה",
       "patients": "מטופלים",
-      "treatmentTypes": "סוגי טיפול"
+      "treatmentTypes": "סוגי טיפול",
+      "reminders": "תזכורות",
+      "receipts": "קבלות"
     },
     "hero": {
       "greetingGeneric": "שלום, {name}",
@@ -637,5 +635,33 @@
       "newAppointment": "פגישה חדשה",
       "addPatient": "הוסף מטופל"
     }
+  },
+  "comingSoon": {
+    "badge": "בקרוב",
+    "back": "חזרה ללוח הבקרה",
+    "reminders": {
+      "title": "תזכורות בוואטסאפ",
+      "body": "התכונה עדיין לא זמינה."
+    },
+    "receipts": {
+      "title": "קבלות",
+      "body": "התכונה עדיין לא זמינה."
+    }
+  },
+  "system": {
+    "notFound": {
+      "code": "404",
+      "title": "הדף לא נמצא",
+      "body": "ייתכן שהקישור ישן או שהכתובת הוקלדה לא נכון.",
+      "home": "חזרה לדף הבית"
+    },
+    "error": {
+      "title": "משהו השתבש",
+      "body": "לא הצלחנו לטעון את הדף. הנתונים שלכם לא נפגעו.",
+      "retry": "נסו שוב"
+    }
+  },
+  "toast": {
+    "dismiss": "סגירה"
   }
 }

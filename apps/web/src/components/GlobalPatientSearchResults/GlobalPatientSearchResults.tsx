@@ -32,7 +32,7 @@ export function GlobalPatientSearchResults({
     <ul
       role="listbox"
       id={listboxId}
-      className="absolute top-[calc(100%+4px)] inset-x-0 z-overlay list-none py-1 m-0 bg-surface border border-line rounded-md shadow-md max-h-80 overflow-y-auto"
+      className="absolute end-0 top-[calc(100%+4px)] z-[100] min-w-[300px] m-0 max-h-[320px] list-none overflow-y-auto rounded-pc-lg bg-white p-[6px] font-pc shadow-pc-pop"
       aria-label={t('resultsLabel')}
     >
       {results.map((patient, i) => (
@@ -41,8 +41,10 @@ export function GlobalPatientSearchResults({
           role="option"
           aria-selected={i === activeIndex}
           className={clsx(
-            'flex items-center gap-3 py-2 px-3 cursor-pointer',
-            i === activeIndex ? 'bg-surface-3' : 'hover:bg-surface-3',
+            'flex min-w-0 cursor-pointer flex-col rounded-[7px] px-[10px] py-[8px]',
+            i === activeIndex
+              ? 'bg-pc-fill shadow-[inset_0_0_0_2px_var(--pc-teal)]'
+              : 'hover:bg-pc-fill',
           )}
           data-testid="global-patient-search-result"
           onMouseDown={(e) => {
@@ -50,8 +52,12 @@ export function GlobalPatientSearchResults({
             handleClick(patient.id);
           }}
         >
-          <span className="text-sm text-ink font-medium">{patient.fullName}</span>
-          <span className="text-xs text-ink-2 ms-auto">{patient.phoneE164}</span>
+          <span className="min-w-0 truncate text-[14px] font-medium text-pc-body">
+            {patient.fullName}
+          </span>
+          <bdi dir="ltr" className="self-start text-[12.5px] text-pc-quiet">
+            {patient.phoneE164}
+          </bdi>
         </li>
       ))}
     </ul>

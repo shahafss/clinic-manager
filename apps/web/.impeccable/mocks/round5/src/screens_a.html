@@ -1,0 +1,106 @@
+<!-- ============ mock tooling: screen picker and variant picker ============ -->
+<div class="mockbar" role="radiogroup" aria-label="מסך">
+  <b>סבב 5 · בחירת מסך:</b>
+  <input class="sr" type="radio" name="s" id="s-frame"><label for="s-frame">כותרת ומסגרת</label>
+  <input class="sr" type="radio" name="s" id="s-kit"><label for="s-kit">אבני בניין</label>
+  <input class="sr" type="radio" name="s" id="s-cal" checked><label for="s-cal">לוח שנה</label>
+  <input class="sr" type="radio" name="s" id="s-appt"><label for="s-appt">דיאלוג תור</label>
+  <input class="sr" type="radio" name="s" id="s-pts"><label for="s-pts">מטופלים</label>
+  <input class="sr" type="radio" name="s" id="s-new"><label for="s-new">מטופל חדש</label>
+  <input class="sr" type="radio" name="s" id="s-pt"><label for="s-pt">תיק מטופל</label>
+  <input class="sr" type="radio" name="s" id="s-dash"><label for="s-dash">לוח בקרה</label>
+  <input class="sr" type="radio" name="s" id="s-types"><label for="s-types">סוגי טיפול</label>
+  <input class="sr" type="radio" name="s" id="s-auth"><label for="s-auth">כניסה</label>
+  <input class="sr" type="radio" name="s" id="s-soon"><label for="s-soon">בקרוב</label>
+  <input class="sr" type="radio" name="s" id="s-err"><label for="s-err">שגיאות</label>
+  <input class="sr" type="radio" name="s" id="s-ai"><label for="s-ai">עוזר AI</label>
+  <input class="sr" type="radio" name="s" id="s-phone"><label for="s-phone">טלפון</label>
+</div>
+
+
+<!-- ============ header and frame ============ -->
+<section class="screen" data-s="frame">
+  <p class="cap">אורח (מ־014, ללא שינוי): אותה כותרת, אותו גובה 78px</p>
+  {{HDR:guest}}
+  <p class="cap">מחובר: שישה פריטי ניווט, חיפוש מטופל, התראות, שפה, תפריט משתמש</p>
+  {{HDR:calendar}}
+  <p class="cap">מחובר, חיפוש מטופל פתוח</p>
+  <div style="height:230px">{{HDR:search}}</div>
+  <p class="cap">מחובר, תפריט משתמש פתוח</p>
+  <div style="height:270px">{{HDR:menu}}</div>
+  <p class="cap">בזמן טעינת מצב ההתחברות: בלי הפקדים האישיים</p>
+  {{HDR:loading}}
+  <div class="page" style="min-height:300px"><div class="inner">
+    <div class="sk" style="width:220px;height:30px"></div>
+    <div class="sk" style="width:100%;height:120px;margin-top:22px;border-radius:12px"></div>
+    <div class="sk" style="width:100%;height:64px;margin-top:14px;border-radius:12px"></div>
+  </div></div>
+</section>
+
+<!-- ============ building blocks ============ -->
+<section class="screen" data-s="kit">
+  {{HDR:dashboard}}
+  <div class="page"><div class="inner w">
+    <div class="ptop"><div><h1>אבני בניין</h1><p>אותו רכיב נראה ומתנהג אותו דבר בכל מסך.</p></div></div>
+    <div class="kit">
+      <div class="card"><div class="ch"><h2>כפתורים</h2></div><div class="cb">
+        <div class="rowf"><small>ראשי</small><span class="btn">{{I:plus}}תור חדש</span><span class="btn hov">ריחוף</span><span class="btn foc">מיקוד</span><span class="btn dis">מושבת</span><span class="btn"><i class="spin"></i>שומר…</span></div>
+        <div class="rowf"><small>משני</small><span class="btn sec">ביטול</span><span class="btn sec hov">ריחוף</span><span class="btn sec">{{I:pencil:16}}עריכה</span><span class="btn sec dis">מושבת</span></div>
+        <div class="rowf"><small>שקט</small><span class="btn ghost">פתח לוח שנה</span><span class="btn ghost hov">ריחוף</span></div>
+        <div class="rowf"><small>מחיקה</small><span class="btn danger">{{I:trash:16}}מחיקה</span><span class="btn danger solid">מחיקת מטופל</span></div>
+        <div class="rowf"><small>קטן / אייקון</small><span class="btn sm">שמירה</span><span class="btn sec sm">{{I:cal:15}}תור</span><button class="ibtn" aria-label="סגירה">{{I:x}}</button><button class="ibtn" aria-label="עוד">{{I:more}}</button></div>
+      </div></div>
+
+      <div class="card"><div class="ch"><h2>שדות</h2></div><div class="cb">
+        <div class="row2">
+          <div class="fld"><label>שם מלא</label><div class="in">יעל לוי</div></div>
+          <div class="fld"><label>טלפון</label><div class="in foc num" style="justify-content:flex-end">054-555-014</div><span class="hint">במיקוד: מסגרת בצבע הפעולה</span></div>
+        </div>
+        <div class="row2">
+          <div class="fld"><label>אימייל <em>(לא חובה)</em></label><div class="in bad">yael@</div><span class="errt">{{I:alert:15}}כתובת האימייל אינה תקינה</span></div>
+          <div class="fld"><label>סוג טיפול</label><div class="in"><i class="sq t3"></i>טווינא · 60 דקות<span class="sp">{{I:down:16}}</span></div></div>
+        </div>
+        <div class="row2">
+          <div class="fld"><label>תאריך</label><div class="in"><span class="num">01/12/2026</span><span class="sp">{{I:cal:16}}</span></div></div>
+          <div class="fld"><label>מושבת</label><div class="in dis">לא ניתן לעריכה</div></div>
+        </div>
+        <div class="rowf"><span class="chk on"><i>{{I:check:13}}</i>חוזר כל שבוע</span><span class="chk"><i></i>לא מסומן</span><span class="sw on"></span><span class="sw"></span>
+          <span class="seg"><span class="on">שבוע</span><span>יום</span><span>חודש</span></span></div>
+      </div></div>
+
+      <div class="card"><div class="ch"><h2>צבעי משמעות וסטטוס תור</h2></div><div class="cb">
+        <div class="rowf"><small>הודעות</small><span class="badge ok">{{I:check:13}}נשמר</span><span class="badge warn">דורש תשומת לב</span><span class="badge err">שגיאה</span><span class="badge info">מידע</span><span class="badge soon">בקרוב</span></div>
+        <div class="rowf"><small>סטטוס תור</small><span class="badge"><i class="st"></i>מתוכנן</span><span class="badge"><i class="st conf"></i>אושר</span><span class="badge"><i class="st done"></i>הושלם</span><span class="badge"><i class="st canc"></i>בוטל</span><span class="badge"><i class="st noshow"></i>לא הגיע</span></div>
+        <div class="msg err">{{I:alert}}<span>האימייל או הסיסמה שגויים. נסו שוב או אפסו את הסיסמה.</span></div>
+        <div class="msg ok">{{I:check}}<span>קישור לאיפוס הסיסמה נשלח לאימייל שלכם.</span></div>
+        <div class="msg">{{I:info}}<span>השינויים יחולו על תורים חדשים בלבד.</span></div>
+      </div></div>
+
+      <div class="card"><div class="ch"><h2>צבעי סוג טיפול</h2></div><div class="cb">
+        <p class="quiet">שמונה גוונים חדשים לבחירה, ועדיין אפשר להקליד כל קוד צבע. צבע שנשמר בעבר מוצג כגוון רך עם טקסט כהה.</p>
+        <div class="sw-row"><div class="swatch t1 sel">{{I:check:16}}</div><div class="swatch t2">Aa</div><div class="swatch t3">Aa</div><div class="swatch t4">Aa</div><div class="swatch t5">Aa</div><div class="swatch t6">Aa</div><div class="swatch t7">Aa</div><div class="swatch t8">Aa</div></div>
+        <div class="rowf"><small>תגיות</small><span class="badge tint t1">דיקור</span><span class="badge tint t2">כוסות רוח</span><span class="badge tint t3">טווינא</span><span class="badge tint t4">צמחי מרפא</span></div>
+        <div class="rowf"><small>ראשי תיבות</small><span class="av t3">יל</span><span class="av t1">שמ</span><span class="av t2">דכ</span><span class="av t4">נב</span><span class="av">רא</span><span class="me">נל</span></div>
+      </div></div>
+
+      <div class="card"><div class="ch"><h2>הודעות קופצות</h2></div><div class="cb">
+        <div class="toast"><span class="ti">{{I:check:16}}</span>התור נשמר<button class="x" aria-label="סגירה">{{I:x:16}}</button></div>
+        <div class="toast err"><span class="ti">{{I:alert:16}}</span>לא הצלחנו לשמור. נסו שוב.<button class="x" aria-label="סגירה">{{I:x:16}}</button></div>
+        <div class="toast info"><span class="ti">{{I:info:16}}</span>המטופל הועבר לארכיון<button class="x" aria-label="סגירה">{{I:x:16}}</button></div>
+      </div></div>
+
+      <div class="card"><div class="ch"><h2>טעינה, ריק ו״בקרוב״</h2></div><div class="cb">
+        <div style="display:grid;gap:8px"><div class="sk" style="height:16px;width:60%"></div><div class="sk" style="height:16px;width:85%"></div><div class="sk" style="height:16px;width:40%"></div></div>
+        <div class="soonbox"><span class="si">{{I:people:18}}</span><span><b style="color:var(--ink);font-weight:500;display:block">עדיין אין מטופלים</b>מטופל ראשון מוסיפים בכפתור ״מטופל חדש״.</span></div>
+        <div class="soonbox"><span class="si">{{I:receipt:18}}</span><span><b style="color:var(--ink);font-weight:500;display:block">קבלות <span class="badge soon">בקרוב</span></b>התכונה עדיין לא זמינה.</span></div>
+      </div></div>
+
+      <div class="card" style="grid-column:1/-1"><div class="ch"><h2>צבעים</h2></div><div class="cb">
+        <div class="pal8">
+          <div style="background:#3A2540">כותרות</div><div style="background:#3B3640">טקסט</div><div style="background:#6A6470">טקסט שקט</div><div style="background:#0C7C88">טורקיז</div><div style="background:#0A6470">טורקיז כהה</div><div style="background:#C22450">ארגמן</div>
+          <div class="d" style="background:#D9F0F2">טורקיז רך</div><div class="d" style="background:#E4F1F5">קרח</div><div class="d" style="background:#F4F4F7">מילוי</div><div class="d" style="background:#fff;box-shadow:inset 0 0 0 1px #E7E9EC">משטח</div><div style="background:#17694A">הצלחה</div><div style="background:#B3261E">שגיאה</div>
+        </div>
+      </div></div>
+    </div>
+  </div></div>
+</section>

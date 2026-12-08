@@ -233,6 +233,20 @@
         "files": [".impeccable/mocks/round2/b4-plum-hero.html"],
         "createdAt": "2026-12-02T07:01:52.450Z",
         "reason": "agent: sanctioned exception, flagged elements are the miniature product-UI illustration inside a marketing mockup, same as the other round2 files"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [".impeccable/mocks/round5/app-mockups.html"],
+        "createdAt": "2026-12-06T15:22:11.158Z",
+        "reason": "agent: sanctioned exception, the file is a mockup sheet: component specimens (toasts, preview well, upload area) are shown inside sheet cards and phone frames; checked in rendered screenshots at 1440px"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [".impeccable/mocks/round5/app-mockups.html"],
+        "createdAt": "2026-12-06T15:22:11.181Z",
+        "reason": "agent: false positive, flagged rows are list rows with 11px block padding, data tables flush to their card by design, and the phone device frame; checked in rendered screenshots at 1440px"
       }
     ]
   }

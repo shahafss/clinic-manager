@@ -3,14 +3,11 @@
 import { useCallback, useEffect, useRef, useState, type JSX } from 'react';
 
 import clsx from 'clsx';
-import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 
-import { apiFetch } from '@/lib/api-client';
-import { CURRENT_USER_QUERY_KEY } from '@/features/auth/api/useCurrentUser';
-import { clearAccessToken } from '@/lib/dashboard-api';
-import { useRouter } from '@/i18n/routing';
+import { useSignOut } from '@/features/auth/api/useSignOut';
 import { Avatar } from '@/components/Avatar/Avatar';
+import { Icon } from '@/components/ui/Icon/Icon';
 
 interface UserMenuProps {
   readonly email: string;
@@ -20,25 +17,15 @@ export function UserMenu({ email }: UserMenuProps): JSX.Element {
   const t = useTranslations('header.menu');
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
-  const queryClient = useQueryClient();
-  const router = useRouter();
 
   const close = useCallback(() => setOpen(false), []);
 
+  const signOut = useSignOut();
+
   const handleSignOut = useCallback(async () => {
     close();
-    await apiFetch('/auth/logout', { method: 'POST' }).catch(() => {
-      // Ignore errors — the server-side cookie is cleared regardless.
-    });
-    clearAccessToken();
-    // Null the user entry before navigating so useCurrentUser resolves to
-    // undefined immediately, flipping SiteHeader to "Sign in" in this render.
-    // queryClient.clear() alone leaves the key absent, which React Query treats
-    // as "loading" rather than "no user", so the header wouldn't react.
-    queryClient.setQueryData(CURRENT_USER_QUERY_KEY, null);
-    queryClient.clear();
-    router.push('/');
-  }, [close, queryClient, router]);
+    await signOut();
+  }, [close, signOut]);
 
   useEffect(() => {
     if (!open) return;
@@ -62,13 +49,13 @@ export function UserMenu({ email }: UserMenuProps): JSX.Element {
   }, [open, close]);
 
   const menuItemBase =
-    'block w-full py-3 px-4 bg-transparent border-0 text-start text-sm text-ink cursor-pointer transition-colors duration-fast hover:bg-surface-3 focus-visible:bg-surface-3 focus-visible:outline-none';
+    'flex h-[38px] w-full items-center gap-[10px] rounded-[7px] border-0 bg-transparent px-[10px] text-start font-pc text-[14px] text-pc-body cursor-pointer transition-colors duration-150 hover:bg-pc-fill focus-visible:bg-pc-fill active:bg-pc-fill-2';
 
   return (
     <div className="relative" ref={containerRef}>
       <button
         type="button"
-        className="bg-transparent border-0 p-0 cursor-pointer rounded-full flex items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-terra focus-visible:outline-offset-2"
+        className="flex cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 transition-opacity duration-150 hover:opacity-85 active:opacity-70"
         onClick={() => setOpen((prev) => !prev)}
         aria-haspopup="menu"
         aria-expanded={open}
@@ -79,26 +66,34 @@ export function UserMenu({ email }: UserMenuProps): JSX.Element {
 
       {open && (
         <div
-          className="absolute top-[calc(100%+8px)] end-0 min-w-[12rem] bg-surface border border-line rounded-md shadow-md z-overlay overflow-hidden"
+          className="absolute end-0 top-[calc(100%+8px)] z-[100] min-w-[230px] rounded-pc-lg bg-white p-[6px] font-pc shadow-pc-pop"
           role="menu"
           data-testid="user-menu"
         >
-          <div className="py-3 px-4 text-sm text-ink-2 border-b border-line whitespace-nowrap overflow-hidden text-ellipsis">
+          <div
+            className="truncate px-[10px] py-[8px] text-[13px] text-pc-quiet"
+            dir="ltr"
+            title={email}
+          >
             {email}
           </div>
-          <hr className="m-0 border-0 border-t border-line" />
+          <hr className="mx-0 my-[4px] border-0 border-t border-solid border-pc-hair" />
           <button type="button" className={menuItemBase} role="menuitem" onClick={close}>
+            <Icon name="user" size={18} />
             {t('profile')}
           </button>
           <button type="button" className={menuItemBase} role="menuitem" onClick={close}>
+            <Icon name="gear" size={18} />
             {t('settings')}
           </button>
+          <hr className="mx-0 my-[4px] border-0 border-t border-solid border-pc-hair" />
           <button
             type="button"
-            className={clsx(menuItemBase, 'text-status-alert border-t border-line')}
+            className={clsx(menuItemBase, 'text-pc-err')}
             role="menuitem"
             onClick={() => void handleSignOut()}
           >
+            <Icon name="signout" size={18} />
             {t('signOut')}
           </button>
         </div>

@@ -96,6 +96,15 @@ planning: see specs/014-homepage-redesign/plan.md (plan) and spec.md (approved
 Rubik) on the homepage, legal pages and guest header; other screens keep the
 deprecated Heartwood look until later re-skin features.
 
+Feature 015-app-redesign (app redesign foundation) is in planning: see
+specs/015-app-redesign/plan.md (plan) and spec.md (approved 2026-12-06). It moves
+the one site header (78px, guest and signed-in), the phone drawer, the auth pages,
+the not-found and error screens, toasts and two new "coming soon" pages (Reminders,
+Receipts) to Plum & Crimson, extends the `--pc-*` tokens and adds shared building
+blocks in `apps/web/src/components/ui/`. The calendar, patients, dashboard and
+treatment-types pages keep Heartwood until their own features. Visual reference:
+`apps/web/.impeccable/mocks/round5/app-mockups.html`.
+
 <!-- SPECKIT END -->
 
 ## 8. Deployment & Cross-Origin Sessions

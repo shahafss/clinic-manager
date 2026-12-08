@@ -7,9 +7,11 @@ export {};
  * LTR + RTL. Replaces the former M7.5 "SiteHeader v2" spec after the Phase-4.1
  * header consolidation: SiteHeader + DashboardTopNav → a single AppHeader.
  *
- * Guest view: brand mark, marketing nav (Features/About), chip-pair
- * LanguageSwitcher, and a Sign-in CTA. (The decorative guest search pill was
- * removed; patient search is an authenticated-only affordance.)
+ * Guest view: Plum & Crimson wordmark, marketing nav (Home/Features/Security/FAQ),
+ * chip-pair LanguageSwitcher, and Sign-in / Sign-up links. (The decorative guest
+ * search pill was removed; patient search is an authenticated-only affordance.)
+ * 015 keeps every hook asserted here on the one 78px header; the signed-in set
+ * is covered by app-redesign-foundation.cy.ts.
  */
 describe('AppHeader — guest, desktop LTR', () => {
   beforeEach(() => {

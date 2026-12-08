@@ -13,7 +13,10 @@ import type { JSX } from 'react';
 
 export function DashboardPageClient(): JSX.Element {
   return (
-    <div className="cm-root w-full min-h-[calc(100vh-71px)] bg-canvas" data-testid="dashboard-page">
+    <div
+      className="cm-root w-full min-h-[var(--page-height)] bg-canvas"
+      data-testid="dashboard-page"
+    >
       <div className="pt-[26px] px-10 pb-9 flex flex-col gap-6 max-lg:pt-6 max-lg:px-6 max-lg:pb-8">
         <DashboardHero />
 

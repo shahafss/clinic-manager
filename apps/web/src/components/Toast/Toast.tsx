@@ -1,6 +1,11 @@
 'use client';
+
+import { useTranslations } from 'next-intl';
 import clsx from 'clsx';
-import styles from './Toast.module.css';
+
+import { Button } from '@/components/ui/Button/Button';
+import { Icon } from '@/components/ui/Icon/Icon';
+import type { IconName } from '@/components/ui/Icon/iconPaths';
 
 import type { JSX } from 'react';
 
@@ -18,46 +23,52 @@ interface ToastProps {
   onDismiss: (id: string) => void;
 }
 
-const ICON_PATHS: Record<ToastVariant, string> = {
-  success: 'M20 6L9 17l-5-5',
-  error: 'M6 6l12 12M18 6L6 18',
-  info: 'M12 8v4M12 16h.01',
+const ICON_NAMES: Record<ToastVariant, IconName> = {
+  success: 'check',
+  error: 'alert',
+  info: 'info',
+};
+
+const TILE_CLASSES: Record<ToastVariant, string> = {
+  success: 'bg-pc-ok-bg text-pc-ok',
+  error: 'bg-pc-err-bg text-pc-err',
+  info: 'bg-pc-info-bg text-pc-info',
 };
 
 export function Toast({ item, onDismiss }: ToastProps): JSX.Element {
-  const d = ICON_PATHS[item.variant];
+  const t = useTranslations('toast');
 
   return (
     <div
       role="status"
       aria-live="polite"
-      className={clsx(styles.toast, styles[item.variant], item.exiting && styles.exiting)}
+      data-testid="toast"
+      data-kind={item.variant}
+      className={clsx(
+        'pointer-events-auto flex w-full items-center gap-[10px] rounded-pc-lg bg-white px-[14px] py-[12px] font-pc text-[14px] leading-[1.4] text-pc-body shadow-pc-pop motion-reduce:animate-none sm:w-[340px]',
+        item.exiting ? 'animate-pc-toast-out' : 'animate-pc-toast-in',
+      )}
     >
-      <svg
-        className={clsx(styles.icon, styles[item.variant])}
-        width={16}
-        height={16}
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={2}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden
+      <span
+        className={clsx(
+          'grid h-[26px] w-[26px] shrink-0 place-items-center rounded-[7px]',
+          TILE_CLASSES[item.variant],
+        )}
       >
-        <path d={d} />
-      </svg>
+        <Icon name={ICON_NAMES[item.variant]} size={16} />
+      </span>
 
-      <span className={styles.message}>{item.message}</span>
+      <span className="min-w-0 flex-1 break-words">{item.message}</span>
 
-      <button
-        type="button"
-        className={styles.dismiss}
-        aria-label="Dismiss notification"
+      <Button
+        variant="quiet"
+        iconOnly
+        aria-label={t('dismiss')}
+        data-testid="toast-dismiss"
         onClick={() => onDismiss(item.id)}
       >
-        ×
-      </button>
+        <Icon name="x" size={16} />
+      </Button>
     </div>
   );
 }
