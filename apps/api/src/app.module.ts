@@ -20,7 +20,7 @@ import { validateEnv } from './config/env.validation';
 import { DashboardModule } from './dashboard/dashboard.module';
 import { DatabaseModule } from './database/database.module';
 import { HealthModule } from './health/health.module';
-import { PINO_REDACT_CONFIG } from './logger/pino.config';
+import { PINO_REDACT_CONFIG, serializeLoggedRequest } from './logger/pino.config';
 import { MaintenanceModule } from './maintenance/maintenance.module';
 import { PatientModule } from './patients/patient.module';
 import { SoapNoteModule } from './soap-notes/soap-note.module';
@@ -45,6 +45,8 @@ const isProduction = process.env.NODE_ENV === 'production';
         genReqId: (req) => (req.headers['x-request-id'] as string | undefined) ?? randomUUID(),
         // Never log auth headers or token fields in any environment.
         redact: PINO_REDACT_CONFIG,
+        // Never log query strings: patient search sends patient names in `?q=`.
+        serializers: { req: serializeLoggedRequest },
         ...(isProduction
           ? {}
           : { transport: { target: 'pino-pretty', options: { singleLine: true } } }),

@@ -9,6 +9,12 @@ build/
 .turbo/
 *.tsbuildinfo
 
+# Next.js generated files. next-env.d.ts is rewritten by `next dev`, `next build`
+# and `next typegen` (the web typecheck runs typegen first); AGENTS.md is written
+# and re-added by `next dev`.
+next-env.d.ts
+apps/web/AGENTS.md
+
 # Env
 .env
 .env.*
