@@ -64,6 +64,13 @@ export const ICON_PATHS = {
   ],
   signout: [path('M10 4.5H5.5v15H10M14.5 8l4 4-4 4M18.5 12h-9')],
   menu: [path('M4 7h16M4 12h16M4 17h16')],
+  plus: [path('M12 5v14M5 12h14')],
+  left: [path('M14.5 5.5L8 12l6.5 6.5')],
+  right: [path('M9.5 5.5L16 12l-6.5 6.5')],
+  down: [path('M5.5 9.5L12 16l6.5-6.5')],
+  clock: [circle(12, 12, 8.5), path('M12 7.5V12l3 2')],
+  pencil: [path('M4 20l1-4.5L16.5 4l3.5 3.5L8.5 19zM14 6.5l3.5 3.5')],
+  out: [path('M14 4.5h5.5V10M19.5 4.5L11 13M17.5 13.5V19.5H4.5V6.5H10.5')],
 } as const satisfies Record<string, readonly IconShape[]>;
 
 export type IconName = keyof typeof ICON_PATHS;

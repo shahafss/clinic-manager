@@ -105,6 +105,13 @@ blocks in `apps/web/src/components/ui/`. The calendar, patients, dashboard and
 treatment-types pages keep Heartwood until their own features. Visual reference:
 `apps/web/.impeccable/mocks/round5/app-mockups.html`.
 
+Feature 016-calendar-redesign (calendar area) is in planning: see
+specs/016-calendar-redesign/plan.md (plan) and spec.md (approved 2026-12-08). It
+moves the calendar page and the appointment dialogs to Plum & Crimson per the
+round-5 mockup, adds a Month view (FullCalendar's own `@fullcalendar/daygrid`), the
+phone's single view switch, floating new-appointment button, full-screen new
+appointment and details bottom sheet, and shows overlap refusals. No backend change.
+
 <!-- SPECKIT END -->
 
 ## 8. Deployment & Cross-Origin Sessions

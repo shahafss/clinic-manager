@@ -188,15 +188,21 @@
     "previous": "הקודם",
     "next": "הבא",
     "moreLink": "+{count} נוספים",
+    "moreLinkHint": "{count, plural, one {הצג פגישה נוספת} other {הצג עוד # פגישות}}",
     "statusDotLabel": "סטטוס: {status}",
     "newAppointment": "פגישה חדשה",
     "subtitleToday": "היום",
     "subtitleThisWeek": "השבוע",
     "agendaMode": "רשימה",
-    "columnsMode": "עמודות",
     "agendaNoEvents": "אין פגישות",
-    "agendaVisits": "ביקורים",
-    "dayAtAGlance": "סקירת היום"
+    "agendaVisits": "{count, plural, one {ביקור אחד} other {<num>#</num> ביקורים}}",
+    "dayAtAGlance": "סקירת היום",
+    "monthView": "חודש",
+    "threeDayView": "3 ימים",
+    "viewSwitchLabel": "תצוגה",
+    "subtitleThisMonth": "החודש",
+    "blockLabel": "{patient}, {treatment}, {time}, {status}",
+    "monthDayLabel": "{date}, {count, plural, =0 {אין פגישות} one {פגישה אחת} other {# פגישות}}"
   },
   "appointments": {
     "modal": {
@@ -209,22 +215,21 @@
       "viewPatientProfile": "פתח פרופיל מטופל"
     },
     "details": {
-      "title": "פרטי פגישה",
       "edit": "עריכת פגישה",
       "time": "שעה",
-      "duration": "משך",
       "durationValue": "{minutes} דק׳",
       "noNotes": "אין הערות"
     },
     "field": {
       "patient": "מטופל",
       "treatmentType": "סוג טיפול",
-      "startsAt": "תאריך ושעה",
       "duration": "משך (דקות)",
       "notes": "הערות",
       "status": "סטטוס",
       "treatmentTypePlaceholder": "בחר סוג טיפול…",
-      "durationUnit": "דק׳"
+      "durationUnit": "דק׳",
+      "date": "תאריך",
+      "optional": "(לא חובה)"
     },
     "status": {
       "SCHEDULED": "מתוכנן",
@@ -243,7 +248,9 @@
     },
     "errors": {
       "doubleBooking": "יש פגישה חופפת בזמן הזה.",
-      "invalidTransition": "מעבר סטטוס לא חוקי."
+      "invalidTransition": "מעבר סטטוס לא חוקי.",
+      "doubleBookingSeries": "יש פגישה חופפת ב־{date} בשעה {time}.",
+      "saveFailed": "השמירה נכשלה. נסו שוב."
     },
     "newPatient": "מטופל חדש",
     "backToAppointment": "חזרה לפגישה",

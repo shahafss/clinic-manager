@@ -111,6 +111,8 @@ const config: Config = {
           'tint-7-fg': 'var(--pc-tint-7-fg)',
           'tint-8-bg': 'var(--pc-tint-8-bg)',
           'tint-8-fg': 'var(--pc-tint-8-fg)',
+          'cal-today': 'var(--pc-cal-today)',
+          'cal-off': 'var(--pc-cal-off)',
         },
         status: {
           ok: 'var(--status-ok)',
@@ -183,6 +185,7 @@ const config: Config = {
         'pc-lg': '10px',
         'pc-xl': '12px',
         'pc-2xl': '14px',
+        'pc-3xl': '18px',
       },
       boxShadow: {
         sm: 'var(--shadow-sm)',
@@ -193,6 +196,8 @@ const config: Config = {
         'pc-surface': 'var(--pc-shadow-surface)',
         'pc-pop': 'var(--pc-shadow-pop)',
         'pc-chip': 'var(--pc-shadow-chip)',
+        'pc-dialog': 'var(--pc-shadow-dialog)',
+        'pc-fab': 'var(--pc-shadow-fab)',
       },
       zIndex: {
         base: 'var(--z-base)',
@@ -239,6 +244,14 @@ const config: Config = {
           from: { opacity: '1', transform: 'none' },
           to: { opacity: '0', transform: 'translateY(8px)' },
         },
+        'pc-dialog-in': {
+          from: { opacity: '0' },
+          to: { opacity: '1' },
+        },
+        'pc-sheet-in': {
+          from: { opacity: '0', transform: 'translateY(24px)' },
+          to: { opacity: '1', transform: 'none' },
+        },
         'tt-pop': {
           from: { opacity: '0', transform: 'translateY(10px) scale(0.985)' },
           to: { opacity: '1', transform: 'translateY(0) scale(1)' },
@@ -254,6 +267,8 @@ const config: Config = {
         'pc-drawer-in-right': 'pc-drawer-in-right 240ms var(--pc-ease) both',
         'pc-toast-in': 'pc-toast-in 180ms var(--pc-ease) both',
         'pc-toast-out': 'pc-toast-out 220ms var(--pc-ease) forwards',
+        'pc-dialog-in': 'pc-dialog-in 150ms var(--pc-ease) both',
+        'pc-sheet-in': 'pc-sheet-in 200ms var(--pc-ease) both',
         'tt-pop': 'tt-pop var(--dur-slow) var(--ease-out-expo) both',
       },
       transitionTimingFunction: {

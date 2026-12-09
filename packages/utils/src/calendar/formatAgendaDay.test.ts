@@ -8,7 +8,12 @@ import {
   formatCalendarDayNumber,
   formatCalendarMonthDay,
   formatCalendarDayTitle,
+  formatCalendarFullDate,
+  formatCalendarWeekdayNarrow,
 } from './formatAgendaDay';
+
+const plain = (text: string): string =>
+  text.replace(/[\u200e\u200f\u061c]/g, '').replace(/[\u00a0\u202f]/g, ' ');
 
 describe('isSameCalendarDay', () => {
   it('is true for two times on the same day', () => {
@@ -77,5 +82,30 @@ describe('calendar title formatters (en-US)', () => {
 
   it('formatCalendarDayNumber returns the day of month', () => {
     expect(formatCalendarDayNumber(date, 'en-US')).toBe('11');
+  });
+});
+
+describe('formatCalendarFullDate', () => {
+  const date = new Date(2026, 8, 3, 9, 0); // Thursday, September 3
+
+  it('returns the long weekday, month and day in English', () => {
+    expect(formatCalendarFullDate(date, 'en-US')).toBe('Thursday, September 3');
+  });
+
+  it('returns a Hebrew date naming the weekday, day and month', () => {
+    expect(plain(formatCalendarFullDate(date, 'he'))).toBe('יום חמישי, 3 בספטמבר');
+  });
+});
+
+describe('formatCalendarWeekdayNarrow', () => {
+  const thursday = new Date(2026, 8, 3, 9, 0);
+
+  it('returns a single letter in English', () => {
+    expect(formatCalendarWeekdayNarrow(thursday, 'en-US')).toBe('T');
+    expect(formatCalendarWeekdayNarrow(new Date(2026, 8, 7, 9, 0), 'en-US')).toBe('M');
+  });
+
+  it('returns the Hebrew letter for the weekday', () => {
+    expect(plain(formatCalendarWeekdayNarrow(thursday, 'he'))).toBe('ה׳');
   });
 });

@@ -15,14 +15,14 @@ import {
  * Verifies:
  * - Patient name and treatment text are present in event blocks
  * - The status dot is rendered (time + dot row, prototype grammar)
- * - Treatment color is applied via inline style (tinted fill + accent stripe)
- * - Cancelled events appear with muted styling
+ * - Treatment colour reaches the block through its `--tint-bg` inline style
+ * - Cancelled events carry `data-status="CANCELLED"`
  * - data-cy hooks are preserved
  *
  * Seeds one scheduled and one cancelled appointment for today so both appear
  * in the default (current) week.
  */
-describe('CalendarEventBlock — Heartwood redesign (US2)', () => {
+describe('CalendarEventBlock — Plum & Crimson (US2)', () => {
   beforeEach(() => {
     signupFreshClinic('eventblock').then(({ accessToken }) => {
       createPatient(accessToken, 'Block Patient', '054-100-2001').then((patientId) => {
@@ -44,14 +44,14 @@ describe('CalendarEventBlock — Heartwood redesign (US2)', () => {
     });
   });
 
-  it('event blocks render with a tinted background-color inline style', () => {
+  it('event blocks render with the tint custom properties in their inline style', () => {
     cy.visit('/en/calendar');
 
     cy.get('[data-cy="calendar-event-block"]')
-      .not('.opacity-60')
+      .not('[data-status="CANCELLED"]')
       .first()
       .should('have.attr', 'style')
-      .and('match', /background-color/);
+      .and('include', '--tint-bg');
   });
 
   it('event blocks contain patient name text', () => {
@@ -70,11 +70,12 @@ describe('CalendarEventBlock — Heartwood redesign (US2)', () => {
       .and('have.attr', 'aria-label', 'Status: Scheduled');
   });
 
-  it('cancelled events carry the muted opacity class', () => {
+  it('cancelled events carry data-status CANCELLED', () => {
     cy.visit('/en/calendar');
 
     cy.get('[data-cy="calendar-event-block"]').should('have.length', 2);
-    cy.get('[data-cy="calendar-event-block"].opacity-60').should('have.length', 1);
+    cy.get('[data-cy="calendar-event-block"][data-status="CANCELLED"]').should('have.length', 1);
+    cy.get('[data-cy="calendar-event-block"][data-status="SCHEDULED"]').should('have.length', 1);
   });
 
   it('navigating does not break event block rendering', () => {

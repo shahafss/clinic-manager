@@ -127,6 +127,73 @@ export function setAppointmentStatus(
   });
 }
 
+export interface AppointmentMoveResult {
+  status: number;
+  message: string | null;
+}
+
+/** PATCHes an appointment's start (the call a calendar drop makes); never fails on a 4xx. */
+export function moveAppointment(
+  accessToken: string,
+  appointmentId: string,
+  startsAt: Date,
+): Cypress.Chainable<AppointmentMoveResult> {
+  return cy
+    .request<{ message?: unknown }>({
+      method: 'PATCH',
+      url: `${API_URL}/appointments/${appointmentId}`,
+      headers: authHeaders(accessToken),
+      body: { startsAt: startsAt.toISOString() },
+      failOnStatusCode: false,
+    })
+    .then((res) => ({
+      status: res.status,
+      message: typeof res.body.message === 'string' ? res.body.message : null,
+    }));
+}
+
+/** The ids of the appointments in a window, to prove a refused save left nothing behind. */
+export function listAppointmentIds(
+  accessToken: string,
+  from: Date,
+  to: Date,
+): Cypress.Chainable<string[]> {
+  return cy
+    .request<IdBody[]>({
+      method: 'GET',
+      url: `${API_URL}/appointments`,
+      qs: { from: from.toISOString(), to: to.toISOString() },
+      headers: authHeaders(accessToken),
+    })
+    .then((res) => res.body.map((appointment) => appointment.id));
+}
+
+function hasStartsAt(value: unknown): value is { startsAt: string } {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'startsAt' in value &&
+    typeof value.startsAt === 'string'
+  );
+}
+
+/** The start time the server stored for an appointment. */
+export function getAppointmentStartsAt(
+  accessToken: string,
+  appointmentId: string,
+): Cypress.Chainable<Date> {
+  return cy
+    .request<unknown>({
+      method: 'GET',
+      url: `${API_URL}/appointments/${appointmentId}`,
+      headers: authHeaders(accessToken),
+    })
+    .then((res) => {
+      if (!hasStartsAt(res.body)) throw new Error('the appointment carried no startsAt');
+      return new Date(res.body.startsAt);
+    });
+}
+
 export interface SoapNoteSeed {
   subjective: string;
   objective: string;
@@ -157,11 +224,21 @@ export function todayAt(hour: number, minute = 0): Date {
   return date;
 }
 
-/** Formats a Date as a `datetime-local` input value (local time, minute precision). */
-export function toDatetimeLocal(date: Date): string {
-  const pad = (n: number): string => String(n).padStart(2, '0');
-  return (
-    `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}` +
-    `T${pad(date.getHours())}:${pad(date.getMinutes())}`
-  );
+const pad2 = (n: number): string => String(n).padStart(2, '0');
+
+/** Formats a Date as the value of an `<input type="date">` (local date, `YYYY-MM-DD`). */
+export function toDateInputValue(date: Date): string {
+  return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
+}
+
+/** Formats a Date as the value of an `<input type="time">` (local time, `HH:mm`). */
+export function toTimeInputValue(date: Date): string {
+  return `${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
+}
+
+/** The given date shifted by whole local days (daylight-saving safe), keeping the wall-clock time. */
+export function addLocalDays(date: Date, days: number): Date {
+  const shifted = new Date(date);
+  shifted.setDate(shifted.getDate() + days);
+  return shifted;
 }

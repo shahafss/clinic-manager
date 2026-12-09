@@ -7,7 +7,7 @@ import { ErrorTooltip } from '@/components/ui/ErrorTooltip/ErrorTooltip';
 interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'id'> {
   readonly id: string;
   readonly label: string;
-  readonly type?: 'text' | 'email' | 'password';
+  readonly type?: 'text' | 'email' | 'password' | 'date' | 'time' | 'number';
   readonly error?: string | undefined;
   readonly help?: string;
   readonly ref?: Ref<HTMLInputElement>;
@@ -49,7 +49,12 @@ export function TextField({
           type={type}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy || undefined}
-          className={clsx(INPUT_BASE, error ? INPUT_ERROR : INPUT_NORMAL, className)}
+          className={clsx(
+            INPUT_BASE,
+            type === 'date' || type === 'time' ? 'tabular-nums' : null,
+            error ? INPUT_ERROR : INPUT_NORMAL,
+            className,
+          )}
         />
         {error ? (
           <ErrorTooltip id={errorId} placement="above-end">

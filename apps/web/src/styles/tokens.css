@@ -17,13 +17,6 @@
   --color-danger-500: #dc2626;
   --color-danger-600: #b91c1c;
 
-  /* Appointment status colors — used by the calendar event blocks (M5). */
-  --color-status-scheduled: #94a3b8;
-  --color-status-confirmed: #22c55e;
-  --color-status-completed: #0ea5e9;
-  --color-status-cancelled: #f97316;
-  --color-status-no-show: #ef4444;
-
   /* ─── Spacing scale (4pt grid) ─── */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -67,14 +60,10 @@
   --color-accent-sage: #bbf7d0;
 
   /* Header / layout tokens */
-  /* Legacy alias of the one header height (--pc-header-h); read by the Heartwood
-     calendar and deleted with it. */
-  --header-height: var(--pc-header-h);
   /* Usable height below the sticky AppHeader — for full-bleed app pages
      (e.g. the calendar) that must fill the viewport without scrolling the
-     window. dvh tracks mobile browser chrome; see CalendarPageClient for the
-     vh fallback. */
-  --page-height: calc(100dvh - var(--header-height));
+     window. dvh tracks mobile browser chrome. */
+  --page-height: calc(100dvh - var(--pc-header-h));
   --section-max-width: 72rem;
   --section-padding-y: 5rem;
 
@@ -108,41 +97,6 @@
   --color-swatch-size: 1rem;
   --color-input-height: 2.5rem;
   --color-input-width: 3rem;
-
-  /* ─── Appointment Modal (M5) ─── */
-  --modal-backdrop: rgb(0 0 0 / 0.45);
-  --modal-surface-radius: var(--radius-lg);
-  --modal-surface-shadow: 0 8px 32px rgb(0 0 0 / 0.18);
-  --modal-max-width: 36rem;
-  --modal-padding: var(--space-6);
-
-  /* ─── Calendar (M4 → refined in Feature 004) ─── */
-  --calendar-header-height: 2.5rem;
-  --calendar-border-color: var(--color-border);
-  --calendar-bg: var(--color-bg);
-  --calendar-header-bg: var(--color-surface);
-  --calendar-header-fg: var(--color-text-muted);
-  --calendar-now-indicator: var(--color-primary-500);
-  --calendar-event-radius: var(--radius-sm);
-  --calendar-event-padding: var(--space-2);
-  --calendar-grid-line-color: var(--color-border);
-
-  /* Feature 008 — fixed 1-row-per-hour grid, sized to the Heartwood prototype
-     (~7rem/112px per hour on desktop). The grid scrolls vertically inside its
-     card (FullCalendar `expandRows` is OFF so these heights are respected). */
-  --calendar-hour-height: 7rem; /* desktop: 112px per hour */
-  --calendar-hour-height-mobile: 8rem; /* phones: 128px per hour */
-  --calendar-rail-width: 18rem; /* desktop Day-view "Day at a glance" rail */
-  --calendar-event-min-height: 2.5rem; /* floor for very short appointments */
-  --calendar-event-title-size: var(--font-size-base);
-  --calendar-event-subtitle-size: var(--font-size-sm);
-  --calendar-event-gap: var(--space-1);
-  --calendar-badge-dot-size: 0.5rem; /* mobile status dot */
-  --calendar-more-link-fg: var(--color-primary-600);
-
-  /* deprecated — remove after one release (Feature 004 research D5) */
-  --calendar-slot-height: var(--calendar-hour-height);
-  --calendar-event-font-size: var(--calendar-event-title-size);
 
   /* ============================================================
    * Phase 7.5 — Design System Foundation (2026-05-26)

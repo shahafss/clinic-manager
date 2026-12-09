@@ -1,146 +1,166 @@
 'use client';
 
+import type { JSX } from 'react';
+
 import clsx from 'clsx';
 import { useTranslations } from 'next-intl';
 
-import { ChevronLeftIcon } from '@/components/ui/icons/ChevronLeftIcon';
-import { ChevronRightIcon } from '@/components/ui/icons/ChevronRightIcon';
-import { PinIcon } from '@/components/ui/icons/PinIcon';
-import { PlusIcon } from '@/components/ui/icons/PlusIcon';
+import { Button } from '@/components/ui/Button/Button';
+import { Icon } from '@/components/ui/Icon/Icon';
+import { SegmentedControl } from '@/components/ui/SegmentedControl/SegmentedControl';
+import type { CalendarViewKind } from '@clinic/utils/calendar';
 
 export interface CalendarViewToolbarProps {
   title: string;
   subtitle: string;
   isToday: boolean;
-  currentView: 'week' | 'day';
+  viewKind: CalendarViewKind;
+  views: readonly CalendarViewKind[];
+  onViewChange: (kind: CalendarViewKind) => void;
   onToday: () => void;
   onPrev: () => void;
   onNext: () => void;
-  onWeekView: () => void;
-  onDayView: () => void;
   onNewAppointment?: () => void;
+  /** Phone layout: two rows, no New appointment button (the floating button plays its role). */
+  isMobile?: boolean;
 }
 
-// Preflight is disabled project-wide, so native <button> elements keep the UA
-// default (dark/outset) border. Every button below sets border-style explicitly
-// (`border-solid`) or removes it (`border-0`) so only the intended --line shows.
-const circleNavBtnCls =
-  'inline-flex items-center justify-center w-10 h-10 rounded-pill border border-solid border-line bg-surface text-ink-2 cursor-pointer transition-colors duration-fast hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terra';
+const VIEW_LABEL_KEYS = {
+  day: 'dayView',
+  week: 'weekView',
+  month: 'monthView',
+  threeDay: 'threeDayView',
+  list: 'agendaMode',
+} as const satisfies Record<CalendarViewKind, string>;
 
-const toggleSegmentBase =
-  'border-0 px-4 py-2 rounded-pill text-sm font-semibold transition-colors duration-fast cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terra';
+// Each option keeps the hook of the control it replaces (contracts 5.1).
+const VIEW_HOOKS = {
+  day: { 'data-cy': 'calendar-view-day' },
+  week: { 'data-cy': 'calendar-view-week' },
+  month: { 'data-cy': 'calendar-view-month' },
+  threeDay: { 'data-cy': 'calendar-weekmode-columns' },
+  list: { 'data-cy': 'calendar-weekmode-agenda' },
+} as const satisfies Record<CalendarViewKind, { 'data-cy': string }>;
 
 export function CalendarViewToolbar({
   title,
   subtitle,
   isToday,
-  currentView,
+  viewKind,
+  views,
+  onViewChange,
   onToday,
   onPrev,
   onNext,
-  onWeekView,
-  onDayView,
   onNewAppointment,
-}: CalendarViewToolbarProps) {
+  isMobile = false,
+}: CalendarViewToolbarProps): JSX.Element {
   const t = useTranslations('calendar');
 
-  return (
-    <div className="flex flex-wrap items-center justify-between gap-3 py-5 px-6 bg-surface border-b border-line">
-      {/* Title block */}
-      <div className="flex flex-col min-w-0 me-3" data-cy="calendar-toolbar-title">
-        {title && (
-          <span className="font-display text-xl font-bold text-ink tracking-tight truncate leading-tight">
-            {title}
-          </span>
-        )}
-        {subtitle && (
-          <span className="text-xs font-semibold text-ink-3 leading-tight">{subtitle}</span>
-        )}
-      </div>
-
-      {/* Nav + toggle cluster */}
-      <div className="flex items-center gap-3 ms-auto">
-        {/* Prev / Next */}
-        <div className="flex items-center gap-1">
-          <button
-            type="button"
-            className={circleNavBtnCls}
-            onClick={onPrev}
-            aria-label={t('previous')}
-            data-cy="calendar-nav-prev"
-          >
-            <ChevronLeftIcon size={16} className="rtl:rotate-180" />
-          </button>
-          <button
-            type="button"
-            className={circleNavBtnCls}
-            onClick={onNext}
-            aria-label={t('next')}
-            data-cy="calendar-nav-next"
-          >
-            <ChevronRightIcon size={16} className="rtl:rotate-180" />
-          </button>
-        </div>
-
-        {/* Today pill */}
-        <button
-          type="button"
+  // Title block: the page's only h1. On tablet and computer, below about 1100px it takes the
+  // whole first row.
+  const titleBlock = (
+    <div
+      className={clsx('min-w-0 grow', !isMobile && 'max-[1099px]:basis-full')}
+      data-cy="calendar-toolbar-title"
+    >
+      {title ? (
+        <h1
           className={clsx(
-            'inline-flex items-center gap-2 px-4 py-2 rounded-pill text-sm font-semibold border border-solid transition-colors duration-fast cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terra',
-            isToday
-              ? 'bg-terra-soft text-terra-700 border-terra-soft'
-              : 'bg-surface text-ink-2 border-line hover:bg-surface-2',
+            'm-0 truncate font-semibold leading-[1.25] text-pc-plum',
+            isMobile ? 'text-[18px]' : 'text-[22px]',
           )}
-          onClick={onToday}
-          data-cy="calendar-today"
         >
-          <PinIcon size={13} />
-          {t('today')}
-        </button>
+          {title}
+        </h1>
+      ) : null}
+      {subtitle ? <p className="m-0 text-[13px] text-pc-quiet">{subtitle}</p> : null}
+    </div>
+  );
 
-        {/* Day / Week segmented toggle */}
-        <div className="flex items-center rounded-pill bg-surface-3 border border-solid border-line p-1">
-          <button
-            type="button"
-            className={clsx(
-              toggleSegmentBase,
-              currentView === 'day'
-                ? 'bg-surface text-ink font-bold shadow-sm'
-                : 'text-ink-3 hover:text-ink-2',
-            )}
-            onClick={onDayView}
-            data-cy="calendar-view-day"
-          >
-            {t('dayView')}
-          </button>
-          <button
-            type="button"
-            className={clsx(
-              toggleSegmentBase,
-              currentView === 'week'
-                ? 'bg-surface text-ink font-bold shadow-sm'
-                : 'text-ink-3 hover:text-ink-2',
-            )}
-            onClick={onWeekView}
-            data-cy="calendar-view-week"
-          >
-            {t('weekView')}
-          </button>
+  const prevNext = (
+    <div className="flex items-center gap-[2px]">
+      <Button
+        variant="quiet"
+        iconOnly
+        onClick={onPrev}
+        aria-label={t('previous')}
+        data-cy="calendar-nav-prev"
+      >
+        <Icon name="left" size={20} className="rtl:rotate-180" />
+      </Button>
+      <Button
+        variant="quiet"
+        iconOnly
+        onClick={onNext}
+        aria-label={t('next')}
+        data-cy="calendar-nav-next"
+      >
+        <Icon name="right" size={20} className="rtl:rotate-180" />
+      </Button>
+    </div>
+  );
+
+  const todayButton = (
+    <Button
+      variant="secondary"
+      onClick={onToday}
+      data-in-range={isToday || undefined}
+      data-cy="calendar-today"
+      className={clsx(
+        'data-[in-range=true]:bg-pc-teal-soft data-[in-range=true]:text-pc-teal-ink data-[in-range=true]:hover:bg-pc-teal-soft data-[in-range=true]:hover:brightness-95 data-[in-range=true]:active:bg-pc-teal-soft',
+        // Looks small on a phone; the invisible edge keeps the touch target at 44px.
+        isMobile &&
+          "relative !h-[34px] !px-[12px] !text-[13.5px] before:absolute before:inset-x-0 before:-inset-y-[5px] before:content-['']",
+      )}
+    >
+      {t('today')}
+    </Button>
+  );
+
+  const viewSwitch = (
+    <SegmentedControl
+      label={t('viewSwitchLabel')}
+      value={viewKind}
+      onChange={onViewChange}
+      fullWidth={isMobile}
+      size={isMobile ? 'phone' : 'md'}
+      options={views.map((kind) => ({
+        value: kind,
+        label: t(VIEW_LABEL_KEYS[kind]),
+        ...VIEW_HOOKS[kind],
+      }))}
+    />
+  );
+
+  if (isMobile) {
+    return (
+      <div className="flex flex-col gap-[8px] px-[14px] py-[12px]">
+        <div className="flex items-center gap-[8px]">
+          {titleBlock}
+          {todayButton}
+          {prevNext}
         </div>
+        {viewSwitch}
+      </div>
+    );
+  }
 
-        {/* New appointment — circular terra button */}
-        {onNewAppointment && (
-          <button
-            type="button"
-            className="cal-add-btn-glow inline-flex items-center justify-center w-10 h-10 rounded-pill border-0 bg-terra text-white cursor-pointer transition-colors duration-fast hover:bg-terra-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terra"
-            onClick={onNewAppointment}
-            aria-label={t('newAppointment')}
-            title={t('newAppointment')}
-            data-cy="open-create-appointment"
-          >
-            <PlusIcon size={18} />
-          </button>
-        )}
+  return (
+    <div className="flex flex-wrap items-center gap-x-[12px] gap-y-[10px] px-[18px] py-[14px]">
+      {titleBlock}
+
+      <div className="flex flex-wrap items-center gap-[12px]">
+        {prevNext}
+        {todayButton}
+        {viewSwitch}
+
+        {onNewAppointment ? (
+          <Button onClick={onNewAppointment} data-cy="open-create-appointment">
+            <Icon name="plus" size={18} />
+            {t('newAppointment')}
+          </Button>
+        ) : null}
       </div>
     </div>
   );

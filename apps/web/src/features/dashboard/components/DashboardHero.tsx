@@ -67,17 +67,16 @@ export function DashboardHero(): JSX.Element {
   const { actual, expected, delta, spark, currency } = PLACEHOLDER_REVENUE;
   const revenuePct = Math.round(progressFraction(actual, expected) * 100);
 
-  function handleCreateAppointment(values: {
+  async function handleCreateAppointment(values: {
     patientId: string;
     treatmentTypeId: string;
     startsAt: string;
     durationMin: number;
     notes?: string;
     recurrence?: string;
-  }): void {
-    createAppointment.mutate(values, {
-      onSuccess: () => setApptModalOpen(false),
-    });
+  }): Promise<void> {
+    await createAppointment.mutateAsync(values);
+    setApptModalOpen(false);
   }
 
   return (

@@ -6,7 +6,8 @@ import {
   firstTreatmentType,
   signupFreshClinic,
   todayAt,
-  toDatetimeLocal,
+  toDateInputValue,
+  toTimeInputValue,
 } from '../support/seedHelpers';
 
 /**
@@ -16,7 +17,7 @@ import {
  * Appointments are booked for today so they land in the default (current)
  * week; the event block shows status as a labelled dot, not text.
  */
-describe('M5 Appointment Lifecycle — create, drag, resize, confirm, persist on reload', () => {
+describe('M5 Appointment Lifecycle — create, confirm, delete, persist on reload', () => {
   let accessToken: string;
   let treatmentTypeId: string;
   let patientId: string;
@@ -33,8 +34,10 @@ describe('M5 Appointment Lifecycle — create, drag, resize, confirm, persist on
     });
   });
 
-  it('creates an appointment via modal, drag-reschedules, confirms, and persists on reload', () => {
-    const startsAt = toDatetimeLocal(todayAt(10));
+  it('creates an appointment via modal, confirms it, deletes it, and persists on reload', () => {
+    const start = todayAt(10);
+    const startDate = toDateInputValue(start);
+    const startTime = toTimeInputValue(start);
     cy.visit('/en/calendar');
 
     // ── Open Create modal by clicking a time slot ──
@@ -46,7 +49,8 @@ describe('M5 Appointment Lifecycle — create, drag, resize, confirm, persist on
     cy.get('[data-cy="patient-picker-input"]').type('Lifecycle');
     cy.get('[data-cy="patient-picker-option"]').first().click();
     cy.get('[data-cy="treatment-type-select"]').select(treatmentTypeId);
-    cy.get('[data-cy="appointment-starts-at"]').clear().type(startsAt);
+    cy.get('[data-cy="appointment-starts-at"]').clear().type(startDate);
+    cy.get('[data-cy="appointment-start-time"]').clear().type(startTime);
     cy.get('[data-cy="appointment-duration"]').clear().type('60');
     cy.get('[data-cy="appointment-modal-submit"]').click();
 
@@ -59,17 +63,17 @@ describe('M5 Appointment Lifecycle — create, drag, resize, confirm, persist on
       .should('have.attr', 'aria-label', 'Status: Scheduled');
 
     // ── Open the event to change status to CONFIRMED ──
-    // Clicking an event opens the read-only details modal; the pencil enters edit mode.
+    // Clicking an event opens the details dialog, which carries the status control:
+    // no Edit step is needed to change the status.
     cy.get('[data-cy="calendar-event-block"]').first().click();
     cy.get('[data-cy="appointment-details-modal"]').should('be.visible');
-    cy.get('[data-cy="appointment-details-edit"]').click();
-    cy.get('[data-cy="appointment-modal"]').should('be.visible');
     // The status control marks the current status (SCHEDULED) as the selected one
     cy.get('[data-cy="status-btn-SCHEDULED"]').should('be.disabled');
     cy.get('[data-cy="status-btn-CONFIRMED"]').click();
     // The indicator moves to the newly selected status
     cy.get('[data-cy="status-btn-CONFIRMED"]').should('be.disabled');
-    cy.get('[data-cy="appointment-modal-close"]').click();
+    cy.get('[data-cy="appointment-details-close"]').click();
+    cy.get('[data-cy="appointment-details-modal"]').should('not.exist');
 
     // The block should now show CONFIRMED
     cy.get('[data-cy="calendar-event-status-dot"]')
@@ -87,13 +91,14 @@ describe('M5 Appointment Lifecycle — create, drag, resize, confirm, persist on
     // ── Re-open the appointment: patient, start time, and status are correctly populated ──
     cy.get('[data-cy="calendar-event-block"]').first().click();
     cy.get('[data-cy="appointment-details-modal"]').should('be.visible');
+    // The status control indicates the persisted current status
+    cy.get('[data-cy="status-btn-CONFIRMED"]').should('be.disabled');
     cy.get('[data-cy="appointment-details-edit"]').click();
     cy.get('[data-cy="appointment-modal"]').should('be.visible');
     cy.get('[data-cy="patient-picker-input"]').should('have.value', 'Lifecycle Patient');
-    // Start time shows the appointment's actual local time, not a UTC-shifted one
-    cy.get('[data-cy="appointment-starts-at"]').should('have.value', startsAt);
-    // The status control indicates the persisted current status
-    cy.get('[data-cy="status-btn-CONFIRMED"]').should('be.disabled');
+    // Date and time show the appointment's actual local values, not UTC-shifted ones
+    cy.get('[data-cy="appointment-starts-at"]').should('have.value', startDate);
+    cy.get('[data-cy="appointment-start-time"]').should('have.value', startTime);
 
     // ── Delete the appointment: it is soft-deleted and leaves the calendar ──
     cy.get('[data-cy="appointment-modal-delete"]').click();

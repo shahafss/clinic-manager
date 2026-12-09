@@ -71,6 +71,20 @@
     0 18px 40px -16px rgb(17 24 39 / 0.28);
   --pc-shadow-chip: 0 1px 2px rgb(17 24 39 / 0.12);
 
+  /* Calendar (feature 016, data-model 1). */
+  /* Height of one hour row: round5 app.css `.calendar` (64px). */
+  --pc-cal-hour: 64px;
+  /* Ground of today's column: round5 app.css `.gc.today`. */
+  --pc-cal-today: #fafdfd;
+  /* Ground of Saturday's column: round5 app.css `.gc.off`. */
+  --pc-cal-off: #fafafb;
+  /* Dialog and sheet lift: round5 app.css `.dlg`. */
+  --pc-shadow-dialog:
+    0 0 0 1px rgb(17 24 39 / 0.06), 0 10px 24px rgb(17 24 39 / 0.12),
+    0 32px 70px -20px rgb(17 24 39 / 0.45);
+  /* Phone floating new-appointment button: round5 app.css `.fabp`. */
+  --pc-shadow-fab: 0 2px 4px rgb(17 24 39 / 0.12), 0 10px 22px -8px rgb(17 24 39 / 0.45);
+
   /* Hero calendar: soft, short lift (a CSS `filter` value, follows the image's alpha). */
   --pc-shadow-calendar: drop-shadow(0 1px 2px rgb(58 37 64 / 0.1))
     drop-shadow(0 6px 12px rgb(58 37 64 / 0.08));
@@ -81,7 +95,7 @@
 
   --pc-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
   /* The single source of the site header's height: the header frame, the page
-   * height (--header-height in tokens.css) and the homepage anchors all read it. */
+   * height (--page-height in tokens.css) and the homepage anchors all read it. */
   --pc-header-h: 78px;
 }
 
@@ -131,6 +145,11 @@
 .pc-ui textarea:focus-visible,
 .pc-ui select:focus-visible {
   outline: none;
+}
+
+/* Page scroll lock while a Dialog is open (feature 016, contracts 4). */
+html.pc-dialog-open {
+  overflow: hidden;
 }
 
 /* Browser autofill stays readable: body text on a white ground. The 1000px white

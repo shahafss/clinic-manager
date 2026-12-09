@@ -19,6 +19,7 @@ const nextConfig = {
     '@clinic/shared',
     '@clinic/utils',
     '@fullcalendar/core',
+    '@fullcalendar/daygrid',
     '@fullcalendar/react',
     '@fullcalendar/timegrid',
     '@fullcalendar/interaction',

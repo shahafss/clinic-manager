@@ -42,13 +42,14 @@ describe('M4 Calendar Foundation — color-coded blocks render at correct local 
     cy.get('[data-cy="calendar-event-block"]').should('have.length', 1);
   });
 
-  it('renders event blocks with the treatment type colorHex as their background', () => {
+  it('renders event blocks tinted from the treatment type colour', () => {
     cy.visit('/calendar');
 
+    // The block's one inline style carries the tint custom properties.
     cy.get('[data-cy="calendar-event-block"]')
       .first()
       .should('have.attr', 'style')
-      .and('match', /background-color/);
+      .and('include', '--tint-bg');
   });
 
   it('switches from weekly to daily view and keeps blocks visible', () => {
@@ -57,7 +58,7 @@ describe('M4 Calendar Foundation — color-coded blocks render at correct local 
     cy.get('[data-cy="calendar-view-day"]').click();
 
     cy.get('[data-cy="calendar-container"]').should('be.visible');
-    cy.get('[data-cy="calendar-view-day"]').should('have.class', 'font-bold');
+    cy.get('[data-cy="calendar-view-day"]').should('have.attr', 'aria-pressed', 'true');
     // Today's appointment is still on screen in Day view
     cy.get('[data-cy="calendar-event-block"]').should('have.length', 1);
   });
