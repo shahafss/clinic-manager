@@ -1,102 +1,152 @@
 'use client';
 
-import type { EventContentArg } from '@fullcalendar/core';
-import { useLocale, useTranslations } from 'next-intl';
+import type { JSX } from 'react';
 
-import type { schemas } from '@clinic/shared';
-import {
-  tintTreatmentColor,
-  solidTreatmentColor,
-  inkTreatmentColor,
-  eventInputValueToDate,
-  formatAgendaTimeRange,
-} from '@clinic/utils/calendar';
+import clsx from 'clsx';
+import { useTranslations } from 'next-intl';
 
-import { STATUS_TOKEN } from '../../statusToken';
+import { StatusDot } from '@/components/ui/StatusDot/StatusDot';
+import { tintStyle } from '@/lib/tintStyle';
+import { appointmentBlockTier } from '@clinic/utils/calendar';
+import type { CalendarItem } from '@clinic/utils/calendar';
+import { formatTimeRange } from '@clinic/utils/date';
+import { treatmentTint } from '@clinic/utils/treatment-type';
 
 export interface CalendarEventBlockProps {
-  eventContent: EventContentArg;
+  item: CalendarItem;
+  locale: string;
 }
 
-export function CalendarEventBlock({ eventContent }: CalendarEventBlockProps) {
-  const { event } = eventContent;
+// Width give-way (T031, data-model 2.3): the block root is an inline-size container, so these
+// rules follow the block's own width. The patient name never hides; the treatment name gives
+// way first, then the time range. In `compact` the time is not a threshold: name, treatment and
+// time sit in a one-line wrapping row, and the time shows exactly when it fits beside the name
+// (otherwise it wraps onto the clipped second line). The other thresholds depend on the width of
+// the times, which is larger with English 12-hour times, so they have a left-to-right and a
+// right-to-left value (the page direction follows the language).
+const HIDE_TREATMENT_SHORT = '[@container_(max-width:147px)]:hidden';
+const HIDE_TREATMENT_COMPACT =
+  'ltr:[@container_(max-width:271px)]:hidden rtl:[@container_(max-width:229px)]:hidden';
+const HIDE_TREATMENT_FULL =
+  'ltr:[@container_(max-width:209px)]:hidden rtl:[@container_(max-width:167px)]:hidden';
+const HIDE_TIME_FULL =
+  'ltr:[@container_(max-width:153px)]:hidden rtl:[@container_(max-width:95px)]:hidden';
+
+export function CalendarEventBlock({ item, locale }: CalendarEventBlockProps): JSX.Element {
+  const t = useTranslations('calendar');
   const tStatus = useTranslations('appointments.status');
-  const tCal = useTranslations('calendar');
-  const locale = useLocale();
 
-  const colorHex = event.extendedProps['colorHex'] as string | undefined;
-  const status = event.extendedProps['status'] as schemas.AppointmentStatus | undefined;
-  const patientName = event.extendedProps['patientName'] as string | undefined;
-  // event.title holds the treatment type name; room is not yet in extendedProps.
-  const treatmentName = event.title;
+  const tier = appointmentBlockTier(item.durationMin);
+  const timeRange = formatTimeRange(item.start, item.end, locale);
+  const statusLabel = tStatus(item.status);
+  const label = t('blockLabel', {
+    patient: item.patientName,
+    treatment: item.treatmentName || '—',
+    time: timeRange,
+    status: statusLabel,
+  });
 
-  const isCancelled = status === 'CANCELLED';
-  const tintFill = colorHex ? tintTreatmentColor(colorHex) : undefined;
-  const tintBorder = colorHex ? tintTreatmentColor(colorHex, 38) : undefined;
-  const solidColor = colorHex ? solidTreatmentColor(colorHex) : undefined;
-  const subtitleColor = colorHex ? inkTreatmentColor(colorHex) : undefined;
-  const statusColor = status ? STATUS_TOKEN[status] : undefined;
+  const dot = (
+    <span
+      className={clsx(
+        'ms-auto flex shrink-0 items-center',
+        tier === 'compact' ? 'ps-[2px]' : 'ps-[6px]',
+      )}
+    >
+      <StatusDot
+        status={item.status}
+        label={t('statusDotLabel', { status: statusLabel })}
+        ring={!item.isCancelled}
+        data-cy="calendar-event-status-dot"
+      />
+    </span>
+  );
 
-  const startDate = eventInputValueToDate(event.start);
-  const endDate = eventInputValueToDate(event.end);
-  const timeRange = startDate && endDate ? formatAgendaTimeRange(startDate, endDate, locale) : '';
+  const nameClasses = clsx(
+    'min-w-0 truncate font-semibold max-[640px]:text-[13px]',
+    tier === 'short' ? 'text-[12.5px]' : 'text-[13.5px]',
+    item.isCancelled ? 'line-through' : null,
+  );
 
   return (
     <div
-      className={
-        'cal-event-block [container-type:size] box-border flex flex-row rounded-sm h-full overflow-hidden cursor-pointer transition-shadow duration-fast hover:shadow-md' +
-        (isCancelled ? ' bg-surface-2 border border-line-2 opacity-60' : ' border')
-      }
-      style={isCancelled ? undefined : { backgroundColor: tintFill, borderColor: tintBorder }}
+      title={label}
       data-cy="calendar-event-block"
+      data-status={item.status}
+      data-appointment-id={item.id}
+      style={tintStyle(treatmentTint(item.colorHex))}
+      className={clsx(
+        'box-border h-full overflow-hidden rounded-[7px] text-start font-pc [container-type:inline-size]',
+        'hover:shadow-pc-chip active:brightness-95',
+        '[.fc-event-selected_&]:shadow-[0_0_0_2px_currentColor]',
+        item.isCancelled ? 'bg-pc-fill text-pc-quiet' : 'bg-[var(--tint-bg)] text-[var(--tint-fg)]',
+      )}
     >
-      {/* Accent stripe — thin, inset, rounded */}
-      <span
-        className="flex-none w-1 my-1 ms-1 rounded-pill"
-        style={{ backgroundColor: isCancelled ? undefined : solidColor }}
+      <span className="sr-only">{label}</span>
+      <div
         aria-hidden="true"
-      />
-
-      {/* Content */}
-      <div className="flex flex-col flex-1 min-w-0 gap-1 px-2 py-1">
-        {/* Patient name */}
-        <span
-          className={
-            'cal-event-name block truncate text-sm font-bold leading-snug text-start' +
-            (isCancelled ? ' line-through text-ink-3' : ' text-ink')
-          }
-        >
-          {patientName ?? '—'}
-        </span>
-
-        {/* Treatment subtitle — tinted toward ink from the treatment color
-            (dynamic per-event color); hidden in tiny blocks via container-query */}
-        {treatmentName && (
-          <span
-            className={
-              'cal-event-subtitle block truncate text-xs font-semibold leading-snug text-start' +
-              (isCancelled ? ' text-ink-3' : '')
-            }
-            style={isCancelled ? undefined : { color: subtitleColor }}
-          >
-            {treatmentName}
-          </span>
+        className={clsx(
+          'flex h-full min-w-0 ps-[9px] pe-[9px] leading-[1.3] max-[640px]:ps-[7px] max-[640px]:pe-[6px]',
+          tier === 'full'
+            ? 'flex-col justify-center py-[5px]'
+            : clsx('flex-row items-center py-0', tier === 'compact' ? 'gap-[2px]' : 'gap-[8px]'),
         )}
-
-        {/* Time range + status dot — hidden in small/tiny blocks via container-query */}
-        {(timeRange || status) && (
-          <div className="cal-event-time-row cm-num flex-none flex items-center gap-1 min-w-0 mt-auto text-2xs font-semibold text-ink-3">
-            {timeRange && <span className="truncate">{timeRange}</span>}
-            {status && (
+      >
+        {tier === 'full' ? (
+          <>
+            <span className={nameClasses}>
+              <bdi>{item.patientName}</bdi>
+            </span>
+            <span className="flex min-w-0 items-center text-[12.5px]">
+              {item.treatmentName ? (
+                <span className={clsx('min-w-0 truncate', HIDE_TREATMENT_FULL)}>
+                  <bdi>{item.treatmentName}</bdi>
+                  {' · '}
+                </span>
+              ) : null}
+              <bdi
+                dir="ltr"
+                className={clsx('shrink-0 whitespace-nowrap tabular-nums', HIDE_TIME_FULL)}
+              >
+                {timeRange}
+              </bdi>
+              {dot}
+            </span>
+          </>
+        ) : tier === 'compact' ? (
+          <>
+            {/* One line high and clipped: whatever does not fit beside the name wraps out of sight. */}
+            <div className="flex h-[17px] min-w-0 flex-1 flex-wrap content-start gap-x-[8px] overflow-hidden leading-[17px]">
+              <span className={clsx(nameClasses, 'max-w-full')}>
+                <bdi>{item.patientName}</bdi>
+              </span>
+              {item.treatmentName ? (
+                <span className={clsx('max-w-full truncate text-[12.5px]', HIDE_TREATMENT_COMPACT)}>
+                  <bdi>{item.treatmentName}</bdi>
+                </span>
+              ) : null}
+              <bdi
+                dir="ltr"
+                className="ms-auto shrink-0 whitespace-nowrap text-[12.5px] tabular-nums"
+              >
+                {timeRange}
+              </bdi>
+            </div>
+            {dot}
+          </>
+        ) : (
+          <>
+            <span className={clsx(nameClasses, 'shrink')}>
+              <bdi>{item.patientName}</bdi>
+            </span>
+            {item.treatmentName ? (
               <span
-                className="flex-none w-2 h-2 rounded-pill"
-                style={{ backgroundColor: statusColor }}
-                role="img"
-                aria-label={tCal('statusDotLabel', { status: tStatus(status) })}
-                data-cy="calendar-event-status-dot"
-              />
-            )}
-          </div>
+                className={clsx('min-w-0 shrink-[3] truncate text-[12px]', HIDE_TREATMENT_SHORT)}
+              >
+                <bdi>{item.treatmentName}</bdi>
+              </span>
+            ) : null}
+          </>
         )}
       </div>
     </div>

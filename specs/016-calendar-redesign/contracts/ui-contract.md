@@ -40,7 +40,7 @@ The toolbar wraps into two rows below about 1100px; nothing overlaps or is cut i
 
 ### 2.3 Grid (Day, Week, 3 days)
 
-- Hour rows 64px, 15-minute snapping, opens scrolled to the current time (as today).
+- Hour rows 64px (phones 88px, T063), 15-minute snapping, opens scrolled to the current time (as today).
 - Today's header and column marked; current-time line in crimson with its time label in the gutter (as today).
 - Selecting a range opens the new-appointment dialog with that start and duration (as today).
 - Overlapping appointments side by side; "+N more" when too many overlap (at most two side by side on phones, as today), opening FullCalendar's list popover.
@@ -59,7 +59,7 @@ When narrow, the treatment name gives way first, then the time range; the patien
 ### 2.5 Month (tablet / computer)
 
 - Seven columns, first day as in Week; the weekday row shows weekday names only; 4 to 6 rows; no Saturday shading; neighbouring-month days muted; today's number on a teal circle.
-- Up to three chips per day in start-time order (patient name, start time), then "+N more" opening the day's full list.
+- Up to three chips per day in start-time order (patient name, start time), then "+N more", which opens that day in Day view (owner decision O1, 2026-12-09; FullCalendar's popover is not keyboard-complete, research R15).
 - Chip → details. Day number or empty area → Day view on that date. No range selection in Month.
 - Dragging a chip to another day moves the appointment to that day at the same time of day and duration; refusals as §6. Chips are not resized.
 - Only stored appointments of the visible days are shown; no counts or sample content.
@@ -162,6 +162,7 @@ FullCalendar's own class names (`fc`, `fc-direction-rtl/ltr`, `fc-col-header`, `
 | `calendar-month-day-event` | a row in that list |
 | `appointment-start-time` | time input |
 | `appointment-save-error` | the message inside the new / edit dialog after a refused save, and inside the details dialog after a failed status change |
+| `calendar-day-glance-count` | the visit count line in the Day at a glance panel (T096, 2026-12-09) |
 
 ## 6. Behavioural contract
 

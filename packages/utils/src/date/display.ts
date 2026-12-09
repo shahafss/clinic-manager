@@ -33,6 +33,13 @@ export function formatDateLong(iso: string, locale: string): string {
   return new Intl.DateTimeFormat(locale, { dateStyle: 'full' }).format(new Date(iso));
 }
 
+/** Localized clock time (e.g. "10:00", or "10:00 AM" in English) for an ISO instant. */
+export function formatTimeOfDay(iso: string, locale: string): string {
+  return new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' }).format(
+    new Date(iso),
+  );
+}
+
 /** Localized start–end clock range (e.g. "10:00 – 11:00") for two ISO instants. */
 export function formatTimeRange(startIso: string, endIso: string, locale: string): string {
   const formatter = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' });

@@ -1,7 +1,7 @@
 /// <reference types="cypress" />
 
 import { API_URL, VALID_PASSWORD } from '../support/constants';
-import { todayAt, toDatetimeLocal } from '../support/seedHelpers';
+import { todayAt, toDateInputValue, toTimeInputValue } from '../support/seedHelpers';
 
 /**
  * PRD Flow #1 — modal-swap new patient creation during appointment booking.
@@ -93,9 +93,9 @@ describe('M5 PRD Flow #1 — Create new patient via modal-swap during appointmen
       .then(($opt) => {
         cy.get('[data-cy="treatment-type-select"]').select($opt.val() as string);
       });
-    cy.get('[data-cy="appointment-starts-at"]')
-      .clear()
-      .type(toDatetimeLocal(todayAt(10)));
+    const start = todayAt(10);
+    cy.get('[data-cy="appointment-starts-at"]').clear().type(toDateInputValue(start));
+    cy.get('[data-cy="appointment-start-time"]').clear().type(toTimeInputValue(start));
     cy.get('[data-cy="appointment-modal-submit"]').click();
 
     // The appointment block appears on the calendar

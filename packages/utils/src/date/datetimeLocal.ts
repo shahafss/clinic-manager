@@ -11,6 +11,11 @@ function formatLocal(date: Date): string {
   );
 }
 
+/** The local calendar day of a Date as `YYYY-MM-DD` (not the UTC day). */
+export function toLocalDateValue(date: Date): string {
+  return formatLocal(date).slice(0, 10);
+}
+
 /**
  * Converts an ISO-8601 instant to a `YYYY-MM-DDTHH:mm` local-time value for a
  * `datetime-local` input. The inverse of {@link datetimeLocalToIso}, so a value
@@ -28,4 +33,15 @@ export function nowDatetimeLocalValue(): string {
 /** Converts a `YYYY-MM-DDTHH:mm` local `datetime-local` value to an ISO-8601 UTC instant. */
 export function datetimeLocalToIso(value: string): string {
   return new Date(value).toISOString();
+}
+
+/** Splits a `YYYY-MM-DDTHH:mm` value into its date and time parts; '' gives two empty parts. */
+export function splitDatetimeLocal(value: string): { date: string; time: string } {
+  const [date = '', time = ''] = value.split('T');
+  return { date, time };
+}
+
+/** Joins date and time parts into `YYYY-MM-DDTHH:mm`; '' when either is empty. */
+export function joinDatetimeLocal(date: string, time: string): string {
+  return date === '' || time === '' ? '' : `${date}T${time}`;
 }

@@ -1,7 +1,7 @@
 /// <reference types="cypress" />
 
 import { API_URL, VALID_PASSWORD } from '../support/constants';
-import { todayAt, toDatetimeLocal } from '../support/seedHelpers';
+import { todayAt, toDateInputValue, toTimeInputValue } from '../support/seedHelpers';
 
 /**
  * PRD Flow #3 — booking for an existing patient with treatment-type auto-fill.
@@ -77,18 +77,18 @@ describe('M5 PRD Flow #3 — Book appointment for existing patient with auto-fil
       });
 
     // Set the start time and submit
-    cy.get('[data-cy="appointment-starts-at"]')
-      .clear()
-      .type(toDatetimeLocal(todayAt(10)));
+    const start = todayAt(10);
+    cy.get('[data-cy="appointment-starts-at"]').clear().type(toDateInputValue(start));
+    cy.get('[data-cy="appointment-start-time"]').clear().type(toTimeInputValue(start));
     cy.get('[data-cy="appointment-modal-submit"]').click();
 
     // A color-coded block appears on the calendar
     cy.get('[data-cy="calendar-event-block"]').should('have.length.gte', 1);
 
-    // The block background colour matches the treatment type's colorHex
+    // The block is tinted from the treatment type's colour (its --tint-bg custom property)
     cy.get('[data-cy="calendar-event-block"]')
       .first()
       .should('have.attr', 'style')
-      .and('match', /background-color/);
+      .and('include', '--tint-bg');
   });
 });

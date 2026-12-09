@@ -1,6 +1,12 @@
 /// <reference types="cypress" />
 
-import { API_URL, VALID_PASSWORD } from '../support/constants';
+import {
+  createAppointment,
+  createPatient,
+  firstTreatmentType,
+  signupFreshClinic,
+  todayAt,
+} from '../support/seedHelpers';
 
 /**
  * CalendarDayGlance — desktop Day-view summary rail.
@@ -13,24 +19,14 @@ import { API_URL, VALID_PASSWORD } from '../support/constants';
  */
 describe('CalendarDayGlance — desktop Day-view rail', () => {
   beforeEach(() => {
-    cy.resetDb();
-
-    const email = `dayglance+${Date.now()}@example.com`;
-
-    cy.request({
-      method: 'POST',
-      url: `${API_URL}/auth/signup`,
-      body: {
-        clinicName: 'Day Glance Clinic',
-        fullName: 'Glance Practitioner',
-        email,
-        password: VALID_PASSWORD,
-        timezone: 'Asia/Jerusalem',
-        locale: 'en-US',
-      },
+    // One appointment today, so the rail has a card to open.
+    signupFreshClinic('dayglance').then(({ accessToken }) => {
+      createPatient(accessToken, 'Glance Patient', '054-100-2011').then((patientId) => {
+        firstTreatmentType(accessToken).then(({ id: treatmentTypeId }) => {
+          createAppointment(accessToken, { patientId, treatmentTypeId, startsAt: todayAt(10) });
+        });
+      });
     });
-
-    cy.loginAs(email, VALID_PASSWORD);
   });
 
   it('is hidden in Week view and shown in Day view (desktop)', () => {
@@ -50,7 +46,8 @@ describe('CalendarDayGlance — desktop Day-view rail', () => {
     cy.get('[data-cy="calendar-view-day"]').click();
 
     cy.get('[data-cy="calendar-day-glance"]').should('contain.text', 'Day at a glance');
-    cy.get('[data-cy="calendar-day-glance"]').should('contain.text', 'visits');
+    // One appointment is seeded, so the singular form reads "One visit" (owner decision O4).
+    cy.get('[data-cy="calendar-day-glance-count"]').should('have.text', 'One visit');
   });
 
   it('is NOT rendered on a mobile viewport', () => {
@@ -65,11 +62,10 @@ describe('CalendarDayGlance — desktop Day-view rail', () => {
     cy.visit('/en/calendar');
     cy.get('[data-cy="calendar-view-day"]').click();
 
-    cy.get('body').then(($body) => {
-      if ($body.find('[data-cy="calendar-day-glance-event"]').length > 0) {
-        cy.get('[data-cy="calendar-day-glance-event"]').first().click();
-        cy.get('[data-cy="appointment-modal"]').should('be.visible');
-      }
-    });
+    // A rail card opens the read-only details dialog, not the edit dialog.
+    cy.get('[data-cy="calendar-day-glance-event"]').should('have.length', 1).first().click();
+    cy.get('[data-cy="appointment-details-modal"]').should('be.visible');
+    cy.get('[data-cy="appointment-details-modal"]').should('contain.text', 'Glance Patient');
+    cy.get('[data-cy="appointment-modal"]').should('not.exist');
   });
 });

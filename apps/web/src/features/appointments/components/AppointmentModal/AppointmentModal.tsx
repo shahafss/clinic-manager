@@ -1,33 +1,46 @@
 'use client';
 
 import { schemas } from '@clinic/shared';
-import { datetimeLocalToIso, minutesBetween, toDatetimeLocalValue } from '@clinic/utils/date';
+import { formatClock } from '@clinic/utils/calendar';
+import { classifyAppointmentSaveError, type AppointmentSaveError } from '@clinic/utils/appointment';
+import {
+  datetimeLocalToIso,
+  formatDateLong,
+  isoToDate,
+  joinDatetimeLocal,
+  minutesBetween,
+  splitDatetimeLocal,
+  toDatetimeLocalValue,
+} from '@clinic/utils/date';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useMessages, useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
+import clsx from 'clsx';
+import { useLocale, useTranslations } from 'next-intl';
+import { useEffect, useId, useRef, useState, type JSX } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
-import { ExternalLinkIcon } from '@/components/ui/icons/ExternalLinkIcon';
+import { Button } from '@/components/ui/Button/Button';
+import { Checkbox } from '@/components/ui/Checkbox/Checkbox';
+import { Dialog } from '@/components/ui/Dialog/Dialog';
+import { ErrorTooltip } from '@/components/ui/ErrorTooltip/ErrorTooltip';
+import { Icon } from '@/components/ui/Icon/Icon';
+import { InlineMessage } from '@/components/ui/InlineMessage/InlineMessage';
+import { SelectField } from '@/components/ui/SelectField/SelectField';
+import { TextAreaField } from '@/components/ui/TextAreaField/TextAreaField';
+import { TextField } from '@/components/ui/TextField/TextField';
+import { TintSwatch } from '@/components/ui/TintSwatch/TintSwatch';
 import { useTreatmentTypeList } from '@/features/calendar/api/useTreatmentTypes';
-import { useApplyAppointmentStatus } from '@/features/appointments/api/useAppointments';
-import { usePatient } from '@/features/patients/api/usePatients';
-import { PatientForm } from '@/features/patients/components/PatientForm/PatientForm';
-import { Link } from '@/i18n/routing';
+import { useIsMobile } from '@/features/calendar/hooks/useIsMobile';
 
+import { readApiError } from '../../lib/readApiError';
+import { AppointmentNewPatientForm } from '../AppointmentNewPatientForm/AppointmentNewPatientForm';
 import { PatientPicker } from '../PatientPicker/PatientPicker';
-import { AppointmentStatusControl } from '../AppointmentStatusControl/AppointmentStatusControl';
-
-const FIELD_CLASS = 'flex flex-col gap-1 mb-4';
-const LABEL_CLASS = 'text-sm font-medium text-ink';
-const CONTROL_CLASS =
-  'w-full py-2 px-3 border border-line rounded-md text-base text-ink bg-surface focus:outline focus:outline-2 focus:outline-terra focus:outline-offset-1';
-const ERROR_CLASS = 'text-status-alert text-sm';
 
 const modalFormSchema = z.object({
   patientId: z.string().min(1, 'Patient is required'),
   treatmentTypeId: z.string().min(1, 'Treatment type is required'),
-  startsAt: z.string().min(1, 'Start time is required'),
+  startDate: z.string().min(1, 'Start time is required'),
+  startTime: z.string().min(1, 'Start time is required'),
   durationMin: z.number().int().positive('Duration must be a positive number'),
   notes: z.string().optional(),
   recurring: z.boolean().optional(),
@@ -41,6 +54,7 @@ export interface AppointmentModalProps {
   /** Duration (minutes) seeded from a calendar grid selection in create mode. */
   initialDurationMin?: number;
   appointment?: schemas.AppointmentResponse;
+  /** Resolves when saved; a rejection is shown inside the dialog. */
   onSubmit: (values: {
     patientId: string;
     treatmentTypeId: string;
@@ -48,9 +62,9 @@ export interface AppointmentModalProps {
     durationMin: number;
     notes?: string;
     recurrence?: string;
-  }) => void;
+  }) => Promise<void>;
   onClose: () => void;
-  onDelete?: () => void;
+  onDelete?: () => Promise<void>;
 }
 
 export function AppointmentModal({
@@ -61,48 +75,54 @@ export function AppointmentModal({
   onSubmit,
   onClose,
   onDelete,
-}: AppointmentModalProps) {
+}: AppointmentModalProps): JSX.Element {
   const { data: treatmentTypes = [] } = useTreatmentTypeList();
-  const applyStatus = useApplyAppointmentStatus();
-  const { data: currentPatient } = usePatient(appointment?.patientId ?? '');
+  const locale = useLocale();
   const t = useTranslations('appointments');
   const tCommon = useTranslations('common');
-  const messages = useMessages();
+  const tPatientForm = useTranslations('patients.form');
+  const tPresets = useTranslations('treatmentTypes.presets');
+  const isMobile = useIsMobile();
+  const titleId = useId();
+  const patientInputRef = useRef<HTMLInputElement>(null);
+
   // Preset translations for treatment type names stored in the DB.
   // Falls back to the raw DB name when no preset key matches.
-  const treatmentPresets = messages.treatmentTypes.presets as Record<string, string>;
   const translateTreatmentName = (name: string): string => {
     const key = name
       .trim()
       .toLowerCase()
       .replace(/[\s-]+/g, '_')
       .replace(/[^a-z0-9_]/g, '');
-    return treatmentPresets[key] ?? name;
+    return tPresets.has(key) ? tPresets(key) : name;
   };
 
   const [view, setView] = useState<'appointment' | 'new-patient'>('appointment');
-  const [displayStatus, setDisplayStatus] = useState<schemas.AppointmentStatus>(
-    appointment?.status ?? 'SCHEDULED',
-  );
+  const [saveError, setSaveError] = useState<AppointmentSaveError | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [patientSubmitting, setPatientSubmitting] = useState(false);
 
   const defaultDurationMin = appointment
     ? minutesBetween(appointment.startsAt, appointment.endsAt)
     : (initialDurationMin ?? treatmentTypes[0]?.defaultDurationMin ?? 60);
+
+  const { date: defaultDate, time: defaultTime } = splitDatetimeLocal(
+    appointment?.startsAt ? toDatetimeLocalValue(appointment.startsAt) : (initialStartsAt ?? ''),
+  );
 
   const {
     register,
     handleSubmit,
     setValue,
     watch,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm<ModalFormValues>({
     resolver: zodResolver(modalFormSchema),
     defaultValues: {
       patientId: appointment?.patientId ?? '',
       treatmentTypeId: appointment?.treatmentTypeId ?? '',
-      startsAt: appointment?.startsAt
-        ? toDatetimeLocalValue(appointment.startsAt)
-        : (initialStartsAt ?? ''),
+      startDate: defaultDate,
+      startTime: defaultTime,
       durationMin: defaultDurationMin,
       notes: appointment?.notes ?? '',
       recurring: false,
@@ -110,34 +130,61 @@ export function AppointmentModal({
   });
 
   const selectedTreatmentTypeId = watch('treatmentTypeId');
+  const selectedTreatmentType = treatmentTypes.find((tt) => tt.id === selectedTreatmentTypeId);
 
   useEffect(() => {
-    const tt = treatmentTypes.find((t) => t.id === selectedTreatmentTypeId);
-    if (tt && mode === 'create') {
-      setValue('durationMin', tt.defaultDurationMin);
+    if (selectedTreatmentType && mode === 'create') {
+      setValue('durationMin', selectedTreatmentType.defaultDurationMin);
     }
-  }, [selectedTreatmentTypeId, treatmentTypes, mode, setValue]);
+  }, [selectedTreatmentType, mode, setValue]);
 
-  function handlePatientCreated(patient: schemas.PatientResponse) {
+  // Any change to a field clears a message left by a refused save.
+  useEffect(() => {
+    const subscription = watch(() => setSaveError(null));
+    return () => subscription.unsubscribe();
+  }, [watch]);
+
+  // Back from the new-patient view: the patient field is where the user left off.
+  useEffect(() => {
+    if (view === 'appointment') patientInputRef.current?.focus();
+  }, [view]);
+
+  function handlePatientCreated(patient: schemas.PatientResponse): void {
     setValue('patientId', patient.id);
     setView('appointment');
   }
 
-  function onValid(values: ModalFormValues) {
-    onSubmit({
-      patientId: values.patientId,
-      treatmentTypeId: values.treatmentTypeId,
-      startsAt: datetimeLocalToIso(values.startsAt),
-      durationMin: values.durationMin,
-      ...(values.notes !== undefined && { notes: values.notes }),
-      ...(values.recurring && { recurrence: 'RRULE:FREQ=WEEKLY;COUNT=12' }),
-    });
+  // In the new-patient view, Close and Escape return to the appointment.
+  function handleClose(): void {
+    if (view === 'new-patient') setView('appointment');
+    else onClose();
   }
 
-  function handleStatusChange(status: schemas.AppointmentStatus) {
-    if (appointment) {
-      setDisplayStatus(status);
-      applyStatus.mutate({ id: appointment.id, status });
+  async function onValid(values: ModalFormValues): Promise<void> {
+    setSaveError(null);
+    try {
+      await onSubmit({
+        patientId: values.patientId,
+        treatmentTypeId: values.treatmentTypeId,
+        startsAt: datetimeLocalToIso(joinDatetimeLocal(values.startDate, values.startTime)),
+        durationMin: values.durationMin,
+        ...(values.notes !== undefined && { notes: values.notes }),
+        ...(values.recurring && { recurrence: 'RRULE:FREQ=WEEKLY;COUNT=12' }),
+      });
+    } catch (error) {
+      setSaveError(classifyAppointmentSaveError(readApiError(error)));
+    }
+  }
+
+  async function handleDelete(): Promise<void> {
+    if (!onDelete) return;
+    setSaveError(null);
+    setIsDeleting(true);
+    try {
+      await onDelete();
+    } catch {
+      setSaveError({ kind: 'other' });
+      setIsDeleting(false);
     }
   }
 
@@ -148,166 +195,230 @@ export function AppointmentModal({
         ? t('modal.title.create')
         : t('modal.title.edit');
 
+  const closeButton = (
+    <Button
+      variant="quiet"
+      iconOnly
+      className={isMobile ? undefined : 'ms-auto !h-[34px] !w-[34px]'}
+      onClick={handleClose}
+      aria-label={t('modal.close')}
+      data-cy="appointment-modal-close"
+    >
+      <Icon name="x" size={20} />
+    </Button>
+  );
+
+  const deleteButton =
+    mode === 'edit' && onDelete ? (
+      <Button
+        variant="secondary"
+        fullWidth={isMobile}
+        className={
+          isMobile
+            ? '!text-pc-crimson disabled:[&:not([aria-busy])]:!text-pc-quiet'
+            : 'me-auto !text-pc-crimson disabled:[&:not([aria-busy])]:!text-pc-quiet'
+        }
+        loading={isDeleting}
+        disabled={isSubmitting}
+        onClick={() => void handleDelete()}
+        data-cy="appointment-modal-delete"
+      >
+        {t('modal.delete')}
+      </Button>
+    ) : null;
+
   return (
-    <div
-      className="fixed inset-0 bg-black/45 z-modal flex items-center justify-center p-4"
-      role="dialog"
-      aria-modal="true"
+    <Dialog
+      variant={isMobile ? 'fullscreen' : 'center'}
+      width="md"
+      labelledBy={titleId}
+      onClose={handleClose}
+      initialFocusRef={patientInputRef}
       data-cy="appointment-modal"
     >
-      <div className="bg-surface rounded-lg shadow-lg w-full max-w-[36rem] max-h-[90vh] overflow-y-auto p-6">
-        <div className="flex items-center justify-between mb-5">
-          <h2 className="text-lg font-semibold text-ink m-0">{modalTitle}</h2>
-          <button
-            type="button"
-            className="bg-transparent border-none cursor-pointer text-ink-2 text-xl p-1 leading-none hover:text-ink"
-            onClick={onClose}
-            aria-label={t('modal.close')}
-            data-cy="appointment-modal-close"
+      <header
+        className={clsx(
+          'flex shrink-0 items-center',
+          isMobile
+            ? 'h-[60px] gap-[6px] border-0 border-b border-solid border-pc-hair ps-[14px] pe-[6px]'
+            : 'gap-[10px] px-[22px] pt-[18px]',
+        )}
+      >
+        {isMobile ? closeButton : null}
+        <h2 id={titleId} className="m-0 text-[18px] font-semibold text-pc-plum">
+          {modalTitle}
+        </h2>
+        {isMobile ? (
+          <Button
+            type="submit"
+            form={view === 'new-patient' ? 'new-patient-form' : 'appointment-form'}
+            className="ms-auto"
+            loading={view === 'new-patient' ? patientSubmitting : isSubmitting}
+            disabled={view === 'appointment' && isDeleting}
+            data-cy={view === 'new-patient' ? 'patient-form-submit' : 'appointment-modal-submit'}
           >
-            ×
-          </button>
-        </div>
-
-        {view === 'new-patient' ? (
-          <div data-cy="patient-creation-view">
-            <PatientForm
-              mode="create"
-              compact
-              onCreated={handlePatientCreated}
-              onCancel={() => setView('appointment')}
-            />
-          </div>
+            {view === 'new-patient'
+              ? patientSubmitting
+                ? tPatientForm('submitting')
+                : tPatientForm('submitCreate')
+              : mode === 'create'
+                ? t('submit.create')
+                : t('submit.edit')}
+          </Button>
         ) : (
-          <form onSubmit={handleSubmit(onValid)} noValidate>
-            <div className={FIELD_CLASS}>
-              <label className={LABEL_CLASS} htmlFor="patientId">
+          closeButton
+        )}
+      </header>
+
+      {view === 'new-patient' ? (
+        <div data-cy="patient-creation-view" className="flex min-h-0 flex-1 flex-col">
+          <AppointmentNewPatientForm
+            onCreated={handlePatientCreated}
+            onCancel={() => setView('appointment')}
+            showFooter={!isMobile}
+            onSubmittingChange={setPatientSubmitting}
+          />
+        </div>
+      ) : (
+        <form
+          id="appointment-form"
+          className="flex min-h-0 flex-1 flex-col"
+          onSubmit={handleSubmit(onValid)}
+          noValidate
+        >
+          <div className="grid gap-[14px] overflow-y-auto px-[22px] pb-[20px] pt-[16px] max-[640px]:px-[16px] max-[640px]:pb-[16px]">
+            <div className="flex flex-col gap-[6px] font-pc">
+              <label htmlFor="patientId" className="text-[13.5px] font-medium text-pc-plum">
                 {t('field.patient')}
               </label>
-              <PatientPicker
-                value={watch('patientId')}
-                onChange={(id) => setValue('patientId', id)}
-                onRequestNewPatient={() => setView('new-patient')}
-              />
-              {errors.patientId && <p className={ERROR_CLASS}>{errors.patientId.message}</p>}
+              <div className="relative">
+                <PatientPicker
+                  inputRef={patientInputRef}
+                  invalid={Boolean(errors.patientId)}
+                  {...(errors.patientId && { describedBy: 'patientId-error' })}
+                  value={watch('patientId')}
+                  onChange={(id) => setValue('patientId', id)}
+                  onRequestNewPatient={() => setView('new-patient')}
+                />
+                {errors.patientId ? (
+                  <ErrorTooltip id="patientId-error" placement="above-end">
+                    {errors.patientId.message}
+                  </ErrorTooltip>
+                ) : null}
+              </div>
             </div>
 
-            <div className={FIELD_CLASS}>
-              <label className={LABEL_CLASS} htmlFor="treatmentTypeId">
-                {t('field.treatmentType')}
-              </label>
-              <select
-                id="treatmentTypeId"
-                className={CONTROL_CLASS}
-                data-cy="treatment-type-select"
-                {...register('treatmentTypeId')}
-              >
-                <option value="">{t('field.treatmentTypePlaceholder')}</option>
-                {treatmentTypes.map((tt) => (
-                  <option key={tt.id} value={tt.id}>
-                    {translateTreatmentName(tt.name)} ({tt.defaultDurationMin}{' '}
-                    {t('field.durationUnit')})
-                  </option>
-                ))}
-              </select>
-              {errors.treatmentTypeId && (
-                <p className={ERROR_CLASS}>{errors.treatmentTypeId.message}</p>
+            <SelectField
+              id="treatmentTypeId"
+              label={t('field.treatmentType')}
+              error={errors.treatmentTypeId?.message}
+              leading={
+                selectedTreatmentType ? (
+                  <TintSwatch colorHex={selectedTreatmentType.colorHex} />
+                ) : null
+              }
+              data-cy="treatment-type-select"
+              {...register('treatmentTypeId')}
+            >
+              <option value="">{t('field.treatmentTypePlaceholder')}</option>
+              {treatmentTypes.map((tt) => (
+                <option key={tt.id} value={tt.id}>
+                  {translateTreatmentName(tt.name)} ({tt.defaultDurationMin}{' '}
+                  {t('field.durationUnit')})
+                </option>
+              ))}
+            </SelectField>
+
+            <div
+              className={clsx(
+                'grid gap-[14px]',
+                isMobile ? 'grid-cols-2' : 'grid-cols-[1.3fr_1fr_1fr]',
               )}
-            </div>
-
-            <div className={FIELD_CLASS}>
-              <label className={LABEL_CLASS} htmlFor="startsAt">
-                {t('field.startsAt')}
-              </label>
-              <input
-                id="startsAt"
-                type="datetime-local"
-                className={CONTROL_CLASS}
-                data-cy="appointment-starts-at"
-                {...register('startsAt')}
+            >
+              <div className={isMobile ? 'col-span-2' : undefined}>
+                <TextField
+                  id="startDate"
+                  type="date"
+                  label={t('field.date')}
+                  error={errors.startDate?.message}
+                  data-cy="appointment-starts-at"
+                  {...register('startDate')}
+                />
+              </div>
+              <TextField
+                id="startTime"
+                type="time"
+                step={900}
+                label={t('details.time')}
+                error={errors.startTime?.message}
+                data-cy="appointment-start-time"
+                {...register('startTime')}
               />
-              {errors.startsAt && <p className={ERROR_CLASS}>{errors.startsAt.message}</p>}
-            </div>
-
-            <div className={FIELD_CLASS}>
-              <label className={LABEL_CLASS} htmlFor="durationMin">
-                {t('field.duration')}
-              </label>
-              <input
+              <TextField
                 id="durationMin"
                 type="number"
                 min={1}
-                className={CONTROL_CLASS}
+                label={t('field.duration')}
+                error={errors.durationMin?.message}
                 data-cy="appointment-duration"
                 {...register('durationMin', { valueAsNumber: true })}
               />
-              {errors.durationMin && <p className={ERROR_CLASS}>{errors.durationMin.message}</p>}
             </div>
 
-            <div className={FIELD_CLASS}>
-              <label className={LABEL_CLASS} htmlFor="notes">
-                {t('field.notes')}
-              </label>
-              <textarea
-                id="notes"
-                className={`${CONTROL_CLASS} min-h-[5rem] resize-y`}
-                data-cy="appointment-notes"
-                {...register('notes')}
+            <TextAreaField
+              id="notes"
+              label={t('field.notes')}
+              hint={t('field.optional')}
+              data-cy="appointment-notes"
+              {...register('notes')}
+            />
+
+            {mode === 'create' ? (
+              <Checkbox
+                id="recurring"
+                label={t('recurrence.toggle')}
+                data-cy="appointment-recurring"
+                {...register('recurring')}
               />
-            </div>
+            ) : null}
 
-            {mode === 'create' && (
-              <div className="flex items-center gap-2 mb-4">
-                <input
-                  id="recurring"
-                  type="checkbox"
-                  className="w-[1rem] h-[1rem]"
-                  data-cy="appointment-recurring"
-                  {...register('recurring')}
-                />
-                <label className={LABEL_CLASS} htmlFor="recurring">
-                  {t('recurrence.toggle')}
-                </label>
-              </div>
-            )}
-
-            {mode === 'edit' && appointment && (
-              <AppointmentStatusControl
-                currentStatus={displayStatus}
-                onTransition={handleStatusChange}
-              />
-            )}
-
-            <div className="flex justify-end gap-3 mt-5">
-              {mode === 'edit' && onDelete && (
-                <button
-                  type="button"
-                  className="me-auto bg-transparent border border-status-alert rounded-md py-2 px-5 text-base cursor-pointer text-terra-700 hover:bg-status-alert hover:text-surface"
-                  onClick={onDelete}
-                  data-cy="appointment-modal-delete"
-                >
-                  {t('modal.delete')}
-                </button>
-              )}
-              <button
-                type="button"
-                className="bg-transparent border border-line rounded-md py-2 px-5 text-base cursor-pointer text-ink hover:bg-surface-3"
-                onClick={onClose}
-                data-cy="appointment-modal-cancel"
+            {saveError ? (
+              <InlineMessage
+                kind={saveError.kind === 'other' ? 'error' : 'warning'}
+                data-cy="appointment-save-error"
               >
+                {saveError.kind === 'overlap'
+                  ? t('errors.doubleBooking')
+                  : saveError.kind === 'seriesOverlap'
+                    ? t('errors.doubleBookingSeries', {
+                        date: formatDateLong(saveError.clashAt, locale),
+                        time: formatClock(isoToDate(saveError.clashAt), locale),
+                      })
+                    : t('errors.saveFailed')}
+              </InlineMessage>
+            ) : null}
+
+            {isMobile ? deleteButton : null}
+          </div>
+
+          {isMobile ? null : (
+            <footer className="flex shrink-0 items-center justify-end gap-[10px] border-0 border-t border-solid border-pc-hair px-[22px] py-[14px]">
+              {deleteButton}
+              <Button variant="secondary" onClick={onClose} data-cy="appointment-modal-cancel">
                 {tCommon('cancel')}
-              </button>
-              <button
+              </Button>
+              <Button
                 type="submit"
-                className="bg-terra text-surface border-none rounded-md py-2 px-5 text-base cursor-pointer hover:bg-terra-700"
+                loading={isSubmitting}
+                disabled={isDeleting}
                 data-cy="appointment-modal-submit"
               >
                 {mode === 'create' ? t('submit.create') : t('submit.edit')}
-              </button>
-            </div>
-          </form>
-        )}
-      </div>
-    </div>
+              </Button>
+            </footer>
+          )}
+        </form>
+      )}
+    </Dialog>
   );
 }

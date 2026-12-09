@@ -141,9 +141,9 @@ apps/web/cypress/e2e/
 ## Key Design Decisions (details in research.md)
 
 1. **One view kind** (R1): `day | week | month | threeDay | list`, three per width class; the List and the phone Month keep FullCalendar mounted and hidden (now `inert` and `aria-hidden`) to drive dates and data.
-2. **Month on tablet and computer** (R2): `dayGridMonth`, `dayMaxEvents: 3`, chips, FullCalendar's "+N more" popover, day → Day view, drag keeps the time, no selection, no resize.
+2. **Month on tablet and computer** (R2): `dayGridMonth`, `dayMaxEvents: 3`, chips, "+N more" → that Day (owner decision O1, 2026-12-09), day → Day view, drag keeps the time, no selection, no resize.
 3. **Month on phones** (R3): our dot grid and day list over the hidden month view; selected day = today or the 1st.
-4. **Block** (R4): tiers by duration exactly as the mockup's generator; width give-way by container size; 64px hour as drawn; full accessible name on every block.
+4. **Block** (R4): tiers by duration exactly as the mockup's generator; width give-way by container size; 64px hour as drawn (phones 88px, T063); full accessible name on every block.
 5. **Colour** (R5): `treatmentTint` → `--tint-bg` / `--tint-fg` custom properties in `style` (the one inline style); statuses through `StatusDot` classes.
 6. **No casts** (R6): `toCalendarItems` in utils, FullCalendar gets ids, everything else looks items up by id; typed callbacks out of `CalendarView`.
 7. **Dialogs** (R7–R9): native `<dialog>` frame with three presentations; date and time as two fields; a Plum & Crimson new-patient form for the dialog; status in the details dialog; language-aware patient link.
@@ -173,7 +173,7 @@ apps/web/cypress/e2e/
 - **Where Phase C runs** (decision): the owner's running dev server on port 3000 serves the main checkout (`/Users/shahaf/Desktop/Projects/ClinicManager`, branch `015-app-redesign`), not this worktree. This worktree has no `node_modules` and no built `packages/utils`, and git does not allow the same branch to be checked out in two places. Every browser check (`[COORD]`), T003's install, typecheck, lint and build must run where the 016 code is, and that code must be what the dev server shows. Options:
   - (a) **recommended**: the owner commits these planning documents on `016-calendar-redesign`, this worktree is released, and the main checkout switches to `016-calendar-redesign`. Phase C then runs there: one dev server, one install, and the owner tests at Phase D on the same server.
   - (b) `pnpm install` in this worktree and a second web dev server for it on another port, pointing at the running API on 4000. The owner's servers are untouched, but there are two web servers and two installs.
-- **Hour height** (decision): 64px per hour as the mockup draws (today 112px on computers and 128px on phones). At 64px the owner's block rule looks as drawn (a 30-minute appointment is one line) and more of the day fits on screen, but a 15-minute step becomes 16px to drag or resize (today 28px, or 32px on phones). Recommended: 64px on all widths as drawn. If the phone check (T063) shows that 3-day drag or resize is hard to hit, raise the phone height only, and tell the owner.
+- **Hour height** (decision): 64px per hour as the mockup draws (today 112px on computers and 128px on phones). At 64px the owner's block rule looks as drawn (a 30-minute appointment is one line) and more of the day fits on screen, but a 15-minute step becomes 16px to drag or resize (today 28px, or 32px on phones). Decided after the phone check (T063): phones 88px, others 64px. Was: 64px on all widths as drawn. If the phone check (T063) shows that 3-day drag or resize is hard to hit, raise the phone height only, and tell the owner.
 
 ### Where the plan follows the mockup or the spec in a way you will see (no decision needed; say so if you disagree)
 

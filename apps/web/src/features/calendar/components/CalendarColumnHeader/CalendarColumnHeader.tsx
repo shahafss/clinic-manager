@@ -1,5 +1,7 @@
 'use client';
 
+import type { JSX } from 'react';
+
 import clsx from 'clsx';
 
 import { formatCalendarWeekdayShort, formatCalendarDayNumber } from '@clinic/utils/calendar';
@@ -11,27 +13,29 @@ export interface CalendarColumnHeaderProps {
 }
 
 /**
- * Week/3-day column header: short weekday over a large day number, matching the
- * prototype. Today's number is shown inside a filled terra circle. Rendered via
- * FullCalendar's `dayHeaderContent` hook (so it replaces FC's "SUN 6/7" cushion).
+ * Week/3-day column header: short weekday over a large day number. Today is marked by
+ * FullCalendar's header cell ground (vendor stylesheet) and the `pc-teal-ink` text here.
+ * Rendered via FullCalendar's `dayHeaderContent` hook.
  */
-export function CalendarColumnHeader({ date, isToday, locale }: CalendarColumnHeaderProps) {
+export function CalendarColumnHeader({
+  date,
+  isToday,
+  locale,
+}: CalendarColumnHeaderProps): JSX.Element {
   return (
-    <div className="flex flex-col items-center gap-1 py-2">
+    <div className="px-[12px] pb-[9px] pt-[10px] text-start max-[640px]:px-[8px] max-[640px]:pb-[7px] max-[640px]:pt-[8px]">
       <span
         className={clsx(
-          'text-2xs font-bold uppercase tracking-wide',
-          isToday ? 'text-terra-700' : 'text-ink-3',
+          'block text-[13px] font-normal',
+          isToday ? 'text-pc-teal-ink' : 'text-pc-quiet',
         )}
       >
         {formatCalendarWeekdayShort(date, locale)}
       </span>
       <span
         className={clsx(
-          'font-display text-lg font-bold leading-none tracking-tight',
-          isToday
-            ? 'inline-flex items-center justify-center w-8 h-8 rounded-pill bg-terra text-white'
-            : 'text-ink',
+          'block text-[21px] font-semibold leading-[1.2] max-[640px]:text-[18px]',
+          isToday ? 'text-pc-teal-ink' : 'text-pc-plum',
         )}
       >
         {formatCalendarDayNumber(date, locale)}

@@ -3,15 +3,12 @@ import { eventInputValueToDate } from './formatAgendaDay';
 import type { CalendarEventLike } from './groupEventsByDay';
 
 /**
- * Counts the "real" visits for a day — every event whose status is not
- * CANCELLED. Cancelled appointments still appear in the list (faded), but the
- * prototype's "N visits" headline excludes them.
+ * Counts the "real" visits for a day: every item that is not cancelled.
+ * Cancelled appointments still appear in the list (faded), but the
+ * "N visits" headline excludes them.
  */
-export function countActiveVisits(events: CalendarEventLike[]): number {
-  return events.filter((e) => {
-    const ep = (e['extendedProps'] ?? {}) as Record<string, unknown>;
-    return ep['status'] !== 'CANCELLED';
-  }).length;
+export function countActiveVisits(items: readonly { readonly isCancelled: boolean }[]): number {
+  return items.filter((item) => !item.isCancelled).length;
 }
 
 /**

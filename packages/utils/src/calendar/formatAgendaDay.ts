@@ -68,6 +68,11 @@ export function formatCalendarWeekdayShort(date: Date, locale: string): string {
   return new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(date);
 }
 
+/** Narrow weekday for a Date, e.g. "M" in English or the Hebrew letter (phone month header). */
+export function formatCalendarWeekdayNarrow(date: Date, locale: string): string {
+  return new Intl.DateTimeFormat(locale, { weekday: 'narrow' }).format(date);
+}
+
 /** Day-of-month number for a Date, e.g. "8" (column header). */
 export function formatCalendarDayNumber(date: Date, locale: string): string {
   return new Intl.DateTimeFormat(locale, { day: 'numeric' }).format(date);
@@ -76,6 +81,15 @@ export function formatCalendarDayNumber(date: Date, locale: string): string {
 /** Short month + day for a Date, e.g. "Jun 11". */
 export function formatCalendarMonthDay(date: Date, locale: string): string {
   return new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric' }).format(date);
+}
+
+/** Full date for a Date, e.g. "Thursday, September 3" (accessible name of a Month day number). */
+export function formatCalendarFullDate(date: Date, locale: string): string {
+  return new Intl.DateTimeFormat(locale, {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+  }).format(date);
 }
 
 /** Long month + year for a Date, e.g. "June 2026" (toolbar subtitle fallback). */

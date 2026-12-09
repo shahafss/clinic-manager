@@ -105,12 +105,12 @@ The practitioner switches to Month and sees the whole month: a seven-column grid
 
 **Why this priority**: It is the one new behaviour the owner asked for, and useful for planning ahead, but the clinic runs without it; Week and Day come first.
 
-**Independent Test**: Switch to Month in both languages on a computer and a phone, in a month with busy, quiet and empty days; open appointments from the chips, the "+N more" list and the phone's day list; move between months.
+**Independent Test**: Switch to Month in both languages on a computer and a phone, in a month with busy, quiet and empty days; open appointments from the chips, "+N more" (which opens that day in Day view) and the phone's day list; move between months.
 
 **Acceptance Scenarios**:
 
 1. **Given** the calendar on a computer, **When** the practitioner chooses Month, **Then** the current month is shown with Sunday first in Hebrew, the month and year as the title, and Previous, Next and Today moving by month.
-2. **Given** a day with more than three appointments, **When** it is shown in Month, **Then** three chips appear in start-time order followed by "+N more"; **When** "+N more" is chosen, **Then** that day's full list opens, as the "+N more" list does in the other views.
+2. **Given** a day with more than three appointments, **When** it is shown in Month, **Then** three chips appear in start-time order followed by "+N more"; **When** "+N more" is chosen, **Then** that day opens in Day view, with all its appointments (owner decision O1, 2026-12-09).
 3. **Given** a chip or a list item in Month, **When** it is chosen, **Then** the appointment's details open, as in the other views.
 4. **Given** a day in Month, **When** the practitioner chooses its date number or its empty area, **Then** the calendar opens that day in Day view, where a time can be selected to book.
 5. **Given** a phone, **When** Month is chosen, **Then** each day shows up to three coloured dots for its appointments' treatment types, today's date is marked, and the selected day's appointments are listed below the grid (time range, patient, treatment and duration, status dot); choosing another day changes the list; a day without appointments says so.
@@ -203,7 +203,7 @@ Everything above works right to left in Hebrew and mirrored in English, from 360
 **Month view**
 
 - **FR-015**: The view switch on tablets and computers MUST offer Day, Week and Month. Month shows the whole month as a seven-column grid starting on the same weekday as Week, with weekday names, each day's number, days of the neighbouring months muted, and today marked as in the mockup.
-- **FR-016**: Each Month day MUST show up to three of its appointments as tinted chips in start-time order (patient name and start time), and "+N more" when it has more; "+N more" opens the day's full list, as in the other views. Cancelled appointments are shown muted, as in the other views.
+- **FR-016**: Each Month day MUST show up to three of its appointments as tinted chips in start-time order (patient name and start time), and "+N more" when it has more; "+N more" opens that day in Day view, where all its appointments are shown and reachable by keyboard (owner decision O1, 2026-12-09). Cancelled appointments are shown muted, as in the other views.
 - **FR-017**: Choosing a chip or a list item MUST open the appointment's details. Choosing a day's number or empty area MUST open that date in Day view.
 - **FR-018**: On tablets and computers, an appointment chip in Month view MUST be movable by dragging it to another day: the appointment keeps its time of day and duration, and the move goes through the same overlap check, snap-back and error message as dragging in Week and Day (FR-013). Month chips are not resized. On phones, Month view offers no dragging (owner, 2026-12-08).
 - **FR-019**: Previous, Next and Today MUST move by one month in Month view; the title shows the month and year. Month shows only stored appointments of the visible days, fetched the same way as the other views.

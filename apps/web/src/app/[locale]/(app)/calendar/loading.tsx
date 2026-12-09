@@ -1,52 +1,47 @@
 import type { JSX } from 'react';
-/** Calendar skeleton — mirrors the toolbar/grid silhouette while data loads. */
+
+const PULSE = 'motion-safe:animate-pulse motion-reduce:animate-none';
+
+/** Calendar skeleton: the page frame of CalendarPageClient with `pc-fill` bars for the toolbar and the grid. */
 export default function CalendarLoading(): JSX.Element {
   return (
-    <section className="flex flex-col [height:calc(100vh-var(--header-height))] [height:var(--page-height)] p-4 overflow-hidden max-sm:p-2">
-      <div className="flex flex-col flex-1 min-h-0 bg-surface border border-line rounded-md overflow-hidden animate-pulse">
-        {/* Toolbar skeleton */}
-        <div className="flex flex-wrap items-center justify-between gap-3 py-5 px-6 border-b border-line">
-          {/* Title block */}
-          <div className="flex flex-col gap-1.5">
-            <div className="h-5 w-36 rounded-sm bg-surface-3" />
-            <div className="h-3 w-20 rounded-sm bg-surface-3" />
+    <section className="pc-ui flex flex-col overflow-hidden bg-pc-ground px-[24px] pb-[24px] pt-[18px] [height:var(--page-height)] max-[640px]:p-0">
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-pc-xl border border-solid border-pc-hair bg-white max-[640px]:rounded-none max-[640px]:border-0">
+        {/* Toolbar */}
+        <div className="flex flex-wrap items-center justify-between gap-[12px] px-[18px] py-[14px]">
+          <div className="flex flex-col gap-[6px]">
+            <div className={`h-[22px] w-[160px] rounded-pc-sm bg-pc-fill ${PULSE}`} />
+            <div className={`h-[13px] w-[80px] rounded-pc-sm bg-pc-fill ${PULSE}`} />
           </div>
-          {/* Nav cluster */}
-          <div className="flex items-center gap-3 ms-auto">
-            <div className="flex gap-1">
-              <div className="w-[38px] h-[38px] rounded-pill bg-surface-3" />
-              <div className="w-[38px] h-[38px] rounded-pill bg-surface-3" />
-            </div>
-            <div className="w-20 h-[38px] rounded-pill bg-surface-3" />
-            <div className="w-32 h-[38px] rounded-pill bg-surface-3" />
-            <div className="w-[38px] h-[38px] rounded-pill bg-terra-soft" />
+          <div className="flex items-center gap-[12px]">
+            <div className={`h-[40px] w-[84px] rounded-pc-md bg-pc-fill ${PULSE}`} />
+            <div className={`h-[40px] w-[64px] rounded-pc-md bg-pc-fill ${PULSE}`} />
+            <div className={`h-[40px] w-[190px] rounded-pc-md bg-pc-fill ${PULSE}`} />
+            <div className={`h-[40px] w-[150px] rounded-pc-md bg-pc-fill ${PULSE}`} />
           </div>
         </div>
 
-        {/* Grid skeleton — column headers + slot rows */}
-        <div className="flex-1 min-h-0 flex flex-col">
-          {/* Column header row */}
-          <div className="flex border-b border-line">
-            {/* Gutter */}
-            <div className="w-14 flex-none border-e border-line" />
-            {/* 7 day columns */}
+        {/* Grid: column headers, then hour rows */}
+        <div className="flex min-h-0 flex-1 flex-col border-0 border-t border-solid border-pc-hair">
+          <div className="flex border-0 border-b border-solid border-pc-hair">
+            <div className="w-[64px] flex-none max-[640px]:w-[48px]" />
             {Array.from({ length: 7 }).map((_, i) => (
               <div
                 key={i}
-                className="flex-1 h-9 border-e border-line last:border-e-0 flex items-center justify-center"
+                className="flex h-[62px] flex-1 flex-col justify-center gap-[6px] border-0 border-s border-solid border-pc-hair px-[12px]"
               >
-                <div className="h-3 w-8 rounded-sm bg-surface-3" />
+                <div className={`h-[13px] w-[32px] rounded-pc-sm bg-pc-fill ${PULSE}`} />
+                <div className={`h-[21px] w-[24px] rounded-pc-sm bg-pc-fill ${PULSE}`} />
               </div>
             ))}
           </div>
-          {/* Slot rows */}
-          <div className="flex-1 flex flex-col">
+          <div className="flex min-h-0 flex-1 flex-col">
             {Array.from({ length: 10 }).map((_, i) => (
-              <div key={i} className="flex border-b border-line-2 flex-1">
-                <div className="w-14 flex-none border-e border-line flex items-center justify-end pe-2">
-                  <div className="h-2.5 w-10 rounded-sm bg-surface-3" />
+              <div key={i} className="flex flex-1 border-0 border-b border-solid border-pc-hair">
+                <div className="flex w-[64px] flex-none items-start justify-end pe-[10px] pt-[4px] max-[640px]:w-[48px]">
+                  <div className={`h-[12px] w-[32px] rounded-pc-sm bg-pc-fill ${PULSE}`} />
                 </div>
-                <div className="flex-1" />
+                <div className="flex-1 border-0 border-s border-solid border-pc-hair" />
               </div>
             ))}
           </div>

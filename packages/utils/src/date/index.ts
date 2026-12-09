@@ -6,3 +6,4 @@ export * from './range';
 export * from './recurrence';
 export * from './scrollTime';
 export * from './timezone';
+export * from './optionalDate';

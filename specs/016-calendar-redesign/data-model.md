@@ -12,7 +12,7 @@ No database, API or stored-data change (FR-002). The "entities" here are the dis
 
 | CSS variable | Value | Tailwind | Role |
 |---|---|---|---|
-| `--pc-cal-hour` | `64px` | (used in the vendor stylesheet) | height of one hour row, all widths (research R4) |
+| `--pc-cal-hour` | `64px` | (used in the vendor stylesheet) | height of one hour row: 64px; phones 88px (T063), set on `.fc` in the vendor stylesheet (research R4) |
 | `--pc-cal-today` | `#fafdfd` | `pc-cal-today` | ground of today's column (mockup `.gc.today`) |
 | `--pc-cal-off` | `#fafafb` | `pc-cal-off` | ground of Saturday's column (mockup `.gc.off`) |
 | `--pc-shadow-dialog` | `0 0 0 1px rgb(17 24 39 / 0.06), 0 10px 24px rgb(17 24 39 / 0.12), 0 32px 70px -20px rgb(17 24 39 / 0.45)` | `shadow-pc-dialog` | dialog and sheet (mockup `.dlg`) |
@@ -87,7 +87,19 @@ export function appointmentBlockTier(durationMin: number): AppointmentBlockTier;
 | `compact` | patient name, treatment name … time range, status dot | — | treatment → time range |
 | `full` | patient name | treatment · time range … status dot | treatment → time range |
 
-The patient name never gives way and truncates with an ellipsis. The status dot never gives way in `compact` and `full`. Width thresholds are set by T031 and written here: _(filled in by T031)_.
+The patient name never gives way and truncates with an ellipsis. The status dot never gives way in `compact` and `full`. Width give-way (set by T031). Mechanism: the block root is an inline-size container (`[container-type:inline-size]`), and Tailwind 3.4 arbitrary at-rule variants (`[@container_(max-width:Npx)]:hidden`) hide the parts; a one-off compile of `globals.css` confirmed that the three rules are emitted (as `@container (max-width:Npx)`), so nothing was added to `fullcalendar.css`. The widths are the block's own width (the root has no padding; the padding sits on an inner wrapper). The patient name never hides and keeps the room it needs; the treatment gives way first, then the time. Because English 12-hour times ("02:30 PM – 03:00 PM", about 124px) are wider than Hebrew 24-hour ones ("09:30 – 10:00", about 80px), the time-dependent thresholds have a left-to-right and a right-to-left value (`ltr:` / `rtl:` variants; `<html dir>` always follows the language). Hidden when the block is narrower than:
+
+| Part | Tier | English (ltr) | Hebrew (rtl) |
+|---|---|---|---|
+| Treatment name | `short` | 148px | 148px |
+| Treatment name | `compact` | 272px | 230px |
+| Time range | `compact` | no threshold: content-driven (below) | no threshold |
+| Time range | `full` | 154px | 96px |
+| Treatment name (and its " · ") | `full` | 210px | 168px |
+
+`compact` mechanism (content-driven, because a fixed width cannot know the name's length): the dot sits outside, always at the end. Name, treatment and time are in one `flex flex-wrap` row exactly one line high (17px) with `overflow-hidden`. The name comes first and truncates with an ellipsis when alone; the time is `shrink-0` with `ms-auto`. When the time does not fit beside the name it wraps onto the clipped second line, so it shows exactly when it fits. The treatment keeps its container threshold (above) so that it gives way before the time and never pushes the time out of the line; a treatment that is very long can still wrap with the time at the narrow end of its range.
+
+`full` thresholds keep the whole time range on line 2 (the treatment is shortened with an ellipsis before it is hidden). Consequences at the anchors: the phone 3-day view at 390px (blocks about 106px, Hebrew) hides the treatment in every tier; its `compact` time shows only if it fits beside the name, and `full` keeps its time. The Day view and wide blocks show everything. Two appointments side by side give way fully.
 
 ### 2.4 Month helpers (research R3)
 
@@ -131,7 +143,17 @@ The form schema replaces `startsAt` with `startDate` (required) and `startTime` 
 export function countActiveVisits(items: readonly { readonly isCancelled: boolean }[]): number; // was: reads extendedProps.status
 // packages/utils/src/date/ (new, beside datetimeLocal)
 export function normalizeOptionalDate(value: string | undefined): string | undefined;   // '' → undefined, else unchanged
+// packages/utils/src/calendar/formatAgendaDay.ts (added with the Month, T053)
+export function formatCalendarWeekdayNarrow(date: Date, locale: string): string;         // "M" / Hebrew letter: the phone Month's weekday initials
+// packages/utils/src/calendar/formatAgendaDay.ts (added by T067)
+export function formatCalendarFullDate(date: Date, locale: string): string;              // "Thursday, September 3": accessible name and hover text of a Month day number
+// packages/utils/src/date/datetimeLocal.ts (added with the Month, T053)
+export function toLocalDateValue(date: Date): string;                                    // local day as YYYY-MM-DD (not the UTC day): keys and data-date
+// packages/utils/src/date/display.ts (added with the Month, T048)
+export function formatTimeOfDay(iso: string, locale: string): string;                    // one clock time in the locale's own hour cycle ("02:30 PM" in English)
 ```
+
+`formatTimeOfDay` sits next to `formatClock` on purpose: `formatClock` forces 24-hour time (list rows, the now-label), while `formatTimeOfDay` follows the locale's hour cycle exactly as `formatTimeRange` does, so the Month chip's time matches the block's range in the same language.
 
 ---
 
@@ -197,7 +219,7 @@ One component per file, Tailwind + `pc` tokens, no inline style except `tintStyl
 | Page padding around the calendar box | 18px top, 24px sides and bottom | 0 |
 | Calendar box | white, radius 12px, 1px `pc-hair` | no radius, no edge |
 | Toolbar | padding 14/18px, gap 12px; title 22px weight 600 `pc-plum`; subtitle 13px `pc-quiet` | padding 12/14px, gap 8px; title 18px; switch row 36px |
-| Hour row | 64px | 64px |
+| Hour row | 64px | 88px (T063) |
 | Time gutter | 64px, labels 12.5px | 48px, labels 12px |
 | Column header | weekday 13px, date 21px 600; padding 10/12/9px | date 18px; padding 8/8/7px |
 | Block | radius 7px, padding 5/9px (`compact`/`short`: 0/9px), name 13.5px 600, line 2 12.5px; 1px gap from slot lines; inset 4px from the column edges | name 13px; padding-inline 7/6px |
@@ -254,6 +276,12 @@ The time field reuses `appointments.details.time` ("שעה" / "Time"). The overl
 | `calendar.columnsMode` | the old phone switch; "3 days" has its own text |
 | `appointments.field.startsAt` | replaced by `field.date` and `details.time`, if a repository-wide search finds no other user |
 | `appointments.details.title`, `appointments.details.duration` | the details dialog no longer shows them (title = patient name; duration is in the subtitle), if a search finds no other user |
+
+### 5.3 Changed
+
+| Key | Before | After |
+|---|---|---|
+| `calendar.agendaVisits` | he `ביקורים` / en `visits` (a bare word after the number, so one visit read "1 ביקורים" / "1 visits") | he `{count, plural, one {ביקור אחד} other {<num>#</num> ביקורים}}` / en `{count, plural, one {One visit} other {<num>#</num> visits}}`, rendered with `t.rich` so the number keeps its `tabular-nums` span; one visit is written as a word, with no digit. Owner decision O4, 2026-12-09 (wording revised the same day: "ביקור אחד" instead of "1 ביקור") |
 
 ---
 

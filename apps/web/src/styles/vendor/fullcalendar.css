@@ -1,130 +1,127 @@
-/* FullCalendar vendor overrides — themed to Heartwood tokens.
- * FullCalendar renders its own DOM; utility classes cannot reach these internals.
- * Imported once from globals.css. Do NOT import per-component.             */
+/* FullCalendar vendor overrides — themed to the Plum & Crimson tokens (feature 016).
+ * FullCalendar renders its own DOM; utility classes cannot reach these internals, so this
+ * is the one place that styles it, with `var(--pc-*)` tokens only. Everything FullCalendar
+ * does not render (the event block, the toolbar, the rows) is Tailwind in the components.
+ * Imported once from globals.css. Do NOT import per-component.
+ */
 
-/* ─── Slot lines ─────────────────────────────────────────────────────────── */
+/* ─── FullCalendar's own theme variables ─────────────────────────────────── */
+/* The compound `.fc.fc-theme-standard` (0,2,0) beats FC's `.fc { --fc-* }` (0,1,0)
+   whichever stylesheet comes last. */
+
+.fc.fc-theme-standard {
+  --fc-border-color: var(--pc-hair);
+  --fc-now-indicator-color: var(--pc-crimson);
+  /* Today's ground is drawn per view below (the time grid only). */
+  --fc-today-bg-color: transparent;
+  --fc-highlight-color: color-mix(in srgb, var(--pc-teal-soft) 60%, transparent);
+  --fc-neutral-bg-color: transparent;
+}
+
+/* The calendar box draws the outer edge; the table keeps only its top divider. */
+.fc.fc-theme-standard .fc-scrollgrid {
+  border-width: 1px 0 0;
+}
+
+/* ─── Slot lines and hour labels ─────────────────────────────────────────── */
 
 .fc .fc-timegrid-slot {
-  height: var(--calendar-hour-height);
-  border-color: var(--line);
+  height: var(--pc-cal-hour);
+  border-color: var(--pc-hair);
 }
 
-/* Half-hour minor lines are visually lighter */
-.fc-timegrid-slot-minor {
-  border-color: var(--line-2);
+/* Time gutter: 64px, 48px on phones. */
+.fc .fc-timegrid-axis,
+.fc .fc-timegrid-slot-label {
+  width: 64px;
+  min-width: 64px;
 }
 
-/* Axis time labels sit ON the hour gridline (between rows). FC defaults the
-   label cell to `vertical-align: middle` (centred in the tall row); top-align it
-   and lift the cushion by half its height so it straddles the line. `!important`
-   beats FC's runtime-injected `.fc .fc-timegrid-slot-label` rule. */
+/* Axis time labels sit ON the hour gridline (between rows). FC defaults the label cell to
+   `vertical-align: middle` (centred in the tall row); top-align it and lift the cushion by
+   half its height so it straddles the line. `!important` beats FC's runtime-injected
+   `.fc .fc-timegrid-slot-label` rule. */
 .fc .fc-timegrid-slot-label {
   vertical-align: top !important;
-  /* No hour lines inside the gutter — the grid columns still draw their own
-     left border, which keeps the gutter↔grid separator. */
+  /* No hour lines inside the gutter. */
   border-color: transparent !important;
 }
 
 .fc .fc-timegrid-slot-label-cushion {
   display: inline-block;
+  padding: 0 10px;
   transform: translateY(-50%);
-  color: var(--ink-3);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-semibold);
+  color: var(--pc-quiet);
+  font-size: 12.5px;
   font-variant-numeric: tabular-nums;
 }
 
+/* The first label (00:00) has no row above it: keep it inside the grid instead of lifting it
+   under the header row. */
+.fc .fc-timegrid-slots tr:first-child .fc-timegrid-slot-label-cushion {
+  transform: none;
+}
+
 /* ─── Column header ──────────────────────────────────────────────────────── */
-/* Content is rendered by the React `CalendarColumnHeader` (weekday over a large
-   day number); this only themes the cell shell + today highlight. */
+/* Content is rendered by the React `CalendarColumnHeader`; this only themes the cell shell. */
 
-.fc-col-header-cell {
+.fc .fc-col-header-cell {
   background: transparent;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--pc-hair);
 }
 
-/* Today header cell: terracotta-soft highlight (the day-number circle is drawn
-   by CalendarColumnHeader). */
-.fc-col-header-cell.fc-day-today {
-  background: var(--terra-soft);
+.fc .fc-timegrid .fc-col-header-cell.fc-day-today {
+  background: var(--pc-teal-soft);
 }
 
-/* Let our header component own padding/height; drop FC's cushion padding +
-   link underline. */
-.fc-col-header-cell-cushion {
+/* Let our header component own padding and height; drop FC's cushion padding and underline. */
+.fc .fc-col-header-cell-cushion {
   display: block;
   width: 100%;
   padding: 0;
   text-decoration: none;
 }
 
-/* ─── Today column body ──────────────────────────────────────────────────── */
+/* ─── Column grounds (time grid only) ────────────────────────────────────── */
+/* Saturday first, so today wins when it is a Saturday. */
 
-.fc-day-today:not(.fc-col-header-cell) {
-  background: color-mix(in srgb, var(--terra) 4%, var(--surface)) !important;
+.fc .fc-timegrid-col.fc-day-sat {
+  background: var(--pc-cal-off);
 }
 
-/* ─── Weekend columns ───────────────────────────────────────────────────── */
-
-.fc-day-sat,
-.fc-day-sun {
-  background: color-mix(in srgb, var(--surface-2) 60%, var(--surface));
+.fc .fc-timegrid-col.fc-day-today {
+  background: var(--pc-cal-today);
 }
 
-/* ─── Now indicator (today line + dot + faint connector + live time) ─────── */
+/* ─── Current time: line, dot and gutter label ───────────────────────────── */
 
-/* Recolour FC's indicator via its own theme variable. The compound
-   `.fc.fc-theme-standard` (0,2,0) beats FC's `.fc { --fc-now-indicator-color }`
-   (0,1,0) regardless of stylesheet order. */
-.fc.fc-theme-standard {
-  --fc-now-indicator-color: var(--terra);
-}
-
-/* FC clips the indicator to today's column (`overflow:hidden`), which cuts off
-   the dot at the column edge and prevents the connector reaching the gutter.
-   Allow overflow; the scroller-harness still clips at the calendar edge. */
+/* FC clips the indicator to today's column (`overflow:hidden`), which cuts off the dot at the
+   column edge. Allow overflow; the scroller still clips at the calendar edge. */
 .fc .fc-timegrid-now-indicator-container {
   overflow: visible !important;
 }
 
-/* The solid 2px terra line spans today's column. */
 .fc .fc-timegrid-now-indicator-line {
   border-top-width: 2px !important;
 }
 
-/* Faint connector: a 1px terra line from the dot back across the columns to the
-   gutter, visually tying the now-position to the current-time label. Extends
-   inline-start of the solid line; clipped at the calendar edge by FC's harness. */
-.fc .fc-timegrid-now-indicator-line::after {
-  content: '';
-  position: absolute;
-  inset-inline-end: 100%;
-  width: 100vw;
-  top: 0;
-  border-top: 1px solid color-mix(in srgb, var(--terra) 40%, transparent);
-}
-
-/* Dot at the line's start (today column edge), centred on the line. Logical
-   margins keep it centred in both LTR and RTL. Raised above the connector. */
+/* Dot at the line's start, centred on the line. Logical margins keep it centred in LTR and RTL. */
 .fc .fc-timegrid-now-indicator-line::before {
   content: '';
   position: absolute;
   inset-inline-start: 0;
   top: 50%;
-  margin-top: -5px;
-  margin-inline-start: -5px;
   width: 10px;
   height: 10px;
-  border-radius: var(--r-pill);
-  background: var(--terra);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--terra) 22%, transparent);
-  z-index: 1;
+  margin-top: -5px;
+  margin-inline-start: -5px;
+  border-radius: 50%;
+  background: var(--pc-crimson);
 }
 
-/* Live current time as terra text in the axis gutter (not a pill). FC's triangle
-   arrow lives in the gutter at the now-time; strip the triangle and render the
-   time via ::after, fed by `--cal-now-label` from CalendarView. A soft, blurred
-   surface backing keeps it legible when it overlaps a round-hour label. */
+/* The current time as crimson text in the gutter. FC's triangle arrow lives there at the
+   now-time; strip the triangle and render the time through ::after, fed by `--cal-now-label`
+   from CalendarView. The white backing keeps it legible over a round-hour label. */
 .fc .fc-timegrid-now-indicator-arrow {
   border: 0;
   margin-top: 0;
@@ -136,107 +133,211 @@
   content: var(--cal-now-label);
   display: inline-block;
   transform: translateY(-50%);
-  padding: 0 var(--space-1);
-  border-radius: var(--r-sm);
-  background: color-mix(in srgb, var(--surface) 80%, transparent);
-  backdrop-filter: blur(2px);
-  color: var(--terra);
-  font-family: var(--font-display);
-  font-size: var(--text-2xs);
-  font-weight: var(--weight-bold);
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--fc-page-bg-color);
+  color: var(--pc-crimson);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
-  letter-spacing: var(--tracking-tight);
   white-space: nowrap;
 }
 
-/* ─── Scrollable grid border ─────────────────────────────────────────────── */
+/* ─── Events ─────────────────────────────────────────────────────────────── */
+/* FC paints a coloured rectangle, a focus shadow and a selection overlay around the event.
+   Clear all of it: our React block draws its own ground and radius. */
 
-.fc-timegrid-body {
-  border-inline-start: 1px solid var(--line);
-}
-
-/* ─── FC event wrapper ───────────────────────────────────────────────────── */
-/* FC paints a solid coloured rectangle (from the event's backgroundColor/
-   borderColor) behind our custom CalendarEventBlock — it peeks past the block's
-   rounded corners. Neutralise FC's own fill/border/shadow so only the block
-   (with its own rounded border) shows. Higher specificity than FC's `.fc-v-event`
-   so it wins regardless of stylesheet order. */
-.fc-event,
+.fc .fc-event,
 .fc .fc-timegrid-event,
 .fc .fc-v-event {
   background: transparent;
   border: 0;
   box-shadow: none;
-  /* Match the block's radius so FC's overflow clip doesn't square our corners. */
-  border-radius: var(--r-sm);
+  border-radius: 7px;
 }
 
-/* ─── More-events link + popover ─────────────────────────────────────────── */
-
-.fc-more-link {
-  color: var(--terra-700);
-  font-size: var(--text-sm);
-  font-weight: 600;
+.fc .fc-event:focus,
+.fc .fc-event-selected {
+  box-shadow: none;
 }
 
-.fc-popover {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--r-md);
-  box-shadow: var(--shadow-md);
+.fc .fc-event:focus::after,
+.fc .fc-event-selected::after {
+  display: none;
 }
 
-.fc-popover-header {
-  padding: var(--space-2);
-  background: var(--surface-2);
-  color: var(--ink-2);
-  font-size: var(--text-sm);
+/* 1px gap from the slot lines; 4px inset from the column edges. */
+.fc .fc-timegrid-event {
+  margin-bottom: 1px;
 }
 
-.fc-popover-body {
-  padding: var(--space-2);
+/* The extra class beats FC's `.fc-direction-rtl .fc-timegrid-col-events` margin in RTL. */
+.fc .fc-timegrid-col-frame .fc-timegrid-col-events {
+  margin: 0 4px;
 }
 
-/* ─── Mobile: taller hour rows ───────────────────────────────────────────── */
+.fc .fc-timegrid-event-harness-inset .fc-timegrid-event {
+  box-shadow: none;
+}
 
-/* Taller hour rows on small screens for readability (matches Feature 004 G8). */
+.fc .fc-timegrid-event .fc-event-main {
+  height: 100%;
+  padding: 0;
+}
+
+/* Keyboard focus: a 2px teal ring on events, "+N more" links and nav links. */
+.fc .fc-event:focus-visible,
+.fc .fc-more-link:focus-visible,
+.fc .fc-popover-close:focus-visible,
+.fc a[data-navlink]:focus-visible {
+  outline: 2px solid var(--pc-teal);
+  outline-offset: 2px;
+}
+
+/* ─── "+N more" link and popover ─────────────────────────────────────────── */
+
+.fc .fc-more-link {
+  color: var(--pc-teal-ink);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+/* The 015 menu look: white, popover lift, radius 10px, padding 6px. */
+.fc .fc-popover {
+  padding: 6px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--fc-page-bg-color);
+  box-shadow: var(--pc-shadow-pop);
+}
+
+.fc .fc-popover-header {
+  padding: 4px 6px 8px;
+  background: transparent;
+  color: var(--pc-plum);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.fc .fc-popover-body {
+  padding: 0;
+}
+
+.fc .fc-popover-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--pc-nav);
+}
+
+/* ─── Month grid (mockup `.month`, `.mc`) ────────────────────────────────── */
+/* The chips are our React component; this themes the cells, the weekday row and the day
+   numbers. No Saturday or today shading here: the grounds above are time-grid only. */
+
+.fc .fc-dayGridMonth-view .fc-col-header-cell {
+  text-align: start;
+}
+
+.fc .fc-dayGridMonth-view .fc-col-header-cell-cushion {
+  padding: 9px 12px;
+  color: var(--pc-quiet);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+/* Cells: padding 8/8/10px, gap 4px, at least 124px tall (the body scrolls inside the box
+   when the window cannot hold the rows). */
+.fc .fc-daygrid-day-frame {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 124px;
+  padding: 8px 8px 10px;
+}
+
+/* Day number at the start of the cell in both directions (FC reverses it in RTL). */
+.fc.fc-theme-standard .fc-daygrid-day-top {
+  flex-direction: row;
+}
+
+.fc .fc-daygrid-day-number {
+  display: grid;
+  min-width: 26px;
+  height: 26px;
+  place-items: center;
+  padding: 0 4px 2px;
+  border-radius: 50%;
+  color: var(--pc-body);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+/* FullCalendar fades the whole neighbouring-day top to .3, which drops the number below AA. */
+.fc .fc-day-other .fc-daygrid-day-top {
+  opacity: 1;
+}
+
+.fc .fc-day-other .fc-daygrid-day-number {
+  color: var(--pc-quiet);
+}
+
+/* Today's number sits on a 26px teal circle. */
+.fc .fc-day-today .fc-daygrid-day-number {
+  width: 26px;
+  padding: 0;
+  background: var(--pc-teal);
+  color: var(--fc-page-bg-color);
+}
+
+.fc .fc-daygrid-day-events {
+  min-height: 0;
+  margin: 0;
+}
+
+.fc .fc-daygrid-event {
+  margin: 0 0 4px;
+  font-size: inherit;
+}
+
+.fc .fc-daygrid-event-harness {
+  margin: 0;
+}
+
+.fc .fc-daygrid-day-bottom {
+  margin: 0;
+  padding: 0 4px;
+}
+
+.fc .fc-daygrid-more-link {
+  color: var(--pc-teal-ink);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+/* ─── Phone (≤ 640px) ────────────────────────────────────────────────────── */
+
 @media (max-width: 640px) {
-  .fc .fc-timegrid-slot {
-    height: var(--calendar-hour-height-mobile);
+  /* Phones: 88px per hour, so a 30-minute visit is a 44px target (T063). */
+  .fc {
+    --pc-cal-hour: 88px;
   }
-}
 
-/* CalendarEventBlock — the block uses container-type:size so its height is
-   queryable. Density tiers hide rows progressively as the block shrinks.    */
-
-/* Small blocks (height < 60px): hide the time + status-dot row */
-@container (max-height: 59px) {
-  .cal-event-time-row {
-    display: none;
+  .fc .fc-timegrid-axis,
+  .fc .fc-timegrid-slot-label {
+    width: 48px;
+    min-width: 48px;
   }
-}
 
-/* Tiny blocks (height < 42px): also hide the treatment subtitle */
-@container (max-height: 41px) {
-  .cal-event-subtitle {
-    display: none;
+  .fc .fc-timegrid-slot-label-cushion {
+    padding: 0 6px;
+    font-size: 12px;
   }
-}
 
-/* Tailwind's `border` utility only sets border-width/color; with Preflight
-   disabled there is no global `border-style`, so calendar surfaces that rely on
-   the `border` utilities must declare the style explicitly to render a line. */
-.cal-event-block,
-.cal-card {
-  border-style: solid;
-}
-
-/* Toolbar "+" button — terra glow (token-derived, prototype add-button). */
-.cal-add-btn-glow {
-  box-shadow: 0 6px 16px color-mix(in srgb, var(--terra) 36%, transparent);
-}
-
-/* ─── Day-view summary rail ("Day at a glance") ──────────────────────────── */
-.cal-day-glance {
-  width: var(--calendar-rail-width);
+  /* The close button gets a 44px target. */
+  .fc .fc-popover-close {
+    min-width: 44px;
+    min-height: 44px;
+  }
 }

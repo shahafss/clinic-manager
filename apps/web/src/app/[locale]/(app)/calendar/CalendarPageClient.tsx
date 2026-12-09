@@ -1,28 +1,43 @@
 'use client';
 
-import type {
-  DateSelectArg,
-  DatesSetArg,
-  EventClickArg,
-  EventDropArg,
-  EventInput,
-} from '@fullcalendar/core';
-import type { EventResizeDoneArg } from '@fullcalendar/interaction';
-import { useLocale } from 'next-intl';
-import { useState } from 'react';
+import type { DatesSetArg } from '@fullcalendar/core';
+import { useLocale, useTranslations } from 'next-intl';
+import { useEffect, useRef, useState } from 'react';
+import type { JSX } from 'react';
 
 import { schemas } from '@clinic/shared';
-import { minutesBetween, nowDatetimeLocalValue, toDatetimeLocalValue } from '@clinic/utils/date';
+import { nowDatetimeLocalValue, toDatetimeLocalValue } from '@clinic/utils/date';
+import { classifyAppointmentSaveError } from '@clinic/utils/appointment';
+import { toCalendarItems } from '@clinic/utils/calendar';
 import {
   useAppointmentList,
   useCreateAppointment,
   useDeleteAppointment,
   useUpdateAppointment,
 } from '@/features/appointments/api/useAppointments';
+import { useToast } from '@/components/Toast/ToastProvider';
+import {
+  focusAppointmentBlock,
+  focusCreateAppointment,
+  focusIsLost,
+} from '@/features/appointments/lib/focusAppointmentBlock';
+import { readApiError } from '@/features/appointments/lib/readApiError';
 import { useTreatmentTypeList } from '@/features/calendar/api/useTreatmentTypes';
 import { AppointmentModal } from '@/features/appointments/components/AppointmentModal/AppointmentModal';
 import { AppointmentDetailsModal } from '@/features/appointments/components/AppointmentDetailsModal/AppointmentDetailsModal';
 import { CalendarView } from '@/features/calendar/components/CalendarView/CalendarView';
+
+const FOCUS_WAIT_MS = 3000;
+
+interface FocusAfterClose {
+  /** The appointment whose block takes focus; null sends focus to the new-appointment control. */
+  appointmentId: string | null;
+  /** The save refreshes the calendar: keep waiting for the refreshed blocks. */
+  saved: boolean;
+  /** `dataUpdatedAt` when the dialog closed: the first later change is the refresh. */
+  updatedAtOnClose: number;
+  until: number;
+}
 
 type ModalState =
   | { open: false }
@@ -30,34 +45,10 @@ type ModalState =
   | { open: true; mode: 'view'; appointment: schemas.AppointmentResponse }
   | { open: true; mode: 'edit'; appointment: schemas.AppointmentResponse };
 
-function appointmentsToEvents(
-  appointments: schemas.AppointmentResponse[],
-  colorByTreatmentType: Map<string, string>,
-  nameByTreatmentType: Map<string, string>,
-): EventInput[] {
-  return appointments.map((appt) => {
-    const colorHex = colorByTreatmentType.get(appt.treatmentTypeId) ?? '#6B7280';
-    return {
-      id: appt.id,
-      // title holds the treatment type name — used as the event subtitle in CalendarEventBlock
-      title: nameByTreatmentType.get(appt.treatmentTypeId) ?? '',
-      start: appt.startsAt,
-      end: appt.endsAt,
-      backgroundColor: colorHex,
-      borderColor: colorHex,
-      extendedProps: {
-        appointment: appt,
-        colorHex,
-        status: appt.status,
-        // patientName is joined server-side via Prisma include on the list query
-        patientName: appt.patientName ?? '—',
-      },
-    };
-  });
-}
-
-export function CalendarPageClient() {
+export function CalendarPageClient(): JSX.Element {
   const locale = useLocale();
+  const t = useTranslations('appointments.errors');
+  const { addToast } = useToast();
 
   // Empty until FullCalendar reports its visible range via `datesSet` on mount;
   // the appointments query stays disabled while `from`/`to` are blank.
@@ -66,8 +57,10 @@ export function CalendarPageClient() {
     to: '',
   });
   const [modal, setModal] = useState<ModalState>({ open: false });
+  // Where focus goes once a dialog is gone and its opener with it (contracts §4).
+  const focusAfterCloseRef = useRef<FocusAfterClose | null>(null);
 
-  const { data: appointments = [] } = useAppointmentList(visibleWindow);
+  const { data: appointments = [], dataUpdatedAt } = useAppointmentList(visibleWindow);
   const { data: treatmentTypes = [] } = useTreatmentTypeList();
   const createAppointment = useCreateAppointment();
   const updateAppointment = useUpdateAppointment();
@@ -75,90 +68,128 @@ export function CalendarPageClient() {
 
   const colorByTreatmentType = new Map(treatmentTypes.map((tt) => [tt.id, tt.colorHex]));
   const nameByTreatmentType = new Map(treatmentTypes.map((tt) => [tt.id, tt.name]));
-  // patientName comes from the API via Prisma include — no frontend dictionary needed
-  const events = appointmentsToEvents(appointments, colorByTreatmentType, nameByTreatmentType);
+  // The views work on display items; the dialogs need the fetched appointments by id.
+  const items = toCalendarItems(appointments, treatmentTypes);
+  const appointmentsById = new Map(appointments.map((appt) => [appt.id, appt]));
+
+  // A dialog's opener may be gone when it closes (details → Edit, a block re-rendered after a
+  // save, a deleted appointment). Only then does focus move: to the appointment's own block,
+  // or after a delete to the new-appointment control. After a save the block is re-created
+  // when the refreshed appointments arrive, so the check repeats on each refresh until then.
+  useEffect(() => {
+    const pending = focusAfterCloseRef.current;
+    if (modal.open || pending === null) return undefined;
+    if (performance.now() > pending.until) {
+      focusAfterCloseRef.current = null;
+      return undefined;
+    }
+    // After a save, wait for the refreshed appointments before looking at focus.
+    if (pending.saved && dataUpdatedAt === pending.updatedAtOnClose) return undefined;
+    const frame = requestAnimationFrame(() => {
+      focusAfterCloseRef.current = null;
+      if (!focusIsLost()) return;
+      if (pending.appointmentId === null) focusCreateAppointment();
+      else focusAppointmentBlock(pending.appointmentId);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [modal.open, dataUpdatedAt]);
+
+  function closeModal(focus?: { appointmentId: string | null; saved?: boolean }): void {
+    focusAfterCloseRef.current = focus
+      ? {
+          appointmentId: focus.appointmentId,
+          saved: focus.saved ?? false,
+          updatedAtOnClose: dataUpdatedAt,
+          until: performance.now() + FOCUS_WAIT_MS,
+        }
+      : null;
+    setModal({ open: false });
+  }
 
   function handleDatesSet(arg: DatesSetArg) {
     setVisibleWindow({ from: arg.start.toISOString(), to: arg.end.toISOString() });
   }
 
-  function handleDateSelect(arg: DateSelectArg) {
+  function handleSelectRange(startIso: string, durationMin: number) {
     setModal({
       open: true,
       mode: 'create',
-      startsAt: toDatetimeLocalValue(arg.startStr),
-      durationMin: minutesBetween(arg.startStr, arg.endStr),
+      startsAt: toDatetimeLocalValue(startIso),
+      durationMin,
     });
   }
 
-  function handleEventClick(arg: EventClickArg) {
-    const appointment = arg.event.extendedProps.appointment as schemas.AppointmentResponse;
-    setModal({ open: true, mode: 'view', appointment });
+  function handleOpenAppointment(id: string) {
+    const appointment = appointmentsById.get(id);
+    if (appointment) setModal({ open: true, mode: 'view', appointment });
   }
 
-  function handleEventDrop(arg: EventDropArg) {
-    const appointment = arg.event.extendedProps.appointment as schemas.AppointmentResponse;
-    const newStartsAt = arg.event.start?.toISOString() ?? appointment.startsAt;
+  function handleDragFailure(error: unknown, revert: () => void): void {
+    revert();
+    const { kind } = classifyAppointmentSaveError(readApiError(error));
+    addToast(t(kind === 'other' ? 'saveFailed' : 'doubleBooking'), 'error');
+  }
 
+  function handleMoveAppointment(id: string, startIso: string, revert: () => void) {
     updateAppointment.mutate(
-      { id: appointment.id, startsAt: newStartsAt },
-      { onError: () => arg.revert() },
+      { id, startsAt: startIso },
+      { onError: (error) => handleDragFailure(error, revert) },
     );
   }
 
-  function handleEventResize(arg: EventResizeDoneArg) {
-    const appointment = arg.event.extendedProps.appointment as schemas.AppointmentResponse;
-    const startIso = arg.event.start?.toISOString() ?? appointment.startsAt;
-    const endIso = arg.event.end?.toISOString() ?? appointment.endsAt;
-    const durationMin = minutesBetween(startIso, endIso);
-
-    updateAppointment.mutate({ id: appointment.id, durationMin }, { onError: () => arg.revert() });
+  function handleResizeAppointment(id: string, durationMin: number, revert: () => void) {
+    updateAppointment.mutate(
+      { id, durationMin },
+      { onError: (error) => handleDragFailure(error, revert) },
+    );
   }
 
-  function handleDelete() {
+  async function handleDelete(): Promise<void> {
     if (modal.open && modal.mode === 'edit') {
-      deleteAppointment.mutate(modal.appointment.id, {
-        onSuccess: () => setModal({ open: false }),
-      });
+      await deleteAppointment.mutateAsync(modal.appointment.id);
+      // The opener (the appointment's block) is about to be removed by the refresh.
+      closeModal({ appointmentId: null, saved: true });
     }
   }
 
-  function handleModalSubmit(values: {
+  async function handleModalSubmit(values: {
     patientId: string;
     treatmentTypeId: string;
     startsAt: string;
     durationMin: number;
     notes?: string;
     recurrence?: string;
-  }) {
+  }): Promise<void> {
     if (modal.open && modal.mode === 'create') {
-      createAppointment.mutate(values, {
-        onSuccess: () => setModal({ open: false }),
-      });
+      await createAppointment.mutateAsync(values);
+      closeModal();
     } else if (modal.open && modal.mode === 'edit') {
       const { recurrence: _recurrence, ...updateFields } = values;
-      updateAppointment.mutate(
-        { id: modal.appointment.id, ...updateFields },
-        { onSuccess: () => setModal({ open: false }) },
-      );
+      await updateAppointment.mutateAsync({ id: modal.appointment.id, ...updateFields });
+      closeModal({ appointmentId: modal.appointment.id, saved: true });
     }
   }
 
   return (
-    <section className="flex flex-col [height:calc(100vh-var(--header-height))] [height:var(--page-height)] p-4 overflow-hidden max-sm:p-2">
-      <CalendarView
-        events={events}
-        locale={locale}
-        timeZone="local"
-        onDatesSet={handleDatesSet}
-        onDateSelect={handleDateSelect}
-        onEventClick={handleEventClick}
-        onEventDrop={handleEventDrop}
-        onEventResize={handleEventResize}
-        onNewAppointment={() =>
-          setModal({ open: true, mode: 'create', startsAt: nowDatetimeLocalValue() })
-        }
-      />
+    <>
+      <section className="pc-ui flex flex-col overflow-hidden bg-pc-ground px-[24px] pb-[24px] pt-[18px] [height:var(--page-height)] max-[640px]:p-0">
+        {/* The calendar box: white, rounded, edged; the grid scrolls inside it. */}
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-pc-xl border border-solid border-pc-hair bg-white max-[640px]:rounded-none max-[640px]:border-0">
+          <CalendarView
+            items={items}
+            locale={locale}
+            timeZone="local"
+            onDatesSet={handleDatesSet}
+            onOpenAppointment={handleOpenAppointment}
+            onMoveAppointment={handleMoveAppointment}
+            onResizeAppointment={handleResizeAppointment}
+            onSelectRange={handleSelectRange}
+            onNewAppointment={() =>
+              setModal({ open: true, mode: 'create', startsAt: nowDatetimeLocalValue() })
+            }
+          />
+        </div>
+      </section>
 
       {modal.open && modal.mode === 'create' && (
         <AppointmentModal
@@ -166,7 +197,7 @@ export function CalendarPageClient() {
           initialStartsAt={modal.startsAt}
           {...(modal.durationMin && { initialDurationMin: modal.durationMin })}
           onSubmit={handleModalSubmit}
-          onClose={() => setModal({ open: false })}
+          onClose={() => closeModal()}
         />
       )}
       {modal.open && modal.mode === 'view' && (
@@ -176,7 +207,7 @@ export function CalendarPageClient() {
           treatmentTypeName={nameByTreatmentType.get(modal.appointment.treatmentTypeId)}
           treatmentTypeColor={colorByTreatmentType.get(modal.appointment.treatmentTypeId)}
           onEdit={() => setModal({ open: true, mode: 'edit', appointment: modal.appointment })}
-          onClose={() => setModal({ open: false })}
+          onClose={() => closeModal({ appointmentId: modal.appointment.id })}
         />
       )}
       {modal.open && modal.mode === 'edit' && (
@@ -184,10 +215,10 @@ export function CalendarPageClient() {
           mode="edit"
           appointment={modal.appointment}
           onSubmit={handleModalSubmit}
-          onClose={() => setModal({ open: false })}
+          onClose={() => closeModal({ appointmentId: modal.appointment.id })}
           onDelete={handleDelete}
         />
       )}
-    </section>
+    </>
   );
 }

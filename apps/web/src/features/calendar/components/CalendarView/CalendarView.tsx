@@ -1,155 +1,181 @@
 'use client';
 
-import { currentScrollTime } from '@clinic/utils/date';
+import { currentScrollTime, minutesBetween, toLocalDateValue } from '@clinic/utils/date';
 import {
-  rangeContainsToday,
+  adaptCalendarView,
+  calendarViewsFor,
+  defaultCalendarView,
   formatCalendarDayTitle,
+  formatCalendarFullDate,
   formatCalendarMonthYear,
+  formatCalendarWeekdayShort,
   formatClock,
+  fullCalendarViewName,
+  groupEventsByDay,
+  initialMonthSelection,
+  isInMonth,
+  monthGridDays,
+  rangeContainsToday,
   todayDate,
 } from '@clinic/utils/calendar';
+import type { CalendarItem, CalendarViewKind } from '@clinic/utils/calendar';
+import dayGridPlugin from '@fullcalendar/daygrid';
 import FullCalendar from '@fullcalendar/react';
-import interactionPlugin, { type EventResizeDoneArg } from '@fullcalendar/interaction';
+import interactionPlugin from '@fullcalendar/interaction';
 import timeGridPlugin from '@fullcalendar/timegrid';
-import type {
-  DateSelectArg,
-  DatesSetArg,
-  EventClickArg,
-  EventDropArg,
-  EventInput,
-} from '@fullcalendar/core';
+import type { DatesSetArg, DayCellContentArg, DayHeaderContentArg } from '@fullcalendar/core';
 import { useTranslations } from 'next-intl';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { JSX } from 'react';
 
+import { Fab } from '@/components/ui/Fab/Fab';
+
+import { CalendarMonthChip } from '../CalendarMonthChip/CalendarMonthChip';
+import { CalendarMonthDayList } from '../CalendarMonthDayList/CalendarMonthDayList';
+import { CalendarMonthDots } from '../CalendarMonthDots/CalendarMonthDots';
 import { CalendarEventBlock } from '../CalendarEventBlock/CalendarEventBlock';
 import { CalendarViewToolbar } from '../CalendarViewToolbar/CalendarViewToolbar';
-import { CalendarWeekModeToggle } from '../CalendarWeekModeToggle/CalendarWeekModeToggle';
 import { CalendarAgendaView } from '../CalendarAgendaView/CalendarAgendaView';
 import { CalendarDayGlance } from '../CalendarDayGlance/CalendarDayGlance';
 import { CalendarColumnHeader } from '../CalendarColumnHeader/CalendarColumnHeader';
 import { useIsMobile } from '../../hooks/useIsMobile';
 
 export interface CalendarViewProps {
-  events: EventInput[];
+  items: CalendarItem[];
   locale?: string;
   timeZone?: string;
-  onDateSelect?: (arg: DateSelectArg) => void;
-  onEventClick?: (arg: EventClickArg) => void;
-  onEventDrop?: (arg: EventDropArg) => void;
-  onEventResize?: (arg: EventResizeDoneArg) => void;
+  onOpenAppointment: (id: string) => void;
+  onMoveAppointment: (id: string, startIso: string, revert: () => void) => void;
+  onResizeAppointment: (id: string, durationMin: number, revert: () => void) => void;
+  onSelectRange: (startIso: string, durationMin: number) => void;
+  onNewAppointment: () => void;
   onDatesSet?: (arg: DatesSetArg) => void;
-  onNewAppointment?: () => void;
-}
-
-/**
- * Resolves the "week"/"day" toggle intent to a concrete FullCalendar view.
- * On mobile in agenda mode, "week" stays as timeGridWeek (kept mounted but
- * visually hidden so datesSet keeps firing for the data-fetch window).
- * In columns mode, or on desktop, "week" becomes the appropriate timeGrid.
- */
-function resolveConcreteView(
-  intent: 'week' | 'day',
-  mobile: boolean,
-  weekMode: 'agenda' | 'columns',
-): string {
-  if (intent === 'day') return 'timeGridDay';
-  if (mobile && weekMode === 'columns') return 'timeGridThreeDay';
-  if (mobile && weekMode === 'agenda') return 'timeGridWeek';
-  return 'timeGridWeek';
 }
 
 export function CalendarView({
-  events,
+  items,
   locale = 'he',
   timeZone = 'local',
-  onDateSelect,
-  onEventClick,
-  onEventDrop,
-  onEventResize,
-  onDatesSet,
+  onOpenAppointment,
+  onMoveAppointment,
+  onResizeAppointment,
+  onSelectRange,
   onNewAppointment,
-}: CalendarViewProps) {
+  onDatesSet,
+}: CalendarViewProps): JSX.Element {
   const t = useTranslations('calendar');
+  const tCommon = useTranslations('common');
   const calendarRef = useRef<FullCalendar>(null);
-  // Root element — carries the `--cal-now-label` custom property the
-  // now-indicator pill renders from (FC owns the indicator DOM, so the time
-  // string is fed in via CSS variable).
+  // Root element: carries the `--cal-now-label` custom property the current-time label
+  // renders from (FC owns the indicator DOM, so the time string is fed in via CSS variable).
   const containerRef = useRef<HTMLDivElement>(null);
-  const [currentView, setCurrentView] = useState<'week' | 'day'>('week');
-  // Ref mirror so the breakpoint effect reads the latest intent without
-  // re-subscribing on every toggle.
-  const currentViewRef = useRef<'week' | 'day'>('week');
-  // Once the user picks a view explicitly, stop auto-switching the default.
+  const isMobile = useIsMobile();
+  const [viewKind, setViewKind] = useState<CalendarViewKind>(defaultCalendarView(false));
+  // Ref mirror so the breakpoint effect reads the latest kind without re-subscribing.
+  const viewKindRef = useRef<CalendarViewKind>(viewKind);
+  // Once the user picks a view explicitly, stop auto-switching to the width's default.
   const userChoseView = useRef(false);
   // Pinned at mount so the calendar opens scrolled to the current time.
   const [scrollTime] = useState(currentScrollTime);
-  const isMobile = useIsMobile();
-  // Gate FullCalendar rendering until after hydration so we can pass the
-  // correct initialView (mobile vs desktop) without a hydration mismatch.
+  // Gate FullCalendar rendering until after hydration so the right initialView (phone or
+  // not) is passed without a hydration mismatch.
   const [isMounted, setIsMounted] = useState(false);
-  // Stores the resolved FC initialView string; written in the mount effect
-  // before setIsMounted(true) so the value is ready on first FC render.
-  const initialCalendarViewRef = useRef<string>('timeGridWeek');
+  const initialCalendarViewRef = useRef<string>(fullCalendarViewName(viewKind));
 
-  // Mobile week mode: 'agenda' (default) shows the custom list; 'columns' shows FC 3-day grid.
-  const [weekMode, setWeekMode] = useState<'agenda' | 'columns'>('agenda');
-  // Ref mirror for weekMode so the isMobile effect can read the latest value without
-  // adding weekMode to its deps (which would cause an unwanted view-reset on toggle).
-  const weekModeRef = useRef<'agenda' | 'columns'>('agenda');
-  weekModeRef.current = weekMode;
-
-  // Toolbar-derived state — updated in datesSet to avoid extra FC API calls.
+  // Toolbar-derived state, updated in datesSet to avoid extra FC API calls.
   const [toolbarTitle, setToolbarTitle] = useState('');
   const [toolbarSubtitle, setToolbarSubtitle] = useState('');
   const [isToday, setIsToday] = useState(false);
-
-  // Active window for the agenda view — kept in sync with FC's datesSet.
+  // The visible window, kept in sync with FC's datesSet (drives the List and the Day panel).
   const [agendaRange, setAgendaRange] = useState<{ start: Date; end: Date } | null>(null);
+  // The shown month (for the phone Month): its own bounds, the visible grid range and the
+  // selected day. Null while any other view is showing.
+  const [monthState, setMonthState] = useState<{
+    start: Date;
+    end: Date;
+    rangeStart: Date;
+    rangeEnd: Date;
+    selected: Date;
+  } | null>(null);
 
-  function applyView(intent: 'week' | 'day') {
-    currentViewRef.current = intent;
-    setCurrentView(intent);
-    calendarRef.current?.getApi().changeView(resolveConcreteView(intent, isMobile, weekMode));
+  const itemsById = useMemo(() => new Map(items.map((item) => [item.id, item])), [items]);
+  // FullCalendar only gets what it needs to place a block; the block reads the item by id.
+  const events = useMemo(
+    () =>
+      items.map((item) => ({
+        id: item.id,
+        start: item.start,
+        end: item.end,
+        title: item.treatmentName,
+      })),
+    [items],
+  );
+
+  // Per local day, in start-time order: the phone Month's dots and its day list.
+  // Depends on the grid's range only, so choosing a day does not regroup the grid.
+  const gridStart = monthState?.rangeStart;
+  const gridEnd = monthState?.rangeEnd;
+  const monthItemsByDay = useMemo(() => {
+    if (!gridStart || !gridEnd) return new Map<string, CalendarItem[]>();
+    return new Map(
+      groupEventsByDay(items, gridStart, gridEnd).map((group) => [
+        toLocalDateValue(group.day),
+        group.events,
+      ]),
+    );
+  }, [items, gridStart, gridEnd]);
+
+  function recordViewKind(kind: CalendarViewKind) {
+    viewKindRef.current = kind;
+    setViewKind(kind);
   }
 
-  // Resolve the correct initialView and currentView before mounting FullCalendar.
-  // window.innerWidth is read directly here because useIsMobile's state update
-  // (also in a useEffect) is a stale closure at this point — we can't read its
-  // updated value synchronously. Both setCurrentView and setIsMounted fire in
-  // the same effect so React 18 batches them into one re-render, guaranteeing
-  // FullCalendar first renders with the right initialView and the right toolbar state.
+  function applyViewKind(kind: CalendarViewKind, date?: Date) {
+    recordViewKind(kind);
+    // `changeView` keeps the date in view unless a date is given.
+    calendarRef.current?.getApi().changeView(fullCalendarViewName(kind), date);
+  }
+
+  // A day number or an empty area in Month opens that day. It counts as the user choosing a
+  // view, so a later breakpoint change adapts Day instead of resetting to the width's default.
+  function openDay(date: Date) {
+    userChoseView.current = true;
+    applyViewKind('day', date);
+  }
+
+  // "+N more" in Month: same view choice as `openDay`, but FullCalendar does the navigation
+  // itself (see `moreLinkClick`), so only the React state is recorded here.
+  function recordDayChosen() {
+    userChoseView.current = true;
+    recordViewKind('day');
+  }
+
+  // Resolve the width's default view before mounting FullCalendar. `window.innerWidth` is read
+  // directly because useIsMobile's own state update is not yet visible in this effect.
   useEffect(() => {
-    const mobile = window.innerWidth <= 640;
-    if (mobile && !userChoseView.current) {
-      const intent: 'week' | 'day' = 'day';
-      currentViewRef.current = intent;
-      setCurrentView(intent);
-      initialCalendarViewRef.current = resolveConcreteView(intent, mobile, weekModeRef.current);
-    }
+    const kind = defaultCalendarView(window.innerWidth <= 640);
+    viewKindRef.current = kind;
+    setViewKind(kind);
+    initialCalendarViewRef.current = fullCalendarViewName(kind);
     setIsMounted(true);
   }, []);
 
-  // Apply the responsive default whenever the breakpoint flips after mount.
+  // When the breakpoint flips after mount: the default of the new width until the user has
+  // chosen a view, then the chosen view carried over (week <-> list, 3 days -> week).
   useEffect(() => {
     const api = calendarRef.current?.getApi();
     if (!api) return;
-    const intent = userChoseView.current ? currentViewRef.current : isMobile ? 'day' : 'week';
-    currentViewRef.current = intent;
-    setCurrentView(intent);
-    // weekModeRef keeps the latest weekMode without adding it to deps — this
-    // effect should only re-run on breakpoint change, not on mode toggle.
-    api.changeView(resolveConcreteView(intent, isMobile, weekModeRef.current));
+    const next = userChoseView.current
+      ? adaptCalendarView(viewKindRef.current, isMobile)
+      : defaultCalendarView(isMobile);
+    viewKindRef.current = next;
+    setViewKind(next);
+    api.changeView(fullCalendarViewName(next));
   }, [isMobile]);
 
-  // When weekMode toggles on mobile week view, re-apply the FC view accordingly.
-  useEffect(() => {
-    if (!isMobile || currentView !== 'week') return;
-    calendarRef.current?.getApi().changeView(resolveConcreteView('week', isMobile, weekMode));
-  }, [weekMode, isMobile, currentView]);
-
-  // Feed the current clock time into a CSS variable so the now-indicator pill
-  // (rendered by CSS on FC's indicator DOM) shows the live time. Refresh once a
-  // minute. JSON.stringify wraps the value in quotes for CSS `content`.
+  // Feed the current clock time into a CSS variable so the gutter label (drawn by CSS on FC's
+  // indicator DOM) shows the live time. Refresh once a minute. JSON.stringify wraps the value
+  // in quotes for CSS `content`.
   useEffect(() => {
     function updateNowLabel() {
       containerRef.current?.style.setProperty(
@@ -162,118 +188,156 @@ export function CalendarView({
     return () => clearInterval(id);
   }, [locale]);
 
-  function handleDayView() {
+  function handleViewChange(kind: CalendarViewKind) {
     userChoseView.current = true;
-    applyView('day');
+    // On a phone Month, Day opens the selected day, not FullCalendar's current date.
+    const phoneMonthDay = isMobile && viewKind === 'month' && kind === 'day' && monthState;
+    applyViewKind(kind, phoneMonthDay ? monthState.selected : undefined);
   }
 
-  function handleWeekView() {
-    userChoseView.current = true;
-    applyView('week');
-  }
-
+  // FullCalendar fires no `datesSet` when Today lands on the month already shown, so the
+  // phone Month's selection moves back to today here.
   function handleToday() {
     calendarRef.current?.getApi().today();
-  }
-
-  function handlePrev() {
-    calendarRef.current?.getApi().prev();
-  }
-
-  function handleNext() {
-    calendarRef.current?.getApi().next();
+    const today = todayDate();
+    setMonthState((prev) =>
+      prev && isInMonth(today, prev.start, prev.end) ? { ...prev, selected: today } : prev,
+    );
   }
 
   function handleDatesSet(arg: DatesSetArg) {
-    // Read everything from `arg`, not calendarRef: FullCalendar fires the
-    // initial datesSet from its own componentDidMount, before React attaches
-    // the ref, so the ref is still null on first load.
+    // Read everything from `arg`, not calendarRef: FullCalendar fires the initial datesSet
+    // from its own componentDidMount, before React attaches the ref.
     const isDayView = arg.view.type === 'timeGridDay';
-    // Day view: integrate the weekday into the toolbar ("Thursday Jun 11")
-    // instead of FC's bare "June 11, 2026" + a redundant column header.
-    // Week/3-day views keep FC's native range title.
+    const isMonthView = arg.view.type === 'dayGridMonth';
+    // Day view puts the weekday in the title ("Thursday Jun 11"); the other views keep FC's
+    // own range title.
     setToolbarTitle(isDayView ? formatCalendarDayTitle(arg.start, locale) : arg.view.title);
-    const containsToday = rangeContainsToday(arg.start, arg.end);
+    // A month's visible range includes neighbouring days: use the month itself.
+    const containsToday = rangeContainsToday(arg.view.currentStart, arg.view.currentEnd);
     setIsToday(containsToday);
-    setToolbarSubtitle(
-      containsToday
-        ? isDayView
-          ? t('subtitleToday')
-          : t('subtitleThisWeek')
-        : formatCalendarMonthYear(arg.start, locale),
-    );
+    if (isMonthView) {
+      setToolbarSubtitle(containsToday ? t('subtitleThisMonth') : '');
+    } else if (containsToday) {
+      setToolbarSubtitle(isDayView ? t('subtitleToday') : t('subtitleThisWeek'));
+    } else {
+      setToolbarSubtitle(formatCalendarMonthYear(arg.start, locale));
+    }
     setAgendaRange({ start: arg.start, end: arg.end });
+    setMonthState(
+      isMonthView
+        ? {
+            start: arg.view.currentStart,
+            end: arg.view.currentEnd,
+            rangeStart: arg.start,
+            rangeEnd: arg.end,
+            selected: initialMonthSelection(
+              arg.view.currentStart,
+              arg.view.currentEnd,
+              todayDate(),
+            ),
+          }
+        : null,
+    );
     onDatesSet?.(arg);
   }
 
-  function handleAgendaEventClick(id: string) {
-    if (!onEventClick) return;
-    // Find the matching FC event and fire the standard handler path.
-    const api = calendarRef.current?.getApi();
-    if (!api) return;
-    const fcEvent = api.getEventById(id);
-    if (!fcEvent) return;
-    // Build a minimal EventClickArg-compatible object and call the handler.
-    onEventClick({ event: fcEvent } as EventClickArg);
+  function renderMonthHeader(arg: DayHeaderContentArg): string {
+    return formatCalendarWeekdayShort(arg.date, locale);
   }
 
-  // In agenda mode on mobile week view, FC is kept mounted but visually hidden
-  // so its datesSet callback continues to drive the data-fetch window.
-  const showAgenda = isMobile && currentView === 'week' && weekMode === 'agenda';
-  const showWeekModeToggle = isMobile && currentView === 'week';
-  // Desktop Day view shows the "Day at a glance" summary rail alongside the grid.
-  const showDayGlance = !isMobile && currentView === 'day';
+  function renderMoreLink(arg: { num: number }): string {
+    return t('moreLink', { count: arg.num });
+  }
+
+  // The visible digit stays; the number link is named by the full date (read out instead).
+  function renderMonthDayNumber(arg: DayCellContentArg): JSX.Element {
+    return (
+      <>
+        <span aria-hidden="true">{arg.dayNumberText}</span>
+        <span className="sr-only">{formatCalendarFullDate(arg.date, locale)}</span>
+      </>
+    );
+  }
+
+  function renderColumnHeader(arg: DayHeaderContentArg): JSX.Element {
+    return <CalendarColumnHeader date={arg.date} isToday={arg.isToday} locale={locale} />;
+  }
+
+  // In List mode on a phone, FullCalendar stays mounted but hidden (and inert, so it is
+  // neither focusable nor read) so its datesSet keeps driving the data-fetch window.
+  const showAgenda = isMobile && viewKind === 'list';
+  // The phone Month: FullCalendar stays mounted and hidden in `dayGridMonth`, like the List.
+  const showPhoneMonth = isMobile && viewKind === 'month' && monthState !== null;
+  const hideCalendar = showAgenda || (isMobile && viewKind === 'month');
+  // The Day view shows the "Day at a glance" panel on tablet and computer.
+  const showDayGlance = !isMobile && viewKind === 'day';
 
   return (
-    <div
-      ref={containerRef}
-      className="flex flex-col flex-1 min-h-0 bg-surface border border-solid border-line rounded-md overflow-hidden"
-      data-cy="calendar-container"
-    >
+    <div ref={containerRef} className="flex min-h-0 flex-1 flex-col" data-cy="calendar-container">
       <CalendarViewToolbar
         title={toolbarTitle}
         subtitle={toolbarSubtitle}
         isToday={isToday}
-        currentView={currentView}
+        viewKind={viewKind}
+        views={calendarViewsFor(isMobile)}
+        onViewChange={handleViewChange}
         onToday={handleToday}
-        onPrev={handlePrev}
-        onNext={handleNext}
-        onWeekView={handleWeekView}
-        onDayView={handleDayView}
-        {...(onNewAppointment && { onNewAppointment })}
+        onPrev={() => calendarRef.current?.getApi().prev()}
+        onNext={() => calendarRef.current?.getApi().next()}
+        // On a phone the floating button plays the New appointment role (rendered last).
+        {...(!isMobile && { onNewAppointment })}
+        isMobile={isMobile}
       />
 
-      {/* Mobile week-mode toggle — only shown when isMobile && currentView==='week' */}
-      {showWeekModeToggle && (
-        <div className="flex justify-center px-4 py-2 border-b border-line bg-surface">
-          <CalendarWeekModeToggle mode={weekMode} onChange={setWeekMode} />
-        </div>
-      )}
-
-      <div className="flex-1 min-h-0 flex">
-        {/* Grid column (FC + mobile agenda overlay) */}
-        <div className="flex-1 min-w-0 relative">
-          {/* FullCalendar — deferred until after hydration so initialView is
-              computed from actual viewport width; hidden (not unmounted) in agenda mode */}
-          <div className={showAgenda ? 'sr-only absolute inset-0' : 'h-full'}>
+      <div className="flex min-h-0 flex-1">
+        {/* Grid column (FullCalendar, plus the List on a phone) */}
+        <div className="relative min-w-0 flex-1">
+          <div
+            inert={hideCalendar}
+            aria-hidden={hideCalendar || undefined}
+            className={hideCalendar ? 'sr-only absolute inset-0' : 'h-full'}
+          >
             {isMounted && (
               <FullCalendar
                 ref={calendarRef}
-                plugins={[timeGridPlugin, interactionPlugin]}
+                plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
                 initialView={initialCalendarViewRef.current}
                 views={{
+                  timeGrid: { dayHeaderContent: renderColumnHeader },
                   timeGridThreeDay: { type: 'timeGrid', duration: { days: 3 } },
+                  // No range selection in Month: clicking a day never opens a new appointment.
+                  dayGridMonth: {
+                    fixedWeekCount: false,
+                    showNonCurrentDates: true,
+                    dayMaxEvents: 3,
+                    eventDisplay: 'block',
+                    selectable: false,
+                    eventDurationEditable: false,
+                    dayHeaderContent: renderMonthHeader,
+                    // Only here: set globally, Week and 3-day headers would become links.
+                    navLinks: true,
+                    navLinkDayClick: (date) => openDay(date),
+                    dayCellContent: renderMonthDayNumber,
+                    // "+N more" opens that day in Day view, never FullCalendar's popover (a
+                    // void return would open it). The returned view name makes FullCalendar
+                    // zoom to that view and day itself; its date argument is an internal value,
+                    // not a local Date, so we only record the state and never call changeView.
+                    moreLinkClick: () => {
+                      recordDayChosen();
+                      return fullCalendarViewName('day');
+                    },
+                    navLinkHint: (_dateStr: string, date: Date) =>
+                      formatCalendarFullDate(date, locale),
+                  },
                 }}
                 locale={locale}
                 direction={locale === 'he' ? 'rtl' : 'ltr'}
                 timeZone={timeZone}
                 headerToolbar={false}
-                // Day view: hide FC's redundant single-column day header (the
-                // weekday is shown in the toolbar title instead).
-                dayHeaders={currentView !== 'day'}
-                dayHeaderContent={(arg) => (
-                  <CalendarColumnHeader date={arg.date} isToday={arg.isToday} locale={locale} />
-                )}
+                // Day view: hide FC's redundant single-column header (the weekday is in the
+                // toolbar title instead).
+                dayHeaders={viewKind !== 'day'}
                 events={events}
                 allDaySlot={false}
                 nowIndicator
@@ -285,46 +349,113 @@ export function CalendarView({
                 slotLabelFormat={{ hour: '2-digit', minute: '2-digit', hour12: false }}
                 snapDuration="00:15:00"
                 slotEventOverlap={false}
+                // Keeps a 5 to 15 minute appointment one readable line.
+                eventMinHeight={20}
+                // Every event is focusable and opens with Enter.
+                eventInteractive
                 moreLinkClick="popover"
-                moreLinkContent={(arg) => t('moreLink', { count: arg.num })}
+                moreLinkContent={renderMoreLink}
+                moreLinkHint={(count) => t('moreLinkHint', { count })}
+                closeHint={tCommon('close')}
                 {...(isMobile && { eventMaxStack: 2 })}
-                selectable={Boolean(onDateSelect)}
-                editable={Boolean(onEventDrop ?? onEventResize)}
-                eventStartEditable={Boolean(onEventDrop)}
-                eventDurationEditable={Boolean(onEventResize)}
-                {...(onDateSelect && { select: onDateSelect })}
-                {...(onEventClick && { eventClick: onEventClick })}
-                {...(onEventDrop && { eventDrop: onEventDrop })}
-                {...(onEventResize && { eventResize: onEventResize })}
+                selectable
+                editable
+                select={(arg) =>
+                  onSelectRange(arg.startStr, minutesBetween(arg.startStr, arg.endStr))
+                }
+                dateClick={(arg) => {
+                  if (arg.view.type === 'dayGridMonth') openDay(arg.date);
+                }}
+                eventClick={(arg) => onOpenAppointment(arg.event.id)}
+                eventDrop={(arg) => {
+                  const start = arg.event.start;
+                  if (!start) {
+                    arg.revert();
+                    return;
+                  }
+                  onMoveAppointment(arg.event.id, start.toISOString(), arg.revert);
+                }}
+                eventResize={(arg) => {
+                  const start = arg.event.start;
+                  const end = arg.event.end;
+                  if (!start || !end) {
+                    arg.revert();
+                    return;
+                  }
+                  onResizeAppointment(
+                    arg.event.id,
+                    minutesBetween(start.toISOString(), end.toISOString()),
+                    arg.revert,
+                  );
+                }}
                 datesSet={handleDatesSet}
-                eventContent={(arg) => <CalendarEventBlock eventContent={arg} />}
+                eventContent={(arg) => {
+                  const item = itemsById.get(arg.event.id);
+                  if (!item) return arg.event.title;
+                  return arg.view.type === 'dayGridMonth' ? (
+                    <CalendarMonthChip item={item} locale={locale} />
+                  ) : (
+                    <CalendarEventBlock item={item} locale={locale} />
+                  );
+                }}
               />
             )}
           </div>
 
-          {/* Agenda overlay — visible only in agenda mode */}
+          {/* The phone Month: dots grid and the selected day's list */}
+          {showPhoneMonth && monthState && (
+            <div className="flex h-full flex-col">
+              <CalendarMonthDots
+                days={monthGridDays(monthState.rangeStart, monthState.rangeEnd)}
+                monthStart={monthState.start}
+                monthEnd={monthState.end}
+                itemsByDay={monthItemsByDay}
+                selected={monthState.selected}
+                onSelect={(day) =>
+                  setMonthState((prev) => (prev ? { ...prev, selected: day } : prev))
+                }
+                locale={locale}
+              />
+              <CalendarMonthDayList
+                day={monthState.selected}
+                items={monthItemsByDay.get(toLocalDateValue(monthState.selected)) ?? []}
+                locale={locale}
+                onEventClick={onOpenAppointment}
+              />
+            </div>
+          )}
+
+          {/* The List: visible only on a phone in List mode */}
           {showAgenda && agendaRange && (
             <CalendarAgendaView
-              events={events}
+              items={items}
               rangeStart={agendaRange.start}
               rangeEnd={agendaRange.end}
               locale={locale}
-              onEventClick={handleAgendaEventClick}
+              onEventClick={onOpenAppointment}
             />
           )}
         </div>
 
-        {/* Desktop Day-view summary rail */}
         {showDayGlance && agendaRange && (
           <CalendarDayGlance
-            events={events}
+            items={items}
             rangeStart={agendaRange.start}
             rangeEnd={agendaRange.end}
             locale={locale}
-            onEventClick={handleAgendaEventClick}
+            onEventClick={onOpenAppointment}
           />
         )}
       </div>
+
+      {isMobile && (
+        <Fab
+          icon="plus"
+          aria-label={t('newAppointment')}
+          onClick={onNewAppointment}
+          data-cy="open-create-appointment"
+        />
+      )}
     </div>
   );
 }

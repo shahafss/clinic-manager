@@ -3,17 +3,18 @@
 import { API_URL, VALID_PASSWORD } from '../support/constants';
 
 /**
- * CalendarViewToolbar — Redesign spec (US1)
+ * CalendarViewToolbar — Plum & Crimson spec (US1)
  *
  * Verifies:
  * - Title/subtitle block renders after FC initialises
- * - Today pill active state (terra-soft) reflects the current week
- * - Day/Week segmented toggle switches view and marks the active segment
+ * - Today pill state (`data-in-range`) reflects the visible range
+ * - Day/Week/Month segmented switch changes view and marks the active option
+ *   with `aria-pressed`
  * - Prev/Next nav callbacks fire (toolbar buttons are present and clickable)
  * - `+` button fires the create-appointment flow
  * - All legacy data-cy hooks still resolve
  */
-describe('CalendarViewToolbar — Heartwood redesign (US1)', () => {
+describe('CalendarViewToolbar — Plum & Crimson (US1)', () => {
   let email: string;
 
   beforeEach(() => {
@@ -57,31 +58,37 @@ describe('CalendarViewToolbar — Heartwood redesign (US1)', () => {
     cy.get('[data-cy="calendar-toolbar-title"]').invoke('text').should('not.be.empty');
   });
 
-  it('shows the Today pill as active when viewing the current week', () => {
-    // Today is in the default week view → isToday=true → terra-soft classes applied
+  it('marks the Today pill as in range when viewing the current week', () => {
+    // Today is in the default week view → data-in-range="true"
     cy.get('[data-cy="calendar-today"]').should('be.visible');
-    cy.get('[data-cy="calendar-today"]').should('have.class', 'bg-terra-soft');
+    cy.get('[data-cy="calendar-today"]').should('have.attr', 'data-in-range', 'true');
   });
 
-  it('Today pill loses active state when navigating away', () => {
+  it('Today pill loses the in-range mark when navigating away', () => {
     cy.get('[data-cy="calendar-nav-next"]').click();
-    cy.get('[data-cy="calendar-today"]').should('not.have.class', 'bg-terra-soft');
+    cy.get('[data-cy="calendar-today"]').should('not.have.attr', 'data-in-range');
   });
 
-  it('Today pill becomes active again after clicking Today', () => {
+  it('Today pill is marked in range again after clicking Today', () => {
     cy.get('[data-cy="calendar-nav-next"]').click();
+    cy.get('[data-cy="calendar-today"]').should('not.have.attr', 'data-in-range');
     cy.get('[data-cy="calendar-today"]').click();
-    cy.get('[data-cy="calendar-today"]').should('have.class', 'bg-terra-soft');
+    cy.get('[data-cy="calendar-today"]').should('have.attr', 'data-in-range', 'true');
   });
 
-  it('Day/Week toggle switches view — Week segment has bold class when active', () => {
-    // Default is week → week button should carry the active font-bold class
-    cy.get('[data-cy="calendar-view-week"]').should('have.class', 'font-bold');
-    cy.get('[data-cy="calendar-view-day"]').should('not.have.class', 'font-bold');
+  it('view switch marks the active option with aria-pressed', () => {
+    // Default is week
+    cy.get('[data-cy="calendar-view-week"]').should('have.attr', 'aria-pressed', 'true');
+    cy.get('[data-cy="calendar-view-day"]').should('have.attr', 'aria-pressed', 'false');
+    cy.get('[data-cy="calendar-view-month"]').should('have.attr', 'aria-pressed', 'false');
 
     cy.get('[data-cy="calendar-view-day"]').click();
-    cy.get('[data-cy="calendar-view-day"]').should('have.class', 'font-bold');
-    cy.get('[data-cy="calendar-view-week"]').should('not.have.class', 'font-bold');
+    cy.get('[data-cy="calendar-view-day"]').should('have.attr', 'aria-pressed', 'true');
+    cy.get('[data-cy="calendar-view-week"]').should('have.attr', 'aria-pressed', 'false');
+
+    cy.get('[data-cy="calendar-view-month"]').click();
+    cy.get('[data-cy="calendar-view-month"]').should('have.attr', 'aria-pressed', 'true');
+    cy.get('[data-cy="calendar-view-day"]').should('have.attr', 'aria-pressed', 'false');
   });
 
   it('prev/next nav buttons are present and clickable', () => {
