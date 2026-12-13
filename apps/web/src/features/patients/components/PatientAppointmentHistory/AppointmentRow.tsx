@@ -1,17 +1,17 @@
 'use client';
 
 import { schemas } from '@clinic/shared';
-import { formatTimeRange, isoToLocalDate } from '@clinic/utils/date';
+import { formatDateNumeric, formatTimeRange } from '@clinic/utils/date';
+import clsx from 'clsx';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState, type JSX } from 'react';
 
-import { ChevronDownIcon } from '@/components/ui/icons/ChevronDownIcon';
-import { PencilIcon } from '@/components/ui/icons/PencilIcon';
+import { Button } from '@/components/ui/Button/Button';
+import { Icon } from '@/components/ui/Icon/Icon';
 import { SoapNoteForm } from '@/features/soap-notes/components/SoapNoteForm/SoapNoteForm';
 
-import { ApptStatusBadge } from '../_shared/ApptStatusBadge';
-import { GhostButton } from '../_shared/GhostButton';
-import { Kicker } from '../_shared/Kicker';
+import { AppointmentStatusBadge } from '../AppointmentStatusBadge/AppointmentStatusBadge';
+import { TreatmentBadge } from '../TreatmentBadge/TreatmentBadge';
 
 const SOAP_FIELDS = ['subjective', 'objective', 'assessment', 'plan'] as const;
 type SoapField = (typeof SOAP_FIELDS)[number];
@@ -29,6 +29,8 @@ interface AppointmentRowProps {
   patientId: string;
   expanded: boolean;
   onToggle: (id: string) => void;
+  /** The page's treatment types (passed down, not fetched); `undefined` while loading. */
+  treatmentTypes: readonly schemas.TreatmentTypeResponse[] | undefined;
 }
 
 export function AppointmentRow({
@@ -37,6 +39,7 @@ export function AppointmentRow({
   patientId,
   expanded,
   onToggle,
+  treatmentTypes,
 }: AppointmentRowProps): JSX.Element {
   const t = useTranslations('patients.profile.history');
   const tSoap = useTranslations('patients.profile.soap');
@@ -46,7 +49,7 @@ export function AppointmentRow({
   const [soapEditing, setSoapEditing] = useState(false);
   const [addingNote, setAddingNote] = useState(false);
 
-  const dateLabel = isoToLocalDate(appt.startsAt);
+  const dateLabel = formatDateNumeric(appt.startsAt, locale);
   const timeLabel = formatTimeRange(appt.startsAt, appt.endsAt, locale);
 
   const soapSectionLabels: Record<SoapField, string> = {
@@ -58,72 +61,78 @@ export function AppointmentRow({
 
   return (
     <div
-      className="shrink-0 border border-line rounded-md overflow-hidden"
+      className="shrink-0 border-0 border-b border-solid border-pc-hair last:border-b-0"
       data-testid="appointment-history-row"
     >
-      {/* Row header */}
       <button
         type="button"
         onClick={() => onToggle(appt.id)}
         aria-expanded={expanded}
         data-testid="appointment-history-row-toggle"
-        className="w-full flex items-center gap-3 py-3 px-4 bg-surface border-none cursor-pointer text-start hover:bg-surface-2 transition-colors"
+        className="flex -mx-[8px] w-[calc(100%+16px)] cursor-pointer flex-wrap items-center gap-x-[12px] gap-y-[6px] rounded-pc-md border-0 bg-transparent px-[8px] py-[11px] text-start font-pc text-[14.5px] text-pc-body transition-colors duration-150 ease-pc hover:bg-pc-fill active:bg-pc-fill-2 motion-reduce:transition-none"
       >
-        <div className="flex-1 min-w-0">
-          <span className="text-sm font-bold text-ink">{dateLabel}</span>
-          <span className="text-xs text-ink-3 ms-2">{timeLabel}</span>
-        </div>
-        <ApptStatusBadge status={appt.status} />
-        <ChevronDownIcon
-          size={16}
-          className={`text-ink-3 transition-transform duration-200 shrink-0 ${expanded ? 'rotate-180' : 'rotate-0'}`}
-        />
+        <span className="font-medium tabular-nums text-pc-plum">
+          {dateLabel}
+          <span className="font-normal text-pc-quiet"> · </span>
+          <bdi className="font-normal text-pc-quiet">{timeLabel}</bdi>
+        </span>
+        <TreatmentBadge treatmentTypeId={appt.treatmentTypeId} types={treatmentTypes} />
+        <span className="ms-auto flex items-center gap-[10px]">
+          <AppointmentStatusBadge status={appt.status} />
+          <Icon
+            name="down"
+            size={18}
+            className={clsx(
+              'shrink-0 text-pc-quiet transition-transform duration-150 motion-reduce:transition-none',
+              expanded ? 'rotate-180' : 'rotate-0',
+            )}
+          />
+        </span>
       </button>
 
-      {/* Expanded body */}
       {expanded && (
-        <div className="py-3.5 px-4 pb-4 border-t border-line bg-surface">
-          {/* Appointment notes (read-only) */}
-          <div className="mb-3.5">
-            <Kicker>{t('appointmentNotes')}</Kicker>
+        <div className="flex flex-col gap-[14px] pb-[14px]">
+          <div>
+            <p className="m-0 text-[13px] font-medium text-pc-quiet">{t('appointmentNotes')}</p>
             <p
-              className={`text-sm ms-3 mt-1.5 border-s-2 border-line ps-3 leading-normal m-0 ${appt.notes ? 'text-ink' : 'text-ink-3'}`}
+              className={clsx(
+                'm-0 mt-[4px] whitespace-pre-wrap text-[14px] [overflow-wrap:anywhere]',
+                appt.notes ? 'text-pc-body' : 'text-pc-quiet',
+              )}
             >
               {appt.notes || '—'}
             </p>
           </div>
 
-          {/* SOAP section */}
-          <div className="py-3.5 px-4 bg-surface-2 rounded-md border border-line">
-            <div className="flex items-center justify-between mb-3">
-              <Kicker>{t('soapNote')}</Kicker>
+          <div className="rounded-pc-lg bg-pc-fill p-[14px]">
+            <div className="mb-[10px] flex items-center justify-between gap-[10px]">
+              <p className="m-0 text-[13px] font-medium text-pc-quiet">{t('soapNote')}</p>
               {linkedNote && !soapEditing && (
-                <GhostButton
-                  icon={<PencilIcon size={12} />}
+                <Button
+                  variant="quiet"
                   onClick={() => setSoapEditing(true)}
                   data-testid="edit-linked-soap-note"
                 >
+                  <Icon name="pencil" size={16} />
                   {tCommon('edit')}
-                </GhostButton>
+                </Button>
               )}
             </div>
 
             {linkedNote && !soapEditing && (
-              <div className="flex flex-col gap-2.5">
+              <dl className="m-0 grid grid-cols-[22px_1fr] gap-x-[10px] gap-y-[5px] text-[14px]">
                 {SOAP_FIELDS.map((field) => (
-                  <div key={field} className="flex gap-2.5 items-start">
-                    <span className="shrink-0 w-5 h-5 rounded-sm bg-terra-soft text-terra text-xs font-bold flex items-center justify-center mt-px">
-                      {SOAP_LETTER[field]}
-                    </span>
-                    <div className="leading-normal">
-                      <span className="text-2xs font-bold text-ink-3 uppercase tracking-widest me-1">
+                  <div key={field} className="contents">
+                    <dt className="m-0 font-semibold text-pc-teal-ink">{SOAP_LETTER[field]}</dt>
+                    <dd className="m-0 whitespace-pre-wrap text-pc-body [overflow-wrap:anywhere]">
+                      <span className="me-[6px] font-semibold text-pc-teal-ink">
                         {soapSectionLabels[field]}
                       </span>
-                      <span className="text-sm text-ink">{linkedNote[field]}</span>
-                    </div>
+                      {linkedNote[field]}
+                    </dd>
                   </div>
                 ))}
-              </div>
+              </dl>
             )}
 
             {linkedNote && soapEditing && (
@@ -135,14 +144,14 @@ export function AppointmentRow({
             )}
 
             {!linkedNote && !addingNote && (
-              <button
-                type="button"
-                className="inline-flex items-center gap-1.5 py-1.5 px-3.5 rounded-full border border-terra bg-transparent text-terra text-sm font-semibold cursor-pointer hover:bg-terra-soft transition-colors mt-1"
+              <Button
+                variant="secondary"
                 onClick={() => setAddingNote(true)}
                 data-testid="add-soap-note"
               >
-                + {t('addSoapNote')}
-              </button>
+                <Icon name="plus" size={16} />
+                {t('addSoapNote')}
+              </Button>
             )}
 
             {!linkedNote && addingNote && (

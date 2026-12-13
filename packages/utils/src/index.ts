@@ -12,3 +12,5 @@ export * as calendar from './calendar';
 export * as treatmentType from './treatment-type';
 export * as marketing from './marketing';
 export * as privacy from './privacy';
+export * as patient from './patient';
+export * as viewport from './viewport';

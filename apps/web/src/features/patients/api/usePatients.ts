@@ -103,6 +103,18 @@ export function useUploadAttachment(patientId: string): UseMutationResult<void, 
   });
 }
 
+export function useDeleteAttachment(patientId: string): UseMutationResult<void, Error, string> {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (attachmentId: string) =>
+      fetchWithAuth<void>(`/patients/${patientId}/attachments/${attachmentId}`, {
+        method: 'DELETE',
+      }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: [PATIENTS_KEY, 'attachments', patientId] }),
+  });
+}
+
 /**
  * Three-step upload: (1) ask the API to mint a presigned PUT URL — this does
  * NOT create a DB row; (2) stream the file bytes straight to object storage;

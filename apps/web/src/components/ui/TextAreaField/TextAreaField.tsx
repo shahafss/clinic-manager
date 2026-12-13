@@ -10,6 +10,8 @@ interface TextAreaFieldProps extends Omit<TextareaHTMLAttributes<HTMLTextAreaEle
   /** Shown after the label in the quiet colour, for example "(optional)". */
   readonly hint?: string;
   readonly error?: string | undefined;
+  /** Test hooks (`data-*`) for the error text. */
+  readonly errorAttrs?: Record<`data-${string}`, string>;
   readonly ref?: Ref<HTMLTextAreaElement>;
 }
 
@@ -27,6 +29,7 @@ export function TextAreaField({
   label,
   hint,
   error,
+  errorAttrs,
   className,
   'aria-describedby': ariaDescribedBy,
   ref,
@@ -51,7 +54,7 @@ export function TextAreaField({
           className={clsx(AREA_BASE, error ? AREA_ERROR : AREA_NORMAL, className)}
         />
         {error ? (
-          <ErrorTooltip id={errorId} placement="above-end">
+          <ErrorTooltip {...errorAttrs} id={errorId} placement="above-end">
             {error}
           </ErrorTooltip>
         ) : null}

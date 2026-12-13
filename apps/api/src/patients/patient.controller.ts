@@ -123,4 +123,22 @@ export class PatientController {
       ...(userAgent !== undefined && { userAgent }),
     });
   }
+
+  /** 017 document delete: soft delete + audit row in one transaction. */
+  @Delete(':id/attachments/:attachmentId')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  deleteAttachment(
+    @Param('id') id: string,
+    @Param('attachmentId') attachmentId: string,
+    @CurrentUser() user: JwtPayload,
+    @Req() req: Request,
+  ): Promise<void> {
+    const userAgentHeader = req.headers['user-agent'];
+    const userAgent = Array.isArray(userAgentHeader) ? userAgentHeader[0] : userAgentHeader;
+    return this.patientService.deleteAttachment(id, attachmentId, {
+      userId: user.sub,
+      ...(req.ip !== undefined && { ipAddress: req.ip }),
+      ...(userAgent !== undefined && { userAgent }),
+    });
+  }
 }

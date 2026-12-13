@@ -2,8 +2,13 @@
 
 import { type schemas } from '@clinic/shared';
 import { useTranslations } from 'next-intl';
-import { useEffect, useRef, useState, type JSX } from 'react';
+import { useEffect, useId, useState, type JSX } from 'react';
 
+import { Button } from '@/components/ui/Button/Button';
+import { Dialog } from '@/components/ui/Dialog/Dialog';
+import { Icon } from '@/components/ui/Icon/Icon';
+import { InlineMessage } from '@/components/ui/InlineMessage/InlineMessage';
+import { Spinner } from '@/components/ui/Spinner/Spinner';
 import { useObjectUrlForBlob } from '@/lib/useObjectUrlForBlob';
 
 import { useAttachmentViewUrl } from '../../api/useAttachmentViewUrl';
@@ -15,12 +20,12 @@ interface AttachmentViewerModalProps {
 }
 
 /**
- * Secure in-app PHI viewer modal (M6.1).
+ * Secure in-app PHI viewer modal (M6.1), rendered on the shared `Dialog`.
  *
  * Lifecycle:
  *
- *  1. On mount: open the native `<dialog>` via `showModal()` so it inherits
- *     focus-trap, Escape-to-close, and backdrop behaviors for free.
+ *  1. On mount: the shared `Dialog` opens the native `<dialog>` via `showModal()`, so it
+ *     inherits focus-trap, Escape-to-close, scroll lock and focus return.
  *  2. Fetch a 60-second presigned URL via `useAttachmentViewUrl`. This call
  *     writes the `AuditLog` row server-side BEFORE returning the URL.
  *  3. `fetch()` the URL into a `Blob` — the presigned URL is consumed once
@@ -43,8 +48,7 @@ interface AttachmentViewerModalProps {
  *     `referrerpolicy="no-referrer"` stays on the iframe as
  *     defense-in-depth against any subsequent navigation.
  *
- * Every close path — × button, Escape, backdrop click, parent state — funnels
- * through the dialog's `close` event, which calls `onClose`; the parent then
+ * Every close path — × button, Escape, backdrop click — calls `onClose`; the parent then
  * unmounts the component, which triggers `useObjectUrlForBlob` cleanup and
  * drops the `Blob` reference. The PHI bytes become GC-eligible.
  */
@@ -55,29 +59,11 @@ export function AttachmentViewerModal({
 }: AttachmentViewerModalProps): JSX.Element {
   const t = useTranslations('patients.profile.attachments');
   const tCommon = useTranslations('common');
-  const dialogRef = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
   const [blob, setBlob] = useState<Blob | null>(null);
   const [fetchError, setFetchError] = useState<string | null>(null);
   const { data, isPending } = useAttachmentViewUrl(patientId, attachment.id, true);
   const objectUrl = useObjectUrlForBlob(blob);
-
-  // Open the dialog imperatively and wire the native `close` event to the
-  // onClose prop. This covers Escape, the × button, AND backdrop click.
-  // We deliberately do NOT call `dlg.close()` in the cleanup: cleanup fires
-  // during React Strict Mode's double-invoke, and `close()` would dispatch
-  // the `close` event → `onClose()` → parent unmounts the modal → strict
-  // mode's re-mount would have nothing to remount. Closing is the parent's
-  // responsibility (it unmounts the modal, which unmounts the dialog).
-  useEffect(() => {
-    const dlg = dialogRef.current;
-    if (!dlg) return undefined;
-    if (!dlg.open) dlg.showModal();
-    const handleClose = (): void => onClose();
-    dlg.addEventListener('close', handleClose);
-    return () => {
-      dlg.removeEventListener('close', handleClose);
-    };
-  }, [onClose]);
 
   // Fetch the file bytes into a Blob once the URL is available. AbortController
   // makes the in-flight request idempotent against fast remounts / unmounts.
@@ -102,44 +88,44 @@ export function AttachmentViewerModal({
     };
   }, [data?.url]);
 
-  // Backdrop click: native <dialog> reports a click on the dialog element
-  // itself (not on inner content) when the user clicks the backdrop. Close
-  // by calling `close()` so the standard `close` event fires.
-  function handleDialogClick(event: React.MouseEvent<HTMLDialogElement>): void {
-    if (event.target === dialogRef.current) {
-      dialogRef.current.close();
-    }
-  }
-
   return (
-    <dialog
-      ref={dialogRef}
-      className="w-[min(960px,92vw)] h-[min(80vh,720px)] p-0 border-none rounded-md bg-surface-2 shadow-lg text-ink overflow-hidden backdrop:bg-[rgba(15,23,42,0.55)] backdrop:backdrop-blur-[2px]"
-      onClick={handleDialogClick}
+    <Dialog
+      variant="center"
+      width="lg"
+      closeOnBackdrop
+      labelledBy={titleId}
+      onClose={onClose}
+      className="h-[min(80vh,720px)]"
       data-cy="attachment-viewer-modal"
     >
-      <header className="flex items-center justify-between gap-3 py-3 px-4 border-b border-line">
-        <h2 className="text-base font-semibold m-0 whitespace-nowrap overflow-hidden text-ellipsis">
-          {attachment.fileName}
+      <header className="flex shrink-0 items-center justify-between gap-[12px] border-0 border-b border-solid border-pc-hair px-[18px] py-[10px]">
+        <h2
+          id={titleId}
+          title={attachment.fileName}
+          className="m-0 min-w-0 truncate text-[16px] font-semibold text-pc-plum"
+        >
+          <bdi>{attachment.fileName}</bdi>
         </h2>
-        <button
-          type="button"
-          className="text-xl leading-none bg-transparent border-none text-ink-2 cursor-pointer py-1 px-2 rounded-sm hover:text-ink hover:bg-surface-3 focus-visible:text-ink focus-visible:bg-surface-3"
+        <Button
+          variant="quiet"
+          iconOnly
           onClick={onClose}
           aria-label={t('closeViewer')}
           data-cy="attachment-viewer-close"
         >
-          ×
-        </button>
+          <Icon name="x" size={20} />
+        </Button>
       </header>
-      <div className="h-[calc(100%-56px)] flex items-stretch justify-stretch bg-surface-3">
+      <div className="flex min-h-0 flex-1 items-stretch justify-stretch bg-pc-fill">
         {(isPending || (!blob && !fetchError)) && (
-          <p className="m-auto text-sm text-ink-2">{tCommon('loading')}</p>
+          <div className="m-auto">
+            <Spinner size="lg" tone="teal" label={tCommon('loading')} />
+          </div>
         )}
         {fetchError && (
-          <p className="m-auto text-sm text-status-alert">
+          <InlineMessage kind="error" className="m-auto">
             {t('loadError', { error: fetchError })}
-          </p>
+          </InlineMessage>
         )}
         {objectUrl && attachment.mimeType.startsWith('image/') && (
           // <img> can't execute scripts — security comes for free; better
@@ -148,7 +134,7 @@ export function AttachmentViewerModal({
           <img
             src={objectUrl}
             alt={attachment.fileName}
-            className="max-w-full max-h-full w-auto h-auto object-contain m-auto bg-surface-2"
+            className="m-auto h-auto max-h-full w-auto max-w-full object-contain"
             data-cy="attachment-viewer-image"
           />
         )}
@@ -159,12 +145,12 @@ export function AttachmentViewerModal({
           <iframe
             src={objectUrl}
             title={attachment.fileName}
-            className="w-full h-full border-none bg-surface-2"
+            className="h-full w-full border-0 bg-white"
             referrerPolicy="no-referrer"
             data-cy="attachment-viewer-iframe"
           />
         )}
       </div>
-    </dialog>
+    </Dialog>
   );
 }

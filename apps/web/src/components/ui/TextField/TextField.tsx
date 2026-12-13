@@ -7,9 +7,13 @@ import { ErrorTooltip } from '@/components/ui/ErrorTooltip/ErrorTooltip';
 interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'id'> {
   readonly id: string;
   readonly label: string;
-  readonly type?: 'text' | 'email' | 'password' | 'date' | 'time' | 'number';
+  readonly type?: 'text' | 'email' | 'password' | 'date' | 'time' | 'number' | 'tel';
   readonly error?: string | undefined;
   readonly help?: string;
+  /** Shown after the label in the quiet colour, for example "(optional)". */
+  readonly hint?: string;
+  /** Test hooks (`data-*`) for the error text. */
+  readonly errorAttrs?: Record<`data-${string}`, string>;
   readonly ref?: Ref<HTMLInputElement>;
 }
 
@@ -28,6 +32,8 @@ export function TextField({
   type = 'text',
   error,
   help,
+  hint,
+  errorAttrs,
   className,
   ref,
   ...rest
@@ -40,6 +46,7 @@ export function TextField({
     <div className="flex flex-col gap-[6px] font-pc">
       <label htmlFor={id} className="text-[13.5px] font-medium text-pc-plum">
         {label}
+        {hint ? <span className="ms-[4px] font-normal text-pc-quiet">{hint}</span> : null}
       </label>
       <div className="relative">
         <input
@@ -57,7 +64,7 @@ export function TextField({
           )}
         />
         {error ? (
-          <ErrorTooltip id={errorId} placement="above-end">
+          <ErrorTooltip {...errorAttrs} id={errorId} placement="above-end">
             {error}
           </ErrorTooltip>
         ) : null}

@@ -261,6 +261,41 @@ export class PatientService {
     };
   }
 
+  /**
+   * Soft-deletes a document (017, FR-044 to FR-046). Sets `deletedAt` and
+   * writes the `ATTACHMENT_DELETE` audit row in one transaction; the stored
+   * object and `storageKey` are kept. Unknown, foreign, or already-deleted
+   * attachments are a 404 (the tenant extension hides deleted rows).
+   */
+  async deleteAttachment(
+    patientId: string,
+    attachmentId: string,
+    request: { userId: string; ipAddress?: string; userAgent?: string },
+  ): Promise<void> {
+    await this.findOrThrow(patientId);
+    const attachment = await this.db.attachment.findFirst({
+      where: { id: attachmentId, patientId },
+    });
+    if (!attachment) throw new NotFoundException('Attachment not found');
+
+    await this.db.$transaction([
+      // `deletedAt: null` makes a concurrent second delete fail (P2025 -> 404) and roll back its audit row.
+      this.db.attachment.update({
+        where: { id: attachment.id, deletedAt: null },
+        data: { deletedAt: new Date() },
+      }),
+      this.audit.attachmentDeleteWrite({
+        attachmentId: attachment.id,
+        patientId,
+        fileName: attachment.fileName,
+        mimeType: attachment.mimeType,
+        userId: request.userId,
+        ...(request.ipAddress !== undefined && { ipAddress: request.ipAddress }),
+        ...(request.userAgent !== undefined && { userAgent: request.userAgent }),
+      }),
+    ]);
+  }
+
   /** Loads a patient in the caller's clinic, or throws 404. */
   private async findOrThrow(id: string): Promise<PatientRow> {
     const row = await this.db.patient.findFirst({ where: { id }, select: patientSelect });

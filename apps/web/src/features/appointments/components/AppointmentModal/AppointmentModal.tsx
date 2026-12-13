@@ -30,7 +30,7 @@ import { TextAreaField } from '@/components/ui/TextAreaField/TextAreaField';
 import { TextField } from '@/components/ui/TextField/TextField';
 import { TintSwatch } from '@/components/ui/TintSwatch/TintSwatch';
 import { useTreatmentTypeList } from '@/features/calendar/api/useTreatmentTypes';
-import { useIsMobile } from '@/features/calendar/hooks/useIsMobile';
+import { useIsMobile } from '@/lib/useIsMobile';
 
 import { readApiError } from '../../lib/readApiError';
 import { AppointmentNewPatientForm } from '../AppointmentNewPatientForm/AppointmentNewPatientForm';
@@ -53,6 +53,8 @@ export interface AppointmentModalProps {
   initialStartsAt?: string;
   /** Duration (minutes) seeded from a calendar grid selection in create mode. */
   initialDurationMin?: number;
+  /** Seeds the patient in create mode (the patient page's quick action). */
+  initialPatientId?: string;
   appointment?: schemas.AppointmentResponse;
   /** Resolves when saved; a rejection is shown inside the dialog. */
   onSubmit: (values: {
@@ -71,6 +73,7 @@ export function AppointmentModal({
   mode,
   initialStartsAt,
   initialDurationMin,
+  initialPatientId,
   appointment,
   onSubmit,
   onClose,
@@ -119,7 +122,7 @@ export function AppointmentModal({
   } = useForm<ModalFormValues>({
     resolver: zodResolver(modalFormSchema),
     defaultValues: {
-      patientId: appointment?.patientId ?? '',
+      patientId: appointment?.patientId ?? initialPatientId ?? '',
       treatmentTypeId: appointment?.treatmentTypeId ?? '',
       startDate: defaultDate,
       startTime: defaultTime,

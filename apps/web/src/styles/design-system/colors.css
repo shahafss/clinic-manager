@@ -39,10 +39,8 @@
   /* ── Semantic status ── */
   --status-ok: #7e8a6f; /* success / confirmed → sage */
   --status-warn: #c6a24f; /* warning / pending → gold */
-  --status-alert: #c97b5a; /* alert / checked-in → terra */
 
   /* Legacy aliases (keep for backward compat) */
   --ok: var(--status-ok);
   --warn: var(--status-warn);
-  --alert: var(--status-alert);
 }

@@ -19,7 +19,7 @@ const TENANT_MODELS = new Set([
 ]);
 
 /** Tenant models that additionally use `deletedAt` for soft deletion. */
-const SOFT_DELETE_MODELS = new Set(['Patient', 'Appointment']);
+const SOFT_DELETE_MODELS = new Set(['Patient', 'Appointment', 'Attachment']);
 
 /** Read operations whose `where` clause should exclude soft-deleted rows. */
 const READ_OPERATIONS = new Set([
