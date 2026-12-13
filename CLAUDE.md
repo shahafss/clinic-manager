@@ -112,6 +112,14 @@ round-5 mockup, adds a Month view (FullCalendar's own `@fullcalendar/daygrid`), 
 phone's single view switch, floating new-appointment button, full-screen new
 appointment and details bottom sheet, and shows overlap refusals. No backend change.
 
+Feature 017-patients-redesign (patients area) is in planning: see
+specs/017-patients-redesign/plan.md (plan) and spec.md (approved 2026-12-10). It
+moves the patients list, new patient and the patient page (one long page with a
+side menu, age, next appointment, quick actions, five "coming soon" sections) to
+Plum & Crimson, lists every clinical note, and adds document delete — its one
+backend change (soft delete `Attachment.deletedAt`, audit action
+`ATTACHMENT_DELETE`, `DELETE /patients/:id/attachments/:attachmentId`).
+
 <!-- SPECKIT END -->
 
 ## 8. Deployment & Cross-Origin Sessions
