@@ -12,7 +12,7 @@ import { Dialog } from '@/components/ui/Dialog/Dialog';
 import { Icon } from '@/components/ui/Icon/Icon';
 import { InlineMessage } from '@/components/ui/InlineMessage/InlineMessage';
 import { useApplyAppointmentStatus } from '@/features/appointments/api/useAppointments';
-import { useIsMobile } from '@/features/calendar/hooks/useIsMobile';
+import { useIsMobile } from '@/lib/useIsMobile';
 
 import { AppointmentStatusControl } from '../AppointmentStatusControl/AppointmentStatusControl';
 import { PatientInitials } from '../PatientInitials/PatientInitials';

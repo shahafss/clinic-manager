@@ -54,6 +54,14 @@
       "types": "./dist/calendar/index.d.ts",
       "default": "./dist/calendar/index.js"
     },
+    "./patient": {
+      "types": "./dist/patient/index.d.ts",
+      "default": "./dist/patient/index.js"
+    },
+    "./viewport": {
+      "types": "./dist/viewport/index.d.ts",
+      "default": "./dist/viewport/index.js"
+    },
     "./treatment-type": {
       "types": "./dist/treatment-type/index.d.ts",
       "default": "./dist/treatment-type/index.js"

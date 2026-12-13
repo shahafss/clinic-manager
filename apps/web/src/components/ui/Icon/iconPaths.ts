@@ -71,6 +71,19 @@ export const ICON_PATHS = {
   clock: [circle(12, 12, 8.5), path('M12 7.5V12l3 2')],
   pencil: [path('M4 20l1-4.5L16.5 4l3.5 3.5L8.5 19zM14 6.5l3.5 3.5')],
   out: [path('M14 4.5h5.5V10M19.5 4.5L11 13M17.5 13.5V19.5H4.5V6.5H10.5')],
+  note: [path('M6 3h9l4 4v14H6zM14.5 3v4.5H19M9 12h7M9 16h5')],
+  more: [circle(5.5, 12, 1.3), circle(12, 12, 1.3), circle(18.5, 12, 1.3)],
+  trash: [path('M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5')],
+  upload: [path('M12 16V4.5M7.5 9L12 4.5 16.5 9M4.5 15.5V19h15v-3.5')],
+  eye: [
+    path('M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z'),
+    circle(12, 12, 2.8),
+  ],
+  download: [path('M12 4.5V16M7.5 11.5L12 16l4.5-4.5M4.5 19.5h15')],
+  file: [path('M6.5 3.5h8l4 4v13h-12zM14 3.5V8h4.5')],
+  image: [rect(3.5, 5, 17, 14, 2.5), circle(9, 10, 1.6), path('M4.5 17.5l4.5-4 3.5 3 3-2.5 4 3.5')],
+  pulse: [path('M3 12h4l2.5-6 4 12 2.5-6h5')],
+  refresh: [path('M19.5 12a7.5 7.5 0 11-2.2-5.3M19.5 4.5v4h-4')],
 } as const satisfies Record<string, readonly IconShape[]>;
 
 export type IconName = keyof typeof ICON_PATHS;

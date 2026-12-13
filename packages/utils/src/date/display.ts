@@ -1,7 +1,3 @@
-export function isoToLocalDate(iso: string): string {
-  return new Date(iso).toLocaleDateString();
-}
-
 export function epochIso(): string {
   return new Date(0).toISOString();
 }
@@ -58,18 +54,34 @@ export function computeAge(dobIso: string, now = new Date()): number {
   return age;
 }
 
-/**
- * Formats a nullable YYYY-MM-DD date-of-birth with computed age.
- * Returns null when `dobIso` is null (field not recorded).
- * Example: "Mar 15, 1990 · Age 35"
- */
-export function formatDobWithAge(dobIso: string | null): string | null {
-  if (!dobIso) return null;
-  const [y, m, d] = dobIso.split('-').map(Number) as [number, number, number];
-  const dateStr = new Date(y, m - 1, d).toLocaleDateString('en-US', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  });
-  return `${dateStr} · Age ${computeAge(dobIso)}`;
+const NUMERIC_DATE: Intl.DateTimeFormatOptions = {
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+};
+
+/** Numeric day/month/year (e.g. "15/03/2025") of an ISO instant, in local time. */
+export function formatDateNumeric(iso: string, locale: string): string {
+  return new Intl.DateTimeFormat(locale, NUMERIC_DATE).format(new Date(iso));
+}
+
+/** Numeric day/month/year of a 'YYYY-MM-DD' calendar date, built as a local Date (no UTC shift). */
+export function formatIsoDateNumeric(ymd: string, locale: string): string {
+  const [y = 0, m = 1, d = 1] = ymd.split('-').map(Number);
+  return new Intl.DateTimeFormat(locale, NUMERIC_DATE).format(new Date(y, m - 1, d));
+}
+
+/** Month and year (e.g. "מרץ 2025" / "March 2025") of an ISO instant. */
+export function formatMonthYear(iso: string, locale: string): string {
+  return new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(new Date(iso));
+}
+
+/** True when the ISO instant falls on the same local calendar day as `now`. */
+export function isSameLocalDay(iso: string, now: Date): boolean {
+  const d = new Date(iso);
+  return (
+    d.getFullYear() === now.getFullYear() &&
+    d.getMonth() === now.getMonth() &&
+    d.getDate() === now.getDate()
+  );
 }

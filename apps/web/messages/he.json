@@ -81,13 +81,15 @@
       "columns": {
         "name": "שם",
         "phone": "טלפון",
-        "email": "אימייל",
-        "createdAt": "תאריך הוספה"
+        "email": "אימייל"
       },
       "pagination": {
         "previous": "הקודם",
         "next": "הבא"
-      }
+      },
+      "count": "{count, plural, one {מטופל אחד} other {# מטופלים}}",
+      "emptyTitle": "עדיין אין מטופלים",
+      "emptyBody": "מטופל ראשון מוסיפים כאן, ואפשר גם מתוך קביעת תור."
     },
     "form": {
       "fullName": "שם מלא",
@@ -100,28 +102,24 @@
       "submitEdit": "עדכן מטופל",
       "submitting": "שומר…",
       "loading": "טוען מטופל…",
-      "back": "← חזרה למטופלים",
       "errors": {
         "generic": "שמירת המטופל נכשלה."
       }
     },
     "profile": {
-      "title": "פרופיל מטופל",
       "edit": "עריכה",
-      "delete": "מחק",
+      "delete": "מחיקה",
       "deleteConfirm": "למחוק מטופל זה? הרשומה שלו תוסר מהספרייה.",
       "loading": "טוען מטופל…",
       "notFound": "מטופל לא נמצא.",
       "details": {
         "phone": "טלפון",
         "email": "אימייל",
-        "mainComplaint": "תלונה עיקרית",
         "notes": "הערות",
-        "dateOfBirth": "תאריך לידה",
-        "patientSince": "מטופל מאז"
+        "dateOfBirth": "תאריך לידה"
       },
       "history": {
-        "title": "היסטוריית פגישות",
+        "title": "טיפולים",
         "empty": "אין פגישות עדיין.",
         "loading": "טוען היסטוריה…",
         "addSoapNote": "הוסף רשומת SOAP",
@@ -131,18 +129,14 @@
         "filterClear": "נקה",
         "noResults": "אין פגישות התואמות לסינון.",
         "appointmentNotes": "הערות פגישה",
-        "soapNote": "רשומת SOAP"
+        "soapNote": "רשומת SOAP",
+        "filterStatus": "סטטוס"
       },
       "soap": {
-        "title": "רשומות SOAP",
-        "generalNotes": "הערות כלליות",
         "empty": "אין רשומות SOAP.",
-        "addForAppointment": "הוסף רשומה לפגישה",
-        "addUnlinked": "הוסף רשומה",
         "loading": "טוען רשומות…",
         "loadError": "טעינת הרשומות נכשלה.",
-        "standaloneTitle": "רשומות קליניות",
-        "newNote": "רשומה חדשה",
+        "standaloneTitle": "סיכומי טיפול",
         "sections": {
           "subjective": "סובייקטיבי",
           "objective": "אובייקטיבי",
@@ -155,16 +149,12 @@
         "timestamps": {
           "createdAt": "נוצר {date}",
           "updatedAt": "עודכן {date}"
-        }
+        },
+        "newNoteShort": "סיכום חדש"
       },
       "attachments": {
-        "title": "קבצים מצורפים",
-        "documentsTitle": "מסמכים וקבצים מצורפים",
+        "documentsTitle": "מסמכים",
         "empty": "אין קבצים מצורפים.",
-        "upload": "העלה קובץ",
-        "addFile": "הוסף קובץ",
-        "selectFile": "בחר קובץ",
-        "noFileSelected": "לא נבחר קובץ",
         "view": "צפייה",
         "download": "הורדה",
         "loading": "טוען קבצים…",
@@ -174,9 +164,86 @@
         "preparing": "מכין…",
         "closeViewer": "סגור תצוגה",
         "loadError": "לא ניתן לטעון את הקובץ: {error}",
-        "dropZone": "גרור ושחרר קבצים כאן, או",
-        "browse": "עיון",
-        "fileTypes": "מקבל JPG, PNG, WEBP, GIF, PDF · מקסימום 10 MB לקובץ"
+        "choose": "בחרו קובץ",
+        "dropHint": "גררו קבצים לכאן או",
+        "limits": "תמונות או PDF, עד 10MB לקובץ",
+        "uploadButton": "העלאת קובץ",
+        "delete": "מחיקה",
+        "deleteTitle": "מחיקת מסמך",
+        "deleteBody": "למחוק את <name>{fileName}</name>? אי אפשר לבטל את המחיקה מתוך האפליקציה.",
+        "deleteError": "מחיקת המסמך נכשלה. נסו שוב.",
+        "fileActions": "פעולות עבור {fileName}"
+      }
+    },
+    "new": {
+      "title": "מטופל חדש",
+      "save": "שמירת מטופל",
+      "saved": "המטופל נשמר"
+    },
+    "fields": {
+      "fullName": "שם מלא",
+      "phone": "טלפון",
+      "email": "אימייל",
+      "dateOfBirth": "תאריך לידה",
+      "reason": "סיבת הפנייה",
+      "notes": "הערות",
+      "optional": "(לא חובה)"
+    },
+    "breadcrumb": "נתיב ניווט",
+    "record": {
+      "tabTitle": "תיק מטופל",
+      "age": "גיל {age}",
+      "since": "בטיפול מאז {date}",
+      "quickNote": "סיכום",
+      "quickAppointment": "תור",
+      "more": "עוד פעולות",
+      "deleteTitle": "מחיקת מטופל",
+      "deleteError": "מחיקת המטופל נכשלה. נסו שוב.",
+      "nav": {
+        "label": "חלקי התיק",
+        "summary": "תקציר",
+        "appointments": "טיפולים",
+        "notes": "סיכומי טיפול",
+        "herbs": "מרשמי צמחים",
+        "documents": "מסמכים",
+        "receipts": "קבלות"
+      },
+      "details": {
+        "title": "פרטים",
+        "reason": "סיבת הפנייה",
+        "next": "הטיפול הבא",
+        "today": "היום",
+        "dobWithAge": "{date} · גיל {age}",
+        "nextAt": "{when}, {time}"
+      },
+      "soon": {
+        "points": {
+          "title": "נקודות בטיפול האחרון",
+          "body": "כאן יופיעו הנקודות שנבחרו בכל טיפול."
+        },
+        "diagnosis": {
+          "title": "אבחון",
+          "body": "כאן יופיעו ממצאי לשון ודופק."
+        },
+        "series": {
+          "title": "סדרת טיפולים",
+          "body": "כאן אפשר יהיה לעקוב אחרי סדרה."
+        },
+        "herbs": {
+          "title": "מרשמי צמחים",
+          "body": "כאן יישמרו הפורמולות שהתאמתם."
+        },
+        "receipts": {
+          "title": "קבלות",
+          "body": "כאן יופיעו הקבלות שהופקו."
+        }
+      },
+      "status": {
+        "SCHEDULED": "מתוכנן",
+        "CONFIRMED": "אושר",
+        "COMPLETED": "הושלם",
+        "CANCELLED": "בוטל",
+        "NO_SHOW": "לא הגיע"
       }
     }
   },

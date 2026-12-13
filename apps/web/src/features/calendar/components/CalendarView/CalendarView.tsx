@@ -38,7 +38,7 @@ import { CalendarViewToolbar } from '../CalendarViewToolbar/CalendarViewToolbar'
 import { CalendarAgendaView } from '../CalendarAgendaView/CalendarAgendaView';
 import { CalendarDayGlance } from '../CalendarDayGlance/CalendarDayGlance';
 import { CalendarColumnHeader } from '../CalendarColumnHeader/CalendarColumnHeader';
-import { useIsMobile } from '../../hooks/useIsMobile';
+import { useIsMobile } from '@/lib/useIsMobile';
 
 export interface CalendarViewProps {
   items: CalendarItem[];

@@ -89,6 +89,7 @@ const config: Config = {
           field: 'var(--pc-field)',
           nav: 'var(--pc-nav)',
           overlay: 'var(--pc-overlay)',
+          shimmer: 'var(--pc-shimmer)',
           ok: 'var(--pc-ok)',
           'ok-bg': 'var(--pc-ok-bg)',
           warn: 'var(--pc-warn)',
@@ -117,7 +118,6 @@ const config: Config = {
         status: {
           ok: 'var(--status-ok)',
           warn: 'var(--status-warn)',
-          alert: 'var(--status-alert)',
         },
       },
       fontFamily: {
@@ -134,7 +134,6 @@ const config: Config = {
         base: 'var(--text-base)',
         md: 'var(--text-md)',
         lg: 'var(--text-lg)',
-        xl: 'var(--text-xl)',
         '2xl': 'var(--text-2xl)',
         '3xl': 'var(--text-3xl)',
         hero: 'var(--text-hero)',
@@ -142,7 +141,6 @@ const config: Config = {
       lineHeight: {
         tight: 'var(--leading-tight)',
         snug: 'var(--leading-snug)',
-        normal: 'var(--leading-normal)',
         loose: 'var(--leading-loose)',
       },
       letterSpacing: {
@@ -228,6 +226,10 @@ const config: Config = {
         'pc-spin': {
           to: { transform: 'rotate(360deg)' },
         },
+        'pc-shimmer': {
+          from: { backgroundPosition: '0 0' },
+          to: { backgroundPosition: '-200% 0' },
+        },
         'pc-drawer-in-left': {
           from: { opacity: '0', transform: 'translateX(-24px)' },
           to: { opacity: '1', transform: 'none' },
@@ -263,6 +265,7 @@ const config: Config = {
         'cm-pulse': 'cm-pulse 2s ease-in-out infinite',
         'cm-shimmer': 'cm-shimmer 1.6s linear infinite',
         'pc-spin': 'pc-spin 0.8s linear infinite',
+        'pc-shimmer': 'pc-shimmer 1.6s linear infinite',
         'pc-drawer-in-left': 'pc-drawer-in-left 240ms var(--pc-ease) both',
         'pc-drawer-in-right': 'pc-drawer-in-right 240ms var(--pc-ease) both',
         'pc-toast-in': 'pc-toast-in 180ms var(--pc-ease) both',

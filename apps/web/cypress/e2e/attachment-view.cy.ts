@@ -140,12 +140,10 @@ describe('M6.1 Secure Medical Attachment Viewer', () => {
       .should('have.attr', 'src')
       .and('match', /^blob:/);
 
-    // Backdrop click: the native <dialog> fires a click event with target === the
-    // dialog element itself (NOT the inner content). Our handler intercepts that
-    // and calls dlg.close(), which dispatches the close event the modal listens
-    // to. We click at corner (0,0) — guaranteed to land on the dialog rect, not
-    // the inner content.
-    cy.get('[data-cy="attachment-viewer-modal"]').click(0, 0, { force: true });
+    // Backdrop click: the shared Dialog closes only on a press and release outside its own
+    // box, so (0, 0) (the box's corner) is not enough. A negative offset lands on the
+    // backdrop, which belongs to the <dialog> element, so the click is still actionable.
+    cy.get('[data-cy="attachment-viewer-modal"]').click(-20, -20);
     cy.get('[data-cy="attachment-viewer-modal"]').should('not.exist');
     cy.get('@revokeSpy').should('have.been.called');
   });

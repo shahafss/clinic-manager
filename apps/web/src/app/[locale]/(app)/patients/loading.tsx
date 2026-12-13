@@ -3,5 +3,9 @@ import { RouteLoadingSpinner } from '@/components/RouteLoadingSpinner/RouteLoadi
 import type { JSX } from 'react';
 
 export default function PatientsLoading(): JSX.Element {
-  return <RouteLoadingSpinner />;
+  return (
+    <div className="pc-ui bg-pc-ground">
+      <RouteLoadingSpinner />
+    </div>
+  );
 }

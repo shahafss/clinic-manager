@@ -6,16 +6,17 @@ import { TenantContext } from '../tenant/tenant.context';
 /**
  * Records sensitive PHI-access events into the append-only `AuditLog` table.
  *
- * M6.1 ships with a single concrete action (`ATTACHMENT_VIEW`). Each action
- * gets its own narrow method (no generic `record(action, …)` entry point) so
- * the call sites stay obvious and new actions cannot be added by accident —
- * adding a new action requires extending the enum AND adding a method here,
- * both reviewable in the same diff.
+ * Each action gets its own narrow method (no generic `record(action, …)` entry
+ * point) so the call sites stay obvious and new actions cannot be added by
+ * accident — adding a new action requires extending the enum AND adding a
+ * method here, both reviewable in the same diff.
  *
  * Calls MUST be made before the underlying resource (URL, bytes) is returned
- * to the caller. The Prisma `create` is awaited and throws on failure — the
+ * to the caller. Methods await the Prisma `create` and throw on failure — the
  * service deliberately does NOT swallow errors so a failed audit aborts the
- * request rather than silently leaking access.
+ * request rather than silently leaking access. The one exception is
+ * `attachmentDeleteWrite`, which returns the un-awaited write so the caller
+ * can commit it atomically with the delete in `$transaction([...])`.
  */
 @Injectable()
 export class AuditService {
@@ -88,6 +89,41 @@ export class AuditService {
         metadata: {
           fileName: input.fileName,
           mimeType: input.mimeType,
+          ipAddress: input.ipAddress ?? null,
+          userAgent: input.userAgent ?? null,
+        },
+      },
+    });
+  }
+
+  /**
+   * Builds the audit row for a document delete (`ATTACHMENT_DELETE`).
+   *
+   * Unlike the other methods this returns the un-awaited Prisma write, not a
+   * promise of `void`: the delete and its audit row must commit together, so
+   * the caller passes both to `$transaction([...])`. A failed audit write
+   * therefore rolls the deletion back.
+   */
+  attachmentDeleteWrite(input: {
+    attachmentId: string;
+    patientId: string;
+    fileName: string;
+    mimeType: string;
+    userId: string;
+    ipAddress?: string;
+    userAgent?: string;
+  }) {
+    return this.db.auditLog.create({
+      data: {
+        clinicId: this.tenant.clinicId,
+        userId: input.userId,
+        action: 'ATTACHMENT_DELETE',
+        resourceType: 'Attachment',
+        resourceId: input.attachmentId,
+        metadata: {
+          fileName: input.fileName,
+          mimeType: input.mimeType,
+          patientId: input.patientId,
           ipAddress: input.ipAddress ?? null,
           userAgent: input.userAgent ?? null,
         },

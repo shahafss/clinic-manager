@@ -62,6 +62,8 @@ describe('M3 Patient Mini-CRM — create → search → profile → edit → att
     cy.get('[data-cy="attachment-item"]').should('contain.text', 'referral.pdf');
 
     // ── Soft delete ──
+    // Delete lives in the header's "more" menu (017); Confirm is in the dialog.
+    cy.get('[data-cy="patient-more"]').click();
     cy.get('[data-cy="delete-patient"]').click();
     cy.get('[data-cy="confirm-delete-patient"]').click();
     cy.url({ timeout: 10_000 }).should('match', /\/patients$/);

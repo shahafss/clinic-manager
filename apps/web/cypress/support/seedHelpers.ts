@@ -242,3 +242,40 @@ export function addLocalDays(date: Date, days: number): Date {
   shifted.setDate(shifted.getDate() + days);
   return shifted;
 }
+
+export interface AttachmentSeed {
+  fileName: string;
+  mimeType: 'application/pdf';
+  sizeBytes: number;
+}
+
+interface PresignBody {
+  storageKey: string;
+}
+
+/**
+ * Registers a document through the same presign + confirm calls the UI makes. The upload
+ * to storage is skipped: only the metadata row matters to the list, delete and viewer.
+ */
+export function createAttachment(
+  accessToken: string,
+  patientId: string,
+  seed: AttachmentSeed,
+): Cypress.Chainable<string> {
+  return cy
+    .request<PresignBody>({
+      method: 'POST',
+      url: `${API_URL}/patients/${patientId}/attachments/presign`,
+      headers: authHeaders(accessToken),
+      body: seed,
+    })
+    .then((presignRes) =>
+      cy.request<IdBody>({
+        method: 'POST',
+        url: `${API_URL}/patients/${patientId}/attachments/confirm`,
+        headers: authHeaders(accessToken),
+        body: { ...seed, storageKey: presignRes.body.storageKey },
+      }),
+    )
+    .then((confirmRes) => confirmRes.body.id);
+}

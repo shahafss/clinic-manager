@@ -9,6 +9,8 @@ interface SelectFieldProps extends Omit<SelectHTMLAttributes<HTMLSelectElement>,
   readonly id: string;
   readonly label: string;
   readonly error?: string | undefined;
+  /** Keeps the label for screen readers and hides it visually. */
+  readonly hideLabel?: boolean;
   /** A node at the start of the field, such as the treatment type's colour mark. */
   readonly leading?: ReactNode;
   readonly ref?: Ref<HTMLSelectElement>;
@@ -26,6 +28,7 @@ const SELECT_ERROR =
 export function SelectField({
   id,
   label,
+  hideLabel = false,
   error,
   leading,
   className,
@@ -39,7 +42,10 @@ export function SelectField({
 
   return (
     <div className="flex flex-col gap-[6px] font-pc">
-      <label htmlFor={id} className="text-[13.5px] font-medium text-pc-plum">
+      <label
+        htmlFor={id}
+        className={hideLabel ? 'sr-only' : 'text-[13.5px] font-medium text-pc-plum'}
+      >
         {label}
       </label>
       <div className="relative">

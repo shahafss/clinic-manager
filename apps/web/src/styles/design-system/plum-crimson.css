@@ -47,6 +47,7 @@
   --pc-field: #8a8e98;
   --pc-nav: #4c4652;
   --pc-overlay: rgb(40 28 46 / 0.42);
+  --pc-shimmer: #f7f7fa; /* light middle of the skeleton shimmer (mockup .sk) */
 
   /* Meaning pairs; each is shown with an icon and text, never by colour alone. */
   --pc-ok: #17694a;

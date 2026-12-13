@@ -22,8 +22,8 @@ interface DialogProps extends Omit<
   'open' | 'onClose' | 'onCancel' | 'onClick' | 'onPointerDown'
 > {
   readonly variant: DialogVariant;
-  /** Width of the `center` variant: 520px (`md`) or 440px (`sm`). */
-  readonly width?: 'md' | 'sm';
+  /** Width of the `center` variant: 520px (`md`), 440px (`sm`) or 960px (`lg`, the viewer). */
+  readonly width?: 'md' | 'sm' | 'lg';
   readonly labelledBy: string;
   readonly onClose: () => void;
   /** Close on a click on the backdrop (details dialog and sheet only). */
@@ -59,7 +59,11 @@ const VARIANT_CLASSES: Record<DialogVariant, string> = {
     'mx-0 mb-0 mt-auto max-h-[85vh] w-full max-w-none rounded-b-none rounded-t-pc-3xl shadow-pc-dialog animate-pc-sheet-in backdrop:bg-pc-overlay',
 };
 
-const WIDTH_CLASSES: Record<'md' | 'sm', string> = { md: 'w-[520px]', sm: 'w-[440px]' };
+const WIDTH_CLASSES: Record<'md' | 'sm' | 'lg', string> = {
+  md: 'w-[520px]',
+  sm: 'w-[440px]',
+  lg: 'w-[min(960px,92vw)]',
+};
 
 export function Dialog({
   variant,

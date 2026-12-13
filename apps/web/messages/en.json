@@ -81,13 +81,15 @@
       "columns": {
         "name": "Name",
         "phone": "Phone",
-        "email": "Email",
-        "createdAt": "Added"
+        "email": "Email"
       },
       "pagination": {
         "previous": "Previous",
         "next": "Next"
-      }
+      },
+      "count": "{count, plural, one {# patient} other {# patients}}",
+      "emptyTitle": "No patients yet",
+      "emptyBody": "Add your first patient here, or while booking an appointment."
     },
     "form": {
       "fullName": "Full name",
@@ -100,13 +102,11 @@
       "submitEdit": "Update patient",
       "submitting": "Saving…",
       "loading": "Loading patient…",
-      "back": "← Back to patients",
       "errors": {
         "generic": "Failed to save patient."
       }
     },
     "profile": {
-      "title": "Patient profile",
       "edit": "Edit",
       "delete": "Delete",
       "deleteConfirm": "Delete this patient? Their record will be removed from the directory.",
@@ -115,34 +115,28 @@
       "details": {
         "phone": "Phone",
         "email": "Email",
-        "mainComplaint": "Main complaint",
         "notes": "Notes",
-        "dateOfBirth": "Date of Birth",
-        "patientSince": "Patient since"
+        "dateOfBirth": "Date of Birth"
       },
       "history": {
-        "title": "Appointment history",
+        "title": "Treatments",
         "empty": "No appointments yet.",
         "loading": "Loading history…",
         "addSoapNote": "Add SOAP Note",
-        "filterAll": "All Statuses",
+        "filterAll": "All statuses",
         "filterFrom": "From",
         "filterTo": "To",
         "filterClear": "Clear",
         "noResults": "No appointments match this filter.",
         "appointmentNotes": "Appointment Notes",
-        "soapNote": "SOAP Note"
+        "soapNote": "SOAP Note",
+        "filterStatus": "Status"
       },
       "soap": {
-        "title": "SOAP notes",
-        "generalNotes": "General Notes",
         "empty": "No SOAP notes.",
-        "addForAppointment": "Add note for appointment",
-        "addUnlinked": "Add note",
         "loading": "Loading notes…",
         "loadError": "Failed to load notes.",
-        "standaloneTitle": "Clinical Notes",
-        "newNote": "New Note",
+        "standaloneTitle": "Treatment notes",
         "sections": {
           "subjective": "Subjective",
           "objective": "Objective",
@@ -155,16 +149,12 @@
         "timestamps": {
           "createdAt": "Created {date}",
           "updatedAt": "Updated {date}"
-        }
+        },
+        "newNoteShort": "New note"
       },
       "attachments": {
-        "title": "Attachments",
-        "documentsTitle": "Documents & Attachments",
+        "documentsTitle": "Documents",
         "empty": "No attachments.",
-        "upload": "Upload file",
-        "addFile": "Add a file",
-        "selectFile": "Select file",
-        "noFileSelected": "No file selected",
         "view": "View",
         "download": "Download",
         "loading": "Loading attachments…",
@@ -174,9 +164,86 @@
         "preparing": "Preparing…",
         "closeViewer": "Close viewer",
         "loadError": "Could not load file: {error}",
-        "dropZone": "Drag & drop files here, or",
-        "browse": "Browse",
-        "fileTypes": "Accepts JPG, PNG, WEBP, GIF, PDF · Max 10 MB per file"
+        "choose": "choose a file",
+        "dropHint": "Drag files here or",
+        "limits": "Images or PDF, up to 10 MB per file",
+        "uploadButton": "Upload file",
+        "delete": "Delete",
+        "deleteTitle": "Delete document",
+        "deleteBody": "Delete <name>{fileName}</name>? This can't be undone from the app.",
+        "deleteError": "Could not delete the document. Please try again.",
+        "fileActions": "Actions for {fileName}"
+      }
+    },
+    "new": {
+      "title": "New patient",
+      "save": "Save patient",
+      "saved": "Patient saved"
+    },
+    "fields": {
+      "fullName": "Full name",
+      "phone": "Phone",
+      "email": "Email",
+      "dateOfBirth": "Date of birth",
+      "reason": "Reason for visit",
+      "notes": "Notes",
+      "optional": "(optional)"
+    },
+    "breadcrumb": "Breadcrumb",
+    "record": {
+      "tabTitle": "Patient record",
+      "age": "Age {age}",
+      "since": "Patient since {date}",
+      "quickNote": "Note",
+      "quickAppointment": "Appointment",
+      "more": "More actions",
+      "deleteTitle": "Delete patient",
+      "deleteError": "Could not delete the patient. Please try again.",
+      "nav": {
+        "label": "Record sections",
+        "summary": "Summary",
+        "appointments": "Treatments",
+        "notes": "Treatment notes",
+        "herbs": "Herbal prescriptions",
+        "documents": "Documents",
+        "receipts": "Receipts"
+      },
+      "details": {
+        "title": "Details",
+        "reason": "Reason for visit",
+        "next": "Next treatment",
+        "today": "Today",
+        "dobWithAge": "{date} · age {age}",
+        "nextAt": "{when}, {time}"
+      },
+      "soon": {
+        "points": {
+          "title": "Points in the last treatment",
+          "body": "The points chosen in each treatment will appear here."
+        },
+        "diagnosis": {
+          "title": "Diagnosis",
+          "body": "Tongue and pulse findings will appear here."
+        },
+        "series": {
+          "title": "Treatment series",
+          "body": "You will be able to follow a treatment series here."
+        },
+        "herbs": {
+          "title": "Herbal prescriptions",
+          "body": "The formulas you prescribe will be kept here."
+        },
+        "receipts": {
+          "title": "Receipts",
+          "body": "Issued receipts will appear here."
+        }
+      },
+      "status": {
+        "SCHEDULED": "Scheduled",
+        "CONFIRMED": "Confirmed",
+        "COMPLETED": "Completed",
+        "CANCELLED": "Cancelled",
+        "NO_SHOW": "No-show"
       }
     }
   },

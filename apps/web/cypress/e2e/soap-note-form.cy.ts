@@ -108,20 +108,22 @@ describe('M6 SOAP Notes — add, edit, validate', () => {
     });
 
     cy.visit(`/en/patients/${patientId}`);
-    cy.get('[data-testid="soap-note-item"]', { timeout: 10_000 })
-      .should('have.length', 1)
+    // The notes section lists every note, so find this one by its section and its text.
+    cy.get('[data-testid="unlinked-notes-section"]')
+      .contains('[data-testid="soap-note-item"]', 'Standalone assessment', { timeout: 10_000 })
       .find('[data-testid="edit-soap-note"]')
       .click();
 
     cy.get('[data-testid="soap-assessment"]').clear().type('Revised assessment');
     cy.get('[data-testid="soap-save"]').click();
 
-    cy.get('[data-testid="soap-note-item"]').should('contain.text', 'Revised assessment');
+    cy.get('[data-testid="unlinked-notes-section"]')
+      .find('[data-testid="soap-note-item"]')
+      .should('contain.text', 'Revised assessment');
     cy.reload();
-    cy.get('[data-testid="soap-note-item"]', { timeout: 10_000 }).should(
-      'contain.text',
-      'Revised assessment',
-    );
+    cy.get('[data-testid="unlinked-notes-section"]')
+      .find('[data-testid="soap-note-item"]', { timeout: 10_000 })
+      .should('contain.text', 'Revised assessment');
   });
 
   it('shows an inline validation error when subjective is empty', () => {

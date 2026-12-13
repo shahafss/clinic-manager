@@ -126,16 +126,17 @@ model Patient {
 }
 
 model Attachment {
-  id         String   @id @default(cuid())
+  id         String    @id @default(cuid())
   clinicId   String
-  clinic     Clinic   @relation(fields: [clinicId], references: [id])
+  clinic     Clinic    @relation(fields: [clinicId], references: [id])
   patientId  String
-  patient    Patient  @relation(fields: [patientId], references: [id])
+  patient    Patient   @relation(fields: [patientId], references: [id])
   fileName   String
   storageKey String
   mimeType   String
   sizeBytes  Int
-  uploadedAt DateTime @default(now())
+  uploadedAt DateTime  @default(now())
+  deletedAt  DateTime? // NEW (017): set when a user deletes the document; the row and the stored file are kept (FR-046)
 
   @@index([clinicId, patientId])
   @@index([patientId])
@@ -234,6 +235,7 @@ model SoapNote {
 enum AuditAction {
   ATTACHMENT_VIEW
   ATTACHMENT_DOWNLOAD
+  ATTACHMENT_DELETE // NEW (017)
 }
 
 model AuditLog {
