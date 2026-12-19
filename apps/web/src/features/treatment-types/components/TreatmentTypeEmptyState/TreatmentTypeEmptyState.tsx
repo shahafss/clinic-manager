@@ -1,32 +1,35 @@
 'use client';
 import { useTranslations } from 'next-intl';
 
-import { LeafIcon } from '@/components/ui/icons/LeafIcon';
-import { PlusIcon } from '@/components/ui/icons/PlusIcon';
-import { Button } from '@/features/treatment-types/primitives/Button/Button';
+import { Button } from '@/components/ui/Button/Button';
+import { Icon } from '@/components/ui/Icon/Icon';
+import { Panel } from '@/components/ui/Panel/Panel';
 
 import type { JSX } from 'react';
 
 interface TreatmentTypeEmptyStateProps {
-  onAdd: () => void;
+  onAdd: (opener: HTMLElement) => void;
 }
 
 export function TreatmentTypeEmptyState({ onAdd }: TreatmentTypeEmptyStateProps): JSX.Element {
   const t = useTranslations('treatmentTypes.emptyState');
 
   return (
-    <div className="text-center py-14 px-6">
-      <div className="w-14 h-14 rounded-xl bg-terra-soft text-terra flex items-center justify-center mx-auto mb-4">
-        <LeafIcon size={26} strokeWidth={1.7} />
-      </div>
-      <div className="font-display text-lg font-bold text-ink">{t('title')}</div>
-      <p className="text-base text-ink-3 mt-1.5 mb-4 max-w-xs mx-auto leading-snug">
+    <Panel
+      data-testid="treatment-types-empty"
+      className="flex flex-col items-center px-[24px] py-[48px] text-center"
+    >
+      <span className="mb-[14px] flex h-[36px] w-[36px] items-center justify-center rounded-[9px] bg-pc-fill text-pc-quiet">
+        <Icon name="leaf" size={20} />
+      </span>
+      <h2 className="m-0 text-[16px] font-semibold text-pc-plum">{t('title')}</h2>
+      <p className="m-0 mb-[16px] mt-[4px] max-w-[320px] text-[14.5px] text-pc-quiet">
         {t('description')}
       </p>
-      <Button variant="primary" size="md" pill onClick={onAdd}>
-        <PlusIcon size={16} />
+      <Button variant="primary" onClick={(event) => onAdd(event.currentTarget)}>
+        <Icon name="plus" size={16} />
         {t('addButton')}
       </Button>
-    </div>
+    </Panel>
   );
 }

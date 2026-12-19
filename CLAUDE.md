@@ -120,6 +120,13 @@ Plum & Crimson, lists every clinical note, and adds document delete — its one
 backend change (soft delete `Attachment.deletedAt`, audit action
 `ATTACHMENT_DELETE`, `DELETE /patients/:id/attachments/:attachmentId`).
 
+Feature 018-dashboard-treatments-redesign (dashboard + treatment types) is in
+planning: see specs/018-dashboard-treatments-redesign/plan.md (plan) and spec.md
+(approved 2026-12-13). It moves the dashboard (layout A, working "needs attention"
+buttons, "coming soon" revenue, no invented figures) and the treatment-types page
+(table, on/off switch, new colour dialog with a calendar preview) to Plum & Crimson,
+then deletes Heartwood (style files, Tailwind keys, three typefaces). No backend change.
+
 <!-- SPECKIT END -->
 
 ## 8. Deployment & Cross-Origin Sessions

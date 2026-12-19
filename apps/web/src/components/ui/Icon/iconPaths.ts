@@ -35,7 +35,7 @@ const rect = (x: number, y: number, width: number, height: number, rx: number): 
 /**
  * Stroke icons on a 24x24 grid, the mockup's own names and shapes
  * (`ICONS` in apps/web/.impeccable/mocks/round5/build_round5.py).
- * `menu` is the glyph the guest header shows today (features/dashboard/atoms/Icon.tsx).
+ * `menu` is the glyph the guest header shows.
  */
 export const ICON_PATHS = {
   home: [path('M4 11l8-6.5 8 6.5V20h-5.5v-5.5h-5V20H4z')],
@@ -83,6 +83,7 @@ export const ICON_PATHS = {
   file: [path('M6.5 3.5h8l4 4v13h-12zM14 3.5V8h4.5')],
   image: [rect(3.5, 5, 17, 14, 2.5), circle(9, 10, 1.6), path('M4.5 17.5l4.5-4 3.5 3 3-2.5 4 3.5')],
   pulse: [path('M3 12h4l2.5-6 4 12 2.5-6h5')],
+  cake: [path('M4.5 20v-7.5h15V20zM4.5 16c2.5 1.8 5 1.8 7.5 0s5-1.8 7.5 0M12 12.5V9M12 6.5v-2')],
   refresh: [path('M19.5 12a7.5 7.5 0 11-2.2-5.3M19.5 4.5v4h-4')],
 } as const satisfies Record<string, readonly IconShape[]>;
 

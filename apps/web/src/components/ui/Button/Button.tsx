@@ -24,6 +24,7 @@ export function Button({
   className,
   children,
   ref,
+  'aria-busy': ariaBusy,
   ...rest
 }: ButtonProps): JSX.Element {
   const classes = buttonClasses({ variant, size, fullWidth, iconOnly, loading });
@@ -33,7 +34,7 @@ export function Button({
       ref={ref}
       type={type}
       disabled={disabled || loading}
-      aria-busy={loading || undefined}
+      aria-busy={loading || ariaBusy}
       className={className ? `${classes} ${className}` : classes}
     >
       {loading ? <Spinner size="sm" tone={variant === 'secondary' ? 'teal' : 'onColor'} /> : null}

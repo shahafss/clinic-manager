@@ -4,12 +4,12 @@ import { API_URL, VALID_PASSWORD } from '../support/constants';
 
 /**
  * Grid chrome assertions (US3) — verifies that FullCalendar's internal DOM
- * carries the Heartwood token-driven styles applied via fullcalendar.css.
+ * carries the Plum & Crimson token-driven styles applied via fullcalendar.css.
  *
  * We assert on className markers and data-* attributes that FC reliably sets,
  * not on exact computed colors (which vary by OS/browser colour-profile).
  */
-describe('Calendar grid chrome — Heartwood redesign (US3)', () => {
+describe('Calendar grid chrome — Plum & Crimson redesign (US3)', () => {
   beforeEach(() => {
     cy.resetDb();
 

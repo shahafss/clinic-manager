@@ -4,8 +4,9 @@ import { useQuery } from '@tanstack/react-query';
 import { schemas } from '@clinic/shared';
 
 import { fetchWithAuth } from '@/lib/dashboard-api';
+import { DASHBOARD_QUERY_KEY } from '@/lib/dashboardQueryKey';
 
-const METRICS_QUERY_KEY = ['dashboard', 'metrics'] as const;
+const METRICS_QUERY_KEY = [...DASHBOARD_QUERY_KEY, 'metrics'] as const;
 
 export type DashboardMetrics = schemas.DashboardMetrics;
 

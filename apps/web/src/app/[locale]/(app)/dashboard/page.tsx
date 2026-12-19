@@ -1,12 +1,24 @@
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
+
+import { DEFAULT_LOCALE, LocaleSchema } from '@clinic/shared';
 
 import { DashboardPageClient } from '@/features/dashboard/DashboardPageClient';
 
 import type { JSX } from 'react';
 
-export const metadata: Metadata = {
-  title: 'Dashboard',
-};
+interface PageProps {
+  readonly params: Promise<{ locale: string }>;
+}
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({
+    locale: LocaleSchema.catch(DEFAULT_LOCALE).parse(locale),
+    namespace: 'dashboard',
+  });
+  return { title: t('nav.dashboard') };
+}
 
 export default function DashboardPage(): JSX.Element {
   return <DashboardPageClient />;

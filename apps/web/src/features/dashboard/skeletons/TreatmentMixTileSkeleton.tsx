@@ -1,28 +1,40 @@
 'use client';
+
+import { useTranslations } from 'next-intl';
 import type { JSX } from 'react';
 
-export function TreatmentMixTileSkeleton(): JSX.Element {
+import { Panel } from '@/components/ui/Panel/Panel';
+import { Skeleton } from '@/components/ui/Skeleton/Skeleton';
+
+import { skeletonStatusProps } from './skeletonStatusProps';
+
+const LEGEND_ROWS = [0, 1, 2, 3];
+
+interface TreatmentMixTileSkeletonProps {
+  /** Inside the loading screen, which is itself the one status. */
+  readonly decorative?: boolean;
+}
+
+export function TreatmentMixTileSkeleton({
+  decorative = false,
+}: TreatmentMixTileSkeletonProps): JSX.Element {
+  const t = useTranslations('dashboard');
   return (
-    <div
-      className="bg-[linear-gradient(160deg,var(--surface)_60%,var(--sand-soft))] rounded-lg p-7 flex flex-col gap-4"
-      aria-busy="true"
-      aria-label="Loading treatment mix"
+    <Panel
+      {...skeletonStatusProps(decorative, t('tileLoading', { title: t('treatmentMix.title') }))}
       data-testid="treatment-mix-skeleton"
+      className="px-[18px] pb-[18px] pt-[14px]"
     >
-      <div className="cm-shimmer rounded-sm h-[14px] w-[55%]" />
-
-      <div className="flex items-center gap-7 flex-wrap">
-        <div className="cm-shimmer w-[132px] h-[132px] rounded-full flex-shrink-0" />
-
-        <ul className="list-none m-0 p-0 flex flex-col gap-3 flex-1">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <li key={i} className="flex items-center gap-2">
-              <div className="cm-shimmer w-[10px] h-[10px] rounded-[3px] flex-shrink-0" />
-              <div className="cm-shimmer rounded-sm h-3 flex-1" />
-            </li>
-          ))}
-        </ul>
-      </div>
-    </div>
+      <Skeleton className="h-[20px] w-[40%]" />
+      <Skeleton className="mb-[14px] mt-[12px] h-[12px] w-full" />
+      <ul className="m-0 grid list-none grid-cols-2 gap-x-[14px] gap-y-[8px] p-0 max-[640px]:grid-cols-1">
+        {LEGEND_ROWS.map((row) => (
+          <li key={row} className="flex items-center gap-[8px]">
+            <Skeleton className="h-[14px] w-[14px] shrink-0" />
+            <Skeleton className="h-[14px] flex-1" />
+          </li>
+        ))}
+      </ul>
+    </Panel>
   );
 }

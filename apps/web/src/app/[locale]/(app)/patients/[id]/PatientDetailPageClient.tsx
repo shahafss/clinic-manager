@@ -1,9 +1,10 @@
 'use client';
 
 import { nowDatetimeLocalValue } from '@clinic/utils/date';
+import { sectionFromHash } from '@clinic/utils/patient';
 import { useTranslations } from 'next-intl';
 import dynamic from 'next/dynamic';
-import { useState, type JSX } from 'react';
+import { useEffect, useState, type JSX } from 'react';
 
 import { Breadcrumb } from '@/components/ui/Breadcrumb/Breadcrumb';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog/ConfirmDialog';
@@ -85,6 +86,21 @@ export function PatientDetailPageClient({ patientId }: PatientDetailPageClientPr
   const [newAppointmentStart, setNewAppointmentStart] = useState<string | null>(null);
 
   const { current, jumpTo } = useSectionSpy(SECTION_IDS, Boolean(patient));
+
+  // Opened with a section in the address (the dashboard's "add summary"): jump there once the
+  // patient and the appointments have loaded, when the sections have their final heights.
+  const loaded = patient !== undefined && appointments !== undefined;
+  useEffect(() => {
+    if (!loaded) return;
+    const sectionId = sectionFromHash(
+      window.location.hash,
+      PATIENT_SECTIONS.map((section) => ({
+        id: section.id,
+        domId: patientSectionDomId(section.id),
+      })),
+    );
+    if (sectionId !== null) jumpTo(sectionId);
+  }, [loaded, jumpTo]);
 
   if (isPending) {
     return (

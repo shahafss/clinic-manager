@@ -1,83 +1,56 @@
 'use client';
-import { useTranslations } from 'next-intl';
 
-import { TreatmentMixTileSkeleton } from '../skeletons/TreatmentMixTileSkeleton';
-import { useDashboardMetrics } from '../hooks/useDashboardMetrics';
-import { Donut } from './charts/Donut';
-import { Legend } from './Legend';
-import { SectionHead } from './SectionHead';
-
+import { mixSegments } from '@clinic/utils/dashboard';
+import { useFormatter, useTranslations } from 'next-intl';
 import type { JSX } from 'react';
 
+import { TintSwatch } from '@/components/ui/TintSwatch/TintSwatch';
+
+import { useDashboardMetrics } from '../hooks/useDashboardMetrics';
+import { TreatmentMixTileSkeleton } from '../skeletons/TreatmentMixTileSkeleton';
+import { DashboardCard } from './DashboardCard';
+import { TileError } from './TileError';
+import { TreatmentMixBar } from './TreatmentMixBar';
+
 export function TreatmentMixTile(): JSX.Element {
-  const t = useTranslations('dashboard') as unknown as (key: string) => string;
+  const t = useTranslations('dashboard');
+  const format = useFormatter();
   const { data, isPending, isError, refetch } = useDashboardMetrics();
 
   if (isPending) {
     return <TreatmentMixTileSkeleton />;
   }
 
-  if (isError || !data) {
-    return (
-      <section
-        className="cm-rise relative bg-[linear-gradient(160deg,var(--surface)_60%,var(--sand-soft))] rounded-lg p-7 shadow-sm flex flex-col gap-4"
-        aria-label={t('treatmentMix.title')}
-      >
-        <SectionHead titleKey="treatmentMix.title" subKey="treatmentMix.sub" icon="pulse" />
-        <p className="text-[13px] text-ink-3 m-0 mb-2">{t('errorRetry')}</p>
-        <button
-          type="button"
-          className="self-start bg-transparent border border-clay rounded-sm text-clay cursor-pointer text-[13px] py-1 px-3"
-          onClick={() => refetch()}
-        >
-          {t('retry')}
-        </button>
-      </section>
-    );
-  }
-
-  const mix = data.treatmentMix;
-  const total = mix.reduce((sum, s) => sum + s.count, 0);
-
-  if (mix.length === 0) {
-    return (
-      <section
-        className="cm-rise relative bg-[linear-gradient(160deg,var(--surface)_60%,var(--sand-soft))] rounded-lg p-7 shadow-sm flex flex-col gap-4"
-        aria-label={t('treatmentMix.title')}
-      >
-        <SectionHead titleKey="treatmentMix.title" subKey="treatmentMix.sub" icon="pulse" />
-        <p className="text-[13px] text-ink-3 m-0">{t('treatmentMix.empty')}</p>
-      </section>
-    );
-  }
-
-  const donutSegments = mix.map((s) => ({
-    value: s.count,
-    color: s.color,
-    labelKey: s.name,
-  }));
-
-  const legendItems = mix.map((s) => ({
-    color: s.color,
-    label: s.name,
-    value: s.count,
-  }));
+  const segments = mixSegments(data?.treatmentMix ?? []);
 
   return (
-    <section
-      className="cm-rise relative bg-[linear-gradient(160deg,var(--surface)_60%,var(--sand-soft))] rounded-lg p-7 shadow-sm flex flex-col gap-4"
-      aria-label={t('treatmentMix.title')}
+    <DashboardCard
+      title={t('treatmentMix.title')}
+      data-testid="treatment-mix-tile"
+      titleExtra={<span className="text-[13.5px] text-pc-quiet">{t('treatmentMix.sub')}</span>}
     >
-      <SectionHead titleKey="treatmentMix.title" subKey="treatmentMix.sub" icon="pulse" />
-
-      <div className="flex items-center gap-7 flex-wrap">
-        <Donut segments={donutSegments} size={132} thickness={16}>
-          <span className="cm-num text-[24px] font-bold text-ink leading-none">{total}</span>
-          <span className="text-[11px] text-ink-3">{t('treatmentMix.centerLabel')}</span>
-        </Donut>
-
-        <Legend items={legendItems} />
-      </div>
-    </section>
+      {isError || !data ? (
+        <TileError message={t('errorRetry')} retryLabel={t('retry')} onRetry={() => refetch()} />
+      ) : segments.length === 0 ? (
+        <p className="m-0 text-[14px] text-pc-quiet">{t('treatmentMix.empty')}</p>
+      ) : (
+        <>
+          <TreatmentMixBar segments={segments} />
+          <ul className="m-0 grid list-none grid-cols-2 gap-x-[14px] gap-y-[8px] p-0 text-[14px] max-[640px]:grid-cols-1">
+            {segments.map((segment) => (
+              <li key={segment.name} className="flex items-center gap-[8px]">
+                <TintSwatch colorHex={segment.color} size={14} />
+                <bdi title={segment.name} className="min-w-0 truncate">
+                  {segment.name}
+                </bdi>
+                <span className="ms-auto font-medium tabular-nums text-pc-plum">
+                  {format.number(segment.count)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </DashboardCard>
   );
 }

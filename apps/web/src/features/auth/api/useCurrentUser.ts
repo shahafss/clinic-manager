@@ -9,7 +9,7 @@ export type CurrentUser = auth.AuthSuccess['user'];
 
 /**
  * Single source of truth for the current-user query key. Shared so that
- * `AppHeader`, `DashboardHero`, and the `QueryProvider` token-refresh
+ * `AppHeader`, `DashboardHeading`, and the `QueryProvider` token-refresh
  * re-sync (see `onTokenRefresh`) all target the exact same cache entry.
  */
 export const CURRENT_USER_QUERY_KEY = ['auth', 'me'] as const;

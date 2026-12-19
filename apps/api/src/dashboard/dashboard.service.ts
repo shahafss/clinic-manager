@@ -1,6 +1,7 @@
 import { schemas } from '@clinic/shared';
 import {
   buildActionItems,
+  date,
   dayRangeUtc,
   followUpCutoffDate,
   getBirthdayWindowDates,
@@ -107,7 +108,7 @@ export class DashboardService {
   async getAgenda(query: schemas.DashboardAgendaQuery): Promise<schemas.DashboardAgenda> {
     const tz = await this.resolveClinicTimezone();
     const now = new Date();
-    const dateYmd = query.date ?? this.todayYmd(now, tz);
+    const dateYmd = query.date ?? date.formatInClinicTz(now, tz, 'yyyy-MM-dd');
     const { gte, lt } = dayRangeUtc(dateYmd, tz);
 
     const AGENDA_STATUSES: schemas.AppointmentStatus[] = ['SCHEDULED', 'CONFIRMED', 'COMPLETED'];
@@ -274,21 +275,13 @@ export class DashboardService {
       items.push({
         patient: { id: p.id, fullName: p.fullName },
         dateOfBirth: dob.toISOString().slice(0, 10),
-        nextBirthday: nextBirthday.toISOString().slice(0, 10),
+        nextBirthday: date.toLocalDateValue(nextBirthday),
         turningAge: getTurningAge(dob, nextBirthday.getFullYear()),
       });
     }
 
     items.sort((a, b) => a.nextBirthday.localeCompare(b.nextBirthday));
     return { items };
-  }
-
-  private todayYmd(now: Date, tz: string): string {
-    const zonedNow = new Date(now.toLocaleString('en-CA', { timeZone: tz }));
-    const y = zonedNow.getFullYear();
-    const m = String(zonedNow.getMonth() + 1).padStart(2, '0');
-    const d = String(zonedNow.getDate()).padStart(2, '0');
-    return `${y}-${m}-${d}`;
   }
 
   private async resolveClinicTimezone(): Promise<string> {

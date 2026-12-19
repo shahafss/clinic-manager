@@ -105,6 +105,11 @@ function currentMonthIso(dayOfMonth: number, utcHour: number): string {
   ).toISOString();
 }
 
+/** Today's `YYYY-MM-DD` on the test clinic's calendar (the sv-SE locale formats dates that way). */
+function todayInClinic(): string {
+  return new Intl.DateTimeFormat('sv-SE', { timeZone: signupTemplate.timezone }).format(new Date());
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 
 describe('Dashboard (e2e)', () => {
@@ -340,6 +345,13 @@ describe('Dashboard (e2e)', () => {
       const token = await signupClinic(app, { email: 'empty-agenda@example.com' });
       const res = await authed(app, 'get', '/dashboard/agenda?date=2026-06-05', token).expect(200);
       expect(res.body.date).toBe('2026-06-05');
+      expect(res.body.items).toEqual([]);
+    });
+
+    it("without ?date= → defaults to today on the clinic's calendar", async () => {
+      const token = await signupClinic(app, { email: 'default-date-agenda@example.com' });
+      const res = await authed(app, 'get', '/dashboard/agenda', token).expect(200);
+      expect(res.body.date).toBe(todayInClinic());
       expect(res.body.items).toEqual([]);
     });
 
@@ -755,11 +767,10 @@ describe('Dashboard (e2e)', () => {
 
     it('happy path — patient with birthday today appears with correct shape', async () => {
       const token = await signupClinic(app, { email: 'happy-bday@example.com' });
-      // Use today's month/day so the birthday always falls in the 7-day window
-      const now = new Date();
-      const month = String(now.getUTCMonth() + 1).padStart(2, '0');
-      const day = String(now.getUTCDate()).padStart(2, '0');
-      const dateOfBirth = `1985-${month}-${day}`;
+      // Use the clinic's month/day so the birthday always falls in the 7-day window.
+      // 1984 is a leap year, so the date is valid on Feb 29 too.
+      const today = todayInClinic();
+      const dateOfBirth = `1984${today.slice(4)}`;
 
       await createPatient(app, token, {
         fullName: 'Birthday Patient Today',
@@ -778,7 +789,7 @@ describe('Dashboard (e2e)', () => {
       expect(item).toBeDefined();
       expect(item?.turningAge).toBeGreaterThan(0);
       expect(item?.dateOfBirth).toBe(dateOfBirth);
-      expect(typeof item?.nextBirthday).toBe('string');
+      expect(item?.nextBirthday).toBe(today);
     });
 
     it('patient with birthday outside the window is excluded', async () => {

@@ -43,9 +43,12 @@ describe('Dashboard — loading.tsx Suspense boundary', () => {
   it('renders the dashboard loading skeleton while the route segment is loading', () => {
     // The router shows loading.tsx instantly only once it has prefetched the dashboard
     // segment; a click before that waits for the full navigation response instead. Next 16
-    // prefetches at low priority after hydration, so wait for that prefetch, and delay only
-    // the navigation fetch so the loading boundary is observable.
+    // sends two prefetches for the route: the route tree (header `next-router-segment-prefetch`)
+    // and the loading boundary (header `next-router-prefetch` alone). Only the second one is
+    // aliased and waited for; the tree request passes untouched. Only the navigation fetch (no
+    // prefetch header) is delayed, so the loading boundary is observable.
     cy.intercept({ method: 'GET', url: /\/dashboard\?_rsc=/ }, (req) => {
+      if (req.headers['next-router-segment-prefetch']) return;
       if (req.headers['next-router-prefetch']) {
         req.alias = 'dashboardPrefetch';
         return;
@@ -62,8 +65,8 @@ describe('Dashboard — loading.tsx Suspense boundary', () => {
 
     cy.get('[data-testid="appnav-dashboard"]').click();
 
-    // loading.tsx exposes role="status" aria-label="Loading dashboard".
-    cy.get('[aria-label="Loading dashboard"]', { timeout: 6000 }).should('be.visible');
+    // loading.tsx is the status region `dashboard-loading`.
+    cy.get('[data-testid="dashboard-loading"]', { timeout: 6000 }).should('be.visible');
 
     // After the segment resolves, the live dashboard grid renders.
     cy.get('[data-testid="dashboard-grid"]', { timeout: 10000 }).should('be.visible');

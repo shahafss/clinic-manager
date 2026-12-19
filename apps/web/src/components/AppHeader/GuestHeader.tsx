@@ -29,7 +29,7 @@ const GUEST_NAV_ITEMS: readonly GuestNavItem[] = [
 ];
 
 const NAV_LINK_CLASSES =
-  'inline-flex items-center border-0 border-b-2 border-solid border-transparent pt-[28px] pb-[26px] text-[15.5px] text-pc-teal-ink no-underline transition-colors duration-base hover:border-pc-teal aria-[current=page]:border-pc-teal';
+  'inline-flex items-center border-0 border-b-2 border-solid border-transparent pt-[28px] pb-[26px] text-[15.5px] text-pc-teal-ink no-underline transition-colors duration-[220ms] hover:border-pc-teal aria-[current=page]:border-pc-teal';
 
 /**
  * Marketing header content for visitors who are not signed in. Rendered inside
@@ -84,7 +84,7 @@ export function GuestHeader({ onOpenMenu, isMenuOpen }: GuestHeaderProps): JSX.E
       <div className="max-lg:ms-auto">
         <Link
           href="/signup"
-          className="inline-flex h-[38px] items-center whitespace-nowrap rounded-[6px] bg-pc-crimson px-[14px] text-[14.5px] sm:h-[46px] sm:px-[22px] sm:text-[15.5px] font-medium text-white no-underline transition-colors duration-base hover:bg-pc-crimson-hover"
+          className="inline-flex h-[38px] items-center whitespace-nowrap rounded-[6px] bg-pc-crimson px-[14px] text-[14.5px] sm:h-[46px] sm:px-[22px] sm:text-[15.5px] font-medium text-white no-underline transition-colors duration-[220ms] hover:bg-pc-crimson-hover"
           data-testid="signup-cta"
         >
           {tHeader('guest.openAccount')}

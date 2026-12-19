@@ -27,7 +27,7 @@ export function FaqItem({ question, answer, defaultOpen = false }: FaqItemProps)
           strokeLinejoin="round"
           aria-hidden="true"
           focusable="false"
-          className="ms-auto block flex-none text-pc-teal-ink transition-transform duration-base group-open:rotate-45"
+          className="ms-auto block flex-none text-pc-teal-ink transition-transform duration-[220ms] group-open:rotate-45"
         >
           <path d="M12 5v14M5 12h14" />
         </svg>

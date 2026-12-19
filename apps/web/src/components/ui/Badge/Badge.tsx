@@ -7,7 +7,7 @@ interface BadgeBaseProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'style'> 
 }
 
 interface PlainBadgeProps extends BadgeBaseProps {
-  readonly tone: 'neutral' | 'soon';
+  readonly tone: 'neutral' | 'soon' | 'info' | 'warn';
   readonly style?: never;
 }
 
@@ -22,6 +22,8 @@ type BadgeProps = PlainBadgeProps | TintBadgeProps;
 const TONE_CLASSES: Record<BadgeProps['tone'], string> = {
   neutral: 'bg-pc-fill-2 text-pc-nav',
   soon: 'bg-pc-lavender text-pc-soon-ink',
+  info: 'bg-pc-info-bg text-pc-info',
+  warn: 'bg-pc-warn-bg text-pc-warn',
   tint: 'bg-[var(--tint-bg)] text-[var(--tint-fg)]',
 };
 

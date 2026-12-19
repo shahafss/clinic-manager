@@ -6,11 +6,10 @@ import type { ReactNode, JSX } from 'react';
 
 import { DEFAULT_LOCALE, LOCALE_TO_DIR, LocaleSchema, SUPPORTED_LOCALES } from '@clinic/shared';
 import { routing } from '@/i18n/routing';
-import '@/styles/dashboard.css';
 import { NavigationProgress } from '@/components/NavigationProgress/NavigationProgress';
 import { QueryProvider } from '@/components/QueryProvider/QueryProvider';
 import { AppHeader } from '@/components/AppHeader/AppHeader';
-import { bricolage, displaySans, hanken, rubik } from '@/app/fonts';
+import { rubik } from '@/app/fonts';
 
 export function generateStaticParams() {
   return SUPPORTED_LOCALES.map((locale) => ({ locale }));
@@ -44,9 +43,7 @@ export default async function LocaleLayout({
 
   return (
     <html lang={locale} dir={dir}>
-      <body
-        className={`${displaySans.variable} ${bricolage.variable} ${hanken.variable} ${rubik.variable}`}
-      >
+      <body className={rubik.variable}>
         <NavigationProgress />
         <QueryProvider>
           <NextIntlClientProvider locale={locale} messages={messages}>

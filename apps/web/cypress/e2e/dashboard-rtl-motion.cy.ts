@@ -6,10 +6,8 @@ import { interceptDashboard, signupAndLogin } from '../support/dashboardHelpers'
  * T048 [US3] — RTL mirroring, Hebrew localization, and reduced-motion behaviour.
  *
  * Cypress cannot emulate the CSS `prefers-reduced-motion` media feature, so the
- * reduced-motion assertions stub `window.matchMedia` (the JS signal the charts +
- * useCountUp read) and verify the JS-driven animations resolve to their final
- * state immediately. CSS-level suppression is covered by the global + dashboard
- * `@media (prefers-reduced-motion)` blocks (verified statically in T052).
+ * reduced-motion test stubs `window.matchMedia` and checks the dashboard still
+ * shows its final numbers.
  */
 describe('Dashboard — RTL + Hebrew', () => {
   beforeEach(() => {
@@ -24,14 +22,6 @@ describe('Dashboard — RTL + Hebrew', () => {
     cy.get('html').should('have.attr', 'dir', 'rtl');
     // Translated nav label (Dashboard → לוח בקרה)
     cy.get('[data-testid="appnav-dashboard"]').should('contain.text', 'לוח בקרה');
-  });
-
-  it('cm-rise entrance animation resolves to a fully visible state (not opacity:0)', () => {
-    cy.visit('/he/dashboard');
-    cy.wait('@agenda');
-
-    // The hero carries `.cm-rise`; after the entrance animation it must settle visible.
-    cy.get('[data-testid="dashboard-hero"]').should('have.css', 'opacity', '1');
   });
 });
 
@@ -59,7 +49,7 @@ describe('Dashboard — reduced motion', () => {
 
     cy.wait(['@agenda', '@metrics']);
 
-    // useCountUp short-circuits to the formatted target under reduced motion.
+    // Nothing on the dashboard counts up: the value shows at once, with or without reduced motion.
     cy.get('[data-testid="kpi-tile-activePatients"]').should('contain.text', '312');
     cy.get('[data-testid="dashboard-hero"]').should('be.visible');
   });

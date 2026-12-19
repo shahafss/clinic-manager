@@ -10,6 +10,7 @@ import {
 } from '@tanstack/react-query';
 
 import { fetchWithAuth } from '@/lib/dashboard-api';
+import { DASHBOARD_QUERY_KEY } from '@/lib/dashboardQueryKey';
 
 const APPOINTMENTS_KEY = 'appointments';
 
@@ -57,6 +58,7 @@ export function useCreateAppointment(): UseMutationResult<
       ),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: [APPOINTMENTS_KEY] });
+      void queryClient.invalidateQueries({ queryKey: DASHBOARD_QUERY_KEY });
     },
   });
 }
@@ -75,6 +77,7 @@ export function useUpdateAppointment(): UseMutationResult<
       }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: [APPOINTMENTS_KEY] });
+      void queryClient.invalidateQueries({ queryKey: DASHBOARD_QUERY_KEY });
     },
   });
 }
@@ -93,6 +96,7 @@ export function useApplyAppointmentStatus(): UseMutationResult<
       }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: [APPOINTMENTS_KEY] });
+      void queryClient.invalidateQueries({ queryKey: DASHBOARD_QUERY_KEY });
     },
   });
 }
@@ -108,6 +112,7 @@ export function useDeleteAppointment(): UseMutationResult<
       fetchWithAuth<schemas.AppointmentResponse>(`/appointments/${id}`, { method: 'DELETE' }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: [APPOINTMENTS_KEY] });
+      void queryClient.invalidateQueries({ queryKey: DASHBOARD_QUERY_KEY });
     },
   });
 }

@@ -10,6 +10,7 @@ import {
 } from '@tanstack/react-query';
 
 import { fetchWithAuth } from '@/lib/dashboard-api';
+import { DASHBOARD_QUERY_KEY } from '@/lib/dashboardQueryKey';
 
 const SOAP_NOTES_KEY = 'soap-notes';
 
@@ -33,6 +34,7 @@ export function useCreateSoapNote(
       }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: [SOAP_NOTES_KEY, 'list', patientId] });
+      void queryClient.invalidateQueries({ queryKey: DASHBOARD_QUERY_KEY });
     },
   });
 }
@@ -53,6 +55,7 @@ export function useUpdateSoapNote(
       }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: [SOAP_NOTES_KEY, 'list', patientId] });
+      void queryClient.invalidateQueries({ queryKey: DASHBOARD_QUERY_KEY });
     },
   });
 }

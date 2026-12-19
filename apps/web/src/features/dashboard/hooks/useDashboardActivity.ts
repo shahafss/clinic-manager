@@ -4,8 +4,9 @@ import { useQuery } from '@tanstack/react-query';
 import { schemas } from '@clinic/shared';
 
 import { fetchWithAuth } from '@/lib/dashboard-api';
+import { DASHBOARD_QUERY_KEY } from '@/lib/dashboardQueryKey';
 
-const ACTIVITY_QUERY_KEY = ['dashboard', 'activity'] as const;
+const ACTIVITY_QUERY_KEY = [...DASHBOARD_QUERY_KEY, 'activity'] as const;
 const DEFAULT_LIMIT = 20;
 
 export type DashboardActivity = schemas.DashboardActivity;

@@ -13,3 +13,4 @@ export type { NoteListItem } from './noteListItems';
 export { currentSectionId } from './currentSection';
 export { patientUpdatePayload } from './updatePayload';
 export type { PatientEditValues } from './updatePayload';
+export { sectionFromHash } from './sectionFromHash';

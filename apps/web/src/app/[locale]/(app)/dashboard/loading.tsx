@@ -1,63 +1,91 @@
+import { getTranslations } from 'next-intl/server';
+
+import { Panel } from '@/components/ui/Panel/Panel';
+import { Skeleton } from '@/components/ui/Skeleton/Skeleton';
+import {
+  DASHBOARD_GRID_CLASSES,
+  DASHBOARD_INNER_CLASSES,
+  DASHBOARD_NUMBER_ROW_CLASSES,
+  DASHBOARD_PAGE_CLASSES,
+  DASHBOARD_STACK_CLASSES,
+  DASHBOARD_TILE_ORDER,
+} from '@/features/dashboard/dashboardGridClasses';
+import { ActivityTileSkeleton } from '@/features/dashboard/skeletons/ActivityTileSkeleton';
 import { AgendaTileSkeleton } from '@/features/dashboard/skeletons/AgendaTileSkeleton';
 import { KpiTileSkeleton } from '@/features/dashboard/skeletons/KpiTileSkeleton';
+import { ListTileSkeleton } from '@/features/dashboard/skeletons/ListTileSkeleton';
+import { TreatmentMixTileSkeleton } from '@/features/dashboard/skeletons/TreatmentMixTileSkeleton';
 
 import type { JSX } from 'react';
 
-const SHIMMER_STYLE = {
-  background:
-    'linear-gradient(90deg, rgba(180,140,110,0.22) 25%, rgba(220,190,160,0.32) 50%, rgba(180,140,110,0.22) 75%) 200% center / 200% 100%',
-} as const;
+export default async function DashboardLoading(): Promise<JSX.Element> {
+  const t = await getTranslations('dashboard');
 
-const shimmerCls = 'rounded-sm animate-cm-shimmer motion-reduce:animate-none';
-
-export default function DashboardLoading(): JSX.Element {
   return (
-    <div className="w-full min-h-[var(--page-height)] bg-canvas cm-root">
-      <div className="pt-[26px] px-10 pb-9 flex flex-col gap-6 max-lg:pt-6 max-lg:px-6 max-lg:pb-8">
-        {/* Hero skeleton — same gradient as DashboardHero for a seamless transition */}
-        <div
-          className="relative overflow-hidden border border-line-2 rounded-xl py-[26px] px-[30px] flex flex-col gap-[14px]"
-          style={{
-            background:
-              'linear-gradient(120deg, var(--sand-soft, #f3e4d1) 0%, var(--terra-soft, #f3ddd0) 55%, #f6e9df 100%)',
-          }}
-          aria-hidden="true"
-        >
-          <div className={`${shimmerCls} w-[145px] h-[14px]`} style={SHIMMER_STYLE} />
-          <div className={`${shimmerCls} w-[55%] h-[40px]`} style={SHIMMER_STYLE} />
-          <div className={`${shimmerCls} w-[42%] h-[14px]`} style={SHIMMER_STYLE} />
-          <div className="flex gap-[10px] mt-[4px]">
-            <div className={`${shimmerCls} w-[148px] h-[38px] rounded-md`} style={SHIMMER_STYLE} />
-            <div className={`${shimmerCls} w-[148px] h-[38px] rounded-md`} style={SHIMMER_STYLE} />
+    <div
+      role="status"
+      aria-label={t('loadingLabel')}
+      data-testid="dashboard-loading"
+      className={DASHBOARD_PAGE_CLASSES}
+    >
+      <div className={DASHBOARD_INNER_CLASSES}>
+        <div className="mb-[20px] flex flex-col gap-[10px]">
+          <Skeleton className="h-[32px] w-[260px] max-w-full" />
+          <Skeleton className="h-[16px] w-[220px] max-w-full" />
+          <div className="hidden gap-[10px] max-[640px]:flex">
+            <Skeleton className="h-[44px] flex-1" />
+            <Skeleton className="h-[44px] flex-1" />
           </div>
         </div>
-
-        {/* Bento grid — mirrors the live DashboardPageClient grid areas */}
-        <div
-          className="grid [gap:18px] [grid-template-columns:repeat(12,1fr)] [grid-template-areas:'snap_snap_snap_snap_snap_snap_mix_mix_mix_act_act_act'_'trt_trt_trt_pat_pat_pat_bday_bday_bday_foll_foll_foll'] max-lg:[grid-template-columns:1fr] max-lg:[grid-template-areas:'snap'_'trt'_'pat'_'mix'_'act'_'bday'_'foll']"
-          role="status"
-          aria-label="Loading dashboard"
-        >
-          <div className="[grid-area:snap] min-w-0">
-            <AgendaTileSkeleton />
+        <div className={DASHBOARD_GRID_CLASSES}>
+          <div className={DASHBOARD_STACK_CLASSES}>
+            <div className={`min-w-0 ${DASHBOARD_TILE_ORDER.agenda}`}>
+              <AgendaTileSkeleton decorative />
+            </div>
+            <div
+              className={`${DASHBOARD_NUMBER_ROW_CLASSES} min-w-0 ${DASHBOARD_TILE_ORDER.numbers}`}
+            >
+              <KpiTileSkeleton title={t('treatments.title')} decorative />
+              <KpiTileSkeleton title={t('activePatients.title')} decorative />
+            </div>
+            <div className={`min-w-0 ${DASHBOARD_TILE_ORDER.mix}`}>
+              <TreatmentMixTileSkeleton decorative />
+            </div>
           </div>
-          <div className="[grid-area:mix] min-w-0">
-            <KpiTileSkeleton />
+          <div className={DASHBOARD_STACK_CLASSES}>
+            <div className={`min-w-0 ${DASHBOARD_TILE_ORDER.attention}`}>
+              <ListTileSkeleton
+                title={t('attention.title')}
+                data-testid="action-items-skeleton"
+                decorative
+              />
+            </div>
+            <div className={`min-w-0 ${DASHBOARD_TILE_ORDER.followUps}`}>
+              <ListTileSkeleton
+                title={t('followups.title')}
+                data-testid="followups-skeleton"
+                decorative
+              />
+            </div>
+            <div className={`min-w-0 ${DASHBOARD_TILE_ORDER.birthdays}`}>
+              <ListTileSkeleton
+                title={t('birthdays.title')}
+                data-testid="birthdays-skeleton"
+                decorative
+              />
+            </div>
           </div>
-          <div className="[grid-area:act] min-w-0">
-            <KpiTileSkeleton />
+          <div className={`min-w-0 ${DASHBOARD_TILE_ORDER.activity}`}>
+            <ActivityTileSkeleton decorative />
           </div>
-          <div className="[grid-area:trt] min-w-0">
-            <KpiTileSkeleton />
-          </div>
-          <div className="[grid-area:pat] min-w-0">
-            <KpiTileSkeleton />
-          </div>
-          <div className="[grid-area:bday] min-w-0">
-            <KpiTileSkeleton />
-          </div>
-          <div className="[grid-area:foll] min-w-0">
-            <KpiTileSkeleton />
+          <div className={`min-w-0 ${DASHBOARD_TILE_ORDER.revenue}`}>
+            <Panel className="px-[18px] pb-[18px] pt-[14px]">
+              <Skeleton className="h-[20px] w-[140px]" />
+              <div className="mt-[14px] flex items-center gap-[12px]">
+                <Skeleton shape="square" className="h-[36px] w-[36px] shrink-0" />
+                <Skeleton className="h-[14px] w-[55%]" />
+              </div>
+            </Panel>
           </div>
         </div>
       </div>

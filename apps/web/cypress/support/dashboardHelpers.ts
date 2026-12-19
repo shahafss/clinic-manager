@@ -20,6 +20,25 @@ export interface AgendaItemMock {
   treatmentType: { name: string; color: string };
 }
 
+export interface ActionItemPatientMock {
+  id: string;
+  fullName: string;
+}
+
+export type ActionItemMock =
+  | {
+      type: 'unconfirmed_appointment' | 'reminder_failed';
+      appointmentId: string;
+      startsAt: string;
+      patient: ActionItemPatientMock;
+    }
+  | {
+      type: 'missing_soap_note';
+      appointmentId: string;
+      endedAt: string;
+      patient: ActionItemPatientMock;
+    };
+
 export const DASHBOARD_METRICS = {
   activePatients: 312,
   appointmentsThisWeek: 47,
@@ -54,11 +73,18 @@ export interface DashboardInterceptOptions {
   agendaDelayMs?: number;
   /** Override the agenda items (default AGENDA_ITEMS). */
   agendaItems?: AgendaItemMock[];
+  /** Override the "needs attention" source items (default none). */
+  actionItems?: ActionItemMock[];
 }
 
 /** Registers stubbed dashboard endpoints. Aliases: @metrics, @agenda, @activity, @actionItems, @followUps, @birthdays. */
 export function interceptDashboard(options: DashboardInterceptOptions = {}): void {
-  const { metricsStatus = 200, agendaDelayMs = 0, agendaItems = AGENDA_ITEMS } = options;
+  const {
+    metricsStatus = 200,
+    agendaDelayMs = 0,
+    agendaItems = AGENDA_ITEMS,
+    actionItems = [],
+  } = options;
 
   cy.intercept('GET', '**/dashboard/metrics*', (req) => {
     if (metricsStatus !== 200) {
@@ -83,7 +109,7 @@ export function interceptDashboard(options: DashboardInterceptOptions = {}): voi
 
   cy.intercept('GET', '**/dashboard/action-items*', {
     statusCode: 200,
-    body: { items: [] },
+    body: { items: actionItems },
   }).as('actionItems');
 
   cy.intercept('GET', '**/dashboard/follow-ups*', {
