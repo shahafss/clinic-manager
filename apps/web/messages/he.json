@@ -340,82 +340,78 @@
       "dental_cleaning": "ניקוי שיניים",
       "initial_assessment": "הערכה ראשונית"
     },
-    "form": {
-      "name": "שם",
-      "namePlaceholder": "לדוג׳ עיסוי עמוק",
-      "duration": "משך (דקות)",
-      "color": "צבע",
-      "price": "מחיר ברירת מחדל (₪) — אופציונלי",
-      "pricePlaceholder": "לדוג׳ 300",
-      "saving": "שומר…",
-      "submit": "הוסף סוג טיפול"
-    },
-    "list": {
-      "empty": "אין סוגי טיפול עדיין.",
-      "minutesUnit": "דק׳",
-      "inactive": "לא פעיל",
-      "deactivate": "השבת"
-    },
     "page": {
-      "kicker": "הגדרות קליניקה",
       "title": "סוגי טיפול",
-      "description": "נהל את השירותים שהקליניקה שלך מציעה — משך, תמחור, והצבעים המוצגים בלוח השנה.",
-      "addButton": "הוסף סוג טיפול",
-      "showing": "מציג {count} מתוך {total}",
+      "description": "השם, המשך, המחיר והצבע של כל טיפול. הצבע הוא מה שרואים בלוח השנה.",
+      "addButton": "הוספת סוג טיפול",
       "loading": "טוען…",
-      "loadError": "טעינת סוגי הטיפול נכשלה. נא לרענן."
+      "loadError": "לא הצלחנו לטעון את סוגי הטיפול. נסו לרענן את הדף.",
+      "descriptionShort": "הצבע הוא מה שרואים בלוח השנה."
     },
     "filter": {
       "all": "הכל",
-      "active": "פעיל",
-      "inactive": "לא פעיל"
+      "active": "פעילים",
+      "inactive": "לא פעילים",
+      "label": "סינון לפי סטטוס"
     },
-    "listHeader": {
+    "emptyState": {
+      "title": "אין כאן סוגי טיפול",
+      "description": "הוסיפו סוג טיפול כדי לקבוע אותו בלוח השנה.",
+      "addButton": "הוספת סוג טיפול"
+    },
+    "row": {
+      "active": "פעיל",
+      "inactive": "לא פעיל",
+      "deactivateAriaLabel": "השבת {name}",
+      "activateAriaLabel": "הפעל {name}",
+      "durationMinutes": "{count, plural, one {דקה} other {# דקות}}",
+      "edit": "עריכה",
+      "editAriaLabel": "עריכה – {name}",
+      "toggleFailed": "השינוי לא נשמר. נסו שוב."
+    },
+    "table": {
       "treatment": "טיפול",
       "duration": "משך",
       "price": "מחיר",
       "status": "סטטוס",
       "actions": "פעולות"
     },
-    "emptyState": {
-      "title": "אין טיפולים כאן",
-      "description": "הוסף סוג טיפול כדי להתחיל להזמין אותו בלוח השנה.",
-      "addButton": "הוסף סוג טיפול"
-    },
-    "row": {
-      "calendarColor": "צבע לוח שנה",
-      "active": "פעיל",
-      "inactive": "לא פעיל",
-      "editButton": "עריכה",
-      "deactivateAriaLabel": "השבת {name}",
-      "activateAriaLabel": "הפעל {name}"
-    },
-    "modal": {
-      "editKicker": "עריכת טיפול",
-      "addKicker": "טיפול חדש",
-      "addTitle": "הוסף סוג טיפול",
-      "description": "הגדר את פרטי השירות והצבע המוצג בלוח השנה.",
-      "closeAriaLabel": "סגור",
-      "nameLabel": "שם הטיפול",
-      "durationLabel": "משך",
-      "priceLabel": "מחיר ברירת מחדל",
-      "colorLabel": "צבע לוח שנה",
-      "previewLabel": "תצוגה מקדימה",
-      "namePlaceholder": "לדוג׳ דיקור",
-      "durationSuffix": "דק׳",
-      "pricePrefix": "₪",
-      "previewSubLabel": "כפי שמופיע בלוח השנה",
-      "previewPerson": "מאיה פטל · חדר 2",
-      "editFooterNote": "השינויים יחולו על תורים עתידיים.",
-      "addFooterNote": "סוגים חדשים יופיעו בעת ההזמנה.",
-      "cancelButton": "ביטול",
-      "saveButton": "שמור שינויים",
-      "createButton": "צור טיפול",
-      "savingButton": "שומר…",
+    "dialog": {
+      "addTitle": "הוספת סוג טיפול",
+      "editTitle": "עריכת סוג טיפול",
+      "close": "סגירה",
+      "name": "שם הטיפול",
+      "duration": "משך (דקות)",
+      "price": "מחיר ברירת מחדל",
+      "priceShort": "מחיר",
+      "priceHint": "(לא חובה)",
+      "color": "צבע בלוח השנה",
+      "customColor": "או צבע משלכם:",
+      "colorCode": "קוד צבע",
+      "colorChooser": "בחירת צבע",
+      "preview": "כך זה ייראה בלוח השנה",
+      "previewPatient": "שם המטופל",
+      "previewTreatment": "שם הטיפול",
+      "cancel": "ביטול",
+      "create": "הוספה",
+      "save": "שמירת שינויים",
+      "saveShort": "שמירה",
+      "saving": "שומר…",
       "errorName": "יש לתת לטיפול שם.",
       "errorDuration": "יש להזין משך תקין בדקות.",
       "errorPrice": "יש להזין מחיר תקין (או להשאיר ריק).",
-      "colorCustomLabel": "מותאם אישית"
+      "nameTaken": "כבר יש סוג טיפול בשם הזה.",
+      "saveFailed": "השמירה נכשלה. נסו שוב."
+    },
+    "colors": {
+      "c1": "ירוק",
+      "c2": "כחול",
+      "c3": "סגול",
+      "c4": "חום",
+      "c5": "ורוד",
+      "c6": "טורקיז",
+      "c7": "אדום",
+      "c8": "אפור"
     }
   },
   "marketing": {
@@ -601,10 +597,6 @@
     }
   },
   "dashboard": {
-    "role": {
-      "PRACTITIONER": "מטפל/ת",
-      "SYSTEM_ADMIN": "מנהל/ת מערכת"
-    },
     "nav": {
       "dashboard": "לוח בקרה",
       "calendar": "לוח שנה",
@@ -619,96 +611,89 @@
       "greetingAfternoon": "צהריים טובים, {name}",
       "greetingEvening": "ערב טוב, {name}",
       "greetingNight": "לילה טוב, {name}",
-      "todaySummary": "יש לך {count} פגישות היום"
-    },
-    "agenda": {
-      "title": "תמונת מצב היום",
-      "subtitle": "פגישות קרובות",
-      "viewCalendar": "פתח לוח שנה",
-      "empty": "אין פגישות מתוכננות להיום.",
-      "errorRetry": "לא ניתן לטעון פגישות היום.",
-      "status": {
-        "scheduled": "מתוכנן",
-        "confirmed": "מאושר",
-        "completed": "הושלם",
-        "cancelled": "בוטל",
-        "noShow": "לא הגיע"
+      "greetingNoName": {
+        "generic": "שלום",
+        "morning": "בוקר טוב",
+        "afternoon": "צהריים טובים",
+        "evening": "ערב טוב",
+        "night": "לילה טוב"
       }
     },
+    "agenda": {
+      "title": "התורים של היום",
+      "viewCalendar": "פתח לוח שנה",
+      "empty": "אין תורים היום.",
+      "errorRetry": "לא הצלחנו לטעון את התורים של היום.",
+      "next": "התור הבא"
+    },
     "activePatients": {
-      "title": "מטופלים פעילים"
+      "title": "מטופלים"
     },
     "treatments": {
       "title": "טיפולים השבוע",
-      "secondary": "החודש"
+      "monthLine": "{count, number} החודש"
     },
-    "loading": "טוען…",
-    "errorRetry": "לא ניתן לטעון נתונים.",
-    "retry": "נסה שנית",
+    "errorRetry": "לא הצלחנו לטעון את הנתונים.",
+    "retry": "נסו שוב",
     "treatmentMix": {
-      "title": "מיקס טיפולים",
+      "title": "תמהיל טיפולים",
       "sub": "החודש",
-      "centerLabel": "טיפולים",
-      "samples": {
-        "acupuncture": "דיקור",
-        "massage": "עיסוי וגוף",
-        "chiropractic": "כירופרקטיקה",
-        "naturopathy": "נטורופתיה",
-        "cupping": "כוסות רוח ואחר"
-      },
-      "empty": "אין טיפולים החודש"
+      "empty": "אין טיפולים החודש."
     },
     "revenue": {
-      "title": "הכנסות",
       "monthly": "הכנסה חודשית",
-      "toGoal": "מהיעד",
-      "ofExpected": "מתוך {amount} צפוי"
-    },
-    "actionItems": {
-      "title": "פריטים לטיפול",
-      "sub": "דורש תשומת לב",
-      "soapGapLabel": "רשומות SOAP חסרות",
-      "scheduleGapLabel": "פערים בלוח",
-      "unconfirmedLabel": "לא מאושרות",
-      "ctaLabel": "סקירה",
-      "add": "הוסף רשומה",
-      "book": "קבע",
-      "empty": "הכל מסודר! אין פריטים לטיפול.",
-      "errorRetry": "לא ניתן לטעון פריטים לטיפול."
+      "soon": "כאן יופיע סיכום ההכנסות, אחרי שהקבלות ייכנסו למערכת."
     },
     "birthdays": {
       "title": "ימי הולדת",
       "sub": "השבוע",
-      "turning": "מלאו {age}",
+      "turning": "גיל {age}",
       "today": "היום",
       "tomorrow": "מחר",
-      "inDays": "בעוד {count} ימים",
-      "empty": "אין ימי הולדת קרובים.",
-      "errorRetry": "לא ניתן לטעון ימי הולדת."
+      "inDays": "{count, plural, one {בעוד יום} two {בעוד יומיים} other {בעוד # ימים}}",
+      "empty": "אין ימי הולדת השבוע.",
+      "errorRetry": "לא הצלחנו לטעון את ימי ההולדת."
     },
     "followups": {
       "title": "מעקבים",
-      "sub": "ללא ביקור 3+ חודשים",
-      "weeksAgo": "לפני {count} שבועות",
-      "oneWeekAgo": "לפני שבוע",
-      "empty": "אין מעקבים ממתינים.",
-      "errorRetry": "לא ניתן לטעון מעקבים."
+      "sub": "ללא ביקור 4 שבועות ומעלה",
+      "weeksAgo": "{count, plural, one {לפני שבוע} two {לפני שבועיים} other {לפני # שבועות}}",
+      "empty": "אין מטופלים למעקב.",
+      "errorRetry": "לא הצלחנו לטעון את המעקבים."
     },
     "activity": {
       "title": "פעילות אחרונה",
-      "subtitle": "עדכונים אחרונים",
-      "patientAdded": "מטופל חדש",
-      "soapNote": "רשומת SOAP",
+      "patientAdded": "נוסף מטופל חדש",
+      "soapNote": "נוסף סיכום טיפול",
       "empty": "אין פעילות אחרונה.",
-      "errorRetry": "לא ניתן לטעון פעילות."
+      "errorRetry": "לא הצלחנו לטעון את הפעילות."
     },
-    "search": "חיפוש מטופלים…",
     "bell": "התראות",
-    "comingSoon": "בקרוב",
     "quickActions": {
-      "newAppointment": "פגישה חדשה",
-      "addPatient": "הוסף מטופל"
-    }
+      "newAppointment": "תור חדש",
+      "addPatient": "מטופל חדש"
+    },
+    "heading": {
+      "todayCount": "{count, plural, =0 {אין תורים היום} one {תור אחד היום} other {יש לך # תורים היום}}"
+    },
+    "attention": {
+      "title": "דורש תשומת לב",
+      "unconfirmed": "התור {when} לא אושר",
+      "whenToday": "היום ב־{time}",
+      "whenTomorrow": "מחר ב־{time}",
+      "whenDate": "ב־{date} ב־{time}",
+      "missingSummary": "אין סיכום לטיפול מ־{date}",
+      "openAriaLabel": "פתח – {name}",
+      "addSummaryAriaLabel": "הוסף סיכום – {name}",
+      "open": "פתח",
+      "addSummary": "הוסף סיכום",
+      "empty": "אין כרגע דברים שדורשים תשומת לב.",
+      "errorRetry": "לא הצלחנו לטעון את הרשימה.",
+      "gone": "התור הזה כבר לא קיים. הרשימה עודכנה.",
+      "openFailed": "לא הצלחנו לפתוח את התור. נסו שוב."
+    },
+    "loadingLabel": "טוען את לוח הבקרה",
+    "tileLoading": "טוען: {title}"
   },
   "comingSoon": {
     "badge": "בקרוב",

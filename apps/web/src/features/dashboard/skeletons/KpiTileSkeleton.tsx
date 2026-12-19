@@ -1,17 +1,31 @@
 'use client';
+
+import { useTranslations } from 'next-intl';
 import type { JSX } from 'react';
 
-export function KpiTileSkeleton(): JSX.Element {
+import { Panel } from '@/components/ui/Panel/Panel';
+import { Skeleton } from '@/components/ui/Skeleton/Skeleton';
+
+import { skeletonStatusProps } from './skeletonStatusProps';
+
+interface KpiTileSkeletonProps {
+  /** The tile's title, named in the accessible label. */
+  readonly title: string;
+  /** Inside the loading screen, which is itself the one status. */
+  readonly decorative?: boolean;
+}
+
+export function KpiTileSkeleton({ title, decorative = false }: KpiTileSkeletonProps): JSX.Element {
+  const t = useTranslations('dashboard');
   return (
-    <div
-      className="bg-surface rounded-lg p-7 flex flex-col gap-4"
-      aria-busy="true"
-      aria-label="Loading KPI data"
+    <Panel
+      {...skeletonStatusProps(decorative, t('tileLoading', { title }))}
       data-testid="kpi-skeleton"
+      className="px-[18px] pb-[18px] pt-[14px]"
     >
-      <div className="cm-shimmer rounded-sm h-[13px] w-[60%]" />
-      <div className="cm-shimmer rounded-sm h-[42px] w-[45%]" />
-      <div className="cm-shimmer rounded-sm h-[12px] w-1/2" />
-    </div>
+      <Skeleton className="h-[20px] w-[60%]" />
+      <Skeleton className="mt-[10px] h-[34px] w-[64px]" />
+      <Skeleton className="mt-[8px] h-[14px] w-[45%]" />
+    </Panel>
   );
 }

@@ -42,7 +42,7 @@ export async function Hero(): Promise<JSX.Element> {
           </p>
           <a
             href="#features"
-            className="mt-[22px] inline-flex h-[46px] items-center rounded-[6px] border-[1.5px] border-solid border-pc-crimson bg-white px-[22px] text-[15.5px] font-medium text-pc-crimson no-underline transition-colors duration-base hover:bg-pc-crimson hover:text-white xl:mt-[28px]"
+            className="mt-[22px] inline-flex h-[46px] items-center rounded-[6px] border-[1.5px] border-solid border-pc-crimson bg-white px-[22px] text-[15.5px] font-medium text-pc-crimson no-underline transition-colors duration-[220ms] hover:bg-pc-crimson hover:text-white xl:mt-[28px]"
           >
             {t('allCapabilities')}
           </a>

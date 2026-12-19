@@ -15,6 +15,11 @@ export function formatInClinicTz(utcDate: Date, timezone: string, pattern: strin
   return formatInTimeZone(utcDate, timezone, pattern);
 }
 
+/** Today's date as YYYY-MM-DD on the calendar of `timezone`. */
+export function todayIsoDateInTz(timezone: string): string {
+  return formatInTimeZone(new Date(), timezone, 'yyyy-MM-dd');
+}
+
 /**
  * Converts a UTC `Date` to the wall-clock `Date` in `timezone`, correctly
  * handling DST gaps (spring-forward) and overlaps (fall-back) for the locale.

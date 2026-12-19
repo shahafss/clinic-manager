@@ -1,4 +1,4 @@
-import { treatmentTint } from './treatmentTint';
+import { normalizeHex, swatchIndexOf, TREATMENT_SWATCHES, treatmentTint } from './treatmentTint';
 
 const SWATCHES: ReadonlyArray<readonly [string, string, string]> = [
   ['#0c5a4b', '#d9f2e9', '#0c5a4b'],
@@ -84,5 +84,55 @@ describe('treatmentTint', () => {
   it.each(['#ffffff', '#ffff00', '#000000'])('keeps 4.5:1 for the named worst case %s', (color) => {
     const tint = treatmentTint(color);
     expect(contrast(tint.foreground, tint.background)).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe('normalizeHex', () => {
+  it('lower-cases a six-digit code', () => {
+    expect(normalizeHex('#0C5A4B')).toBe('#0c5a4b');
+    expect(normalizeHex('#0c5a4b')).toBe('#0c5a4b');
+  });
+
+  it('expands #rgb to #rrggbb', () => {
+    expect(normalizeHex('#F0a')).toBe('#ff00aa');
+    expect(normalizeHex('#fff')).toBe('#ffffff');
+  });
+
+  it.each(['', 'red', '#12', '#12345', '#1234567', '#gggggg', '0c5a4b', ' #0c5a4b'])(
+    'returns null for %j',
+    (value) => {
+      expect(normalizeHex(value)).toBeNull();
+    },
+  );
+});
+
+describe('swatchIndexOf', () => {
+  it.each(SWATCHES.map(([saved], index) => [saved, index] as const))(
+    'swatch %s is index %i',
+    (saved, index) => {
+      expect(swatchIndexOf(saved)).toBe(index);
+    },
+  );
+
+  it('ignores case', () => {
+    expect(swatchIndexOf('#1B4B86')).toBe(1);
+  });
+
+  it('a short #rgb code that is no swatch is -1', () => {
+    expect(swatchIndexOf('#fff')).toBe(-1);
+  });
+
+  it('a custom colour is -1', () => {
+    expect(swatchIndexOf('#123456')).toBe(-1);
+  });
+
+  it('invalid and empty values are -1', () => {
+    expect(swatchIndexOf('')).toBe(-1);
+    expect(swatchIndexOf('nope')).toBe(-1);
+    expect(swatchIndexOf('#12')).toBe(-1);
+  });
+
+  it('the eight swatches are unchanged', () => {
+    expect(TREATMENT_SWATCHES).toEqual(SWATCHES.map(([saved]) => saved));
   });
 });

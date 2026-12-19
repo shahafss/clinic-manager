@@ -2,6 +2,7 @@ import {
   formatInClinicTz,
   getUtcOffsetMinutes,
   toClinicTime,
+  todayIsoDateInTz,
   toUtc,
   utcToZoned,
   zonedToUtc,
@@ -130,5 +131,33 @@ describe('getUtcOffsetMinutes', () => {
     const winter = new Date('2026-12-01T12:00:00Z');
     expect(getUtcOffsetMinutes(summer, 'Asia/Jerusalem')).toBe(180);
     expect(getUtcOffsetMinutes(winter, 'Asia/Jerusalem')).toBe(120);
+  });
+});
+
+describe('todayIsoDateInTz', () => {
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  const todayAt = (utcInstant: string, timezone: string): string => {
+    jest.useFakeTimers({ now: new Date(utcInstant) });
+    return todayIsoDateInTz(timezone);
+  };
+
+  it('winter (UTC+2): 23:59 Israel is still the same day, 00:00 and 00:30 are the next', () => {
+    expect(todayAt('2026-12-01T21:59:00Z', 'Asia/Jerusalem')).toBe('2026-12-01');
+    expect(todayAt('2026-12-01T22:00:00Z', 'Asia/Jerusalem')).toBe('2026-12-02');
+    expect(todayAt('2026-12-01T22:30:00Z', 'Asia/Jerusalem')).toBe('2026-12-02');
+  });
+
+  it('summer (UTC+3): 00:30 and 02:59 Israel are the new day while UTC is still the old one', () => {
+    expect(todayAt('2026-07-01T21:30:00Z', 'Asia/Jerusalem')).toBe('2026-07-02');
+    expect(todayAt('2026-07-01T23:59:00Z', 'Asia/Jerusalem')).toBe('2026-07-02');
+    expect(todayAt('2026-07-01T20:59:00Z', 'Asia/Jerusalem')).toBe('2026-07-01');
+  });
+
+  it('rolls over the year end: 31 December 23:30 → 1 January 00:30 Israel', () => {
+    expect(todayAt('2026-12-31T21:30:00Z', 'Asia/Jerusalem')).toBe('2026-12-31');
+    expect(todayAt('2026-12-31T22:30:00Z', 'Asia/Jerusalem')).toBe('2027-01-01');
   });
 });

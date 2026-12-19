@@ -9,6 +9,10 @@ interface SegmentedOption<V extends string> extends Omit<
   readonly value: V;
   readonly label: string;
   readonly 'data-cy'?: string;
+  /** Shown after the label, as part of the button's name. */
+  readonly count?: number | undefined;
+  /** Extra `data-*` attributes for the button. */
+  readonly dataAttrs?: Record<`data-${string}`, string>;
 }
 
 interface SegmentedControlProps<V extends string> {
@@ -20,7 +24,10 @@ interface SegmentedControlProps<V extends string> {
   readonly fullWidth?: boolean;
   readonly size?: 'md' | 'phone';
   /** Attributes of the group element (for example `data-cy`). */
-  readonly groupProps?: HTMLAttributes<HTMLDivElement> & { readonly 'data-cy'?: string };
+  readonly groupProps?: HTMLAttributes<HTMLDivElement> & {
+    readonly 'data-cy'?: string;
+    readonly 'data-testid'?: string;
+  };
 }
 
 export function SegmentedControl<V extends string>({
@@ -44,30 +51,44 @@ export function SegmentedControl<V extends string>({
         groupClassName,
       )}
     >
-      {options.map(({ value: optionValue, label: optionLabel, className, disabled, ...rest }) => {
-        const current = optionValue === value;
-        return (
-          <button
-            {...rest}
-            key={optionValue}
-            type="button"
-            aria-pressed={current}
-            disabled={disabled}
-            onClick={() => onChange(optionValue)}
-            className={clsx(
-              'm-0 flex cursor-pointer items-center justify-center gap-[6px] whitespace-nowrap rounded-pc-sm border-0 px-[13px] font-pc transition-colors duration-150 ease-pc motion-reduce:transition-none',
-              size === 'phone' ? 'h-[30px] min-w-0 flex-1' : 'h-[32px]',
-              fullWidth ? 'flex-1' : null,
-              current
-                ? 'bg-white font-medium text-pc-plum shadow-pc-chip disabled:cursor-default'
-                : 'bg-transparent text-pc-nav hover:bg-pc-fill-2 active:bg-pc-fill-2 disabled:cursor-not-allowed disabled:text-pc-quiet disabled:hover:bg-transparent',
-              className,
-            )}
-          >
-            {optionLabel}
-          </button>
-        );
-      })}
+      {options.map(
+        ({
+          value: optionValue,
+          label: optionLabel,
+          count,
+          dataAttrs,
+          className,
+          disabled,
+          ...rest
+        }) => {
+          const current = optionValue === value;
+          return (
+            <button
+              key={optionValue}
+              {...rest}
+              {...dataAttrs}
+              type="button"
+              aria-pressed={current}
+              disabled={disabled}
+              onClick={() => onChange(optionValue)}
+              className={clsx(
+                'm-0 flex cursor-pointer items-center justify-center gap-[6px] whitespace-nowrap rounded-pc-sm border-0 px-[13px] font-pc transition-colors duration-150 ease-pc motion-reduce:transition-none',
+                size === 'phone' ? 'h-[30px] min-w-0 flex-1' : 'h-[32px]',
+                fullWidth ? 'flex-1' : null,
+                current
+                  ? 'bg-white font-medium text-pc-plum shadow-pc-chip disabled:cursor-default'
+                  : 'bg-transparent text-pc-nav hover:bg-pc-fill-2 active:bg-pc-fill-2 disabled:cursor-not-allowed disabled:text-pc-quiet disabled:hover:bg-transparent',
+                className,
+              )}
+            >
+              {optionLabel}
+              {count === undefined ? null : (
+                <span className="text-[12px] font-normal text-pc-quiet tabular-nums">{count}</span>
+              )}
+            </button>
+          );
+        },
+      )}
     </div>
   );
 }

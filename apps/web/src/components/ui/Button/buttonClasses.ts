@@ -1,7 +1,7 @@
 import clsx from 'clsx';
 
 export type ButtonVariant = 'primary' | 'crimson' | 'secondary' | 'quiet';
-export type ButtonSize = 'md' | 'lg';
+export type ButtonSize = 'md' | 'lg' | 'sm';
 
 interface ButtonClassOptions {
   readonly variant?: ButtonVariant;
@@ -12,7 +12,7 @@ interface ButtonClassOptions {
 }
 
 const BASE =
-  'inline-flex items-center justify-center gap-[8px] rounded-pc-md font-pc font-medium whitespace-nowrap no-underline border-0 transition-colors duration-150 ease-pc motion-reduce:transition-none';
+  'inline-flex items-center justify-center gap-[8px] font-pc font-medium whitespace-nowrap no-underline border-0 transition-colors duration-150 ease-pc motion-reduce:transition-none';
 
 // Disabled grounds: the hover and pressed colours must not apply to a disabled control.
 const DISABLED_FILLED =
@@ -41,13 +41,21 @@ const QUIET_ICON_COLOURS = 'bg-transparent text-pc-nav hover:bg-pc-fill active:b
 
 // Phone heights are 44px below `sm`; the large size is 46px everywhere.
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  md: 'h-[44px] sm:h-[40px] text-[14.5px]',
-  lg: 'h-[46px] text-[15.5px]',
+  md: 'h-[44px] sm:h-[40px] text-[14.5px] rounded-pc-md',
+  lg: 'h-[46px] text-[15.5px] rounded-pc-md',
+  sm: 'h-[44px] sm:h-[32px] text-[13.5px] rounded-[7px]',
 };
 
 const ICON_ONLY_CLASSES: Record<ButtonSize, string> = {
   md: 'w-[44px] sm:w-[40px] p-0',
   lg: 'w-[46px] p-0',
+  sm: 'w-[44px] sm:w-[32px] p-0',
+};
+
+const SIDE_PADDING: Record<ButtonSize, string> = {
+  md: 'px-[16px]',
+  lg: 'px-[16px]',
+  sm: 'px-[11px]',
 };
 
 export function buttonClasses({
@@ -64,7 +72,7 @@ export function buttonClasses({
     // A loading button keeps its default colours; it is only not clickable.
     loading ? 'cursor-wait' : ['cursor-pointer', VARIANT_DISABLED[variant]],
     SIZE_CLASSES[size],
-    iconOnly ? ICON_ONLY_CLASSES[size] : 'px-[16px]',
+    iconOnly ? ICON_ONLY_CLASSES[size] : SIDE_PADDING[size],
     fullWidth && 'w-full',
   );
 }

@@ -1,43 +1,48 @@
 'use client';
 
-import type { CSSProperties, JSX } from 'react';
+import clsx from 'clsx';
+import { useLocale, useTranslations } from 'next-intl';
+import type { JSX } from 'react';
+
+import { Panel } from '@/components/ui/Panel/Panel';
+import { Skeleton } from '@/components/ui/Skeleton/Skeleton';
+
+import { skeletonStatusProps } from './skeletonStatusProps';
+
+import { agendaTimeWidthClasses } from '../agendaTimeClasses';
 
 const ROWS = [0, 1, 2, 3, 4];
 
-export function AgendaTileSkeleton(): JSX.Element {
+interface AgendaTileSkeletonProps {
+  /** Inside the loading screen, which is itself the one status. */
+  readonly decorative?: boolean;
+}
+
+export function AgendaTileSkeleton({ decorative = false }: AgendaTileSkeletonProps): JSX.Element {
+  const t = useTranslations('dashboard');
+  const locale = useLocale();
   return (
-    <div
-      className="bg-surface rounded-lg p-7 flex flex-col gap-5"
-      aria-busy="true"
-      aria-label="Loading agenda"
+    <Panel
+      {...skeletonStatusProps(decorative, t('tileLoading', { title: t('agenda.title') }))}
       data-testid="agenda-skeleton"
     >
-      {/* Section header skeleton */}
-      <div className="flex items-center gap-[10px]">
-        <div className="cm-shimmer w-5 h-5 rounded-full" />
-        <div className="cm-shimmer rounded-sm w-[130px] h-4" />
+      <div className="px-[18px] pt-[14px]">
+        <Skeleton className="h-[20px] w-[140px]" />
       </div>
-
-      {/* Row skeletons */}
-      <ul className="list-none m-0 p-0 flex flex-col gap-[14px]" aria-hidden="true">
-        {ROWS.map((i) => {
-          const delay: CSSProperties = { animationDelay: `${i * 80}ms` };
-          return (
-            <li key={i} className="flex items-center gap-4">
-              <div className="cm-shimmer rounded-sm w-11 h-[14px] flex-shrink-0" style={delay} />
-              <div className="cm-shimmer w-9 h-9 rounded-full flex-shrink-0" style={delay} />
-              <div className="flex-1 flex flex-col gap-[5px]">
-                <div className="cm-shimmer rounded-sm w-[60%] h-[13px]" style={delay} />
-                <div className="cm-shimmer rounded-sm w-[40%] h-[11px]" style={delay} />
-              </div>
-              <div
-                className="cm-shimmer rounded-pill w-[66px] h-[22px] flex-shrink-0"
-                style={delay}
-              />
-            </li>
-          );
-        })}
+      <ul className="m-0 list-none p-[14px_18px_18px]">
+        {ROWS.map((row) => (
+          <li
+            key={row}
+            className="flex items-center gap-[12px] border-0 border-b border-solid border-pc-hair py-[11px] first:pt-0 last:border-b-0 last:pb-0"
+          >
+            <Skeleton className={clsx('h-[16px] shrink-0', agendaTimeWidthClasses(locale))} />
+            <Skeleton shape="square" className="h-[28px] w-[28px] shrink-0 max-[640px]:hidden" />
+            <Skeleton className="h-[16px] w-[30%]" />
+            <Skeleton className="h-[22px] w-[72px]" />
+            <Skeleton className="ms-auto h-[22px] w-[64px] shrink-0" />
+          </li>
+        ))}
       </ul>
-    </div>
+    </Panel>
   );
 }

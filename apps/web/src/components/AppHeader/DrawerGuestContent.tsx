@@ -34,7 +34,7 @@ export function DrawerGuestContent({
   return (
     <>
       {/* Head */}
-      <header className="flex items-center justify-between pb-3 border-0 border-b border-solid border-pc-hair">
+      <header className="flex items-center justify-between pb-[10px] border-0 border-b border-solid border-pc-hair">
         <Link
           href="/#top"
           className="inline-flex items-center no-underline"
@@ -45,7 +45,7 @@ export function DrawerGuestContent({
         </Link>
         <button
           type="button"
-          className="w-10 h-10 border-0 bg-transparent rounded-pill cursor-pointer inline-flex items-center justify-center transition-colors duration-fast text-pc-teal-ink hover:bg-pc-ice"
+          className="w-[40px] h-[40px] border-0 bg-transparent rounded-full cursor-pointer inline-flex items-center justify-center transition-colors duration-150 text-pc-teal-ink hover:bg-pc-ice"
           data-testid="mobile-nav-drawer-close"
           aria-label={tHeader('mobile.closeMenu')}
           onClick={onClose}
@@ -66,12 +66,12 @@ export function DrawerGuestContent({
       </header>
 
       {/* Nav */}
-      <nav className="flex flex-col gap-1" aria-label={tHeader('nav.labelMobile')}>
+      <nav className="flex flex-col gap-[4px]" aria-label={tHeader('nav.labelMobile')}>
         {GUEST_LINKS.map(({ href, key }) => (
           <Link
             key={href}
             href={href}
-            className="block py-3 px-1 text-[18px] text-pc-teal-ink border-0 border-b border-solid border-pc-hair last:border-b-0 no-underline"
+            className="block py-[10px] px-[4px] text-[18px] text-pc-teal-ink border-0 border-b border-solid border-pc-hair last:border-b-0 no-underline"
             onClick={onClose}
           >
             {tHeader(`guest.${key}`)}
@@ -80,7 +80,7 @@ export function DrawerGuestContent({
       </nav>
 
       {/* Footer */}
-      <footer className="mt-auto flex flex-col gap-3">
+      <footer className="mt-auto flex flex-col gap-[10px]">
         <LanguageSwitcher
           currentLocale={currentLocale}
           label={tLang('label')}
@@ -89,14 +89,14 @@ export function DrawerGuestContent({
         />
         <Link
           href="/login"
-          className="block py-3 text-center text-[16px] text-pc-teal-ink no-underline"
+          className="block py-[10px] text-center text-[16px] text-pc-teal-ink no-underline"
           onClick={onClose}
         >
           {tHeader('guest.signIn')}
         </Link>
         <Link
           href="/signup"
-          className="flex h-[46px] items-center justify-center rounded-[6px] bg-pc-crimson text-[16px] font-medium text-white no-underline transition-colors duration-base hover:bg-pc-crimson-hover"
+          className="flex h-[46px] items-center justify-center rounded-[6px] bg-pc-crimson text-[16px] font-medium text-white no-underline transition-colors duration-[220ms] hover:bg-pc-crimson-hover"
           onClick={onClose}
         >
           {tHeader('guest.openAccount')}

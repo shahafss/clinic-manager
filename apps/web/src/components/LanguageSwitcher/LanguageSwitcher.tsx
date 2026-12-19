@@ -27,7 +27,7 @@ const CHIP_BASE_CLASSES: Readonly<Record<LanguageSwitcherTone, string>> = {
   default:
     'border-0 font-pc text-[13px] leading-none py-[7px] px-[12px] rounded-pc-sm cursor-pointer transition-colors duration-150 active:bg-pc-fill-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-pc-teal focus-visible:outline-offset-[3px]',
   marketing:
-    'border-0 text-[14px] leading-none py-[8px] px-3 rounded-full cursor-pointer transition-colors duration-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-pc-teal focus-visible:outline-offset-[3px]',
+    'border-0 text-[14px] leading-none py-[8px] px-[10px] rounded-full cursor-pointer transition-colors duration-[220ms] focus-visible:outline focus-visible:outline-2 focus-visible:outline-pc-teal focus-visible:outline-offset-[3px]',
   onPlum:
     'border-0 bg-transparent p-0 text-[15.5px] leading-none cursor-pointer hover:underline hover:underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2',
 };

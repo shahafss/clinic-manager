@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 
 /**
  * Tracks whether the viewport is at or below the mobile breakpoint
- * (`--bp-mobile-max`, 640px). SSR-safe: returns `false` (desktop) until the
+ * (640px, the `max-[640px]` breakpoint). SSR-safe: returns `false` (desktop) until the
  * component mounts, so the first client paint owns the value and there is no
  * hydration mismatch. Feature 004 research D2.
  */

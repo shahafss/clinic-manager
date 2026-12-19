@@ -1,36 +1,43 @@
 'use client';
 
-import type { CSSProperties, JSX } from 'react';
+import { useTranslations } from 'next-intl';
+import type { JSX } from 'react';
+
+import { Panel } from '@/components/ui/Panel/Panel';
+import { Skeleton } from '@/components/ui/Skeleton/Skeleton';
+
+import { skeletonStatusProps } from './skeletonStatusProps';
+
+import { DASHBOARD_ROW_CLASSES } from '../dashboardRowClasses';
 
 const ROWS = [0, 1, 2, 3, 4];
 
-export function ActivityTileSkeleton(): JSX.Element {
+interface ActivityTileSkeletonProps {
+  /** Inside the loading screen, which is itself the one status. */
+  readonly decorative?: boolean;
+}
+
+export function ActivityTileSkeleton({
+  decorative = false,
+}: ActivityTileSkeletonProps): JSX.Element {
+  const t = useTranslations('dashboard');
   return (
-    <div
-      className="bg-surface rounded-lg p-7 flex flex-col gap-5"
-      aria-busy="true"
-      aria-label="Loading activity"
+    <Panel
+      {...skeletonStatusProps(decorative, t('tileLoading', { title: t('activity.title') }))}
       data-testid="activity-skeleton"
     >
-      <div className="flex items-center gap-[10px]">
-        <div className="cm-shimmer w-5 h-5 rounded-full" />
-        <div className="cm-shimmer rounded-sm w-[140px] h-4" />
+      <div className="px-[18px] pt-[14px]">
+        <Skeleton className="h-[20px] w-[140px]" />
       </div>
-
-      <ul className="list-none m-0 p-0 flex flex-col gap-[12px]" aria-hidden="true">
-        {ROWS.map((i) => {
-          const delay: CSSProperties = { animationDelay: `${i * 70}ms` };
-          return (
-            <li key={i} className="flex items-center gap-3">
-              <div className="cm-shimmer w-8 h-8 rounded-full flex-shrink-0" style={delay} />
-              <div className="flex-1 flex flex-col gap-[5px]">
-                <div className="cm-shimmer rounded-sm w-[55%] h-[13px]" style={delay} />
-                <div className="cm-shimmer rounded-sm w-[30%] h-[11px]" style={delay} />
-              </div>
-            </li>
-          );
-        })}
+      <ul className="m-0 list-none p-[14px_18px_18px]">
+        {ROWS.map((row) => (
+          <li key={row} className={DASHBOARD_ROW_CLASSES}>
+            <Skeleton className="h-[18px] w-[18px] shrink-0" />
+            <Skeleton className="h-[14px] w-[50%]" />
+            <Skeleton className="ms-auto h-[14px] w-[44px] shrink-0" />
+          </li>
+        ))}
       </ul>
-    </div>
+    </Panel>
   );
 }

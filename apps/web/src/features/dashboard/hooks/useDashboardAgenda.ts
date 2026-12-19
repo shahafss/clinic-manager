@@ -2,9 +2,11 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { schemas } from '@clinic/shared';
-import { todayIsoDate } from '@clinic/utils/date';
+import { todayIsoDateInTz } from '@clinic/utils/date';
 
+import { CLINIC_TIME_ZONE } from '@/lib/clinicTimeZone';
 import { fetchWithAuth } from '@/lib/dashboard-api';
+import { DASHBOARD_QUERY_KEY } from '@/lib/dashboardQueryKey';
 
 interface UseDashboardAgendaOptions {
   /** ISO date string (YYYY-MM-DD). Defaults to today. */
@@ -20,10 +22,10 @@ export function useDashboardAgenda(options: UseDashboardAgendaOptions = {}): {
   isError: boolean;
   refetch: () => void;
 } {
-  const date = options.date ?? todayIsoDate();
+  const date = options.date ?? todayIsoDateInTz(CLINIC_TIME_ZONE);
 
   const query = useQuery({
-    queryKey: ['dashboard', 'agenda', date] as const,
+    queryKey: [...DASHBOARD_QUERY_KEY, 'agenda', date] as const,
     queryFn: async () => {
       const raw = await fetchWithAuth<unknown>(`/dashboard/agenda?date=${date}`);
       const result = schemas.dashboardAgendaResponseSchema.safeParse(raw);

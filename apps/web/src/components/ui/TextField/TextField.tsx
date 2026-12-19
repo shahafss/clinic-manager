@@ -14,6 +14,14 @@ interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'ty
   readonly hint?: string;
   /** Test hooks (`data-*`) for the error text. */
   readonly errorAttrs?: Record<`data-${string}`, string>;
+  /** A quiet adornment at the logical start of the field, for example "#". */
+  readonly prefix?: string;
+  /** A quiet adornment at the logical end of the field, for example "₪". */
+  readonly suffix?: string;
+  /** Keeps the label for assistive technology but hides it visually. */
+  readonly labelHidden?: boolean;
+  /** Classes for the outer wrapper (for example a fixed width); `className` goes to the input. */
+  readonly wrapperClassName?: string;
   readonly ref?: Ref<HTMLInputElement>;
 }
 
@@ -34,6 +42,10 @@ export function TextField({
   help,
   hint,
   errorAttrs,
+  prefix,
+  suffix,
+  labelHidden = false,
+  wrapperClassName,
   className,
   ref,
   ...rest
@@ -43,12 +55,23 @@ export function TextField({
   const describedBy = [help ? helpId : null, error ? errorId : null].filter(Boolean).join(' ');
 
   return (
-    <div className="flex flex-col gap-[6px] font-pc">
-      <label htmlFor={id} className="text-[13.5px] font-medium text-pc-plum">
+    <div className={clsx('flex flex-col gap-[6px] font-pc', wrapperClassName)}>
+      <label
+        htmlFor={id}
+        className={clsx('text-[13.5px] font-medium text-pc-plum', labelHidden && 'sr-only')}
+      >
         {label}
         {hint ? <span className="ms-[4px] font-normal text-pc-quiet">{hint}</span> : null}
       </label>
-      <div className="relative">
+      <div dir={rest.dir} className="relative">
+        {prefix ? (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 start-[12px] flex items-center text-[14px] text-pc-quiet"
+          >
+            {prefix}
+          </span>
+        ) : null}
         <input
           {...rest}
           ref={ref}
@@ -60,9 +83,19 @@ export function TextField({
             INPUT_BASE,
             type === 'date' || type === 'time' ? 'tabular-nums' : null,
             error ? INPUT_ERROR : INPUT_NORMAL,
+            prefix ? 'ps-[28px]' : null,
+            suffix ? 'pe-[28px]' : null,
             className,
           )}
         />
+        {suffix ? (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 end-[12px] flex items-center text-[14px] text-pc-quiet"
+          >
+            {suffix}
+          </span>
+        ) : null}
         {error ? (
           <ErrorTooltip {...errorAttrs} id={errorId} placement="above-end">
             {error}

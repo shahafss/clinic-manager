@@ -88,6 +88,42 @@ export function firstTreatmentType(accessToken: string): Cypress.Chainable<Treat
     });
 }
 
+export interface TreatmentTypeSeed {
+  name: string;
+  defaultDurationMin: number;
+  colorHex: string;
+  defaultPriceCents: number | null;
+  /** Created active; `false` switches it off right after creating it. */
+  isActive?: boolean;
+}
+
+/** Creates a treatment type through the API (and switches it off when `isActive` is false). */
+export function createTreatmentType(
+  accessToken: string,
+  seed: TreatmentTypeSeed,
+): Cypress.Chainable<string> {
+  const { isActive = true, ...body } = seed;
+  return cy
+    .request<IdBody>({
+      method: 'POST',
+      url: `${API_URL}/treatment-types`,
+      headers: authHeaders(accessToken),
+      body,
+    })
+    .then((res) => {
+      const id = res.body.id;
+      if (isActive) return cy.wrap(id);
+      return cy
+        .request({
+          method: 'PATCH',
+          url: `${API_URL}/treatment-types/${id}`,
+          headers: authHeaders(accessToken),
+          body: { isActive: false },
+        })
+        .then(() => id);
+    });
+}
+
 export interface AppointmentSeed {
   patientId: string;
   treatmentTypeId: string;

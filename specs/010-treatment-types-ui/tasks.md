@@ -108,14 +108,14 @@ Feature base = `apps/web/src/features/treatment-types/`.
 
 ## Group G — Tests & Definition of Done
 
-- [ ] **T-022 [P]** Jest unit tests for the new `packages/utils` functions (T-014):
+- [X] **T-022 [P]** _(replaced by 018 T055, tests passing, 2026-12-16)_ Jest unit tests for the new `packages/utils` functions (T-014):
   cents/₪ round-trip, null price, zero, large values, duration formatting.
-- [ ] **T-023 [P]** Co-located component tests for `TreatmentTypeColorPicker`
+- [X] **T-023 [P]** _(replaced by 018 T055, tests passing, 2026-12-16)_ Co-located component tests for `TreatmentTypeColorPicker`
   (hex clamping, swatch selection) and `TreatmentTypeModal` (validation gating).
-- [ ] **T-024** Cypress E2E: list renders from API, filter switches All/Active/
+- [ ] **T-024** _(replaced by 018 T060: `treatment-types.cy.ts` is written; mark done when it has passed in CI, 018 T061)_ Cypress E2E: list renders from API, filter switches All/Active/
   Inactive, Add creates a type, Edit updates, status switch toggles `isActive`,
   empty state shows CTA. (No snapshot tests.)
-- [ ] **T-025** DoD gates in order: (1) `pnpm turbo run typecheck` clean,
+- [X] **T-025** _(replaced by 018 T064–T065: typecheck, lint and production build pass, 2026-12-16; the browser tests' first CI run is T-024)_ DoD gates in order: (1) `pnpm turbo run typecheck` clean,
   (2) tests green, (3) `pnpm turbo run build` succeeds (catches client/server
   boundary + bundling). Remove the `_design_prototypes/treatment-types/` scaffolding
   once integration is verified.

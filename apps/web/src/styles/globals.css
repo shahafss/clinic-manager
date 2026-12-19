@@ -1,17 +1,5 @@
-/* Legacy CSS-Modules tokens (--color-*). Kept for existing pages during the
- * Tailwind migration; do not extend. New UI uses the design-system tokens below. */
-@import './tokens.css';
-
-/* Heartwood design-system tokens — the source of truth referenced by
- * tailwind.config.ts. CSS custom properties + keyframes + class-scoped utilities. */
-@import './design-system/colors.css';
-@import './design-system/typography.css';
-@import './design-system/spacing.css';
-@import './design-system/animations.css';
-@import './design-system/utilities.css';
-
-/* Plum & Crimson design-system tokens (constitution v1.4.0): new UI uses these;
- * Heartwood above is deprecated and not extended. */
+/* Plum & Crimson design-system tokens (constitution v1.4.0), the source of truth
+ * referenced by tailwind.config.ts. */
 @import './design-system/plum-crimson.css';
 
 /* FullCalendar vendor overrides — must be global (FullCalendar owns its DOM). */
@@ -45,7 +33,7 @@
  *     utility shows none (flat); `.border`/`.border-0` utilities win on
  *     specificity, so opt-in still works exactly as written.
  *   - border-style: solid → never the inset/outset bevel.
- *   - border-color: var(--line) → a sensible Heartwood default when a control
+ *   - border-color: var(--pc-line) → a sensible default when a control
  *     opts into a border without naming a color; `.border-<token>` utilities
  *     override it on specificity.
  * Result: clean, flat, consistent borders on every input/button app-wide. */
@@ -56,7 +44,7 @@ select,
 textarea {
   border-width: 0;
   border-style: solid;
-  border-color: var(--line);
+  border-color: var(--pc-line);
 }
 
 html,
@@ -66,17 +54,16 @@ body {
 }
 
 html {
-  /* M7.5 — Geist as the primary display family, system stack as the
-   * fallback (covers Hebrew + any character Geist's subset misses). */
-  font-family: var(--font-sans-display, ''), var(--font-sans);
   font-size: 16px;
-  color: var(--ink);
-  background: var(--canvas);
+  color: var(--pc-body);
+  background: var(--pc-ground);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
 body {
+  /* next/font puts --font-rubik on <body>, so html cannot read it. */
+  font-family: var(--font-rubik), system-ui, sans-serif;
   min-height: 100vh;
   line-height: 1.5;
 }
@@ -88,6 +75,7 @@ a {
 
 button {
   font-family: inherit;
+  cursor: pointer;
 }
 
 img,
@@ -97,7 +85,7 @@ svg {
 }
 
 :focus-visible {
-  outline: 2px solid var(--terra);
+  outline: 2px solid var(--pc-teal);
   outline-offset: 2px;
 }
 
